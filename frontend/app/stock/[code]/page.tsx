@@ -30,6 +30,8 @@ import { ANALYSIS_ID } from "@/lib/stock-report";
 import { StoryTable } from "@/components/stock/report/sections";
 import DataRoom, { type RoomPanel } from "@/components/stock/report/DataRoom";
 import LatestResults from "@/components/stock/report/LatestResults";
+import NumbersLock from "@/components/stock/report/NumbersLock";
+import PriceBasics from "@/components/stock/report/PriceBasics";
 import { formatDate, money } from "@/lib/formatters";
 
 export const revalidate = 86400;
@@ -291,7 +293,16 @@ export default async function StockDetailPage({ params }: PageProps) {
     isCurrent: true,
   };
 
-  // The data room's tabs (report mode): every raw number, free.
+  // The data room's tabs (2026-11-30, "basics free, history Premium"): a free
+  // reader gets the basics of each tab (the last three years, today's
+  // figures, who owns it now) and one gold line; the full history opens with
+  // the analysis. Company facts and news stay free in full.
+  const lockHref = report && analysis ? "#ch-premium" : "/premium";
+  const thisYear = new Date().getFullYear();
+  const recentDividendRows = dividendRows.filter((r) => {
+    const y = Number(String(r.declaration_date ?? "").slice(0, 4));
+    return Number.isFinite(y) && y >= thisYear - 2;
+  });
   const roomPanels: RoomPanel[] = [
     ...(hasFinancials
       ? [{
@@ -301,9 +312,16 @@ export default async function StockDetailPage({ params }: PageProps) {
           body: (
             <div id="financials" className="stock-anchor">
               {latestResults && <LatestResults r={latestResults} />}
-              {report?.sections.story && <StoryTable s={report.sections.story} />}
-              <ProfitsAndDividends financials={financials} extFinancials={extended_financials} declaration={dividend_declaration} />
-              <FinancialTrends extFinancials={extended_financials} />
+              <NumbersLock
+                tab="profit"
+                href={lockHref}
+                what={{ en: "Ten years of accounts, margins and cash from the business", bn: "দশ বছরের হিসাব, মুনাফার হার আর ব্যবসা থেকে আসা নগদ" }}
+                free={report?.sections.story ? <StoryTable s={report.sections.story} last={3} basic /> : null}
+              >
+                {report?.sections.story && <StoryTable s={report.sections.story} />}
+                <ProfitsAndDividends financials={financials} extFinancials={extended_financials} declaration={dividend_declaration} />
+                <FinancialTrends extFinancials={extended_financials} />
+              </NumbersLock>
             </div>
           ),
         }]
@@ -314,12 +332,32 @@ export default async function StockDetailPage({ params }: PageProps) {
           label: { en: "Dividends", bn: "ডিভিডেন্ড" },
           anchors: ["dividends"],
           body: (
-            <DividendTimeline
-              code={profile.trading_code}
-              rows={dividendRows}
-              faceValue={num(profile.face_value)}
-              ltp={num(detail.latest_price.ltp)}
-            />
+            <div id="dividends" className="stock-anchor">
+              <NumbersLock
+                tab="dividends"
+                href={lockHref}
+                what={{ en: "Every dividend it has paid, year by year", bn: "বছর ধরে দেওয়া সব ডিভিডেন্ড" }}
+                free={
+                  recentDividendRows.length > 0 ? (
+                    <DividendTimeline
+                      code={profile.trading_code}
+                      rows={recentDividendRows}
+                      faceValue={num(profile.face_value)}
+                      ltp={num(detail.latest_price.ltp)}
+                      anchorId={null}
+                    />
+                  ) : null
+                }
+              >
+                <DividendTimeline
+                  code={profile.trading_code}
+                  rows={dividendRows}
+                  faceValue={num(profile.face_value)}
+                  ltp={num(detail.latest_price.ltp)}
+                  anchorId={null}
+                />
+              </NumbersLock>
+            </div>
           ),
         }]
       : []),
@@ -330,19 +368,32 @@ export default async function StockDetailPage({ params }: PageProps) {
           anchors: ["valuation", "momentum", "peers"],
           body: (
             <>
-              {hasValuation && (
-                <ValuationPanel
-                  financials={financials}
-                  latestPrice={detail.latest_price}
-                  scoreRow={score_row}
-                  valuation={valuation}
-                  verdictHref={report?.sections.price ? "#rp-price" : undefined}
-                />
-              )}
+              <NumbersLock
+                tab="price"
+                href={lockHref}
+                what={{ en: "Its price against its own past, and similar companies side by side", bn: "নিজের অতীতের তুলনায় দাম, আর একই ধরনের কোম্পানির সঙ্গে তুলনা" }}
+                free={
+                  <PriceBasics
+                    pe={valuation?.current_pe ?? num(score_row?.current_pe)}
+                    pb={valuation?.current_pb ?? null}
+                    yieldPct={num(score_row?.div_yield_pct)}
+                  />
+                }
+              >
+                {hasValuation && (
+                  <ValuationPanel
+                    financials={financials}
+                    latestPrice={detail.latest_price}
+                    scoreRow={score_row}
+                    valuation={valuation}
+                    verdictHref={report?.sections.price ? "#rp-price" : undefined}
+                  />
+                )}
+                {hasPeers && (
+                  <PeerComparison current={currentPeerRow} peers={related_stocks} sector={profile.sector} note={detail.peer_note ?? null} />
+                )}
+              </NumbersLock>
               {hasMomentum && <MomentumStrip momentum={momentum} />}
-              {hasPeers && (
-                <PeerComparison current={currentPeerRow} peers={related_stocks} sector={profile.sector} note={detail.peer_note ?? null} />
-              )}
             </>
           ),
         }]
@@ -353,7 +404,14 @@ export default async function StockDetailPage({ params }: PageProps) {
       anchors: ["ownership"],
       body: (
         <div id="ownership" className="stock-anchor">
-          <ShareholdingPie shareholding={shareholding} previous={detail.shareholding_prev ?? null} ownership={detail.ownership ?? null} />
+          <NumbersLock
+            tab="ownership"
+            href={lockHref}
+            what={{ en: "How the owners' shares changed, and what it means", bn: "মালিকানা কীভাবে বদলেছে, আর তার মানে কী" }}
+            free={<ShareholdingPie shareholding={shareholding} />}
+          >
+            <ShareholdingPie shareholding={shareholding} previous={detail.shareholding_prev ?? null} ownership={detail.ownership ?? null} />
+          </NumbersLock>
         </div>
       ),
     },

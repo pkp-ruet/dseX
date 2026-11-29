@@ -16,6 +16,8 @@ interface Props {
   rows: DividendDeclarationRecord[];
   faceValue: number | null;
   ltp: number | null;
+  /** The section's id; null when a wrapper carries it (The numbers, 2026-11-30). */
+  anchorId?: string | null;
 }
 
 function pctOf(r: DividendDeclarationRecord): { cash: number; stock: number } {
@@ -45,7 +47,7 @@ function periodLabelBn(r: DividendDeclarationRecord): string {
  * market day to buy (three Bangladesh trading days before — same rule as the
  * dividend calendar). The ledger comes from `/api/company/:code/dividend-history`.
  */
-export default function DividendTimeline({ rows, faceValue, ltp }: Props) {
+export default function DividendTimeline({ rows, faceValue, ltp, anchorId = "dividends" }: Props) {
   if (!rows.length) return null;
 
   const face = faceValue && faceValue > 0 ? faceValue : 10;
@@ -82,7 +84,7 @@ export default function DividendTimeline({ rows, faceValue, ltp }: Props) {
     ) : null;
 
   return (
-    <section id="dividends" className="mb-8 stock-anchor">
+    <section id={anchorId ?? undefined} className="mb-8 stock-anchor">
       <SectionTitle
         title={<T en="Dividend history" bn="ডিভিডেন্ডের ইতিহাস" />}
         sub={

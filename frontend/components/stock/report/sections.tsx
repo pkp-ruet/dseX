@@ -156,13 +156,20 @@ export function ThisYearDetails({ s, story }: { s?: ThisYearSection; story?: Sto
 }
 
 /** The ten-year table, for the data room's Profit tab (the page shows the line). */
-export function StoryTable({ s }: { s: StorySection }) {
-  const rows = s.years.filter((y) => y.revenue_cr != null || y.profit_cr != null);
+/** `last` = only the newest N years, `basic` = sales and profit only (the
+ *  free "basics" view of The numbers, 2026-11-30). */
+export function StoryTable({ s, last, basic = false }: { s: StorySection; last?: number; basic?: boolean }) {
+  const all = s.years.filter((y) => y.revenue_cr != null || y.profit_cr != null);
+  const rows = last ? all.slice(-last) : all;
   if (!rows.length) return null;
   return (
     <div className="mb-6 overflow-x-auto">
       <p className="mb-2 text-sm font-semibold text-text-main">
-        <T en="Ten years of accounts" bn="দশ বছরের হিসাব" />
+        {last ? (
+          <T en={`The last ${rows.length} years`} bn={`গত ${rows.length} বছর`} />
+        ) : (
+          <T en="Ten years of accounts" bn="দশ বছরের হিসাব" />
+        )}
       </p>
       <table className="w-full border-collapse text-xs tabular-nums nums sm:text-sm">
         <thead>
@@ -170,8 +177,8 @@ export function StoryTable({ s }: { s: StorySection }) {
             <th className="py-2 pr-3 font-semibold"><T en="Year" bn="বছর" /></th>
             <th className="py-2 pr-3 text-right font-semibold"><T en="Sales" bn="বিক্রি" /></th>
             <th className="py-2 pr-3 text-right font-semibold"><T en="Profit" bn="মুনাফা" /></th>
-            <th className="py-2 pr-3 text-right font-semibold"><T en="Kept from ৳100 sold" bn="প্রতি ৳100 বিক্রিতে মুনাফা" /></th>
-            <th className="py-2 text-right font-semibold"><T en="Profit on owners' money" bn="নিজস্ব মূলধনে মুনাফা" /></th>
+            {!basic && <th className="py-2 pr-3 text-right font-semibold"><T en="Kept from ৳100 sold" bn="প্রতি ৳100 বিক্রিতে মুনাফা" /></th>}
+            {!basic && <th className="py-2 text-right font-semibold"><T en="Profit on owners' money" bn="নিজস্ব মূলধনে মুনাফা" /></th>}
           </tr>
         </thead>
         <tbody>
@@ -182,8 +189,8 @@ export function StoryTable({ s }: { s: StorySection }) {
               <td className={`py-2 pr-3 text-right ${y.profit_cr != null && y.profit_cr < 0 ? "text-negative" : ""}`}>
                 <T en={crore(y.profit_cr)} bn={croreBnT(y.profit_cr)} />
               </td>
-              <td className="py-2 pr-3 text-right">{y.margin_pct == null ? "--" : `৳${y.margin_pct.toFixed(1)}`}</td>
-              <td className="py-2 text-right">{y.roe_pct == null ? "--" : `${y.roe_pct.toFixed(1)}%`}</td>
+              {!basic && <td className="py-2 pr-3 text-right">{y.margin_pct == null ? "--" : `৳${y.margin_pct.toFixed(1)}`}</td>}
+              {!basic && <td className="py-2 text-right">{y.roe_pct == null ? "--" : `${y.roe_pct.toFixed(1)}%`}</td>}
             </tr>
           ))}
         </tbody>

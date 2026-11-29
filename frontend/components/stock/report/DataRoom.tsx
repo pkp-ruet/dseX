@@ -81,8 +81,8 @@ export default function DataRoom({ panels }: { panels: RoomPanel[] }) {
         title={<T en="The numbers" bn="সব সংখ্যা" />}
         lead={
           <T
-            en="Every figure behind our analysis, straight from DSE and the company's accounts. All free. Tap a tab to see it."
-            bn="আমাদের বিশ্লেষণের পেছনের সব সংখ্যা, সরাসরি ডিএসই আর কোম্পানির হিসাব থেকে। সবই ফ্রি। দেখতে একটি ট্যাবে চাপুন।"
+            en="The key figures, straight from DSE and the company's accounts. Tap a tab to see them."
+            bn="মূল সংখ্যাগুলো, সরাসরি ডিএসই আর কোম্পানির হিসাব থেকে। দেখতে একটি ট্যাবে চাপুন।"
           />
         }
       />

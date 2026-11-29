@@ -497,3 +497,34 @@
   .an-pr-co { grid-column: auto; }
   .an-pr-k { display: none; }
 }
+
+/* The numbers, basics free (2026-11-30, components/stock/report/NumbersLock.tsx):
+   under a tab's free basics, grey bars where the hidden rows are and one
+   locked card (lock tile, "Premium", what it opens, a button). */
+.room-lock { position: relative; margin: var(--space-3) 0 var(--space-6); }
+.room-lock-ghost { display: grid; gap: 10px; padding: var(--space-2) 0 var(--space-4); }
+.room-lock-ghost span { display: block; height: 12px; border-radius: 999px; background: rgb(var(--text-rgb) / 0.08); }
+.room-lock-card {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: var(--space-3) var(--space-4);
+  align-items: center;
+  padding: var(--space-4);
+  border: 1px solid rgb(var(--gold-rgb) / 0.55);
+  border-radius: var(--radius-lg);
+  background: rgb(var(--gold-rgb) / 0.12);
+  box-shadow: var(--shadow-soft);
+}
+.room-lock-ic { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--gold); color: var(--on-fill); }
+.room-lock-txt { min-width: 0; }
+.room-lock-k { margin: 0; font-size: var(--fs-xs); font-weight: 600; color: var(--gold-ink); }
+.room-lock-t { margin: 2px 0 0; font-size: var(--fs-base); font-weight: 600; line-height: 1.4; color: var(--text); }
+.room-lock-btn { grid-column: 1 / -1; justify-self: stretch; }
+@media (min-width: 560px) {
+  .room-lock-card { grid-template-columns: 44px minmax(0, 1fr) auto; }
+  .room-lock-btn { grid-column: auto; justify-self: end; }
+}
+.room-basics { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--space-3); margin-bottom: var(--space-3); }
+.room-basic { display: grid; gap: 2px; padding: var(--space-3) var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); }
+.room-basic b { font-size: var(--fs-xl); font-weight: 700; color: var(--text); }
+.room-basic span { font-size: var(--fs-xs); color: var(--text-muted); }
