@@ -62,7 +62,7 @@ export default function TodaysLists({
       : null;
     let line: Bi;
     if (bl.count === 0) {
-      line = { en: "No share passed all five questions at the last close.", bn: "গত কার্যদিবসে কোনো শেয়ার পাঁচটি প্রশ্নের সবগুলোতে উতরায়নি।" };
+      line = { en: "No share passed all three questions at the last close.", bn: "গত কার্যদিবসে কোনো শেয়ার তিনটি প্রশ্নের সবগুলোতে উতরায়নি।" };
     } else if (premium && bl.top.length) {
       const names = namesLine(bl.top.map((t) => t.code), bl.count);
       line = joined ? { en: `${names.en} · ${joined.en}`, bn: `${names.bn} · ${joined.bn}` } : names;

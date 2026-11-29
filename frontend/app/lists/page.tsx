@@ -217,8 +217,8 @@ export default async function ListsPage() {
             <span className="ls-pick-l">
               {buy != null ? (
                 <T
-                  en={`Strong companies under our fair price, with nothing seriously wrong.${joined ? ` ${joined} joined this week.` : ""}`}
-                  bn={`শক্তিশালী কোম্পানি, দাম আমাদের ন্যায্য দামের নিচে, গুরুতর কোনো সমস্যা নেই।${joined ? ` এ সপ্তাহে ${joined}টি যোগ হয়েছে।` : ""}`}
+                  en={`Strong companies with a long record, and how to buy each today.${joined ? ` ${joined} joined this week.` : ""}`}
+                  bn={`দীর্ঘ রেকর্ডের শক্তিশালী কোম্পানি, আর আজ প্রতিটি কীভাবে কিনবেন।${joined ? ` এ সপ্তাহে ${joined}টি যোগ হয়েছে।` : ""}`}
                 />
               ) : (
                 <T en="The shares we would buy today, checked after every close." bn="আজ যে শেয়ারগুলো আমরা কিনতাম, প্রতিদিন বাজার বন্ধের পর যাচাই করা।" />

@@ -65,11 +65,42 @@ export function Tag({ item }: { item: BuyListItem }) {
   return null;
 }
 
-/** Buy now or wait: today's price against the price it is worth buying
- *  under. A share kept on the list above that price says what to wait for. */
+/** How to buy it today (2026-11-29): a "Wait" share says the price that
+ *  ends the wait; "Buy now" and "Buy in parts" say what the price checks
+ *  found. Falls back to the older buy-price line for an older backend. */
 export function Status({ item }: { item: BuyListItem }) {
-  const { price, buy_below: buy } = item;
+  const { price, label } = item;
   if (price == null) return null;
+  if (label) {
+    if (label.key === "wait") {
+      return (
+        <span className="bl-st bl-st--wait nums">
+          {label.wait_for != null ? (
+            <T
+              en={`Wait for ${money(label.wait_for)} · today ${money(price)}`}
+              bn={`${money(label.wait_for)} বা কমে কেনা ভালো · আজ ${money(price)}`}
+            />
+          ) : (
+            <T en={`Price stretched today · ${money(price)}`} bn={`আজ দাম বেশি · ${money(price)}`} />
+          )}
+        </span>
+      );
+    }
+    if (label.key === "now") {
+      return (
+        <span className="bl-st bl-st--ok nums">
+          <IconCheck size={13} />
+          <T en="The price looks good today" bn="আজ দাম ভালো" />
+        </span>
+      );
+    }
+    return (
+      <span className="bl-st">
+        <T en="About fair · spread the buy over a few months" bn="দাম মোটামুটি ন্যায্য · কয়েক মাসে ভাগ করে কিনুন" />
+      </span>
+    );
+  }
+  const buy = item.buy_below;
   if (buy == null) {
     return (
       <span className="bl-st">
@@ -128,7 +159,14 @@ function Head({ item }: { item: BuyListItem }) {
         </span>
       </span>
       <span className="bl-gap nums">
-        {place ? (
+        {item.label ? (
+          <>
+            <b className={`bl-gap-w${item.label.key === "now" ? "" : " is-plain"}`}>
+              <T en={item.label.word.en} bn={item.label.word.bn} />
+            </b>
+            <T en={`Today ${money(item.price)}`} bn={`আজ ${money(item.price)}`} />
+          </>
+        ) : place && place.key !== "over" ? (
           place.key === "under" ? (
             <>
               <b>{place.pct}%</b>

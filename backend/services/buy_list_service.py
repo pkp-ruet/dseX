@@ -1,23 +1,23 @@
 """
 Buy List — the data side of ``buy_list.py`` (the rules).
 
-``build()`` runs the five questions on the recommendation engine's pool
-(``recommend_service.pool()`` = questions 2 and 3 already answered), against
-the newest stored day before today (``buy_list_snapshots``: who was on the
-list, who passed, who is on grace, since when), and adds what each share's
-case shows: the price it would join under, our fair price, the next results
-and dividend dates, its one thing to watch. Cached 900s; cleared with every
-cache by the scores refresh.
+``build()`` runs the quality questions on the recommendation engine's explore
+pool (``recommend_service.explore_pool()``: mostly strong or better, a profit,
+no warnings, loans under saved profit, traded, enough figures — any price),
+adds each company's record (the group on each of the last ~8 weeks, years of
+profit, the "Is the profit real?" label, five years of cash dividends, the
+stock report's red keys), picks the list against the newest stored day before
+today (``buy_list_snapshots``: who was on the list, on grace, since when) and
+labels each share's price (Buy now · Buy in parts · Wait). Cached 900s;
+cleared with every cache by the scores refresh.
 
 While DSE is trading (today's prices are in but the official close isn't),
 ``build()`` serves the list stored at the last close with today's prices
-laid over it (2026-11-18): the page says "checked after the close", and the
-list was being re-worked every 15 minutes on half-day prices.
+laid over it.
 
 ``store_snapshot()`` writes one row per trading day (unique ``date``) from
-compute-scores and scrape-all, after the stock-report and signal snapshots,
-with the page's payload. No backfill: on the first day question 5 reads the
-previous signal day's Buys, and every share's "since" is that day.
+compute-scores and scrape-all, with the page's payload. ``labels()`` is what
+the portfolio reads: {code: now / parts / wait} for every share on the list.
 """
 from __future__ import annotations
 
@@ -27,6 +27,7 @@ from typing import Optional
 
 from backend.services import buy_list as bl
 from backend.services import recommend as rc
+from backend.services import research_lists as rl
 from backend.services.db_service import _ttl_cache, get_db
 from backend.services.tiers import tier_key
 
@@ -54,7 +55,7 @@ def _col():
 def _prev_snapshot(before: str) -> Optional[dict]:
     try:
         return _col().find_one({"date": {"$lt": before}}, {"_id": 0, "payload": 0}, sort=[("date", -1)])
-    except Exception:  # noqa: BLE001 — the list then starts fresh, question 6 on the signal days
+    except Exception:  # noqa: BLE001 — the list then starts fresh
         logger.exception("buy list: previous snapshot failed")
         return None
 
@@ -92,63 +93,104 @@ def _size_history(as_of: str, today: int) -> Optional[dict]:
     return {"since": min(sizes), "min": min(vals), "max": max(vals)}
 
 
-def _prev_buys(before: str) -> set[str]:
-    from backend.services.signal_service import _previous_signals
-    return {c for c, s in _previous_signals(before).items() if s.get("signal") == "buy"}
+# ---------------------------------------------------------------------------
+# The record behind each company (question 1's 8 weeks, question 2)
+# ---------------------------------------------------------------------------
+
+@_ttl_cache(900, max_entries=2)
+def _group_history() -> dict:
+    """``{window, tiers: {code: [tier, …]}}`` over the last ``GROUP_DAYS``
+    stored signal days (one small read: code and tier)."""
+    db = get_db()
+    dates = sorted(db.signal_snapshots.distinct("date"))[-bl.GROUP_DAYS:]
+    tiers: dict[str, list] = {}
+    if dates:
+        for d in db.signal_snapshots.find({"date": {"$in": dates}},
+                                          {"_id": 0, "trading_code": 1, "tier": 1}).batch_size(2000):
+            tiers.setdefault(d.get("trading_code"), []).append(d.get("tier"))
+    return {"window": len(dates), "tiers": tiers}
 
 
-def _score_rows(codes: list[str]) -> dict[str, dict]:
-    from backend.services.scoring_service import build_scores_df
-
-    want = set(codes)
-    df = build_scores_df()
-    if df is None or df.empty or not want:
-        return {}
+@_ttl_cache(900, max_entries=2)
+def _profit_years() -> dict[str, tuple[int, int]]:
+    """{code: (years with a profit, years stored)} over the last
+    ``PROFIT_YEARS_WINDOW`` years of DSE's audited table (profit, else EPS)."""
+    by: dict[str, dict[int, float]] = {}
+    for d in get_db().financials.find({}, {"_id": 0, "trading_code": 1, "year": 1, "profit_mn": 1,
+                                           "eps_basic": 1, "eps_cont_basic": 1}).batch_size(2000):
+        try:
+            y = int(d.get("year"))
+        except (TypeError, ValueError):
+            continue
+        v = rc._n(d.get("profit_mn"))
+        if v is None:
+            v = rc._n(d.get("eps_basic"))
+        if v is None:
+            v = rc._n(d.get("eps_cont_basic"))
+        if v is not None and d.get("trading_code"):
+            by.setdefault(d["trading_code"], {})[y] = v
     out = {}
-    for r in df.to_dict("records"):
-        code = str(r.get("trading_code") or "").upper()
-        if code in want:
-            out[code] = {k: (None if isinstance(v, float) and v != v else v) for k, v in r.items()}
+    for code, ys in by.items():
+        last = sorted(ys)[-bl.PROFIT_YEARS_WINDOW:]
+        out[code] = (sum(1 for y in last if ys[y] > 0), len(last))
     return out
 
 
-def _signal_buy_price(c: dict, row: Optional[dict]) -> Optional[float]:
-    """The stock page's buy price: the highest price at which the Buy rule
-    still holds, never above the near-the-top line."""
-    if not row:
-        return None
+def _cash_labels() -> dict[str, str]:
+    """{code: backed / partly / paper / none / loss} from "Is the profit real?"."""
     try:
-        from backend.services.signal_detail import stop_line
-        from backend.services.signal_service import NEAR_HIGH_PCT
-        from backend.services.stock_report import buy_price_for
-
-        near = stop_line(c.get("hi52"), c.get("lo52"), NEAR_HIGH_PCT)
-        return buy_price_for(row, rc._n(c.get("ltp")), near)
-    except Exception:  # noqa: BLE001 — no buy price then
-        logger.warning("buy list: buy price failed for %s", c.get("code"), exc_info=True)
-        return None
+        from backend.services.research_reports_service import earnings_quality
+        return {i["code"]: i["label"] for i in earnings_quality().get("items") or []}
+    except Exception:  # noqa: BLE001 — no label never counts against a share
+        logger.exception("buy list: earnings quality failed")
+        return {}
 
 
-def _add_cash_years(cands: list[dict]) -> None:
-    """Each bank's / finance company's last ``BANK_CASH_YEARS`` years of cash
-    dividends ([[year, cash %], …], the years we have a record of), on the
-    candidate (question 3)."""
-    lenders = [c for c in cands if (c.get("sector_class") or "") in bl._LENDERS]
-    if not lenders:
-        return
+def _dividend_records() -> dict:
     try:
         from backend.services.research_reports_service import _dividend_years
-        years = _dividend_years()
-    except Exception:  # noqa: BLE001 — unknown years never count against a share
+        return _dividend_years()
+    except Exception:  # noqa: BLE001
         logger.exception("buy list: dividend years failed")
-        return
-    for c in lenders:
+        return {}
+
+
+def _enrich(cands: list[dict]) -> None:
+    """Add the fields ``buy_list.quality_misses`` reads: the group on each of
+    the last ~8 weeks, years of profit, the cash label, the last 5 years of
+    cash dividends and the stock report's red keys."""
+    from backend.services.research_lists_service import report_snapshots
+
+    try:
+        gh = _group_history()
+    except Exception:  # noqa: BLE001 — then no newcomer can join today
+        logger.exception("buy list: group history failed")
+        gh = {"window": bl.GROUP_DAYS, "tiers": {}}
+    try:
+        py = _profit_years()
+    except Exception:  # noqa: BLE001
+        logger.exception("buy list: profit years failed")
+        py = {}
+    labels = _cash_labels()
+    divs = _dividend_records()
+    snaps = report_snapshots([c["code"] for c in cands])
+    for c in cands:
+        code = c["code"]
+        c["group_days"] = gh["tiers"].get(code) or []
+        c["group_window"] = gh["window"]
+        c["profit_years"] = py.get(code) or (0, 0)
+        c["cash_label"] = labels.get(code)
         last = rc._n(c.get("last_reported_year"))
-        recs = years.get(c["code"]) or {}
-        if last is None or not recs:
-            continue
-        span = range(int(last), int(last) - bl.BANK_CASH_YEARS, -1)
-        c["cash_years"] = [[y, (recs[y] or {}).get("cash_pct")] for y in span if y in recs]
+        recs = divs.get(code) or {}
+        if last is not None and recs:
+            # The newest recorded year up to its latest results (a year whose
+            # final dividend isn't declared yet has no row).
+            end = max((y for y in recs if y <= int(last)), default=int(last))
+            span = range(end, end - bl.CASH_YEARS, -1)
+            c["cash_years"] = [[y, (recs[y] or {}).get("cash_pct") or 0] for y in span if y in recs]
+        else:
+            c["cash_years"] = []
+        c["red_keys"] = list((snaps.get(code) or {}).get("red_keys") or [])
 
 
 def _meetings(codes: set[str]) -> dict[str, dict]:
@@ -213,17 +255,6 @@ def _fair(c: dict) -> Optional[dict]:
     return out
 
 
-def _leave_price(row: Optional[dict]) -> Optional[float]:
-    """The price over which the Buy signal, and so the list, lets it go."""
-    if not row:
-        return None
-    try:
-        from backend.services.stock_report import leave_price_for
-        return leave_price_for(row)
-    except Exception:  # noqa: BLE001
-        return None
-
-
 def _ident(c: dict) -> dict:
     return {"code": c["code"], "name": c.get("name"), "sector": c.get("sector"),
             "sector_bn": c.get("sector_bn") or c.get("sector"),
@@ -240,16 +271,7 @@ def _watch(c: dict) -> Optional[dict]:
         more = ((watch.get("more") or 0) + 1) if watch else 0
         watch = {"en": dw["en"], "bn": dw["bn"], "level": dw["level"], "more": more, "key": "dividend"}
     if not watch:
-        # Nothing else to watch: say so when it trades slowly (2026-11-22, the
-        # floor came down to ৳15 lakh a day, so a few on the list trade little).
-        t = bl.trading_mn(c)
-        if t is not None and t < bl.TRADE_SLOW_MN:
-            return {"en": f"It trades slowly: about {bl._lakh(t)} a day. Buying or selling a lot of it can take a few days.",
-                    "bn": f"এর লেনদেন ধীর: দিনে প্রায় {bl._lakh_bn(t)}র। বেশি পরিমাণে কেনা বা বেচায় কয়েক দিন লাগতে পারে।",
-                    "level": "note", "more": 0,
-                    "short": {"en": "Trades slowly", "bn": "লেনদেন ধীর"}}
         return None
-    # The row's tag names it (2026-11-22); a smaller auditor note is quiet.
     label = bl.watch_label(watch.get("key"), watch.get("level"))
     out = {k: v for k, v in watch.items() if k != "key"}
     if label:
@@ -258,36 +280,47 @@ def _watch(c: dict) -> Optional[dict]:
     return out
 
 
-def _item(c: dict, rank: int, since: dict, was: set[str], fresh: bool, rows: dict,
+# The older price word on each item, from the label (the home card reads it).
+_PRICE_WORD = {"now": "low", "parts": "fair", "wait": "fair"}
+
+
+def _ruler_out(r: dict) -> dict:
+    return {k: r[k] for k in ("key", "vote", "label", "value", "word")}
+
+
+def _item(c: dict, rank: int, since: dict, was: set[str], fresh: bool,
           meetings: dict, records: dict, today: str) -> dict:
-    m = bl.margin_pct(c)
+    lab = c["label"]
+    f = bl.fair_price(c)
     px = rc._n(c.get("ltp"))
-    row = rows.get(c["code"])
-    buy = bl.join_price(c, _signal_buy_price(c, row))
     trade = bl.trading_mn(c)
+    pos, tot = c.get("profit_years") or (0, 0)
+    paid, rec = bl.cash_record(c)
     return {
         **_ident(c),
         "rank": rank,
         "price": px, "change_pct": rc._n(c.get("change_pct")),
-        "price_word": rc.pick_price_word(c),
-        "margin_pct": round(m) if m is not None else None,
-        # Where the price sits in our fair range (2026-11-27): the row's words.
+        # How to buy it today (2026-11-29): now · parts · wait, from three rulers.
+        "label": {"key": lab["key"], "word": lab["word"], "line": lab["line"],
+                  "wait_for": lab["wait_for"], "top": lab["top"]},
+        "rulers": [_ruler_out(r) for r in lab["rulers"]],
+        "durability": bl.durability(c),
+        "record": {"profit_years": [pos, tot], "cash_years": [paid, rec]},
+        "price_word": _PRICE_WORD[lab["key"]],
+        "margin_pct": round((1 - px / f["mid"]) * 100) if f and px else None,
         "place": bl.price_place(c),
-        # What we can't be sure of (an insurer's three checks, a fair price
-        # we are less sure of), said quietly on the row.
         "caveat": bl.caveat(c),
         "fair": _fair(c),
-        "buy_below": buy,
-        # On the list by its staying lines, but above the price it would join at.
-        "held": bool(buy and px and px > buy),
-        # The price over which it leaves (the Buy signal's leave line).
-        "leave_above": _leave_price(row),
-        "grace": bl.grace_line(c.get("grace")),
+        # The price that ends the wait (a "Wait" share only).
+        "buy_below": lab["wait_for"] if lab["key"] == "wait" else None,
+        "held": lab["key"] == "wait",
+        "leave_above": None,
+        "grace": bl.GRACE_LINE if c.get("grace") else None,
         "trading_mn": round(trade, 1) if trade is not None else None,
         "why": bl.why_line(c),
         "why_short": bl.why_short(c),
         "profit": bl.profit_chip(c),
-        "facts": rc.case_rows(c),
+        "facts": rc.case_rows(c, explore=True),
         "watch": _watch(c),
         "next": _next(c["code"], meetings, records, today),
         "since": since.get(c["code"]),
@@ -296,151 +329,119 @@ def _item(c: dict, rank: int, since: dict, was: set[str], fresh: bool, rows: dic
     }
 
 
-_ALMOST_KEYS = {"trading", "profit", "quarter", "discount", "unsure"}
-# Strong companies outside the engine's pool that miss only on the Buy
-# signal's price or profit line: the "Close, not yet" rows for questions 2 / 4.
-_ALMOST_SIGNAL = {"good_wait_price": 2, "profit_slipping": 4}
-# A price row shows only when the joining price is within this much of today's.
-ALMOST_PRICE_PCT = 10.0
-
-
-def _outside_almost(pool_codes: set[str]) -> list[tuple[dict, int, Optional[str]]]:
-    """Strong companies held off the list only by the price (question 2) or
-    the profit check (question 4), with the price that brings them in."""
+def _outside_members(missing: list[str], facts: dict, levels: dict) -> tuple[list[dict], dict[str, list[str]]]:
+    """Yesterday's members that left the explore pool: (candidates kept for the
+    quality questions — those that left on trading alone get their grace
+    close —, {code: the gate checks it failed} for the rest)."""
     from backend.services import recommend_service as rs
+    from backend.services.research_lists_service import _ctx, _fair_value, _risk, report_snapshots
     from backend.services.signal_service import build_signals
-    from backend.services.signal_today import entry_price
 
+    codes = [c for c in missing if c in facts]
+    failed: dict[str, list[str]] = {c: [] for c in missing if c not in facts}
+    if not codes:
+        return [], failed
     try:
         sigs = build_signals()
     except Exception:  # noqa: BLE001
-        logger.exception("buy list: signals failed")
-        return []
-    want = [code for code, sg in sigs.items()
-            if code not in pool_codes and sg.get("tier") in ("good", "excellent")
-            and sg.get("reason_key") in _ALMOST_SIGNAL]
-    if not want:
-        return []
-    try:
-        cands = rs.candidates(want)
-    except Exception:  # noqa: BLE001
-        logger.exception("buy list: almost candidates failed")
-        return []
-    rows = _score_rows(list(cands))
-    out = []
-    for code, c in cands.items():
-        if (c.get("failed") or []) != ["buy"] or not bl.strong_today(c) or not bl.trading_ok(c):
-            continue
-        q = _ALMOST_SIGNAL[sigs[code]["reason_key"]]
-        if q == 2:
-            if bl.unsure(c):
-                continue  # a lower price wouldn't bring it in (R2)
-            # The price it would join at: the signal's line, and for an
-            # ordinary company that isn't strong all round the bottom of our
-            # fair range (R3).
-            line = bl.join_price(c, entry_price(rows.get(code) or {}, sigs[code].get("tier")))
-            px = rc._n(c.get("ltp"))
-            if not line or not px or line >= px or (px - line) / px * 100 > ALMOST_PRICE_PCT:
-                continue
-            c = {**c, "entry_price": line}
-            out.append((c, 2, None))
+        sigs = {}
+    ctx = _ctx()
+    snaps = report_snapshots(codes)
+    keep = []
+    for code in codes:
+        f = facts[code]
+        bad = [ch.key for ch in rc.EXPLORE_GATE if not rl.run_check(ch, f, ctx)[0]]
+        if bad and set(bad) <= {"traded"}:
+            keep.append(rs._candidate(f, sigs.get(code) or {}, levels.get(code), True, _risk(f, snaps),
+                                      _fair_value(code)))
         else:
-            out.append((c, 4, "quarter" if bl.quarter_change(c) is not None
-                         and not bl.quarter_ok(c) and bl.profit_ok(c) else "profit"))
-    return out
+            failed[code] = bad
+    return keep, failed
 
 
 def _compute() -> tuple[dict, dict]:
     """(the page's payload, the row to store for today)."""
     from backend.services import recommend_service as rs
 
-    p = rs.pool()
-    as_of = p.get("as_of") or _today()
-    as_of = str(as_of)[:10]
+    p = rs.explore_pool()
+    as_of = str(p.get("as_of") or _today())[:10]
     today = _today()
     # Copies: the pool is a shared cache, and the list adds its own fields.
     cands = [dict(c) for c in p.get("cands") or []]
-    facts = p.get("facts") or {}
+    facts, levels = p.get("facts") or {}, p.get("levels") or {}
 
     prev = _prev_snapshot(as_of)
     was = set((prev or {}).get("members") or [])
-    prev_grace = set((prev or {}).get("grace") or [])
+    # The first close under the quality rules (2026-11-29): yesterday's list
+    # was picked by the old price rules, so nobody keeps a member's easier
+    # lines from it (the changes line still compares with it).
+    old_rules = prev is not None and "labels" not in prev
+    seat = set() if old_rules else was
+    prev_grace = set() if old_rules else set((prev or {}).get("grace") or [])
 
-    # Yesterday's members that left the engine's pool: one that only lost its
-    # Buy on the price or trading gets a second close (``soft_fail``); the
-    # rest are kept for the line that says why they left.
     pool_codes = {c["code"] for c in cands}
-    outside: dict[str, dict] = {}
-    missing = sorted(was - pool_codes)
+    outside_keep: list[dict] = []
+    outside_failed: dict[str, list[str]] = {}
+    missing = sorted(seat - pool_codes)
     if missing:
         try:
-            outside = rs.candidates(missing)
-        except Exception:  # noqa: BLE001 — they then just leave, as before
+            outside_keep, outside_failed = _outside_members(missing, facts, levels)
+        except Exception:  # noqa: BLE001 — they then just leave
             logger.exception("buy list: members outside the pool failed")
-    for code, c in outside.items():
-        if bl.soft_signal_miss(c.get("failed") or [], c.get("reason_key")):
-            cands.append({**c, "soft_fail": True})
-    _add_cash_years(cands)
+            outside_failed = {c: [] for c in missing}
+    cands += outside_keep
+    _enrich(cands)
 
-    res = bl.choose(cands, was, (prev or {}).get("passed") if prev else None,
-                    () if prev else _prev_buys(as_of), prev_grace)
+    res = bl.choose(cands, seat, prev_grace)
     members = res["members"]
     codes = [c["code"] for c in members]
     since = bl.since_map(codes, was, (prev or {}).get("since"), as_of)
 
-    # Almost made it: gate passers (not on the list) that missed exactly one
-    # part of questions 3–5, and those that passed for the first time today
-    # (question 6).
-    passed = set(res["passed"]) | set(codes)
+    # Close, not yet: strong companies in the pool that miss one question.
+    on = set(codes) | set(res["passed"])
     almost_src = []
     for c in cands:
-        if c["code"] in passed or c.get("soft_fail"):
+        if c["code"] in on or c["code"] in seat:
             continue
-        keys = bl.miss_keys(c, c["code"] in was)
-        if len(keys) == 1 and keys[0] in _ALMOST_KEYS:
-            almost_src.append((c, bl.MISS_QUESTION[keys[0]], keys[0]))
-    almost_src += [(c, bl.TWO_CLOSES_Q, None) for c in res["unsettled"]]
-    almost_src += _outside_almost(pool_codes)
+        keys = bl.quality_misses(c, False)
+        if len(keys) == 1 and keys[0] in bl.ALMOST_KEYS:
+            almost_src.append((c, keys[0]))
     almost_src.sort(key=lambda t: bl._order(t[0]))
-    almost_src = almost_src[:bl.ALMOST_ROWS]
-
-    need = set(codes) | {c["code"] for c, q, _k in almost_src if q == 4}
-    meetings = _meetings(need)
-    records = _record_dates(set(codes), today)
-    rows = _score_rows(codes)
-
-    items = [_item(c, i + 1, since, was, prev is not None, rows, meetings, records, today)
-             for i, c in enumerate(members)]
     almost = []
-    for c, q, key in almost_src:
-        row = bl.almost_row(c, q, meetings.get(c["code"]), key)
+    for c, key in almost_src:
+        row = bl.almost_row(c, key)
         if row:
             almost.append({**_ident(c), **row})
-    also = [{**_ident(c), "margin_pct": round(bl.margin_pct(c) or 0), "why": bl.also_line(c)}
-            for c in res["also"]]
+        if len(almost) >= bl.ALMOST_ROWS:
+            break
+
+    meetings = _meetings(set(codes))
+    records = _record_dates(set(codes), today)
+    items = [_item(c, i + 1, since, was, prev is not None, meetings, records, today)
+             for i, c in enumerate(members)]
+    also = [{**_ident(c), "margin_pct": 0, "why": bl.also_line(c)} for c in res["also"]]
 
     # What changed since the last close, and this week.
     by_code = {c["code"]: c for c in cands}
+    passed = set(res["passed"])
     left = []
     for code in sorted(was - set(codes)):
         f = facts.get(code) or {}
-        sig = {"en": f.get("reason_en"), "bn": f.get("reason_bn")} if f.get("signal") != "buy" else None
-        if code not in by_code and code in outside:
-            # Left the engine's pool on a warning, a loss, loans, the grade …
-            o = outside[code]
-            sig = {"en": o.get("reason_en"), "bn": o.get("reason_bn")} if "buy" in (o.get("failed") or []) else None
-            reason = bl.left_reason(None, None, sig, [k for k in o.get("failed") or [] if k != "buy"])
+        c = by_code.get(code)
+        if c is None and old_rules:
+            reason = bl.NEW_RULES_LINE
+        elif c is None:
+            reason = bl.left_reason(None, outside_failed.get(code) or [])
         else:
-            c = by_code.get(code)
-            keys = bl.miss_keys(c, True) if c else []
+            keys = bl.quality_misses(c, code in seat)
             key = keys[0] if keys else None
-            if c is not None and c.get("soft_fail"):
-                sig = {"en": c.get("reason_en"), "bn": c.get("reason_bn")}
-            reason = bl.left_reason(c, key, sig, None, second=code in prev_grace and key in bl.SOFT_MISSES)
+            reason = bl.left_reason(key, None, second=code in prev_grace and key in bl.SOFT_MISSES,
+                                    capped=key is None and code in passed)
         left.append({"code": code, "name": f.get("name") or code, "reason": reason})
     start = bl.week_start(as_of)
     week_left = sorted(_week_members(start, as_of) - set(codes))
     week_joined = [c for c in codes if (since.get(c) or "") >= start]
+    buyable = [c["code"] for c in members if c["label"]["key"] != "wait"]
 
     payload = {
         "as_of": as_of,
@@ -448,9 +449,10 @@ def _compute() -> tuple[dict, dict]:
         "count": len(items),
         # Passed every question today: the list plus those held out by a cap.
         "passed": len(items) + len(also),
+        "labels": bl.counts(members),
+        "groups": {k: {"title": bl.LABEL_GROUPS[k], "line": bl.LABEL_GROUP_LINES[k]} for k in bl.LABELS},
         # Banks, finance companies and insurers on the list (they move together).
         "mix": bl.mix(members),
-        # How big the list has been (the stored days, a year at most).
         "size": _size_history(as_of, len(items)),
         "items": items,
         "also": also,
@@ -462,16 +464,18 @@ def _compute() -> tuple[dict, dict]:
             "week_joined": week_joined if prev else [],
             "week_left": [{"code": c, "name": (facts.get(c) or {}).get("name") or c} for c in week_left],
         },
-        "free_pick": bl.free_pick(codes, as_of),
+        "free_pick": bl.free_pick(buyable or codes, as_of),
         "rules": {
-            "profit_pct": abs(bl.PROFIT_JOIN_PCT),
-            "quarter_pct": abs(bl.QUARTER_JOIN_PCT), "trade_lakh": round(bl.TRADE_JOIN_MN * 10),
-            "bank_years": bl.BANK_CASH_YEARS,
+            "group_weeks": 8, "profit_years": bl.PROFIT_YEARS_MIN, "profit_window": bl.PROFIT_YEARS_WINDOW,
+            "cash_years": bl.CASH_YEARS, "cash_misses": bl.CASH_MISSES,
+            "trade_lakh": round(bl.TRADE_JOIN_MN * 10),
             "sector_cap": bl.SECTOR_CAP, "financial_cap": bl.FINANCIAL_CAP, "max_rows": bl.MAX_ROWS,
+            "top_of_year": bl.TOP_OF_YEAR,
         },
     }
     state = {"date": as_of, "members": codes, "passed": res["passed"], "since": since,
-             "also": [c["code"] for c in res["also"]], "grace": res["grace"]}
+             "also": [c["code"] for c in res["also"]], "grace": res["grace"],
+             "labels": {c["code"]: c["label"]["key"] for c in members}}
     return payload, state
 
 
@@ -493,8 +497,9 @@ def close_pending(prices: dict, today: str) -> bool:
 
 
 def with_prices(payload: dict, prices: dict) -> dict:
-    """The stored payload with each share's price, today's move, the gap to
-    our fair price and "held" brought up to the latest prices. Pure."""
+    """The stored payload with each share's price, today's move and where it
+    sits in our fair range brought up to the latest prices. The label stays
+    the one from the last close (the page says so). Pure."""
     for it in payload.get("items") or []:
         p = prices.get(it.get("code")) or {}
         px = rc._n(p.get("ltp"))
@@ -507,8 +512,6 @@ def with_prices(payload: dict, prices: dict) -> dict:
             it["margin_pct"] = round((1 - px / mid) * 100)
             it["place"] = bl.price_place({"ltp": px, "fair_value": {
                 "center": mid, "low": fair.get("low"), "high": fair.get("high")}})
-        buy = rc._n(it.get("buy_below"))
-        it["held"] = bool(buy and px > buy)
     payload["live_prices"] = True
     return payload
 
@@ -523,10 +526,11 @@ def _stored_while_trading() -> Optional[dict]:
             return None
         snap = _col().find_one({"date": {"$lt": today}, "payload": {"$exists": True}},
                                {"_id": 0, "payload": 1}, sort=[("date", -1)])
-    except Exception:  # noqa: BLE001 — then the list is worked out as before
+    except Exception:  # noqa: BLE001 — then the list is worked out as usual
         logger.exception("buy list: stored list failed")
         return None
-    if not snap or not snap.get("payload"):
+    # A list stored by the old rules has no labels: work it out fresh.
+    if not snap or not snap.get("payload") or "labels" not in snap["payload"]:
         return None
     return with_prices(snap["payload"], prices)
 
@@ -536,15 +540,26 @@ def build() -> dict:
     return _stored_while_trading() or _compute()[0]
 
 
+def labels() -> dict[str, str]:
+    """{code: now / parts / wait} for every share on today's list — the
+    portfolio's Buy more and What to buy next read it (2026-11-29). Empty
+    when the list fails; callers then fall back to the Buy signal."""
+    try:
+        return {i["code"]: (i.get("label") or {}).get("key") for i in build().get("items") or []
+                if (i.get("label") or {}).get("key")}
+    except Exception:  # noqa: BLE001
+        logger.exception("buy list: labels failed")
+        return {}
+
+
 _HOME_FIELDS = ("rank", "code", "name", "sector", "sector_bn", "price", "change_pct", "margin_pct",
-                "group", "price_word", "why", "new")
+                "group", "price_word", "why", "new", "label")
 
 
 def home_summary() -> dict:
-    """The dashboard's Buy List card (2026-11-08): the count, the top three,
-    today's free pick (the page's free example) and how many joined this
-    week. Every name ships to every reader; the card hides them for a free
-    reader (screen-only, like every lock)."""
+    """The home's Buy List row: the count, the top three, today's free pick
+    and how many joined this week. Every name ships to every reader; the card
+    hides them for a free reader (screen-only, like every lock)."""
     d = build()
     items = d.get("items") or []
 
@@ -556,6 +571,7 @@ def home_summary() -> dict:
         "as_of": d.get("as_of"),
         "count": d.get("count") or 0,
         "universe": d.get("universe") or 0,
+        "labels": d.get("labels"),
         "week_joined": len((d.get("changes") or {}).get("week_joined") or []),
         "top": [slim(i) for i in items[:3]],
         "free_pick": slim(free),
@@ -564,13 +580,14 @@ def home_summary() -> dict:
 
 
 def store_snapshot() -> dict:
-    """Upsert today's list (members in order, every code that passed 1–5,
-    who is on grace, since dates, and the page's payload, which the page
-    serves while the next day is trading). Idempotent per day."""
+    """Upsert today's list (members in order, every code that passed, who is
+    on grace, since dates, each share's label, and the page's payload, which
+    the page serves while the next day is trading). Idempotent per day."""
     payload, state = _compute()
     col = _col()
     col.create_index("date", unique=True)
     col.update_one({"date": state["date"]},
                    {"$set": {**state, "payload": payload, "created_at": datetime.now(timezone.utc)}}, upsert=True)
     return {"date": state["date"], "members": len(state["members"]), "passed": len(state["passed"]),
-            "grace": len(state["grace"])}
+            "grace": len(state["grace"]), "labels": bl.counts([{"label": {"key": v}}
+                                                                for v in state["labels"].values()])}

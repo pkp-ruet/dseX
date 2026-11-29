@@ -2,78 +2,63 @@
 Buy List — the rules, kept pure (no database) so they can be tested. The data
 side is ``buy_list_service.py``.
 
-The Premium page /buy-list (2026-11-08, user: bring back the buy page "as a
-premium feature, but complete new"; named "Buy List" the same day): the few
-DSE shares we would buy today. It is stricter than a Buy signal. Five
-questions since 2026-11-22 (phase 3 of the price plan; six before), every one
-a yes:
+Quality first, price as a label (2026-11-29, user: "we can rely on our fair
+price only because it can be wrong. it can be a data point only … our
+platform's main focus is helping long term investment … even if a stock like
+square pharma is slightly overpriced that time, it will be wise to buy it
+rather than a less good stock with fair price"; then "Any Mostly strong",
+5 financials, "Wait" shares as their own group, changes after every close, the
+portfolio on the same rule). Supersedes the 2026-11-08 → 11-27 list, where a
+share joined only when the Buy signal said its price was under the middle of
+our fair price.
 
-1. Is it a strong company? Mostly strong or better on today's own figures,
-   not only held there from yesterday by the group's settling.
-2. Is today's price good? The Buy signal (``signal_service``): since
-   2026-11-22 its price sits under the middle of our fair price, the range
-   worked out by ``fair_value.estimate_fair_value`` (one ruler for the stock
-   page, the price word and this list), not near its yearly top, and not far
-   under it while profit isn't growing. The old question 4 ("at least 10%
-   under its usual price, from its own history only, and under both of its
-   own measures") is gone: it priced the share a second way and cut 19 Buys
-   to 9 on 22 Nov.
-3. Is anything seriously wrong? The recommendation gate's other checks
-   (``recommend.GATE``: a profit, no auditor / regulator / meeting warnings,
-   loans under saved profit, enough figures). 1-3 = the engine's ``pool()``.
-   Also: it trades at least ``TRADE_JOIN_MN`` (৳15 lakh since 2026-11-22,
-   was ৳30 lakh) on a normal day (the middle day of the last 30), and a bank
-   or finance company paid cash dividends in each of its last
-   ``BANK_CASH_YEARS`` years. Under ``TRADE_SLOW_MN`` the row says "Trades
-   slowly".
-4. Is the profit holding up? The Buy signal's own profit check
-   (``signal_service.profit_slipping``, the leave lines read from there), with
-   a stricter line to join since 2026-11-27: the latest results not down more
-   than ``PROFIT_JOIN_PCT`` (3%, "about the same") on the same months last
-   year, the latest quarter alone not more than ``QUARTER_JOIN_PCT``.
-5. Has it passed on two closes in a row? It passed 1-4 on the previous
-   stored day too (on the first day, it had a Buy signal on the previous
-   signal day).
+**Whether a share is on the list is about the company**, judged on years, not
+one day. Three questions, every one a yes (``quality_misses``):
 
-Then at most ``SECTOR_CAP`` from one DSE sector, ``FINANCIAL_CAP`` banks +
-finance companies + insurers together and ``MAX_ROWS`` in all (3 / 5 / 20
-since 2026-11-22, were 2 / 3 / 10). Never filled to reach a number. Ordered
-by the engine's conviction (the same 100 points as Picked for you: the grade
-first, then the price score, which reads the fair range), the same for every
-reader.
+1. A strong company, and for a while: mostly strong or better today, and on
+   every stored day of the last ``GROUP_DAYS`` trading days (~8 weeks) when
+   it joins, so one good report doesn't bring it in.
+2. A long record: a profit in at least ``PROFIT_YEARS_MIN`` of its last 10
+   years (every year when we have fewer than 10; at least 5 years needed),
+   the profit came in as real cash (not "mostly on paper" or "no cash came
+   in" in the "Is the profit real?" report; banks, finance companies and
+   insurers are not measured there), and cash dividends in at least 4 of its
+   last 5 years (a bank or finance company: every year).
+3. Nothing seriously wrong: a profit in the latest results, loans under the
+   profit it has saved, not in category Z and no serious red flag in the stock
+   report (``BLOCK_RED``), in DSE category A, and at least ৳30 lakh traded on a
+   normal day (a member stays to ৳20 lakh).
 
-It holds still: a share already on the list keeps it until the Buy signal's
-leave lines (its price a third of a range width over the fair middle, profit
-past ``PROFIT_LEAVE_PCT``, the quarter past ``QUARTER_LEAVE_PCT``) or it
-trades under ``TRADE_LEAVE_MN``, and keeps its seat against a newcomer unless
-the newcomer beats it by ``KEEP_SEAT_PTS``. Two closes to leave too: a member
-that misses only a soft question (``SOFT_MISSES``: the company's day figures,
-the price, trading) stays one more close "on grace"; a serious one (a warning,
-a loss, loans, the grade falling, profit falling, a skipped bank dividend)
-takes it off at once.
+Then at most ``SECTOR_CAP`` (3) from one DSE sector, ``FINANCIAL_CAP`` (5)
+banks + finance companies + insurers and ``MAX_ROWS`` (25) in all, the most
+durable first (``durability``); a member keeps its seat against a newcomer
+unless beaten by ``KEEP_SEAT`` points. Changes after every close. A member
+that only trades too little one day (``SOFT_MISSES``) stays one more close
+"on grace"; anything else takes it off at once.
 
-Quality first (2026-11-27, user: "Quality first" on the Buy List review
-https://claude.ai/artifact/5gMshQ4GirW1RHNcZsxitn; internal tests on 104 past
-days, Aug 2025 - Oct 2026, never published). Three join rules:
+**How to buy it today is about the price**, read three ways because any one
+of them can be wrong (``price_label``):
 
-* R1 profit not falling: join only with profit not down more than 3% (was
-  10%). Passers with profit down 0-10% lagged the market by 4.5% at 126 days
-  and beat it 29% of the time; ordinary companies down 0-3% lagged by 15.9%.
-* R2 a fair price we are sure of: an ordinary company (``sector_class``
-  GENERAL) whose fair price confidence is low stays off (``unsure``); a
-  member gets a second close. Those passers lagged by 29% at 126 days.
-  Banks, finance companies and insurers keep the old rule.
-* R3 a real discount: an ordinary company that isn't strong all round joins
-  only at or under the bottom of our fair range (``p4_val`` >= ``CHEAP_P4``,
-  ``discount``); a member stays to the Buy signal's own leave line. Ordinary
-  passers inside the range lagged by 9.3%, under it by 3.3%.
+* our fair range (only when we are fairly sure of it: confidence high or
+  medium): under it cheap, over it dear;
+* its own usual price for its profit: years of profit now against its usual
+  (3+ year-ends): ``PE_CHEAP`` (0.85×) or less cheap, ``PE_DEAR`` (1.25×) or
+  more dear;
+* the cash it pays: the yield after 10% tax, ``NET_YIELD_CHEAP`` (6%) or more
+  cheap, under ``NET_YIELD_DEAR`` (2%) dear.
 
-Together: about 10.6 shares on an average past day (13.3 before), the
-ordinary companies' lag at 126 days from 6.8% to 1.7%, better in both halves
-of the year. The list's past edge came mostly from insurers and banks; the
-caps (3 a sector, 5 financial) stay so it never becomes a bet on one sector.
-The words say where the price sits in our fair range (``price_place``), a
-percentage only when it is under the whole range.
+"Buy now" = two cheap, or one cheap and none dear. "Wait" = two dear, or the
+price in the top ``TOP_OF_YEAR`` (90%) of its year unless two say cheap
+(a range that still holds a pre-bonus price must not overrule two rulers).
+Everything else: "Buy in parts" (spread the buy over a few months). A "Wait"
+share stays on the list with the price that ends the wait.
+
+Data behind it (read-only dry run, 29 Nov 2026 data, internal): 37 companies
+pass, 18 on the list (8 Buy now, 6 Buy in parts, 4 Wait), 19 strong banks and
+insurers held out by the financials cap. Internal tests (Aug 2025 – Oct 2026)
+had found strong companies over the middle of their fair range lagging over
+6 months; this list is a choice for a longer holding than that history can
+test, not a finding.
 
 No performance claims: never add "since it joined" returns.
 Bengali sentences use Western digits.
@@ -85,45 +70,54 @@ from typing import Iterable, Optional
 
 from backend.services import research_lists as rl
 from backend.services.dividend_safety import dividend_safety
+from backend.services.fair_context import FDR_RATE_PCT, FDR_TAX_PCT
 from backend.services.tiers import tier_key
 
 _n = rl._n
 _r = rl._r
 
-# Question 4 is the Buy signal's own profit check since 2026-11-22 (one check,
-# signal_service.profit_slipping): the same lines, read from there.
-from backend.services.signal_service import (  # noqa: E402
-    CHEAP_P4, PROFIT_LEAVE_PCT, QUARTER_BUY_PCT as QUARTER_JOIN_PCT, QUARTER_LEAVE_PCT, QUARTER_MIN_BASE)
-# R1 (2026-11-27): stricter than the signal's own -10% to join ("about the
-# same", the site's 3% band); the leave line stays the signal's.
-PROFIT_JOIN_PCT = -3.0
-TRADE_JOIN_MN = 1.5        # ৳15 lakh on a normal day (the middle day of 30) to join ...
-TRADE_LEAVE_MN = 1.0       # ... ৳10 lakh to stay (the Buy signal's thin-trading line)
-TRADE_SLOW_MN = 3.0        # under ৳30 lakh the row says "Trades slowly"
-BANK_CASH_YEARS = 3        # a bank / finance company paid cash in each of these years
+# ---- question 1: a strong company, for a while
+GROUP_DAYS = 40            # ~8 weeks of trading days
+GROUP_DAYS_SHARE = 0.9     # it must have a stored row on 90% of them
+# ---- question 2: a long record
+PROFIT_YEARS_WINDOW = 10
+PROFIT_YEARS_MIN = 8       # of the last 10 (every year when fewer are stored)
+PROFIT_YEARS_FLOOR = 5     # fewer stored years than this: not enough record
+CASH_YEARS = 5             # dividend record window
+CASH_MISSES = 1            # years without cash allowed in it (lenders: 0)
+CASH_YEARS_FLOOR = 3       # fewer recorded years than this: not enough record
+PAPER_PROFIT = frozenset({"paper", "none", "loss"})
+# ---- question 3: nothing seriously wrong
+TRADE_JOIN_MN = 3.0        # ৳30 lakh on a normal day (the middle day of 30) to join ...
+TRADE_LEAVE_MN = 2.0       # ... ৳20 lakh to stay
+BLOCK_RED = frozenset({"audit", "factory", "losses", "loans", "category", "stale", "late"})
+# ---- the list
 SECTOR_CAP = 3             # one DSE sector
 FINANCIAL_CAP = 5          # banks + finance companies + insurers together
-MAX_ROWS = 20
-KEEP_SEAT_PTS = 5.0        # a share on the list keeps its seat unless beaten by this
+MAX_ROWS = 25
+KEEP_SEAT = 0.3            # durability points a newcomer must beat a member by
 NEXT_DAYS = 14             # results and dividend dates shown on a share's case
 ALMOST_ROWS = 8
+# ---- the price label
+PE_CHEAP, PE_DEAR = 0.85, 1.25
+NET_YIELD_CHEAP, NET_YIELD_DEAR = 6.0, 2.0
+DIV_TAX_PCT = 10.0
+TOP_OF_YEAR = 90.0
+OWN_PE_MIN_YEARS = 3
 
 _STRONG = ("good", "excellent")
 _FINANCIAL = {"BANK", "NBFI", "INSURANCE"}
 _LENDERS = {"BANK", "NBFI"}
 
-# Which question each miss belongs to, and the ones a member gets a second
-# close for. The price, a day's checks and trading can swing back by
-# tomorrow; a warning, a loss, falling profit or a skipped dividend can't.
-MISS_QUESTION = {"price_signal": 2, "strong": 1, "discount": 2, "unsure": 2, "bank_cash": 3,
-                 "trading": 3, "profit": 4, "quarter": 4}
-# "unsure" can swing back with the next week's fair price; "discount" only
-# ever applies to a newcomer.
-SOFT_MISSES = frozenset({"price_signal", "strong", "trading", "unsure"})
-# The question "two closes in a row" is.
-TWO_CLOSES_Q = 5
-# The signal's own reasons that are only about the price or trading.
-SOFT_SIGNAL_REASONS = frozenset({"near_52w_high", "quality_expensive", "good_wait_price", "thin_trading"})
+# Which question each miss belongs to (the page's "Close, not yet" tags).
+MISS_QUESTION = {"group": 1, "weeks": 1, "profit_years": 2, "cash": 2, "dividends": 2,
+                 "loss": 3, "loans": 3, "serious": 3, "category": 3, "trading": 3}
+# A member gets one more close for these (a day's trading can swing back).
+SOFT_MISSES = frozenset({"trading"})
+# Shown under "Close, not yet": a strong company that misses only one of these.
+ALMOST_KEYS = frozenset({"weeks", "trading", "dividends", "cash", "profit_years", "category", "loans"})
+
+LABELS = ("now", "parts", "wait")
 
 
 def _bi(en: str, bn: str) -> dict:
@@ -135,10 +129,6 @@ def _money(v: Optional[float]) -> str:
     if v is None:
         return ""
     return f"৳{round(v):,}" if abs(v) >= 100 else f"৳{v:.1f}"
-
-
-def _eps(v: float) -> str:
-    return f"৳{v:.2f}"
 
 
 def _lakh(mn: float) -> str:
@@ -165,19 +155,146 @@ def round_price(x: Optional[float]) -> Optional[float]:
     return round(x, 2)
 
 
+def is_financial(c: dict) -> bool:
+    return (c.get("sector_class") or "GENERAL") in _FINANCIAL
+
+
+def is_lender(c: dict) -> bool:
+    return (c.get("sector_class") or "GENERAL") in _LENDERS
+
+
+def trading_mn(c: dict) -> Optional[float]:
+    """৳ million on a normal day: the middle day of the last 30 (the 7-day
+    average when the window has no median)."""
+    med = _n(c.get("turnover_med30_mn"))
+    return med if med is not None else _n(c.get("turnover_mn"))
+
+
 # ---------------------------------------------------------------------------
-# The questions
+# The quality questions
 # ---------------------------------------------------------------------------
 
-def strong_today(c: dict) -> bool:
-    """Question 1: its group is mostly strong or better, and so are today's
-    own checks (``checks_group`` before settling). A row from before the
-    group rules has no ``checks_group``; then the group alone decides."""
-    if tier_key(_n(c.get("score"))) not in _STRONG:
+def strong(c: dict) -> bool:
+    return tier_key(_n(c.get("score"))) in _STRONG
+
+
+def strong_for_weeks(c: dict) -> bool:
+    """Question 1, for a newcomer: mostly strong or better on every stored day
+    of the last ``GROUP_DAYS`` (``group_days`` = the tiers, ``group_window`` =
+    how many days the window has). No history: not yet."""
+    days = c.get("group_days")
+    window = int(c.get("group_window") or GROUP_DAYS)
+    if not days:
         return False
-    cg = c.get("checks_group")
-    return cg in _STRONG if cg else True
+    if len(days) < GROUP_DAYS_SHARE * window:
+        return False
+    return all(t in _STRONG for t in days)
 
+
+def profit_years_ok(c: dict) -> bool:
+    """Question 2: ``profit_years`` = [years with a profit, years stored] over
+    the last ``PROFIT_YEARS_WINDOW``."""
+    pos, tot = (c.get("profit_years") or (0, 0))
+    if tot < PROFIT_YEARS_FLOOR:
+        return False
+    need = PROFIT_YEARS_MIN if tot >= PROFIT_YEARS_WINDOW else tot
+    return pos >= need
+
+
+def cash_backed(c: dict) -> bool:
+    """Question 2: the profit came in as cash. Banks, finance companies and
+    insurers are not measured, and no label is not a miss."""
+    if is_financial(c):
+        return True
+    return (c.get("cash_label") or None) not in PAPER_PROFIT
+
+
+def cash_record(c: dict) -> tuple[int, int]:
+    """(years with a cash dividend, years recorded) in the last ``CASH_YEARS``;
+    ``cash_years`` = [[year, cash %], …] (the service fills it)."""
+    years = c.get("cash_years") or []
+    paid = sum(1 for _y, v in years if (_n(v) or 0) > 0)
+    return paid, len(years)
+
+
+def dividends_ok(c: dict) -> bool:
+    paid, recorded = cash_record(c)
+    if recorded < CASH_YEARS_FLOOR:
+        return False
+    allowed = 0 if is_lender(c) else CASH_MISSES
+    return recorded - paid <= allowed
+
+
+def serious(c: dict) -> bool:
+    cat = (c.get("cat") or c.get("market_cat") or "").strip().upper()
+    return cat == "Z" or bool(set(c.get("red_keys") or []) & BLOCK_RED)
+
+
+def category_a(c: dict) -> bool:
+    return (c.get("cat") or c.get("market_cat") or "").strip().upper() == "A"
+
+
+def trading_ok(c: dict, member: bool = False) -> bool:
+    t = trading_mn(c)
+    return t is not None and t >= (TRADE_LEAVE_MN if member else TRADE_JOIN_MN)
+
+
+def quality_misses(c: dict, member: bool = False) -> list[str]:
+    """Every quality part a company fails today, in question order. A member
+    no longer needs the 8 weeks (only today's group)."""
+    out = []
+    if not strong(c):
+        out.append("group")
+    elif not member and not strong_for_weeks(c):
+        out.append("weeks")
+    if not profit_years_ok(c):
+        out.append("profit_years")
+    if not cash_backed(c):
+        out.append("cash")
+    if not dividends_ok(c):
+        out.append("dividends")
+    if (_n(c.get("eps")) or 0) <= 0:
+        out.append("loss")
+    if c.get("debt_level") in ("over_reserve", "over_mcap"):
+        out.append("loans")
+    if serious(c):
+        out.append("serious")
+    if not category_a(c):
+        out.append("category")
+    if not trading_ok(c, member):
+        out.append("trading")
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Durability: the order
+# ---------------------------------------------------------------------------
+
+_DURABILITY = (("p1_biz", 0.30), ("p2_health", 0.15), ("p3_moat", 0.20), ("p5_div", 0.20))
+
+
+def durability(c: dict) -> float:
+    """0–10: how steady the business has been — profit, finances, business
+    strength and dividend record (the grade's four checks), plus how steady
+    its profit has been year to year (``eps_stability``). A check with no
+    figures (an insurer's business strength) is left out, the rest rescaled."""
+    parts = [(_n(c.get(k)), w) for k, w in _DURABILITY]
+    stab = _n(c.get("eps_stability"))
+    parts.append((stab * 10 if stab is not None else None, 0.15))
+    have = [(v, w) for v, w in parts if v is not None]
+    if not have:
+        return 0.0
+    total = sum(w for _v, w in have)
+    return round(sum(v * w for v, w in have) / total, 2)
+
+
+def _order(c: dict) -> tuple:
+    return (-durability(c), -(_n(c.get("score")) or 0.0), c["code"])
+
+
+# ---------------------------------------------------------------------------
+# The price label
+# ---------------------------------------------------------------------------
 
 def fair_price(c: dict) -> Optional[dict]:
     """``{mid, low, high}`` - our fair price (the stock page's, worked out at
@@ -191,189 +308,193 @@ def fair_price(c: dict) -> Optional[dict]:
     return {"mid": mid, "low": low if low else mid, "high": high if high else mid}
 
 
-def fair_mid(c: dict) -> Optional[float]:
-    f = fair_price(c)
-    return f["mid"] if f else None
+def fair_confidence(c: dict) -> Optional[str]:
+    return (c.get("fair_value") or {}).get("confidence") or c.get("fair_conf")
 
 
-def margin_pct(c: dict) -> Optional[float]:
-    """How far today's price sits under our fair price's middle, in %
-    (negative = above it). None without a fair price."""
-    mid, px = fair_mid(c), _n(c.get("ltp"))
-    if mid is None or not px or px <= 0:
-        return None
-    return (1 - px / mid) * 100
+def _deposit_after_tax() -> float:
+    return FDR_RATE_PCT * (1 - FDR_TAX_PCT / 100)
 
 
-def profit_ok(c: dict, member: bool = False) -> bool:
-    """Question 5, the year so far. No figure to compare is not a fall (the
-    gate already asked for a profit)."""
-    t = rl.profit_trend(c)[0]
-    return t is None or t >= (PROFIT_LEAVE_PCT if member else PROFIT_JOIN_PCT)
-
-
-def quarter_change(c: dict) -> Optional[float]:
-    """The latest quarter alone against the same quarter last year, in % —
-    None for a first quarter (that is the year so far), without last year's
-    quarter, or when it was under ``QUARTER_MIN_BASE`` a share (a small
-    starting figure makes the % meaningless: NCCBANK read +745%)."""
-    q, base = _n(c.get("interim_q_yoy_pct")), _n(c.get("interim_eps_q_prev"))
-    if q is None or base is None or base < QUARTER_MIN_BASE:
-        return None
-    return q
-
-
-def quarter_ok(c: dict, member: bool = False) -> bool:
-    """Question 5, the latest quarter alone."""
-    t = quarter_change(c)
-    return t is None or t >= (QUARTER_LEAVE_PCT if member else QUARTER_JOIN_PCT)
-
-
-def trading_mn(c: dict) -> Optional[float]:
-    """৳ million on a normal day: the middle day of the last 30 (the 7-day
-    average when the window has no median)."""
-    med = _n(c.get("turnover_med30_mn"))
-    return med if med is not None else _n(c.get("turnover_mn"))
-
-
-def trading_ok(c: dict, member: bool = False) -> bool:
-    """Question 3, trading. Unknown passes: the signal already turned away
-    shares that hardly trade."""
-    t = trading_mn(c)
-    return t is None or t >= (TRADE_LEAVE_MN if member else TRADE_JOIN_MN)
-
-
-def cash_years_ok(c: dict) -> bool:
-    """Question 3, a bank's or finance company's dividends: cash in each of
-    its last ``BANK_CASH_YEARS`` years. ``cash_years`` = [[year, cash %], …]
-    for the years we have a record of (the service fills it); a year with no
-    record is not counted against it."""
-    if (c.get("sector_class") or "GENERAL") not in _LENDERS:
-        return True
-    years = c.get("cash_years") or []
-    return all((_n(v) or 0) > 0 for _y, v in years)
-
-
-def skipped_year(c: dict) -> Optional[int]:
-    """The newest of a lender's last years with no cash dividend, else None."""
-    for y, v in sorted(c.get("cash_years") or [], key=lambda p: -int(p[0])):
-        if (_n(v) or 0) <= 0:
-            return int(y)
-    return None
-
-
-def is_ordinary(c: dict) -> bool:
-    """Not a bank, finance company or insurer."""
-    return (c.get("sector_class") or "GENERAL") == "GENERAL"
-
-
-def needs_discount(c: dict) -> bool:
-    """R3: an ordinary company that isn't strong all round joins only at or
-    under the bottom of our fair range."""
-    return is_ordinary(c) and tier_key(_n(c.get("score"))) != "excellent"
-
-
-def discount_ok(c: dict, member: bool = False) -> bool:
-    """R3. A member stays to the Buy signal's own leave line. No valuation
-    score is not a pass: the signal then had no range to judge either."""
-    if member or not needs_discount(c):
-        return True
-    p4 = _n(c.get("p4_val"))
-    return p4 is not None and p4 >= CHEAP_P4
-
-
-def unsure(c: dict) -> bool:
-    """R2: an ordinary company whose fair price we are not sure of."""
-    return is_ordinary(c) and (c.get("fair_value") or {}).get("confidence") == "low"
-
-
-def miss_keys(c: dict, member: bool = False) -> list[str]:
-    """Every question part a candidate fails today, in question order."""
+def rulers(c: dict) -> list[dict]:
+    """The three price readings: ``{key, vote, wait_at, label, value, word}``.
+    ``vote`` cheap / fair / dear, or None when the ruler can't read this
+    share; ``wait_at`` = the price under which a "dear" reading turns fair."""
+    px = _n(c.get("ltp"))
     out = []
-    if c.get("soft_fail"):
-        out.append("price_signal")
-    if not strong_today(c):
-        out.append("strong")
-    if not discount_ok(c, member):
-        out.append("discount")
-    if unsure(c):
-        out.append("unsure")
-    if not cash_years_ok(c):
-        out.append("bank_cash")
-    if not trading_ok(c, member):
-        out.append("trading")
-    if not profit_ok(c, member):
-        out.append("profit")
-    if not quarter_ok(c, member):
-        out.append("quarter")
+
+    # 1 our fair range
+    f, conf = fair_price(c), fair_confidence(c)
+    label = _bi("Our fair range", "আমাদের ন্যায্য দাম")
+    if f and px and conf in ("high", "medium") and f["high"] > 0:
+        vote = "cheap" if px < f["low"] else "dear" if px > f["high"] else "fair"
+        word = {"cheap": _bi("Under it", "এর নিচে"), "fair": _bi("Inside it", "এর মধ্যে"),
+                "dear": _bi("Above it", "এর ওপরে")}[vote]
+        out.append({"key": "fair", "vote": vote, "wait_at": round_price(f["high"]), "label": label,
+                    "value": _bi(f"{_money(f['low'])} to {_money(f['high'])}", f"{_money(f['low'])} থেকে {_money(f['high'])}"),
+                    "word": word})
+    else:
+        out.append({"key": "fair", "vote": None, "wait_at": None, "label": label,
+                    "value": _bi("We are not sure enough of it", "যথেষ্ট নিশ্চিত নই"),
+                    "word": _bi("Not used", "গোনা হয়নি")})
+
+    # 2 its own usual price for its profit
+    pe, own = _n(c.get("current_pe")), _n(c.get("own_avg_pe"))
+    yrs = _n(c.get("own_avg_pe_years")) or 0
+    label = _bi("Against its own usual price", "নিজের স্বাভাবিক দামের তুলনায়")
+    if px and pe and pe > 0 and own and own > 0 and yrs >= OWN_PE_MIN_YEARS:
+        ratio = pe / own
+        # Strictly over the line is dear, so the wait price ends the wait.
+        vote = "cheap" if ratio <= PE_CHEAP else "dear" if ratio > PE_DEAR + 1e-9 else "fair"
+        word = {"cheap": _bi("Cheaper than usual", "স্বাভাবিকের চেয়ে সস্তা"),
+                "fair": _bi("About usual", "প্রায় স্বাভাবিক"),
+                "dear": _bi("Dearer than usual", "স্বাভাবিকের চেয়ে দামি")}[vote]
+        out.append({"key": "own", "vote": vote, "wait_at": round_price(px / ratio * PE_DEAR), "label": label,
+                    "value": _bi(f"{_r(pe)} years of profit now, usually {_r(own)}",
+                                 f"এখন {_r(pe)} বছরের মুনাফার সমান, সাধারণত {_r(own)}"),
+                    "word": word})
+    else:
+        out.append({"key": "own", "vote": None, "wait_at": None, "label": label,
+                    "value": _bi("Not enough years of its own prices", "নিজের দামের যথেষ্ট বছরের হিসাব নেই"),
+                    "word": _bi("Not used", "গোনা হয়নি")})
+
+    # 3 the cash it pays, after tax, against a bank deposit
+    y, dps = _n(c.get("div_yield_pct")), _n(c.get("div_latest_dps"))
+    label = _bi("The cash it pays you", "এটি যে নগদ দেয়")
+    dep = _deposit_after_tax()
+    if y is not None and px:
+        net = y * (1 - DIV_TAX_PCT / 100)
+        vote = "cheap" if net >= NET_YIELD_CHEAP else "dear" if net < NET_YIELD_DEAR else "fair"
+        word = {"cheap": _bi("A good yield", "ভালো আয়"), "fair": _bi("A fair yield", "মাঝারি আয়"),
+                "dear": _bi("A low yield", "কম আয়")}[vote]
+        wait_at = round_price(dps * (1 - DIV_TAX_PCT / 100) / (NET_YIELD_DEAR / 100)) if dps and dps > 0 else None
+        out.append({"key": "yield", "vote": vote, "wait_at": wait_at, "label": label,
+                    "value": _bi(f"{_r(net)}% a year after tax; a bank deposit pays {_r(dep)}%",
+                                 f"কর বাদে বছরে {_r(net)}%; ব্যাংকে মেয়াদি জমায় {_r(dep)}%"),
+                    "word": word})
+    else:
+        out.append({"key": "yield", "vote": None, "wait_at": None, "label": label,
+                    "value": _bi("No dividend figure", "ডিভিডেন্ডের হিসাব নেই"),
+                    "word": _bi("Not used", "গোনা হয়নি")})
     return out
 
 
-def first_miss(c: dict, member: bool = False) -> Optional[int]:
-    """The question of the first part a candidate fails, else None."""
-    keys = miss_keys(c, member)
-    return MISS_QUESTION[keys[0]] if keys else None
+def top_of_year_line(c: dict) -> Optional[float]:
+    hi, lo = _n(c.get("hi52")), _n(c.get("lo52"))
+    if hi is None or lo is None or hi <= lo:
+        return None
+    return lo + TOP_OF_YEAR / 100 * (hi - lo)
 
 
-def soft_signal_miss(failed: list[str], reason_key: Optional[str]) -> bool:
-    """A member that fell out of the engine's pool only because the Buy
-    signal turned on its price or trading (the gate's other checks pass)."""
-    return list(failed) == ["buy"] and reason_key in SOFT_SIGNAL_REASONS
+def price_label(c: dict) -> dict:
+    """``{key, word, line, wait_for, top, cheap, dear, counted}`` — how to buy
+    it today. ``key``: now · parts · wait."""
+    rs = rulers(c)
+    votes = [r["vote"] for r in rs if r["vote"]]
+    cheap, dear = votes.count("cheap"), votes.count("dear")
+    pos = _n(c.get("pct_in_range"))
+    top = pos is not None and pos >= TOP_OF_YEAR and cheap < 2
+    wait_for = None
+    if dear >= 2 or top:
+        key = "wait"
+        lines = []
+        if dear >= 2:
+            # Removing all but one "dear" reading: the (dear - 1)th highest line.
+            ats = sorted((r["wait_at"] for r in rs if r["vote"] == "dear" and r["wait_at"]), reverse=True)
+            if len(ats) >= dear - 1 and ats:
+                lines.append(ats[dear - 2])
+        if top:
+            t = top_of_year_line(c)
+            if t:
+                lines.append(t)
+        wait_for = round_price(min(lines)) if lines else None
+    elif cheap >= 2 or (dear == 0 and cheap >= 1):
+        key = "now"
+    else:
+        key = "parts"
+    return {"key": key, "word": LABEL_WORDS[key], "line": label_line(key, cheap, dear, len(votes), top, wait_for),
+            "wait_for": wait_for, "top": top, "cheap": cheap, "dear": dear, "counted": len(votes),
+            "rulers": rs}
 
 
-def is_financial(c: dict) -> bool:
-    return (c.get("sector_class") or "GENERAL") in _FINANCIAL
+LABEL_WORDS = {
+    "now": _bi("Buy now", "এখন কেনা যায়"),
+    "parts": _bi("Buy in parts", "ধাপে ধাপে কিনুন"),
+    "wait": _bi("Wait", "অপেক্ষা করুন"),
+}
+
+LABEL_GROUPS = {
+    "now": _bi("Buy now", "এখন কেনা যায়"),
+    "parts": _bi("Buy in parts", "ধাপে ধাপে কিনুন"),
+    "wait": _bi("Good companies, wait for a better price", "ভালো কোম্পানি, ভালো দামের অপেক্ষা"),
+}
+
+LABEL_GROUP_LINES = {
+    "now": _bi("The price looks good on our price checks today.",
+               "আজ আমাদের দাম যাচাইয়ে দাম ভালো দেখাচ্ছে।"),
+    "parts": _bi("The price is about fair. Buying a part now and the rest over a few months is safer than buying all at once.",
+                 "দাম মোটামুটি ন্যায্য। একবারে সব না কিনে এখন কিছুটা আর বাকিটা কয়েক মাসে কেনা বেশি নিরাপদ।"),
+    "wait": _bi("Companies worth owning, but the price is stretched today. Each says the price that ends the wait.",
+                "রাখার মতো কোম্পানি, তবে আজ দাম বেশি। প্রতিটির পাশে লেখা আছে কোন দামে অপেক্ষা শেষ।"),
+}
+
+
+def label_line(key: str, cheap: int, dear: int, counted: int, top: bool,
+               wait_for: Optional[float]) -> dict:
+    """One sentence under the label, from the counts only."""
+    if key == "wait":
+        if top and dear < 2:
+            en = "Its price is near the top of its year."
+            bn = "দাম বছরের সর্বোচ্চের কাছে।"
+        else:
+            en = f"Its price looks high on {dear} of our {counted} price checks."
+            bn = f"আমাদের {counted}টি দাম যাচাইয়ের {dear}টিতে দাম বেশি দেখাচ্ছে।"
+        if wait_for:
+            en += f" A better time to buy is at {_money(wait_for)} or lower."
+            bn += f" {_money(wait_for)} বা তার কম দামে কেনা ভালো।"
+        return _bi(en, bn)
+    if key == "now":
+        return _bi(f"Its price looks good on {cheap} of our {counted} price checks, and high on none.",
+                   f"আমাদের {counted}টি দাম যাচাইয়ের {cheap}টিতে দাম ভালো, কোনোটিতে বেশি নয়।")
+    if dear:
+        return _bi(f"Its price is about fair; it looks high on {dear} of our {counted} price checks. "
+                   "Spreading the buy over a few months is safer.",
+                   f"দাম মোটামুটি ন্যায্য; আমাদের {counted}টি দাম যাচাইয়ের {dear}টিতে বেশি দেখাচ্ছে। "
+                   "কয়েক মাসে ভাগ করে কেনা বেশি নিরাপদ।")
+    return _bi("Its price is about fair on our price checks. Spreading the buy over a few months is safer.",
+               "আমাদের দাম যাচাইয়ে দাম মোটামুটি ন্যায্য। কয়েক মাসে ভাগ করে কেনা বেশি নিরাপদ।")
 
 
 # ---------------------------------------------------------------------------
 # The list
 # ---------------------------------------------------------------------------
 
-def _order(c: dict) -> tuple:
-    return (-(_n(c.get("conviction")) or 0.0), -(_n(c.get("score")) or 0.0), c["code"])
-
-
-def choose(cands: list[dict], prev_members: Iterable[str], prev_passed: Optional[Iterable[str]],
-           prev_buys: Iterable[str] = (), prev_grace: Iterable[str] = ()) -> dict:
-    """``cands`` = the engine's gate passers (questions 2–3 answered), plus
-    yesterday's members that left the pool only on the price (``soft_fail``).
-    Returns ``{members, also, unsettled, passed, grace}``: the list in order,
-    those that passed everything but a cap left out (with ``cap``: sector /
-    financial / full), those that passed 1–5 today for the first time, every
-    code that passed 1–5 today (stored, so tomorrow can answer question 6),
-    and the members kept one more close on grace (each member dict carries
-    ``grace`` = its first miss).
-
-    ``prev_passed`` None = no stored day yet: question 6 then reads the
-    previous signal day's Buys (``prev_buys``). ``prev_grace`` = yesterday's
-    members on grace: a second miss in a row takes them off."""
+def choose(cands: list[dict], prev_members: Iterable[str], prev_grace: Iterable[str] = ()) -> dict:
+    """``cands`` = strong companies with their quality fields (the explore
+    pool, plus yesterday's members that left it). Returns ``{members, also,
+    passed, grace}``: the list (each member dict gets ``label`` = its price
+    label), those that passed but were left out by a cap (with ``cap``), every
+    code that passed, and the members kept one more close on grace."""
     was = {str(c).upper() for c in prev_members or ()}
-    before = ({str(c).upper() for c in prev_passed} if prev_passed is not None
-              else {str(c).upper() for c in prev_buys or ()})
     graced_before = {str(c).upper() for c in prev_grace or ()}
 
     passed, graced = [], []
     for c in cands:
         member = c["code"] in was
-        keys = miss_keys(c, member)
+        keys = quality_misses(c, member)
         if not keys:
             passed.append(c)
         elif member and c["code"] not in graced_before and all(k in SOFT_MISSES for k in keys):
             graced.append({**c, "grace": keys[0]})
-    passed_codes = {c["code"] for c in passed}
-    settled = [c for c in passed if c["code"] in was or c["code"] in before] + graced
-    unsettled = sorted((c for c in passed if c["code"] not in was and c["code"] not in before), key=_order)
 
-    # Seats: a share already on the list counts KEEP_SEAT_PTS more, so a
-    # newcomer has to beat it clearly to take its place under a cap.
     def seat_key(c):
-        bonus = KEEP_SEAT_PTS if c["code"] in was else 0.0
-        return (-((_n(c.get("conviction")) or 0.0) + bonus), -(_n(c.get("score")) or 0.0), c["code"])
+        bonus = KEEP_SEAT if c["code"] in was else 0.0
+        return (-(durability(c) + bonus), -(_n(c.get("score")) or 0.0), c["code"])
 
     chosen, also = [], []
     per_sector: dict[str, int] = {}
     fin = 0
-    for c in sorted(settled, key=seat_key):
+    for c in sorted(passed + graced, key=seat_key):
         sector = c.get("sector") or ""
         cap = None
         if len(chosen) >= MAX_ROWS:
@@ -383,7 +504,7 @@ def choose(cands: list[dict], prev_members: Iterable[str], prev_passed: Optional
         elif is_financial(c) and fin >= FINANCIAL_CAP:
             cap = "financial"
         if cap:
-            if c.get("grace") is None:  # "passed every question" — not true of a graced one
+            if c.get("grace") is None:
                 also.append({**c, "cap": cap})
             continue
         chosen.append(c)
@@ -391,9 +512,11 @@ def choose(cands: list[dict], prev_members: Iterable[str], prev_passed: Optional
             per_sector[sector] = per_sector.get(sector, 0) + 1
         if is_financial(c):
             fin += 1
-    return {"members": sorted(chosen, key=_order), "also": sorted(also, key=_order),
-            "unsettled": unsettled, "passed": [c["code"] for c in passed if c["code"] in passed_codes],
-            "grace": [c["code"] for c in chosen if c.get("grace")]}
+    members = [{**c, "label": price_label(c)} for c in chosen]
+    members.sort(key=lambda c: (LABELS.index(c["label"]["key"]),) + _order(c))
+    return {"members": members, "also": sorted(also, key=_order),
+            "passed": [c["code"] for c in passed],
+            "grace": [c["code"] for c in members if c.get("grace")]}
 
 
 def since_map(members: list[str], prev_members: Iterable[str], prev_since: Optional[dict], today: str) -> dict:
@@ -422,22 +545,21 @@ def week_start(day: str) -> str:
     return (d - timedelta(days=(d.weekday() + 1) % 7)).isoformat()
 
 
-def join_price(c: dict, signal_buy: Optional[float]) -> Optional[float]:
-    """The highest price at which it would join the list today: the Buy
-    signal's own buy price (``stock_report.buy_price_for``: the fair middle,
-    never past the near-the-top line), and for an ordinary company that isn't
-    strong all round no higher than the bottom of our fair range (R3). The
-    case's "worth buying under" line."""
-    lines = [signal_buy] if signal_buy and signal_buy > 0 else []
-    if needs_discount(c):
-        f = fair_price(c)
-        if f and f["low"] and f["low"] > 0:
-            lines.append(f["low"])
-    return round_price(min(lines)) if lines else None
+def mix(items: list[dict]) -> dict:
+    """``{financial, total}``: banks, finance companies and insurers on the list."""
+    return {"financial": sum(1 for c in items if is_financial(c)), "total": len(items)}
+
+
+def counts(members: list[dict]) -> dict:
+    """{now, parts, wait}: how many shares carry each label."""
+    out = {k: 0 for k in LABELS}
+    for c in members:
+        out[c["label"]["key"]] += 1
+    return out
 
 
 # ---------------------------------------------------------------------------
-# Where the price sits in our fair range (2026-11-27)
+# Where the price sits in our fair range (2026-11-27; the case shows it)
 # ---------------------------------------------------------------------------
 
 _PLACE = {
@@ -446,14 +568,13 @@ _PLACE = {
     "lower": ("In the lower half of our fair range", "আমাদের ন্যায্য দামের নিচের অর্ধেকে"),
     "middle": ("About the middle of our fair range", "আমাদের ন্যায্য দামের মাঝামাঝি"),
     "upper": ("Above the middle of our fair range", "আমাদের ন্যায্য দামের মাঝামাঝির ওপরে"),
+    "over": ("Over our fair range", "আমাদের ন্যায্য দামের ওপরে"),
 }
 
 
 def price_place(c: dict) -> Optional[dict]:
-    """``{key, en, bn, pct}``: where today's price sits in our fair range.
-    ``pct`` (how far under the bottom of the range) only for ``under``: a gap
-    from the middle reads sharper than our range is wide (IBNSINA "4% under"
-    inside a range of plus or minus 15%, 26 Nov 2026)."""
+    """``{key, en, bn, pct}``: where today's price sits in our fair range;
+    ``pct`` only under or over the whole range."""
     f, px = fair_price(c), _n(c.get("ltp"))
     if not f or not px or px <= 0:
         return None
@@ -461,6 +582,8 @@ def price_place(c: dict) -> Optional[dict]:
     pct = None
     if low and px < low * 0.995:
         key, pct = "under", max(1, round((1 - px / low) * 100))
+    elif high and px > high * 1.005:
+        key, pct = "over", max(1, round((px / high - 1) * 100))
     elif low and high > low and (px - low) / (high - low) <= 0.1:
         key = "bottom"
     elif px < mid * 0.99:
@@ -473,33 +596,12 @@ def price_place(c: dict) -> Optional[dict]:
     return {"key": key, "en": en, "bn": bn, "pct": pct}
 
 
-def place_phrase(c: dict) -> Optional[tuple[str, str]]:
-    """The place inside a sentence: "priced 12% under our fair range" /
-    "at the bottom of our fair range"."""
-    p = price_place(c)
-    if not p:
-        return None
-    if p["key"] == "under":
-        return (f"priced {p['pct']}% under our fair range",
-                f"দাম আমাদের ন্যায্য দামের নিচের প্রান্তের চেয়েও {p['pct']}% কম")
-    return p["en"][0].lower() + p["en"][1:], f"দাম {p['bn']}"
-
-
 def caveat(c: dict) -> Optional[dict]:
     """What we can't be sure of about this share, said quietly on its row."""
     if (c.get("sector_class") or "") == "INSURANCE":
         return _bi("We can't measure an insurer's business strength, so it is graded on three checks, not four.",
                    "বিমা কোম্পানির ব্যবসার শক্তি মাপা যায় না, তাই চারটির বদলে তিনটি যাচাইয়ে গ্রেড দেওয়া হয়।")
-    if (c.get("fair_value") or {}).get("confidence") == "low":
-        return _bi("We are less sure of this share's fair price than of most.",
-                   "এই শেয়ারের ন্যায্য দাম নিয়ে আমরা বেশিরভাগের চেয়ে কম নিশ্চিত।")
     return None
-
-
-def mix(items: list[dict]) -> dict:
-    """``{financial, total}``: banks, finance companies and insurers on the
-    list. They tend to move together; the page says how many there are."""
-    return {"financial": sum(1 for c in items if is_financial(c)), "total": len(items)}
 
 
 # ---------------------------------------------------------------------------
@@ -513,9 +615,7 @@ def _steady_dividend(c: dict) -> bool:
 
 def dividend_watch(c: dict) -> Optional[dict]:
     """The dividend calendar's own word when it isn't "Looks steady", for a
-    share that pays cash: ``{en, bn, level}``. The case shows it as the thing
-    to watch (an "At risk" dividend first), so a yield never reads safer here
-    than on the stock page (MARICO paid 101% of its profit, 17 Nov 2026)."""
+    share that pays cash: ``{en, bn, level}``."""
     y = _n(c.get("div_yield_pct"))
     if not y or y <= 0:
         return None
@@ -528,9 +628,7 @@ def dividend_watch(c: dict) -> Optional[dict]:
 
 
 # The row's tag: the thing to watch in two to four words (2026-11-22). The
-# stock report's red-flag keys, plus "dividend" from ``dividend_watch``. A
-# smaller auditor note ("worth reading") is quiet, not amber: on a list of
-# shares we would buy, an amber tag on half the rows read as a warning.
+# stock report's red-flag keys, plus "dividend" from ``dividend_watch``.
 WATCH_LABELS: dict[str, tuple[str, str]] = {
     "audit": ("Auditor's note", "নিরীক্ষকের নোট"),
     "cash": ("Less cash came in", "নগদ কম এসেছে"),
@@ -559,8 +657,8 @@ _DIVIDEND_LABELS = {"red": ("Dividend at risk", "ডিভিডেন্ড ঝ
 
 def watch_label(key: Optional[str], level: Optional[str]) -> Optional[dict]:
     """``{en, bn, level}`` for the row's tag, or None for a key we have no
-    name for (the page then says "Something to watch"). ``level``: ``red`` ·
-    ``amber`` · ``note`` (a smaller auditor note, shown quiet)."""
+    name for. ``level``: ``red`` · ``amber`` · ``note`` (a smaller auditor
+    note, shown quiet)."""
     if key == "dividend":
         w = _DIVIDEND_LABELS.get(level or "amber")
         return {**_bi(*w), "level": level or "amber"} if w else None
@@ -571,55 +669,44 @@ def watch_label(key: Optional[str], level: Optional[str]) -> Optional[dict]:
     return {**_bi(*w), "level": lv}
 
 
+def record_words(c: dict) -> tuple[str, str]:
+    """"made a profit in each of its last 6 years and paid cash in 5 of 5"."""
+    pos, tot = (c.get("profit_years") or (0, 0))
+    paid, rec = cash_record(c)
+    if pos == tot:
+        p_en, p_bn = f"made a profit in each of its last {tot} years", f"গত {tot} বছরের প্রতি বছর মুনাফা করেছে"
+    else:
+        p_en, p_bn = f"made a profit in {pos} of its last {tot} years", f"গত {tot} বছরের {pos} বছর মুনাফা করেছে"
+    if rec and paid == rec:
+        return (f"{p_en}, and paid a cash dividend in each of them" if rec == tot
+                else f"{p_en}, and paid a cash dividend in each of its last {rec}",
+                f"{p_bn}, আর গত {rec} বছরের প্রতি বছর নগদ ডিভিডেন্ড দিয়েছে")
+    if rec:
+        return (f"{p_en}, and paid a cash dividend in {paid} of its last {rec}",
+                f"{p_bn}, আর গত {rec} বছরের {paid} বছর নগদ ডিভিডেন্ড দিয়েছে")
+    return p_en, p_bn
+
+
 def why_line(c: dict) -> dict:
-    """One sentence on why it is on the list: the company, where its price
-    sits in our fair range (``place_phrase``), and the one figure that stands
-    out. The cash yield only when the dividend looks steady."""
-    m = margin_pct(c)
-    mp = max(0, round(m)) if m is not None else None
-    strong = tier_key(_n(c.get("score"))) == "excellent"
-    lead_en = "A company strong all round" if strong else "A mostly strong company"
-    lead_bn = "সব দিকে শক্তিশালী কোম্পানি" if strong else "বেশিরভাগ দিকে শক্তিশালী কোম্পানি"
-    y = _n(c.get("div_yield_pct"))
-    trend, t_en, t_bn = rl.profit_trend(c)
-    pos = _n(c.get("pct_in_range"))
-    extra_en = extra_bn = None
-    if y is not None and y >= 4 and _steady_dividend(c):
-        extra_en, extra_bn = f"and it pays {_r(y)}% a year in cash", f"আর বছরে {_r(y)}% নগদ ডিভিডেন্ড দেয়"
-    elif trend is not None and trend >= 15:
-        extra_en, extra_bn = (f"with profit up {_r(trend, 0)}% ({t_en})",
-                              f"আর মুনাফা {_r(trend, 0)}% বেড়েছে ({t_bn})")
-    elif pos is not None and pos <= 30:
-        extra_en, extra_bn = "with its price near the low of its year", "আর দাম বছরের সর্বনিম্নের কাছাকাছি"
-    elif c.get("paid_years") == 5:
-        extra_en, extra_bn = ("and it has paid cash in each of the last 5 years",
-                              "আর গত 5 বছরের প্রতি বছর নগদ ডিভিডেন্ড দিয়েছে")
-    place = place_phrase(c)
-    if mp is None or place is None:
-        en = f"{lead_en}, at a good price today."
-        bn = f"{lead_bn}। আজ দামও ভালো।"
-        return _bi(en, bn)
-    p_en, p_bn = place
-    en = f"{lead_en}, {p_en}" + (f", {extra_en}." if extra_en else ".")
-    bn = f"{lead_bn}। {p_bn}" + (f", {extra_bn}।" if extra_bn else "।")
-    return _bi(en, bn)
+    """One sentence on why it is on the list: the company and its record."""
+    strong_all = tier_key(_n(c.get("score"))) == "excellent"
+    lead_en = "A company strong all round that has" if strong_all else "A mostly strong company that has"
+    lead_bn = "সব দিকে শক্তিশালী কোম্পানি;" if strong_all else "বেশিরভাগ দিকে শক্তিশালী কোম্পানি;"
+    r_en, r_bn = record_words(c)
+    return _bi(f"{lead_en} {r_en}.", f"{lead_bn} {r_bn}।")
 
 
 def why_short(c: dict) -> Optional[dict]:
-    """The row's one short reason (2026-11-22): the figure that stands out,
-    picked the way ``why_line`` picks its last clause. The group and the gap
-    are shown on the row on their own, so they are left out here."""
+    """The row's one short reason: the figure that stands out."""
     y = _n(c.get("div_yield_pct"))
     trend, _t_en, _t_bn = rl.profit_trend(c)
-    pos = _n(c.get("pct_in_range"))
+    pos, tot = (c.get("profit_years") or (0, 0))
     if y is not None and y >= 4 and _steady_dividend(c):
         return _bi(f"Pays {_r(y)}% a year in cash", f"বছরে {_r(y)}% নগদ ডিভিডেন্ড দেয়")
     if trend is not None and trend >= 15:
         return _bi(f"Profit up {_r(trend, 0)}%", f"মুনাফা {_r(trend, 0)}% বেড়েছে")
-    if pos is not None and pos <= 30:
-        return _bi("Price near the low of its year", "দাম বছরের সর্বনিম্নের কাছাকাছি")
-    if c.get("paid_years") == 5:
-        return _bi("Paid cash in each of the last 5 years", "গত 5 বছর প্রতি বছর নগদ দিয়েছে")
+    if tot and pos == tot:
+        return _bi(f"A profit every year for {tot} years", f"টানা {tot} বছর মুনাফা")
     if trend is not None and trend >= 3:
         return _bi(f"Profit up {_r(trend, 0)}%", f"মুনাফা {_r(trend, 0)}% বেড়েছে")
     if y is not None and y > 0:
@@ -639,202 +726,128 @@ def profit_chip(c: dict) -> dict:
     return {**_bi("Profit about the same", "মুনাফা প্রায় একই"), "tone": "neutral"}
 
 
-def results_base(meeting: Optional[dict]) -> Optional[float]:
-    """Last year's EPS for the months the coming results cover, from the
-    results calendar's Better line (base × 1.10)."""
-    hi = _n((meeting or {}).get("better_above"))
-    return round(hi / 1.10, 2) if hi and hi > 0 else None
-
-
 def also_line(c: dict) -> dict:
-    """Why a share that passed every question isn't in the list. The page
-    shows it under "Also passed today", so the
-    line gives only the reason."""
+    """Why a share that passed every question isn't on the list."""
     cap = c.get("cap")
     if cap == "financial":
         return _bi(f"Left out because {FINANCIAL_CAP} banks, finance companies or insurers are already on the list.",
                    f"তালিকায় এর মধ্যেই {FINANCIAL_CAP}টি ব্যাংক, আর্থিক প্রতিষ্ঠান বা বিমা কোম্পানি আছে, তাই বাদ।")
     if cap == "full":
-        return _bi(f"Left out to keep the list to {MAX_ROWS}.",
-                   f"তালিকা {MAX_ROWS}টিতে রাখতে বাদ।")
+        return _bi(f"Left out to keep the list to {MAX_ROWS}.", f"তালিকা {MAX_ROWS}টিতে রাখতে বাদ।")
     return _bi(f"Left out because {SECTOR_CAP} companies from its sector are already on the list.",
                f"তালিকায় এর সেক্টরের {SECTOR_CAP}টি কোম্পানি এর মধ্যেই আছে, তাই বাদ।")
 
 
-_MONTHS_EN = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
-_MONTHS_BN = ("জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট",
-              "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর")
-
-
-def _quarter_label(c: dict) -> tuple[str, str]:
-    """"the 3 months to Sep 2026" from the latest quarter's period end."""
-    try:
-        d = date.fromisoformat(str(c.get("interim_period_end"))[:10])
-    except (TypeError, ValueError):
-        return "its latest quarter", "সর্বশেষ প্রান্তিকে"
-    return (f"the 3 months to {_MONTHS_EN[d.month - 1]} {d.year}",
-            f"{_MONTHS_BN[d.month - 1]} {d.year} পর্যন্ত 3 মাসে")
-
-
-def _fix_on_results(meeting: Optional[dict], en: str, bn: str) -> dict:
-    out = _bi(en, bn)
-    if meeting and meeting.get("date"):
-        out["date"] = meeting["date"]
-    return out
-
-
-def almost_row(c: dict, question: int, meeting: Optional[dict] = None, key: Optional[str] = None) -> Optional[dict]:
-    """A strong company that missed one question: what is missing and what
-    would bring it in, with its own figures."""
-    if question == 3 and key == "trading":
+def almost_row(c: dict, key: str) -> Optional[dict]:
+    """A strong company that misses one quality question: what is missing and
+    what would bring it in, with its own figures."""
+    q = MISS_QUESTION.get(key)
+    if key == "weeks":
+        return {"question": q,
+                "miss": _bi("It became mostly strong only recently. We want it to stay there for about 8 weeks, "
+                            "so one good report isn't enough.",
+                            "সম্প্রতি এটি বেশিরভাগ দিকে শক্তিশালী হয়েছে। এক ভালো আর্থিক ফল যথেষ্ট নয়, তাই আমরা প্রায় 8 সপ্তাহ সেখানে থাকা দেখতে চাই।"),
+                "fix": _bi("It comes in once it has stayed mostly strong for 8 weeks.",
+                           "টানা 8 সপ্তাহ বেশিরভাগ দিকে শক্তিশালী থাকলে তালিকায় আসবে।")}
+    if key == "trading":
         t = trading_mn(c)
         if t is None:
             return None
-        return {"question": 3,
+        return {"question": q,
                 "miss": _bi(f"About {_lakh(t)} of it changes hands on a normal day. We want at least "
                             f"{_lakh(TRADE_JOIN_MN)}, so readers can buy and sell it easily.",
                             f"সাধারণ একটি দিনে এর প্রায় {_lakh_bn(t)}র লেনদেন হয়। পাঠকেরা যাতে সহজে কিনতে ও বেচতে "
                             f"পারেন, তাই আমরা অন্তত {_lakh_bn(TRADE_JOIN_MN)}র লেনদেন চাই।"),
                 "fix": _bi("It comes in once more of it trades on a normal day.",
                            "সাধারণ দিনে লেনদেন বাড়লে তালিকায় আসবে।")}
-    if question == 2 and key == "discount":
-        f, px = fair_price(c), _n(c.get("ltp"))
-        if not f or not px or not f["low"] or px <= f["low"]:
+    if key == "dividends":
+        paid, rec = cash_record(c)
+        if not rec:
             return None
-        low = f["low"]
-        miss = _bi(f"Its price, {_money(px)}, is under the middle of our fair price but not yet under the bottom "
-                   f"of our fair range, {_money(low)}. For a company that isn't strong all round, we want that extra margin.",
-                   f"এর দাম {_money(px)}, আমাদের ন্যায্য দামের মাঝামাঝির নিচে, কিন্তু নিচের প্রান্ত {_money(low)}-এর "
-                   "নিচে এখনো নামেনি। যে কোম্পানি সব দিকে শক্তিশালী নয়, তার জন্য আমরা এই বাড়তি ফারাক চাই।")
-        fix = _bi(f"It comes in under {_money(low)}.", f"দাম {_money(low)}-এর নিচে এলে তালিকায় আসবে।")
-        fix["price"] = round_price(low)
-        return {"question": 2, "miss": miss, "fix": fix}
-    if question == 2 and key == "unsure":
-        return {"question": 2,
-                "miss": _bi("Our ways of working out its fair price are too far apart for us to be sure of it.",
-                            "এর ন্যায্য দাম বের করার আমাদের পদ্ধতিগুলোর ফল একে অন্যের থেকে অনেক দূরে, তাই আমরা নিশ্চিত নই।"),
-                "fix": _bi("It comes in once we are surer of its fair price.",
-                           "ন্যায্য দাম নিয়ে আমরা আরও নিশ্চিত হলে তালিকায় আসবে।")}
-    if question == 2:
-        # A strong company kept off the list only by the price (the Buy
-        # signal's line, the middle of our fair price): what brings it in.
-        px, mid, line = _n(c.get("ltp")), fair_mid(c), _n(c.get("entry_price"))
-        if not px or not line or line >= px:
+        need = rec if is_lender(c) else max(rec - CASH_MISSES, 0)
+        return {"question": q,
+                "miss": _bi(f"It paid a cash dividend in {paid} of its last {rec} years. We want {need} of {rec}.",
+                            f"গত {rec} বছরের {paid} বছর নগদ ডিভিডেন্ড দিয়েছে। আমরা {rec} বছরের {need} বছর চাই।"),
+                "fix": _bi("It comes in once its cash dividends are regular again.",
+                           "নগদ ডিভিডেন্ড আবার নিয়মিত হলে তালিকায় আসবে।")}
+    if key == "cash":
+        return {"question": q,
+                "miss": _bi("Too little of its profit has come in as real cash over the last few years.",
+                            "গত কয়েক বছরে এর মুনাফার খুব কম অংশ নগদ টাকা হিসেবে এসেছে।"),
+                "fix": _bi("It comes in once its cash catches up with its profit.",
+                           "নগদ আয় মুনাফার কাছাকাছি এলে তালিকায় আসবে।")}
+    if key == "profit_years":
+        pos, tot = (c.get("profit_years") or (0, 0))
+        if not tot:
             return None
-        if mid and px <= mid:
-            # Under the fair middle, but held by a cap (a P/E past 25, or a
-            # deposit that earns more): high for what it earns today.
-            miss = _bi(f"Its price, {_money(px)}, is under our fair price of {_money(mid)}, but still high for the profit it makes today.",
-                       f"এর দাম {_money(px)}, যা আমাদের ন্যায্য দাম {_money(mid)}-এর নিচে, তবে এখনকার মুনাফার তুলনায় এখনো বেশি।")
-        elif mid:
-            miss = _bi(f"Its price, {_money(px)}, is not yet under the middle of our fair price, {_money(mid)}.",
-                       f"এর দাম {_money(px)}, যা এখনো আমাদের ন্যায্য দামের মাঝামাঝি {_money(mid)}-এর নিচে নামেনি।")
+        if tot < PROFIT_YEARS_FLOOR:
+            miss = _bi(f"We have only {tot} years of its results, too few to judge its record.",
+                       f"এর মাত্র {tot} বছরের আর্থিক ফল আমাদের কাছে আছে, রেকর্ড বোঝার জন্য তা কম।")
         else:
-            miss = _bi(f"Its price, {_money(px)}, is a little high for what it earns.",
-                       f"এর দাম {_money(px)}, আয়ের তুলনায় একটু বেশি।")
-        fix = _bi(f"It comes in under {_money(line)}.", f"দাম {_money(line)}-এর নিচে এলে তালিকায় আসবে।")
-        fix["price"] = round_price(line)  # the page's figure and its price-alert bell
-        return {"question": 2, "miss": miss, "fix": fix}
-    if question == 4 and key == "quarter":
-        q = quarter_change(c)
-        if q is None:
-            return None
-        l_en, l_bn = _quarter_label(c)
-        miss = _bi(f"Profit in {l_en} alone is down {_r(abs(q), 0)}% on the same months last year.",
-                   f"শুধু {l_bn} মুনাফা আগের বছরের একই সময়ের চেয়ে {_r(abs(q), 0)}% কম।")
-        fix = _fix_on_results(meeting, "It comes in once a quarter's profit holds up.",
-                              "কোনো প্রান্তিকে মুনাফা টিকে থাকলে তালিকায় আসবে।")
-        return {"question": 4, "miss": miss, "fix": fix}
-    if question == 4:
-        t, t_en, t_bn = rl.profit_trend(c)
-        if t is None:
-            return None
-        miss = _bi(f"Profit is down {_r(abs(t), 0)}% ({t_en}).", f"মুনাফা {_r(abs(t), 0)}% কমেছে ({t_bn})।")
-        base = results_base(meeting)
-        if meeting and base:
-            need = base * (1 + PROFIT_JOIN_PCT / 100)
-            fix = {"date": meeting.get("date"),
-                   **_bi(f"A year ago it earned {_eps(base)} a share in the same months. {_eps(need)} or more would bring it in.",
-                         f"গত বছর একই সময়ে শেয়ারপ্রতি আয় ছিল {_eps(base)}। এবার {_eps(need)} বা তার বেশি হলে তালিকায় আসবে।")}
-        else:
-            fix = _bi("It comes in once its results show profit holding up.",
-                      "আর্থিক ফলে মুনাফা টিকে থাকলে তালিকায় আসবে।")
-        return {"question": 4, "miss": miss, "fix": fix}
-    if question == TWO_CLOSES_Q:
-        return {"question": TWO_CLOSES_Q,
-                "miss": _bi("It passed every question today, for the first time.",
-                            "আজ প্রথমবার সব প্রশ্নে পাস করেছে।"),
-                "fix": _bi("It joins if it passes again at the next close.",
-                           "পরের দিন বাজার বন্ধের পর আবার পাস করলে তালিকায় আসবে।")}
+            miss = _bi(f"It made a loss in {tot - pos} of its last {tot} years.",
+                       f"গত {tot} বছরের {tot - pos} বছর লোকসান করেছে।")
+        return {"question": q, "miss": miss,
+                "fix": _bi("It comes in once its record shows steady profit.",
+                           "রেকর্ডে নিয়মিত মুনাফা দেখা গেলে তালিকায় আসবে।")}
+    if key == "category":
+        cat = (c.get("cat") or c.get("market_cat") or "").strip().upper() or "-"
+        return {"question": q,
+                "miss": _bi(f"It is in DSE category {cat}. We take only category A, the companies that hold their AGM "
+                            "and pay at least a 10% dividend.",
+                            f"এটি ডিএসইর {cat} ক্যাটাগরিতে। আমরা শুধু A ক্যাটাগরি নিই: যারা এজিএম করে আর অন্তত 10% ডিভিডেন্ড দেয়।"),
+                "fix": _bi("It comes in once DSE moves it to category A.",
+                           "ডিএসই এটিকে A ক্যাটাগরিতে নিলে তালিকায় আসবে।")}
+    if key == "loans":
+        return {"question": q,
+                "miss": _bi("Its loans are larger than the profit it has saved over the years.",
+                            "এর ঋণ এত বছরে জমানো মুনাফার চেয়ে বেশি।"),
+                "fix": _bi("It comes in once its loans come down.", "ঋণ কমলে তালিকায় আসবে।")}
     return None
 
 
-# What each miss means, in the words "left" and "on grace" use.
-_MISS_WORDS = {
-    "price_signal": ("our price check no longer calls its price low",
-                     "আমাদের দাম যাচাইয়ে এর দাম আর কম নয়"),
-    "strong": ("the company was not mostly strong on that day's own figures",
-               "সেদিনের হিসাবে কোম্পানিটি বেশিরভাগ দিকে শক্তিশালী ছিল না"),
-    "trading": ("too little of it traded on a normal day", "সাধারণ দিনে এর লেনদেন খুব কম হয়েছে"),
-    "unsure": ("we are no longer sure enough of its fair price", "এর ন্যায্য দাম নিয়ে আমরা আর যথেষ্ট নিশ্চিত নই"),
+# What each miss means when a share leaves the list.
+_LEFT = {
+    "group": ("We no longer grade the company mostly strong.", "আমাদের গ্রেডে কোম্পানিটি আর বেশিরভাগ দিকে শক্তিশালী নয়।"),
+    "profit_years": ("Its record no longer shows steady profit.", "এর রেকর্ডে আর নিয়মিত মুনাফা নেই।"),
+    "cash": ("Too little of its profit came in as cash.", "মুনাফার খুব কম অংশ নগদে এসেছে।"),
+    "dividends": ("It skipped a cash dividend.", "একটি বছর নগদ ডিভিডেন্ড দেয়নি।"),
+    "loss": ("Its latest results showed a loss.", "সর্বশেষ আর্থিক ফলে লোকসান হয়েছে।"),
+    "loans": ("Its loans grew larger than the profit it has saved.", "এর ঋণ জমানো মুনাফার চেয়ে বেশি হয়ে গেছে।"),
+    "serious": ("A serious problem came up in our checks.", "আমাদের যাচাইয়ে একটি গুরুতর সমস্যা ধরা পড়েছে।"),
+    "category": ("DSE moved it out of category A.", "ডিএসই এটিকে A ক্যাটাগরি থেকে সরিয়েছে।"),
+    "trading": ("Too little of it has traded on a normal day lately.", "ইদানীং সাধারণ দিনে এর লেনদেন খুব কম।"),
 }
-
-
-def grace_line(key: Optional[str]) -> Optional[dict]:
-    """The case's note for a member kept one more close on grace."""
-    if key not in _MISS_WORDS:
-        return None
-    en, bn = _MISS_WORDS[key]
-    return _bi(f"At the last close it missed one of our questions: {en}. It stays on the list for now, "
-               "and leaves if it misses again at the next close.",
-               f"শেষ লেনদেনের দিনে এটি আমাদের একটি প্রশ্নে আটকে গেছে: {bn}। আপাতত তালিকায় থাকছে, "
-               "পরের দিনও আটকালে বাদ পড়বে।")
-
-
 _GATE_LEFT = {
-    "profitable": ("Its latest results showed a loss.", "সর্বশেষ আর্থিক ফলে লোকসান হয়েছে।"),
+    "strong": _LEFT["group"],
+    "profitable": _LEFT["loss"],
     "no_governance": ("An auditor, regulator or meeting warning came out.",
                       "নিরীক্ষক, নিয়ন্ত্রক বা সভা নিয়ে একটি সতর্কতা এসেছে।"),
-    "debt_ok": ("Its loans grew larger than the profit it has saved.", "এর ঋণ জমানো মুনাফার চেয়ে বেশি হয়ে গেছে।"),
+    "debt_ok": _LEFT["loans"],
+    "traded": _LEFT["trading"],
     "enough_data": ("We no longer have enough of its figures to trust the grade.",
                     "গ্রেডে ভরসা করার মতো যথেষ্ট তথ্য আর নেই।"),
 }
 
+NEW_RULES_LINE = _bi("From 29 Nov the list picks companies on their long record first; this one doesn't pass all of it.",
+                     "29 নভেম্বর থেকে তালিকা আগে কোম্পানির দীর্ঘ রেকর্ড দেখে বাছাই করে; এটি সব যাচাইয়ে পাস করেনি।")
 
-def left_reason(c: Optional[dict], key: Optional[str], signal_reason: Optional[dict],
-                failed: Optional[list[str]] = None, second: bool = False) -> dict:
-    """Why a share left the list since the last close, in one short line.
-    ``key`` = its first miss on the Buy List's own questions; ``failed`` =
-    the engine gate's checks it failed (a member that left the pool);
-    ``second`` = it was on grace and missed again."""
+GRACE_LINE = _bi("At the last close too little of it traded. It stays on the list for now, "
+                 "and leaves if that happens again at the next close.",
+                 "শেষ লেনদেনের দিনে এর লেনদেন খুব কম হয়েছে। আপাতত তালিকায় থাকছে, পরের দিনও এমন হলে বাদ পড়বে।")
+
+
+def left_reason(key: Optional[str], gate_failed: Optional[list[str]] = None, second: bool = False,
+                capped: bool = False) -> dict:
+    """Why a share left the list since the last close, in one short line."""
     out = None
-    if c is not None and key == "profit":
-        out = _bi("Its latest results showed profit falling.", "সর্বশেষ আর্থিক ফলে মুনাফা কমেছে।")
-    elif c is not None and key == "quarter":
-        out = _bi("Profit in its latest quarter alone fell sharply.", "শুধু সর্বশেষ প্রান্তিকে মুনাফা অনেক কমেছে।")
-    elif c is not None and key == "strong":
-        out = _bi("The company is no longer mostly strong on today's figures.",
-                  "আজকের হিসাবে কোম্পানিটি আর বেশিরভাগ দিকে শক্তিশালী নয়।")
-    elif c is not None and key == "unsure":
-        out = _bi("We are no longer sure enough of its fair price.", "এর ন্যায্য দাম নিয়ে আমরা আর যথেষ্ট নিশ্চিত নই।")
-    elif c is not None and key == "trading":
-        out = _bi("Too little of it has traded on a normal day lately.", "ইদানীং সাধারণ দিনে এর লেনদেন খুব কম।")
-    elif c is not None and key == "bank_cash":
-        y = skipped_year(c)
-        out = (_bi(f"It paid no cash dividend for {y}.", f"{y} সালের জন্য কোনো নগদ ডিভিডেন্ড দেয়নি।") if y else
-               _bi("It skipped a cash dividend.", "একটি বছর নগদ ডিভিডেন্ড দেয়নি।"))
-    elif c is not None and key == "price_signal" and signal_reason and signal_reason.get("en"):
-        out = _bi(signal_reason["en"], signal_reason["bn"])
-    elif c is not None and key is None and not failed:
-        out = _bi("A newcomer with a stronger case took its place.", "আরও জোরালো কারণের একটি শেয়ার এর জায়গা নিয়েছে।")
-    if out is None:
-        gate = next((k for k in (failed or []) if k in _GATE_LEFT), None)
-        if gate:
-            out = _bi(*_GATE_LEFT[gate])
-        elif signal_reason and signal_reason.get("en") and signal_reason.get("bn"):
-            out = _bi(signal_reason["en"], signal_reason["bn"])
-        else:
-            out = _bi("It no longer passes one of our safety checks.", "আমাদের একটি নিরাপত্তা যাচাইয়ে আর পাস করছে না।")
+    if key in _LEFT:
+        out = _bi(*_LEFT[key])
+    elif capped:
+        out = _bi("A company with a steadier record took its place.", "আরও স্থির রেকর্ডের একটি কোম্পানি এর জায়গা নিয়েছে।")
+    else:
+        gate = next((k for k in (gate_failed or []) if k in _GATE_LEFT), None)
+        out = _bi(*_GATE_LEFT[gate]) if gate else _bi("It no longer passes one of our checks.",
+                                                     "আমাদের একটি যাচাইয়ে আর পাস করছে না।")
     if second:
-        out = _bi(out["en"] + " It missed at two closes in a row.", out["bn"] + " টানা দুই দিন আটকে গেছে।")
+        out = _bi(out["en"] + " It happened at two closes in a row.", out["bn"] + " টানা দুই দিন এমন হয়েছে।")
     return out

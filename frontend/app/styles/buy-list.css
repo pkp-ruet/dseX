@@ -190,6 +190,19 @@
 /* How sure we are of the fair price (2026-11-22): one plain line under the ladder. */
 .bl-lad-sure { margin: var(--space-2) 0 0; font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }
 
+/* Today's price, read three ways (2026-11-29): the label on top, then one
+   reading a row, its word coloured, its figures under it. */
+.bl-pc-label { display: grid; gap: 2px; margin: 0 0 var(--space-3); font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }
+.bl-pc-label b { font-size: var(--fs-base); font-weight: 600; }
+.bl-pc-label--now b { color: var(--positive); }
+.bl-pc-label--wait b { color: var(--watch); }
+.bl-lad .bl-facts { grid-template-columns: minmax(0, 1fr); }
+.bl-how-price { margin: var(--space-6) 0 var(--space-2); }
+.bl-pc-rules { display: grid; gap: var(--space-2); margin: var(--space-3) 0 0; padding: 0; list-style: none; }
+.bl-pc-rules li { display: grid; gap: 2px; font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }
+.bl-pc-rules b { font-weight: 600; }
+.bl-pc-val { display: block; font-size: var(--fs-2xs); font-weight: 400; color: var(--text-muted); }
+
 /* Four plain numbers, two by two. */
 .bl-facts {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; margin: 0;

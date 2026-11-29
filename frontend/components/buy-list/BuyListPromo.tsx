@@ -8,7 +8,7 @@ import { BUY_LIST_ANCHOR, placeShort, type BuyList } from "@/lib/buy-list";
 
 const GETS = [
   { en: "Every share on the list, and why it's there", bn: "তালিকার প্রতিটি শেয়ার, আর কেন তালিকায় আছে" },
-  { en: "The price to buy each under, or to wait for", bn: "প্রতিটি কোন দামের নিচে কেনার মতো, বা কত পর্যন্ত অপেক্ষা" },
+  { en: "How to buy each today: now, in parts, or wait for a price", bn: "আজ প্রতিটি কীভাবে কিনবেন: এখন, ধাপে ধাপে, নাকি কোনো দামের অপেক্ষায়" },
   { en: "The strong companies close to joining, and an alert when one comes in", bn: "তালিকার কাছাকাছি শক্তিশালী কোম্পানি, আর কোনোটি এলে অ্যালার্ট" },
 ];
 
@@ -37,7 +37,7 @@ export default function BuyListPromo({ data }: { data: BuyList }) {
       area="buy-list"
       lock="buy-list"
       src="buy-list"
-      track={{ count: n, variant: "v4" }}
+      track={{ count: n, variant: "v5" }}
       className="bl-promo"
       tag={{ en: "Buy List", bn: "কেনার তালিকা" }}
       title={
@@ -46,24 +46,24 @@ export default function BuyListPromo({ data }: { data: BuyList }) {
         ) : n === 1 ? (
           <T en="One share made today's list" bn="আজকের তালিকায় একটি শেয়ার" />
         ) : (
-          <T en="No share passes all five of our questions today." bn="আজ কোনো শেয়ার আমাদের পাঁচটি প্রশ্নে পাস করেনি।" />
+          <T en="No share passes all three of our questions today." bn="আজ কোনো শেয়ার আমাদের তিনটি প্রশ্নে পাস করেনি।" />
         )
       }
       lead={
         n > 1 ? (
           <T
-            en={`One opens free every day. Premium opens all ${n}: why each is here, and the price to buy it under.`}
-            bn={`প্রতিদিন একটি ফ্রি খোলা থাকে। প্রিমিয়ামে ${n}টিই খোলা: প্রতিটি কেন তালিকায়, আর কোন দামের নিচে কেনার মতো।`}
+            en={`One opens free every day. Premium opens all ${n}: why each is here, and how to buy it today.`}
+            bn={`প্রতিদিন একটি ফ্রি খোলা থাকে। প্রিমিয়ামে ${n}টিই খোলা: প্রতিটি কেন তালিকায়, আর আজ কীভাবে কিনবেন।`}
           />
         ) : n === 1 ? (
           <T
-            en="Premium opens it: why it is here, and the price to buy it under."
-            bn="প্রিমিয়ামে এটি খোলা: কেন তালিকায়, আর কোন দামের নিচে কেনার মতো।"
+            en="Premium opens it: why it is here, and how to buy it today."
+            bn="প্রিমিয়ামে এটি খোলা: কেন তালিকায়, আর আজ কীভাবে কিনবেন।"
           />
         ) : (
           <T
-            en={`We check ${data.universe} companies after every close. When shares pass, Premium shows each one, why it is there and the price to buy it under.`}
-            bn={`প্রতিদিন বাজার বন্ধের পর আমরা ${data.universe}টি কোম্পানি যাচাই করি। কোনো শেয়ার পাস করলে প্রিমিয়ামে দেখবেন সেটি কোনটি, কেন তালিকায়, আর কোন দামের নিচে কেনার মতো।`}
+            en={`We check ${data.universe} companies after every close. When shares pass, Premium shows each one, why it is there and how to buy it.`}
+            bn={`প্রতিদিন বাজার বন্ধের পর আমরা ${data.universe}টি কোম্পানি যাচাই করি। কোনো শেয়ার পাস করলে প্রিমিয়ামে দেখবেন সেটি কোনটি, কেন তালিকায়, আর কীভাবে কিনবেন।`}
           />
         )
       }
@@ -105,7 +105,9 @@ export default function BuyListPromo({ data }: { data: BuyList }) {
                   </span>
                 </span>
                 <span className="bl-mk-gap nums">
-                  {i.place ? (
+                  {i.label ? (
+                    <T en={i.label.word.en} bn={i.label.word.bn} />
+                  ) : i.place ? (
                     <T en={placeShort(i.place).en} bn={placeShort(i.place).bn} />
                   ) : (
                     i.margin_pct != null && i.margin_pct >= 1 && <T en={`${i.margin_pct}% under`} bn={`${i.margin_pct}% কম`} />

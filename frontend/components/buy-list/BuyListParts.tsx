@@ -4,7 +4,7 @@ import { T } from "@/components/i18n/T";
 import { dayShort } from "@/components/dividend-calendar/dates";
 import { IconCheck, IconChevronDown, IconChevronRight } from "@/components/ui/icons";
 import { companyShort, money } from "@/lib/formatters";
-import { QUESTIONS, type BuyList } from "@/lib/buy-list";
+import { LABEL_RULES, PRICE_CHECKS, QUESTIONS, type BuyList } from "@/lib/buy-list";
 
 export const HOW_ANCHOR = "bl-how";
 
@@ -17,12 +17,12 @@ function HowLink() {
   );
 }
 
-/** The five checks as one line of ticks under the header, no box (phones and
+/** The three questions as one line of ticks under the header, no box (phones and
  *  tablets; from 1024px the side card says it). Free for every reader. */
 export function ChecksLine() {
   return (
     <div className="bl-checks-line">
-      <ol aria-label="The five checks every share on the list passed">
+      <ol aria-label="The three questions every share on the list passed">
         {QUESTIONS.map((q) => (
           <li key={q.short.en}>
             <span className="bl-tick" aria-hidden="true">
@@ -38,7 +38,7 @@ export function ChecksLine() {
 }
 
 /** From 1024px, beside the list and in view while it scrolls: how many
- *  passed, the five checks and the link to the rules. Counts only, so it is
+ *  passed, the three questions, the labels and the link to the rules. Counts only, so it is
  *  free for every reader. */
 export function GlanceCard({ data }: { data: BuyList }) {
   const close = data.also.length + data.almost.length;
@@ -49,7 +49,7 @@ export function GlanceCard({ data }: { data: BuyList }) {
       </h2>
       <p className="bl-glance-n nums">
         <b>{data.passed ?? data.count}</b>
-        <T en={`of ${data.universe} companies passed all five`} bn={`${data.universe}টি কোম্পানির মধ্যে পাঁচটিতেই পাস`} />
+        <T en={`of ${data.universe} companies passed all three`} bn={`${data.universe}টি কোম্পানির মধ্যে তিনটিতেই পাস`} />
       </p>
       <ol className="bl-glance-checks">
         {QUESTIONS.map((q) => (
@@ -61,6 +61,14 @@ export function GlanceCard({ data }: { data: BuyList }) {
           </li>
         ))}
       </ol>
+      {data.labels && (
+        <p className="bl-glance-close nums">
+          <T
+            en={`Today: ${data.labels.now} to buy now, ${data.labels.parts} to buy in parts, ${data.labels.wait} to wait for.`}
+            bn={`আজ: এখন কেনা যায় ${data.labels.now}টি, ধাপে ধাপে ${data.labels.parts}টি, অপেক্ষা ${data.labels.wait}টি।`}
+          />
+        </p>
+      )}
       {close > 0 && (
         <p className="bl-glance-close">
           <T
@@ -112,11 +120,40 @@ export function HowWeChoose({ rules }: { rules: BuyList["rules"] }) {
           </li>
         ))}
       </ol>
+      <h3 className="bl-h3 bl-how-price">
+        <T en="How we read today's price" bn="আজকের দাম আমরা কীভাবে দেখি" />
+      </h3>
+      <p className="bl-note">
+        <T
+          en="The price never decides whether a share is on the list, only how to buy it today. We read it three ways, because any one of them, our own fair price included, can be wrong."
+          bn="শেয়ার তালিকায় থাকবে কি না, দাম তা ঠিক করে না; শুধু আজ কীভাবে কিনবেন, তা বলে। আমরা দাম তিনভাবে দেখি, কারণ যেকোনো একটি, আমাদের ন্যায্য দামও, ভুল হতে পারে।"
+        />
+      </p>
+      <ul className="bl-pc-rules">
+        {PRICE_CHECKS.map((c) => (
+          <li key={c.title.en}>
+            <b>
+              <T en={c.title.en} bn={c.title.bn} />
+            </b>
+            <T en={c.line.en} bn={c.line.bn} />
+          </li>
+        ))}
+      </ul>
+      <ul className="bl-pc-rules">
+        {LABEL_RULES.map((l) => (
+          <li key={l.key}>
+            <b>
+              <T en={l.word.en} bn={l.word.bn} />
+            </b>
+            <T en={l.rule.en} bn={l.rule.bn} />
+          </li>
+        ))}
+      </ul>
       <div className="bl-how-more">
         <p>
           <T
-            en={`Then: at most ${rules.sector_cap} from one sector, ${rules.financial_cap} banks, finance companies and insurers together, and up to ${rules.max_rows} shares. The strongest first.`}
-            bn={`তারপর: এক সেক্টর থেকে সর্বোচ্চ ${rules.sector_cap}টি, ব্যাংক, আর্থিক প্রতিষ্ঠান ও বিমা মিলিয়ে সর্বোচ্চ ${rules.financial_cap}টি, আর মোট সর্বোচ্চ ${rules.max_rows}টি শেয়ার। সবচেয়ে জোরালোটি আগে।`}
+            en={`Then: at most ${rules.sector_cap} from one sector, ${rules.financial_cap} banks, finance companies and insurers together, and up to ${rules.max_rows} shares. In each group the steadiest company comes first. The list can change after every close.`}
+            bn={`তারপর: এক সেক্টর থেকে সর্বোচ্চ ${rules.sector_cap}টি, ব্যাংক, আর্থিক প্রতিষ্ঠান ও বিমা মিলিয়ে সর্বোচ্চ ${rules.financial_cap}টি, আর মোট সর্বোচ্চ ${rules.max_rows}টি শেয়ার। প্রতিটি দলে সবচেয়ে স্থির কোম্পানিটি আগে। প্রতিদিন বাজার বন্ধের পর তালিকা বদলাতে পারে।`}
           />
         </p>
         <p>
@@ -204,8 +241,8 @@ export function ListNotes({ data }: { data: BuyList }) {
     <div className="bl-notes">
       <p>
         <T
-          en="The strongest companies come first. The order is not a forecast of which will do best."
-          bn="শক্তিশালী কোম্পানিগুলো আগে। কোনটি সবচেয়ে ভালো করবে, এই ক্রম তার পূর্বাভাস নয়।"
+          en="In each group the steadiest company comes first. The order is not a forecast of which will do best."
+          bn="প্রতিটি দলে সবচেয়ে স্থির কোম্পানিটি আগে। কোনটি সবচেয়ে ভালো করবে, এই ক্রম তার পূর্বাভাস নয়।"
         />
       </p>
       {mix && mix.total > 0 && mix.financial >= 2 && (
@@ -219,8 +256,8 @@ export function ListNotes({ data }: { data: BuyList }) {
       {size && since && size.max > size.min && (
         <p>
           <T
-            en={`Since ${since.en} the list has had between ${size.min} and ${size.max} shares. It grows when strong companies get cheaper and shrinks when they don't; we never fill it to a number.`}
-            bn={`${since.bn} থেকে তালিকায় ${size.min} থেকে ${size.max}টি শেয়ার ছিল। শক্তিশালী কোম্পানির দাম কমলে তালিকা বড় হয়, না কমলে ছোট; সংখ্যা পূরণ করতে আমরা কখনো তালিকা ভরাই না।`}
+            en={`Since ${since.en} the list has had between ${size.min} and ${size.max} shares. We never fill it to a number.`}
+            bn={`${since.bn} থেকে তালিকায় ${size.min} থেকে ${size.max}টি শেয়ার ছিল। সংখ্যা পূরণ করতে আমরা কখনো তালিকা ভরাই না।`}
           />
         </p>
       )}
@@ -228,7 +265,7 @@ export function ListNotes({ data }: { data: BuyList }) {
   );
 }
 
-/** "Also passed today": shares that passed all five but were left out to keep
+/** "Also passed today": shares that passed all three but were left out to keep
  *  the list spread. As good as the list, so right under it, in one line when
  *  they share the reason. */
 export function AlsoPassed({ data }: { data: BuyList }) {
@@ -242,8 +279,8 @@ export function AlsoPassed({ data }: { data: BuyList }) {
       {reasons.length === 1 ? (
         <p className="bl-note">
           <T
-            en={`${names(data.also, "en")} passed all five. ${data.also[0].why.en}`}
-            bn={`${names(data.also, "bn")} পাঁচটিতেই পাস করেছে। ${data.also[0].why.bn}`}
+            en={`${names(data.also, "en")} passed all three. ${data.also[0].why.en}`}
+            bn={`${names(data.also, "bn")} তিনটিতেই পাস করেছে। ${data.also[0].why.bn}`}
           />
         </p>
       ) : (

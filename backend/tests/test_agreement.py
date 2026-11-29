@@ -319,15 +319,27 @@ def test_fair_price_copies_match():
     assert stock_report.DIV_TAX_PCT == fc.DIV_TAX_PCT
 
 
-def test_buy_list_profit_lines_are_the_signals():
-    """One profit check (2026-11-22): the Buy List reads the signal's leave
-    lines. To join it asks more since 2026-11-27 (R1: profit not falling past
-    the site's "about the same" 3%), never less than the signal."""
-    from backend.services import buy_list, signal_service
-    assert signal_service.PROFIT_BUY_PCT < buy_list.PROFIT_JOIN_PCT == -3.0
-    assert buy_list.PROFIT_LEAVE_PCT == signal_service.PROFIT_LEAVE_PCT
-    assert buy_list.QUARTER_JOIN_PCT == signal_service.QUARTER_BUY_PCT
-    assert buy_list.QUARTER_LEAVE_PCT == signal_service.QUARTER_LEAVE_PCT
+def test_buy_list_and_holding_advice_share_the_list():
+    """Quality first (2026-11-29): the portfolio's Buy more follows the Buy
+    List's label, never the price-only Buy signal, once the list is known."""
+    from backend.services import signal_service as sg
+    buy = {"signal": "buy", "reason_key": "fair_price_buy", "tier": "excellent"}
+    none = {"signal": "none", "reason_key": "good_wait_price", "tier": "excellent"}
+    # Off the list: no Buy more even with a Buy signal.
+    assert sg.holding_signal(buy, None, 6.0, 5.0, listed="")["signal"] == "none"
+    # On the list at Buy now / Buy in parts: Buy more even without a Buy signal.
+    assert sg.holding_signal(none, None, 5.0, 5.0, listed="now")["signal"] == sg.HOLDING_BUY_MORE
+    assert sg.holding_signal(none, None, 5.0, 5.0, listed="parts")["reason_key"] == "list_add_parts"
+    # Wait: keep it, never Buy more, and no "review" for a price-only reason.
+    w = sg.holding_signal(none, None, 3.0, 5.0, listed="wait")
+    assert w["signal"] == "none" and w["reason_key"] == "list_wait"
+    # The weight and sell rules still hold.
+    assert sg.holding_signal(none, None, 5.0, 22.0, listed="now")["reason_key"] == "big_share_hold"
+    assert sg.holding_signal(none, None, 3.0, 30.0, listed="wait")["signal"] == sg.HOLDING_TRIM
+    assert sg.holding_signal({"signal": "sell", "reason_key": "weak_fundamentals"}, None, 5.0, 5.0,
+                             listed="now")["signal"] == sg.HOLDING_SELL
+    # The list unreadable (None): the Buy signal decides, as before.
+    assert sg.holding_signal(buy, None, 6.0, 5.0)["signal"] == sg.HOLDING_BUY_MORE
 
 
 def test_buy_line_sits_inside_the_fair_range():
@@ -364,8 +376,7 @@ def test_price_word_and_fair_range_always_say_the_same():
 def test_buy_signal_buy_price_and_list_price_agree_on_the_fair_range():
     """For a strong company priced on its fair range: the Buy signal is on
     exactly when today's price is at or under the buy price the stock page
-    shows, and the Buy List joins at that same price."""
-    from backend.services import buy_list as bl
+    shows."""
     from backend.services.signal_service import _signal_for_row
     mom = {"momentum_grade": "healthy", "pct_in_52w_range": 40.0}
     for ltp in (70.0, 85.0, 95.0, 99.0, 100.5, 104.0, 112.0, 130.0):
@@ -378,7 +389,6 @@ def test_buy_signal_buy_price_and_list_price_agree_on_the_fair_range():
         sig = _signal_for_row(row, mom)
         assert buy is not None and abs(buy - 100.0) <= 1.0           # the fair middle
         assert (sig["signal"] == "buy") == (ltp <= buy), (ltp, buy, sig["reason_key"])
-        assert bl.join_price({"code": "X"}, buy) == bl.round_price(buy)
 
 
 def test_confidence_reasons_all_have_plain_words():

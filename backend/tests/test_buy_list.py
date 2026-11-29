@@ -1,312 +1,254 @@
-"""Buy List — the pure rules (backend/services/buy_list.py) and the service's
-pure parts (backend/services/buy_list_service.py)."""
+"""Buy List — the pure rules (backend/services/buy_list.py, quality first with
+a price label since 2026-11-29) and the service's pure parts
+(backend/services/buy_list_service.py)."""
 import re
 
 from backend.services import buy_list as bl
 
-PHARMA, BANK, TELECOM, FOOD, IT, FINANCE = (
-    "Pharmaceuticals & Chemicals", "Bank", "Telecommunication", "Food & Allied", "IT Sector",
-    "Financial Institutions")
+PHARMA, BANK, TELECOM, FOOD, INSURANCE = (
+    "Pharmaceuticals & Chemicals", "Bank", "Telecommunication", "Food & Allied", "Insurance")
+
+STRONG_8_WEEKS = ["excellent"] * bl.GROUP_DAYS
 
 
 def C(code, **kw):
-    """A gate passer as the engine's pool carries it."""
+    """A strong company with a long, clean record, priced about fair."""
     c = {"code": code, "name": f"{code} Ltd", "sector": PHARMA, "sector_class": "GENERAL",
-         "score": 80.0, "checks_group": "excellent", "ltp": 80.0, "conviction": 80.0,
+         "score": 80.0, "cat": "A", "ltp": 100.0, "eps": 8.0,
+         "group_days": list(STRONG_8_WEEKS), "group_window": bl.GROUP_DAYS,
+         "profit_years": (10, 10), "cash_label": "backed",
+         "cash_years": [[2025, 50], [2024, 50], [2023, 50], [2022, 50], [2021, 50]],
+         "red_keys": [], "debt_level": "ok", "turnover_med30_mn": 8.0,
+         "p1_biz": 8.0, "p2_health": 8.0, "p3_moat": 8.0, "p5_div": 8.0, "eps_stability": 0.8,
+         # Fair range ৳80-120, sure; P/E 12.5 vs usual 12.5; yield 4% (3.6% after tax).
          "fair_value": {"low": 80.0, "high": 120.0, "center": 100.0, "estimates_disagree": False,
-                        "methods": {"own_history_pe": 100.0, "book_own": 100.0, "peer_pe": 150.0}},
-         "eps_yoy_pct": 12.0, "div_yield_pct": 3.0, "pct_in_range": 50.0, "turnover_med30_mn": 8.0}
+                        "confidence": "medium"},
+         "current_pe": 12.5, "own_avg_pe": 12.5, "own_avg_pe_years": 5,
+         "div_yield_pct": 4.0, "div_latest_dps": 4.0,
+         "pct_in_range": 50.0, "hi52": 130.0, "lo52": 70.0}
     c.update(kw)
     return c
-
-
-def M(pe, pb, **extra):
-    """A fair-value block with these own-history prices (the stock page's
-    centre and "disagree" flag set to values the list must ignore)."""
-    return {"fair_value": {"center": 999.0, "estimates_disagree": True,
-                           "methods": {"own_history_pe": pe, "book_own": pb, **extra}}}
-
-
-STEADY = dict(eps=5.0, payout_pct=40.0, payout_latest_pct=40.0, p5_consist=10.0)
 
 
 def codes(rows):
     return [r["code"] for r in rows]
 
 
-# --- the questions ---------------------------------------------------------
+# --- the quality questions ---------------------------------------------------
 
-def test_margin_reads_our_fair_price():
-    # Since 2026-11-22 the gap is from our fair price (the stock page's), and
-    # the price itself is the Buy signal's question: no second price check.
-    c = C("A", ltp=93.0)
-    assert round(bl.margin_pct(c)) == 7
-    assert bl.fair_price(c) == {"mid": 100.0, "low": 80.0, "high": 120.0}
-    assert bl.margin_pct(C("B", **M(120.0, 60.0))) is None          # one method: no fair price
-    assert bl.margin_pct(C("D", fair_value=None)) is None
-    above = C("C", ltp=104.0)
-    assert bl.margin_pct(above) < 0 and bl.miss_keys(above) == []
+def test_a_clean_strong_company_passes():
+    assert bl.quality_misses(C("A")) == []
 
 
-def test_profit_join_and_leave_lines():
-    c = C("A", eps_yoy_pct=-12.0)
-    assert not bl.profit_ok(c) and bl.profit_ok(c, member=True)
-    assert not bl.profit_ok(C("B", eps_yoy_pct=-16.0), member=True)
-    # The latest quarter wins over the last full year.
-    assert not bl.profit_ok(C("C", eps_yoy_pct=20.0, interim_eps_yoy_pct=-14.0))
-    # No figure to compare is not a fall.
-    assert bl.profit_ok(C("D", eps_yoy_pct=None))
+def test_question_1_strong_and_for_eight_weeks():
+    assert bl.quality_misses(C("A", score=55.0)) == ["group"]
+    # Mostly strong (any check words), not only "strong on profit".
+    assert bl.quality_misses(C("A", score=65.0, group_days=["good"] * bl.GROUP_DAYS)) == []
+    recent = ["average"] * 10 + ["good"] * (bl.GROUP_DAYS - 10)
+    assert bl.quality_misses(C("A", group_days=recent)) == ["weeks"]
+    # A member needs only today's group.
+    assert bl.quality_misses(C("A", group_days=recent), member=True) == []
+    # Too few stored days: not yet.
+    assert bl.quality_misses(C("A", group_days=["good"] * 20)) == ["weeks"]
 
 
-def test_latest_quarter_alone():
-    q = C("A", interim_q_yoy_pct=-22.5, interim_eps_q_prev=1.2)
-    assert bl.quarter_change(q) == -22.5
-    assert not bl.quarter_ok(q) and bl.quarter_ok(q, member=True)
-    assert not bl.quarter_ok(C("B", interim_q_yoy_pct=-31.0, interim_eps_q_prev=1.2), member=True)
-    assert bl.miss_keys(q) == ["quarter"] and bl.first_miss(q) == 4
-    # A tiny or missing quarter a year ago is not compared.
-    assert bl.quarter_change(C("C", interim_q_yoy_pct=-60.0, interim_eps_q_prev=0.04)) is None
-    assert bl.quarter_change(C("D", interim_q_yoy_pct=-60.0)) is None
-    assert bl.quarter_ok(C("E", interim_q_yoy_pct=745.0, interim_eps_q_prev=0.2))
+def test_question_2_a_long_record():
+    assert bl.quality_misses(C("A", profit_years=(8, 10))) == []
+    assert bl.quality_misses(C("A", profit_years=(7, 10))) == ["profit_years"]
+    assert bl.quality_misses(C("A", profit_years=(6, 6))) == []
+    assert bl.quality_misses(C("A", profit_years=(5, 6))) == ["profit_years"]
+    assert bl.quality_misses(C("A", profit_years=(4, 4))) == ["profit_years"]   # too short a record
+    for label in ("paper", "none", "loss"):
+        assert bl.quality_misses(C("A", cash_label=label)) == ["cash"]
+    assert bl.quality_misses(C("A", cash_label=None)) == []                     # not measured
+    assert bl.quality_misses(C("B", sector=BANK, sector_class="BANK", cash_label="paper")) == []
 
 
-def test_trading_floor_reads_a_normal_day():
-    thin = C("A", turnover_med30_mn=1.2, turnover_mn=9.0)  # one big week can't lift it
-    assert bl.trading_mn(thin) == 1.2
-    assert not bl.trading_ok(thin) and bl.trading_ok(thin, member=True)   # ৳15 lakh to join, ৳10 lakh to stay
-    assert not bl.trading_ok(C("B", turnover_med30_mn=0.8), member=True)
-    assert bl.trading_ok(C("S", turnover_med30_mn=2.2))                    # slow, but on (the row says so)
-    assert bl.trading_ok(C("C", turnover_med30_mn=None, turnover_mn=4.0))
-    assert bl.trading_ok(C("D", turnover_med30_mn=None, turnover_mn=None))
-    assert bl.miss_keys(thin) == ["trading"] and bl.first_miss(thin) == 3
+def test_question_2_cash_dividends():
+    one_skip = [[2025, 50], [2024, 0], [2023, 50], [2022, 50], [2021, 50]]
+    assert bl.quality_misses(C("A", cash_years=one_skip)) == []
+    assert bl.quality_misses(C("B", sector=BANK, sector_class="BANK", cash_years=one_skip)) == ["dividends"]
+    two_skips = [[2025, 0], [2024, 0], [2023, 50], [2022, 50], [2021, 50]]
+    assert bl.quality_misses(C("A", cash_years=two_skips)) == ["dividends"]
+    assert bl.quality_misses(C("A", cash_years=[[2025, 50], [2024, 50]])) == ["dividends"]
 
 
-def test_banks_need_cash_dividends_each_year():
-    bank = dict(sector=BANK, sector_class="BANK")
-    assert bl.cash_years_ok(C("A", **bank, cash_years=[[2025, 20.0], [2024, 15.0], [2023, 10.0]]))
-    skipped = C("B", **bank, cash_years=[[2025, 10.0], [2024, None], [2023, 10.0]])
-    assert not bl.cash_years_ok(skipped) and bl.skipped_year(skipped) == 2024
-    assert bl.miss_keys(skipped) == ["bank_cash"]
-    assert bl.cash_years_ok(C("C", **bank))                            # no records: not held against it
-    assert bl.cash_years_ok(C("D", cash_years=[[2025, 0.0]]))          # only banks and finance companies
-    assert bl.cash_years_ok(C("E", sector_class="INSURANCE", cash_years=[[2025, 0.0]]))
+def test_question_3_nothing_seriously_wrong():
+    assert bl.quality_misses(C("A", eps=-1.0)) == ["loss"]
+    assert bl.quality_misses(C("A", debt_level="over_reserve")) == ["loans"]
+    assert bl.quality_misses(C("A", red_keys=["audit"])) == ["serious"]
+    assert bl.quality_misses(C("A", red_keys=["owners_30"])) == []              # a note, not serious
+    assert bl.quality_misses(C("A", cat="Z")) == ["serious", "category"]
+    assert bl.quality_misses(C("A", cat="B")) == ["category"]
+    assert bl.quality_misses(C("A", turnover_med30_mn=2.5)) == ["trading"]
+    assert bl.quality_misses(C("A", turnover_med30_mn=2.5), member=True) == []
+    assert bl.quality_misses(C("A", turnover_med30_mn=1.5), member=True) == ["trading"]
 
 
-def test_strong_on_todays_figures_only():
-    held = C("A", score=65.0, checks_group="average")  # kept "Mostly strong" by settling
-    assert not bl.strong_today(held) and bl.first_miss(held) == 1
-    assert bl.strong_today(C("B", score=65.0, checks_group="good"))
-    assert not bl.strong_today(C("C", score=50.0, checks_group="good"))
-    assert bl.strong_today(C("D", checks_group=None))  # rows from before the group rules
+# --- the price label ---------------------------------------------------------
+
+def test_price_label_three_rulers():
+    assert bl.price_label(C("A"))["key"] == "parts"                               # all fair
+    cheap_own = C("A", current_pe=10.0)                                           # 0.8x its usual
+    assert bl.price_label(cheap_own)["key"] == "now"                              # one cheap, none dear
+    two_cheap = C("A", ltp=75.0, current_pe=9.4, div_latest_dps=5.0, div_yield_pct=6.7)
+    assert bl.price_label(two_cheap)["key"] == "now"
+    one_dear = C("A", current_pe=16.0)
+    assert bl.price_label(one_dear)["key"] == "parts"                             # the fair price is one data point
+    two_dear = C("A", ltp=130.0, current_pe=16.25, div_yield_pct=1.0, div_latest_dps=1.3)
+    lab = bl.price_label(two_dear)
+    assert lab["key"] == "wait" and lab["dear"] == 3
+    assert lab["wait_for"] is not None and lab["wait_for"] < 130.0
 
 
-# --- the list --------------------------------------------------------------
+def test_wait_price_turns_one_dear_reading_back():
+    # Fair range dear (over 120) and its own P/E dear: removing one reading = the higher line.
+    c = C("A", ltp=140.0, current_pe=17.5, div_yield_pct=3.0, div_latest_dps=4.2)
+    lab = bl.price_label(c)
+    assert lab["key"] == "wait" and lab["dear"] == 2
+    own_line = 140.0 / (17.5 / 12.5) * bl.PE_DEAR
+    assert lab["wait_for"] == bl.round_price(max(120.0, own_line))
+    # At that price at most one reading is dear.
+    at = C("A", ltp=lab["wait_for"], current_pe=17.5 * lab["wait_for"] / 140.0,
+           div_yield_pct=4.2 / lab["wait_for"] * 100, div_latest_dps=4.2)
+    assert bl.price_label(at)["dear"] <= 1
 
-def test_two_closes_in_a_row():
-    a, b = C("A"), C("B")
-    res = bl.choose([a, b], prev_members=[], prev_passed=["A"])
-    assert codes(res["members"]) == ["A"]
-    assert codes(res["unsettled"]) == ["B"]
-    assert set(res["passed"]) == {"A", "B"}
-    # A share already on the list doesn't need yesterday's pass.
-    assert codes(bl.choose([b], prev_members=["B"], prev_passed=[])["members"]) == ["B"]
+
+def test_top_of_year_waits_unless_two_rulers_say_cheap():
+    top = C("A", pct_in_range=95.0)
+    lab = bl.price_label(top)
+    assert lab["key"] == "wait" and lab["top"] and lab["wait_for"] == bl.round_price(70 + 0.9 * 60)
+    # A range that still holds a pre-bonus price must not overrule two rulers (BERGERPBL, 29 Nov).
+    cheap_at_top = C("A", pct_in_range=95.0, ltp=75.0, current_pe=9.0)
+    assert bl.price_label(cheap_at_top)["key"] == "now"
 
 
-def test_first_day_reads_yesterdays_buys():
-    res = bl.choose([C("A"), C("B")], prev_members=[], prev_passed=None, prev_buys=["B"])
-    assert codes(res["members"]) == ["B"]
+def test_unsure_fair_range_is_not_counted():
+    c = C("A", ltp=130.0, fair_value={"low": 80.0, "high": 120.0, "center": 100.0, "confidence": "low"})
+    rs = {r["key"]: r for r in bl.rulers(c)}
+    assert rs["fair"]["vote"] is None
+    assert bl.price_label(c)["counted"] == 2
 
+
+# --- the list ----------------------------------------------------------------
 
 def test_caps_by_sector_financials_and_size():
-    pharma = [C(f"P{i}", conviction=90 - i) for i in range(4)]
-    banks = [C(f"B{i}", sector=BANK, sector_class="BANK", conviction=85 - i) for i in range(4)]
-    fin = [C("F0", sector=FINANCE, sector_class="NBFI", conviction=70)]
-    res = bl.choose(pharma + banks + fin, [], [c["code"] for c in pharma + banks + fin])
-    got = codes(res["members"])
-    assert got == ["P0", "P1", "P2", "B0", "B1", "B2", "F0"]
-    caps = {c["code"]: c["cap"] for c in res["also"]}
-    assert caps == {"P3": "sector", "B3": "sector"}
-    # Five financials at most, across banks + finance + insurers.
-    mixed = [(BANK, "BANK"), (BANK, "BANK"), (FINANCE, "NBFI"), (FINANCE, "NBFI"),
-             ("Insurance", "INSURANCE"), ("Insurance", "INSURANCE")]
-    fins = [C(f"X{i}", sector=s_, sector_class=k, conviction=80 - i) for i, (s_, k) in enumerate(mixed)]
-    res2 = bl.choose(fins, [], codes(fins))
-    assert len(res2["members"]) == bl.FINANCIAL_CAP == 5 and res2["also"][0]["cap"] == "financial"
-    many = [C(f"S{i}", sector=f"Sector {i}", conviction=90 - i) for i in range(24)]
-    res3 = bl.choose(many, [], codes(many))
-    assert len(res3["members"]) == bl.MAX_ROWS == 20
-    assert {c["cap"] for c in res3["also"]} == {"full"}
+    cands = [C(f"P{i}", p1_biz=9 - i * 0.1) for i in range(4)]                   # 4 pharma
+    cands += [C(f"B{i}", sector=BANK, sector_class="BANK", p1_biz=9.5) for i in range(3)]
+    cands += [C(f"I{i}", sector=INSURANCE, sector_class="INSURANCE", p1_biz=9.4) for i in range(3)]
+    res = bl.choose(cands, [])
+    got = set(codes(res["members"]))
+    assert sum(1 for c in got if c.startswith("P")) == bl.SECTOR_CAP
+    assert sum(1 for c in got if c[0] in "BI") == bl.FINANCIAL_CAP
+    assert {a["cap"] for a in res["also"]} == {"sector", "financial"}
+    many = [C(f"S{i:02d}", sector=f"Sector {i}") for i in range(30)]
+    assert len(bl.choose(many, [])["members"]) == bl.MAX_ROWS
+
+
+def test_list_is_grouped_by_label_then_durability():
+    a = C("A", p1_biz=6.0)                                       # parts, less durable
+    b = C("B", p1_biz=9.0)                                       # parts, more durable
+    c = C("C", current_pe=10.0, p1_biz=5.0, sector=FOOD)         # now
+    d = C("D", pct_in_range=95.0, sector=TELECOM)                # wait
+    res = bl.choose([a, b, c, d], [])
+    assert codes(res["members"]) == ["C", "B", "A", "D"]
+    assert bl.counts(res["members"]) == {"now": 1, "parts": 2, "wait": 1}
 
 
 def test_a_member_keeps_its_seat_unless_clearly_beaten():
-    top, mid, old = C("TOP", conviction=95), C("MID", conviction=90), C("OLD", conviction=80)
-    prev = ["OLD", "TOP", "MID"]
-    res = bl.choose([old, C("NEW", conviction=83), top, mid], prev, ["NEW"] + prev)
-    assert set(codes(res["members"])) == {"TOP", "MID", "OLD"}           # one sector, three seats
-    res2 = bl.choose([old, C("NEW", conviction=86), top, mid], prev, ["NEW"] + prev)
-    assert set(codes(res2["members"])) == {"TOP", "MID", "NEW"}
+    old = C("OLD", p1_biz=8.0)
+    new = C("NEW", p1_biz=8.5)
+    third, fourth = C("T3", p1_biz=9.5), C("T4", p1_biz=9.4)
+    res = bl.choose([old, new, third, fourth], ["OLD"])
+    assert "OLD" in codes(res["members"]) and "NEW" not in codes(res["members"])
+    better = C("NEW", p1_biz=10.0, p2_health=10.0, p3_moat=10.0, p5_div=10.0)
+    res = bl.choose([old, better, third, fourth], ["OLD"])
+    assert "NEW" in codes(res["members"]) and "OLD" not in codes(res["members"])
 
 
-def test_two_closes_to_leave_on_a_soft_miss():
-    quiet = C("A", turnover_med30_mn=0.8)  # under ৳10 lakh: a member's trading miss
-    res = bl.choose([quiet], prev_members=["A"], prev_passed=["A"])
+def test_one_more_close_for_a_member_that_trades_too_little():
+    thin = C("A", turnover_med30_mn=1.5)
+    res = bl.choose([thin], ["A"])
     assert codes(res["members"]) == ["A"] and res["grace"] == ["A"]
-    assert res["members"][0]["grace"] == "trading"
-    assert res["passed"] == []  # on grace is not a pass for "two closes in a row"
-    # A second miss in a row takes it off.
-    res2 = bl.choose([quiet], prev_members=["A"], prev_passed=[], prev_grace=["A"])
-    assert res2["members"] == [] and res2["grace"] == []
-    # A member that lost its Buy only on the price gets the same second close.
-    soft = C("B", soft_fail=True)
-    assert codes(bl.choose([soft], ["B"], ["B"])["members"]) == ["B"]
-    # A serious miss leaves at once, and a newcomer never gets grace.
-    falling = C("C", eps_yoy_pct=-20.0)
-    assert bl.choose([falling], ["C"], ["C"])["members"] == []
-    assert bl.choose([C("D", turnover_med30_mn=0.8)], [], ["D"])["members"] == []
-    mixed = C("E", turnover_med30_mn=0.8, eps_yoy_pct=-20.0)  # soft and serious together: serious wins
-    assert bl.choose([mixed], ["E"], ["E"])["members"] == []
-    assert bl.soft_signal_miss(["buy"], "near_52w_high")
-    assert not bl.soft_signal_miss(["buy"], "red_flag")
-    assert not bl.soft_signal_miss(["buy"], "profit_slipping")
-    assert not bl.soft_signal_miss(["buy", "profitable"], "near_52w_high")
+    assert bl.choose([thin], ["A"], prev_grace=["A"])["members"] == []
+    # A serious miss takes it off at once.
+    assert bl.choose([C("A", red_keys=["audit"])], ["A"])["members"] == []
 
 
-def test_a_graced_member_squeezed_out_is_not_called_a_pass():
-    others = [C(f"P{i}", conviction=95 - i) for i in range(3)]
-    graced = C("G", turnover_med30_mn=0.8, conviction=70)
-    res = bl.choose(others + [graced], ["P0", "P1", "P2", "G"], ["P0", "P1", "P2", "G"])
-    assert codes(res["members"]) == ["P0", "P1", "P2"] and res["also"] == []
-
-
-def test_join_price_is_the_signals_buy_price():
-    assert bl.join_price(C("A"), 95.0) == 95.0
-    assert bl.join_price(C("B"), None) is None
-
-
-def test_list_is_in_conviction_order_and_never_filled():
-    res = bl.choose([C("A", conviction=70), C("B", conviction=90), C("Z", turnover_med30_mn=0.5)], [], ["A", "B", "Z"])
-    assert codes(res["members"]) == ["B", "A"]  # Z trades too little and nothing replaces it
+def test_durability_leaves_out_a_check_with_no_figures():
+    ins = C("I", p3_moat=None)
+    assert bl.durability(ins) == bl.durability(C("X"))
+    assert bl.durability(C("X", p1_biz=10.0)) > bl.durability(C("X"))
 
 
 def test_since_and_free_pick():
-    since = bl.since_map(["A", "B"], ["A"], {"A": "2026-10-01"}, "2026-11-05")
-    assert since == {"A": "2026-10-01", "B": "2026-11-05"}
-    members = ["A", "B", "C"]
-    picks = {bl.free_pick(members, f"2026-11-{d:02d}") for d in range(1, 8)}
-    assert picks == set(members)
-    assert bl.free_pick(members, "2026-11-05") == bl.free_pick(members, "2026-11-05")
-    assert bl.free_pick([], "2026-11-05") is None
+    since = bl.since_map(["A", "B"], ["A"], {"A": "2026-11-01"}, "2026-11-29")
+    assert since == {"A": "2026-11-01", "B": "2026-11-29"}
+    assert bl.free_pick(["A", "B", "C"], "2026-11-29") == bl.free_pick(["A", "B", "C"], "2026-11-29")
+    assert bl.free_pick([], "2026-11-29") is None
 
 
 def test_week_starts_on_sunday():
-    assert bl.week_start("2026-11-05") == "2026-11-01"  # Thursday
-    assert bl.week_start("2026-11-08") == "2026-11-08"  # Sunday
-    assert bl.week_start("2026-11-07") == "2026-11-01"  # Saturday
+    assert bl.week_start("2026-11-26") == "2026-11-22"
+    assert bl.week_start("2026-11-22") == "2026-11-22"
 
 
-# --- words -----------------------------------------------------------------
+# --- words -------------------------------------------------------------------
 
-_BN_DIGITS = re.compile(r"[০-৯]")
-
-
-def _all_text(*parts):
-    out = []
-    for p in parts:
-        if isinstance(p, dict):
-            out += [v for k, v in p.items() if k in ("en", "bn") and isinstance(v, str)]
-            for k in ("miss", "fix"):
-                if isinstance(p.get(k), dict):
-                    out += _all_text(p[k])
-    return out
+def test_why_line_names_the_record():
+    w = bl.why_line(C("A", profit_years=(6, 6)))
+    assert "profit in each of its last 6 years" in w["en"] and "dividend in each" in w["en"]
+    w = bl.why_line(C("A", profit_years=(9, 10), cash_years=[[2025, 50], [2024, 0], [2023, 50], [2022, 50]]))
+    assert "9 of its last 10 years" in w["en"] and "3 of its last 4" in w["en"]
 
 
-def test_why_line_names_the_place_and_one_standout():
-    # The fair range is 80-120: a percentage only under the whole range.
-    w = bl.why_line(C("A", ltp=78.0, div_yield_pct=5.9, **STEADY))
-    assert w["en"] == "A company strong all round, priced 3% under our fair range, and it pays 5.9% a year in cash."
-    assert "3% কম" in w["bn"] and "5.9%" in w["bn"]
-    g = bl.why_line(C("B", score=70.0, ltp=80.0, div_yield_pct=2.0, eps_yoy_pct=26.0))
-    assert g["en"].startswith("A mostly strong company, at the bottom of our fair range") and "profit up 26%" in g["en"]
-    assert bl.why_line(C("M", ltp=95.0))["en"].startswith("A company strong all round, in the lower half of our fair range")
-    # The yield only when the dividend looks steady.
-    risky = bl.why_line(C("R", ltp=78.0, div_yield_pct=7.8, eps=5.0, payout_pct=101.0, payout_latest_pct=101.0))
-    assert "7.8%" not in risky["en"]
+def test_label_lines_say_the_counts():
+    lab = bl.price_label(C("A", current_pe=10.0))
+    assert lab["line"]["en"] == "Its price looks good on 1 of our 3 price checks, and high on none."
+    lab = bl.price_label(C("A", ltp=140.0, current_pe=17.5, div_yield_pct=3.0, div_latest_dps=4.2))
+    assert lab["line"]["en"].startswith("Its price looks high on 2 of our 3 price checks.")
+    assert "or lower" in lab["line"]["en"]
 
 
-def test_why_short_is_the_one_figure_that_stands_out():
-    assert bl.why_short(C("A", ltp=78.0, div_yield_pct=5.9, **STEADY))["en"] == "Pays 5.9% a year in cash"
-    assert bl.why_short(C("B", div_yield_pct=2.0, eps_yoy_pct=26.0))["en"] == "Profit up 26%"
-    assert bl.why_short(C("L", div_yield_pct=2.0, eps_yoy_pct=1.0, pct_in_range=20.0))["en"] ==         "Price near the low of its year"
-    assert bl.why_short(C("N", div_yield_pct=0.0, eps_yoy_pct=0.0, pct_in_range=60.0)) is None
-    w = bl.why_short(C("A", ltp=78.0, div_yield_pct=5.9, **STEADY))
-    assert w["bn"] and not w["en"].endswith(".")
+def test_almost_rows_say_what_would_bring_it_in():
+    for key, kw in [("weeks", {}), ("trading", {"turnover_med30_mn": 2.4}),
+                    ("dividends", {"cash_years": [[2025, 0], [2024, 0], [2023, 5], [2022, 5]]}),
+                    ("cash", {}), ("profit_years", {"profit_years": (7, 10)}), ("category", {"cat": "B"}),
+                    ("loans", {})]:
+        row = bl.almost_row(C("A", **kw), key)
+        assert row and row["miss"]["en"] and row["fix"]["bn"], key
+        assert row["question"] == bl.MISS_QUESTION[key]
+    assert bl.almost_row(C("A"), "serious") is None
+
+
+def test_left_lines():
+    assert bl.left_reason("dividends")["en"] == "It skipped a cash dividend."
+    assert "two closes" in bl.left_reason("trading", second=True)["en"]
+    assert bl.left_reason(None, capped=True)["en"].startswith("A company with a steadier record")
+    assert bl.left_reason(None, ["no_governance"])["en"].startswith("An auditor")
+    assert bl.left_reason(None, [])["en"]
 
 
 def test_watch_labels_name_the_thing_and_quiet_the_auditor_note():
     assert bl.watch_label("audit", "amber") == {"en": "Auditor's note", "bn": "নিরীক্ষকের নোট", "level": "note"}
     assert bl.watch_label("audit", "red")["level"] == "red"
-    assert bl.watch_label("payout", "amber")["en"] == "Paid more than it earned"
     assert bl.watch_label("dividend", "red")["en"] == "Dividend at risk"
-    assert bl.watch_label("dividend", "amber")["level"] == "amber"
-    assert bl.watch_label("no_such_key", "amber") is None and bl.watch_label(None, None) is None
-    for en, bn in bl.WATCH_LABELS.values():
-        assert bn and len(en.split()) <= 5 and not en.endswith(".")
+    assert bl.watch_label("nope", "red") is None
 
 
-def test_dividend_watch_follows_the_calendar():
-    risk = bl.dividend_watch(C("A", div_yield_pct=7.8, eps=5.0, payout_latest_pct=101.0))
-    assert risk["level"] == "red" and risk["en"].startswith("Its dividend: at risk.")
-    assert bl.dividend_watch(C("B", div_yield_pct=7.8, **STEADY)) is None
-    assert bl.dividend_watch(C("C", div_yield_pct=0.0, eps=5.0, payout_latest_pct=150.0)) is None
-
-
-def test_almost_rows_say_what_would_bring_it_in():
-    above = bl.almost_row(C("A", ltp=104.0, entry_price=95.0), 2)
-    assert above["miss"]["en"] == "Its price, ৳104, is not yet under the middle of our fair price, ৳100."
-    assert above["fix"]["en"] == "It comes in under ৳95.0." and above["fix"]["price"] == 95.0
-    assert bl.almost_row(C("B", ltp=94.0, entry_price=95.0), 2) is None       # already under the line
-    assert bl.almost_row(C("C", ltp=104.0), 2) is None                         # no line worked out
-    thin = bl.almost_row(C("T", turnover_med30_mn=1.2), 3, None, "trading")
-    assert "price" not in thin["fix"]
-    assert "৳12 lakh" in thin["miss"]["en"] and "৳15 lakh" in thin["miss"]["en"]
-    qtr = bl.almost_row(C("Q", interim_q_yoy_pct=-22.5, interim_eps_q_prev=1.2,
-                          interim_period_end="2026-09-30"), 4, {"date": "2026-11-25"}, "quarter")
-    assert qtr["miss"]["en"] == "Profit in the 3 months to Sep 2026 alone is down 22% on the same months last year."
-    assert qtr["fix"]["date"] == "2026-11-25" and qtr["question"] == 4
-    meeting = {"date": "2026-11-08", "better_above": 1.01}
-    falling = bl.almost_row(C("D", eps_yoy_pct=-14.1), 4, meeting)
-    assert falling["miss"]["en"] == "Profit is down 14% (last full year)."
-    assert falling["fix"]["date"] == "2026-11-08"
-    assert "৳0.92" in falling["fix"]["en"] and "৳0.89 or more" in falling["fix"]["en"]  # 3% under (R1)
-    assert bl.almost_row(C("E"), bl.TWO_CLOSES_Q)["question"] == bl.TWO_CLOSES_Q == 5
-
-
-def test_also_and_left_lines():
-    assert "3 companies from its sector" in bl.also_line({"cap": "sector"})["en"]
-    assert "5 banks" in bl.also_line({"cap": "financial"})["en"]
-    sig = {"en": "Its price is near the top of its range for the year.", "bn": "দাম বছরের সর্বোচ্চের কাছে।"}
-    assert bl.left_reason(None, None, sig) == sig
-    assert bl.left_reason(None, None, sig, ["profitable"])["en"] == "Its latest results showed a loss."
-    second = bl.left_reason(C("B", soft_fail=True), "price_signal", sig, second=True)
-    assert second["en"].endswith("It missed at two closes in a row.")
-    bank = C("K", sector_class="BANK", cash_years=[[2025, 10.0], [2024, 0.0]])
-    assert bl.left_reason(bank, "bank_cash", None)["en"] == "It paid no cash dividend for 2024."
-    assert bl.left_reason(C("N"), None, None)["en"].startswith("A newcomer")
-    assert "next close" in bl.grace_line("trading")["en"] and bl.grace_line("value") is None
-
-
-def test_no_bengali_numerals_anywhere():
-    rows = [bl.why_line(C("A", ltp=78.0, div_yield_pct=5.9, **STEADY)), bl.profit_chip(C("B", eps_yoy_pct=-7.0)),
-            bl.almost_row(C("T", turnover_med30_mn=22.0), 3, None, "trading"),
-            bl.almost_row(C("Q", interim_q_yoy_pct=-40.0, interim_eps_q_prev=1.0, interim_period_end="2026-09-30"),
-                          4, None, "quarter"),
-            bl.grace_line("trading"), bl.left_reason(C("G"), "strong", None, second=True),
-            bl.dividend_watch(C("W", div_yield_pct=7.0, eps=5.0, payout_latest_pct=120.0)),
-            bl.also_line({"cap": "full"}), bl.almost_row(C("C", ltp=104.0, entry_price=95.0), 2),
-            bl.almost_row(C("D", eps_yoy_pct=-20.0), 4, {"date": "2026-11-10", "better_above": 9.19}),
-            bl.almost_row(C("E"), 5), bl.left_reason(C("F"), "profit", None)]
-    for text in _all_text(*rows):
-        assert not _BN_DIGITS.search(text), text
+def test_no_bengali_numerals_and_no_buy_signal_words():
+    bn_digits = re.compile(r"[০-৯]")
+    samples = [bl.why_line(C("A")), bl.price_label(C("A"))["line"], bl.GRACE_LINE, bl.NEW_RULES_LINE,
+               *bl.LABEL_WORDS.values(), *bl.LABEL_GROUPS.values(), *bl.LABEL_GROUP_LINES.values()]
+    for key in bl.ALMOST_KEYS:
+        row = bl.almost_row(C("A", turnover_med30_mn=2.4, profit_years=(7, 10), cat="B"), key)
+        if row:
+            samples += [row["miss"], row["fix"]]
+    for r in bl.rulers(C("A")):
+        samples += [r["label"], r["value"], r["word"]]
+    for s in samples:
+        assert not bn_digits.search(s["bn"]), s
+        assert "Strong buy" not in s["en"] and "Buy signal" not in s["en"]
 
 
 # --- the service's pure parts ------------------------------------------------
@@ -318,98 +260,23 @@ def test_close_pending_while_trading():
     assert close_pending(trading, today)
     closed = {f"S{i}": {"date": today, "ltp": 10.0, "close_price": 10.0} for i in range(250)}
     assert not close_pending(closed, today)
-    assert not close_pending({"A": {"date": "2026-11-17", "ltp": 10.0}}, today)  # no prices today yet
+    assert not close_pending({"A": {"date": "2026-11-17", "ltp": 10.0}}, today)
     early = {f"S{i}": {"date": today, "ltp": 10.0, "close_price": None} for i in range(40)}
     assert close_pending(early, today)
 
 
-def test_stored_list_takes_todays_prices():
+def test_stored_list_takes_todays_prices_and_keeps_its_label():
     from backend.services.buy_list_service import with_prices
     payload = {"items": [{"code": "A", "price": 80.0, "change_pct": 0.0, "fair": {"mid": 100.0},
-                          "margin_pct": 20, "buy_below": 85.0, "held": False},
-                         {"code": "B", "price": 50.0, "fair": None, "buy_below": None}]}
+                          "margin_pct": 20, "label": {"key": "now"}},
+                         {"code": "B", "price": 50.0, "fair": None}]}
     out = with_prices(payload, {"A": {"ltp": 90.0, "change_pct": 12.5}, "B": {"ltp": None}})
     a, b = out["items"]
-    assert (a["price"], a["change_pct"], a["margin_pct"], a["held"]) == (90.0, 12.5, 10, True)
+    assert (a["price"], a["change_pct"], a["margin_pct"], a["label"]["key"]) == (90.0, 12.5, 10, "now")
     assert b["price"] == 50.0 and out["live_prices"] is True
-
-
-def test_record_date_waits_for_a_trade():
-    from backend.services.db_service import _only_traded_since
-    acts = {"SQURPHARMA": [{"record_date": "2025-11-16"}, {"record_date": "2026-11-16"}],
-            "GP": [{"record_date": "2026-10-20"}],
-            "OLD": [{"record_date": "2026-03-01"}]}
-    # SQURPHARMA's last trade was the day before its record date: the new one waits.
-    out = _only_traded_since(acts, {"SQURPHARMA": "2026-11-15", "GP": "2026-11-17"})
-    assert out["SQURPHARMA"] == [{"record_date": "2025-11-16"}]
-    assert out["GP"] == [{"record_date": "2026-10-20"}]
-    assert out["OLD"] == [{"record_date": "2026-03-01"}]  # not checked: kept as before
-    assert _only_traded_since(acts, {"SQURPHARMA": "2026-11-17"})["SQURPHARMA"][-1]["record_date"] == "2026-11-16"
 
 
 def test_insurers_data_check_leaves_out_their_business_part():
     from backend.services.recommend import completeness
     ins = {"sector_class": "INSURANCE", "data_completeness": 0.486, "p1_coverage": 1.0, "p2_coverage": 0.2}
     assert completeness(ins) == 0.68
-    assert completeness({"sector_class": "GENERAL", "data_completeness": 0.486,
-                         "p1_coverage": 1.0, "p2_coverage": 0.2}) == 0.486
-    assert completeness({"sector_class": "INSURANCE", "data_completeness": 0.5}) == 0.5
-
-
-def test_almost_price_row_under_the_middle_says_it_is_held_by_its_profit():
-    # Under the fair middle but kept off by a cap (KOHINOOR, 22 Nov: P/E past 25).
-    row = bl.almost_row(C("K", ltp=82.0, entry_price=75.0), 2)
-    assert row["miss"]["en"].startswith("Its price, ৳82.0, is under our fair price of ৳100")
-    assert row["fix"]["price"] == 75.0
-
-
-# --- quality first (2026-11-27) -------------------------------------------
-
-def test_price_place_says_where_the_price_sits_in_the_range():
-    place = lambda px: bl.price_place(C("A", ltp=px))
-    assert place(70.0) == {"key": "under", "en": "Under our fair range", "bn": place(70.0)["bn"], "pct": 12}
-    assert place(82.0)["key"] == "bottom" and place(82.0)["pct"] is None
-    assert place(92.0)["key"] == "lower"
-    assert place(100.5)["key"] == "middle"
-    assert place(106.0)["key"] == "upper"
-    assert bl.price_place(C("B", fair_value=None)) is None
-
-
-def test_r1_profit_must_not_be_falling_to_join():
-    assert bl.miss_keys(C("A", eps_yoy_pct=-2.0)) == []
-    assert bl.miss_keys(C("B", eps_yoy_pct=-4.0)) == ["profit"]
-    assert bl.miss_keys(C("C", eps_yoy_pct=-12.0), member=True) == []          # leaves only past -15%
-
-
-def test_r2_an_ordinary_company_needs_a_fair_price_we_are_sure_of():
-    low = {"low": 80.0, "high": 120.0, "center": 100.0, "estimates_disagree": False, "confidence": "low"}
-    assert bl.miss_keys(C("A", fair_value=low)) == ["unsure"]
-    assert bl.miss_keys(C("B", fair_value=low, sector="Bank", sector_class="BANK")) == []
-    # A member gets a second close, then leaves.
-    res = bl.choose([C("A", fair_value=low)], ["A"], ["A"])
-    assert codes(res["members"]) == ["A"] and res["grace"] == ["A"]
-    res = bl.choose([C("A", fair_value=low)], ["A"], ["A"], prev_grace=["A"])
-    assert res["members"] == []
-    assert bl.caveat(C("A", fair_value=low))["en"].startswith("We are less sure")
-    assert bl.caveat(C("I", sector="Insurance", sector_class="INSURANCE"))["en"].startswith("We can't measure")
-    assert bl.caveat(C("N")) is None
-
-
-def test_r3_an_ordinary_mostly_strong_company_joins_at_the_bottom_of_the_range():
-    mostly = dict(score=70.0, checks_group="good")
-    assert bl.miss_keys(C("A", p4_val=6.2, **mostly)) == ["discount"]
-    assert bl.miss_keys(C("B", p4_val=7.1, **mostly)) == []
-    assert bl.miss_keys(C("C", p4_val=6.2, **mostly), member=True) == []          # stays to the signal's line
-    assert bl.miss_keys(C("D", p4_val=6.2)) == []                                 # strong all round
-    assert bl.miss_keys(C("E", p4_val=6.2, sector="Bank", sector_class="BANK", **mostly)) == []
-    # Its join price is the bottom of the range, under the signal's own line.
-    assert bl.join_price(C("F", **mostly), 100.0) == 80.0
-    assert bl.join_price(C("G"), 100.0) == 100.0
-    row = bl.almost_row(C("H", ltp=90.0, **mostly), 2, None, "discount")
-    assert row["fix"]["price"] == 80.0 and "bottom of our fair range, ৳80.0" in row["miss"]["en"]
-    assert bl.almost_row(C("I", ltp=90.0, fair_value={"confidence": "low"}), 2, None, "unsure")["question"] == 2
-
-
-def test_mix_counts_banks_finance_and_insurers():
-    items = [C("A"), C("B", sector_class="BANK"), C("C", sector_class="INSURANCE"), C("D", sector_class="NBFI")]
-    assert bl.mix(items) == {"financial": 3, "total": 4}

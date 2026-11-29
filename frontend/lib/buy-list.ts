@@ -1,5 +1,6 @@
 /**
- * The Buy List (2026-11-08): types for `GET /api/buy-list` (mirror
+ * The Buy List (2026-11-08; quality first with a price label since
+ * 2026-11-29): types for `GET /api/buy-list` (mirror
  * backend/services/buy_list_service.py — keep the two in step) and the page's
  * fixed copy. The rules themselves live in backend/services/buy_list.py.
  */
@@ -30,10 +31,39 @@ export interface BuyListIdent {
   tier: string;
 }
 
+/** How to buy it today (2026-11-29): from three price readings. */
+export type BuyLabelKey = "now" | "parts" | "wait";
+
+export interface BuyLabel {
+  key: BuyLabelKey;
+  word: BiText;
+  line: BiText;
+  /** A "Wait" share: the price that ends the wait. */
+  wait_for: number | null;
+  /** Waiting because the price is near the top of its year. */
+  top: boolean;
+}
+
+/** One of the three price readings. `vote` null = it can't read this share. */
+export interface BuyRuler {
+  key: "fair" | "own" | "yield";
+  vote: "cheap" | "fair" | "dear" | null;
+  label: BiText;
+  value: BiText;
+  word: BiText;
+}
+
 export interface BuyListItem extends BuyListIdent {
   rank: number;
   price: number | null;
   change_pct: number | null;
+  /** Absent from a backend older than 2026-11-29. */
+  label?: BuyLabel;
+  rulers?: BuyRuler[];
+  /** 0-10: how steady the business has been (the list's order). */
+  durability?: number;
+  /** [years with a profit, years stored] · [years with cash, years recorded]. */
+  record?: { profit_years: [number, number]; cash_years: [number, number] };
   price_word: PriceWordKey;
   /** How far under our fair price's middle, in % (2026-11-22; it was its
    *  usual price from its own history before). */
@@ -47,13 +77,11 @@ export interface BuyListItem extends BuyListIdent {
   /** Our fair price: the range and its middle (the stock page's figure),
    *  and how sure we are of it. */
   fair: { low: number; high: number; mid: number; sure?: { level: "high" | "medium" | "low"; word: BiText; line: BiText } } | null;
-  /** The price over which it leaves the list (the Buy signal's leave line). */
   leave_above?: number | null;
-  /** The highest price at which it would join the list today. */
+  /** A "Wait" share: the price that ends the wait (same as `label.wait_for`). */
   buy_below: number | null;
-  /** On the list by its staying lines, but above the price it would join at. */
   held?: boolean;
-  /** Missed one question at the last close; leaves if it misses again. */
+  /** Traded too little at the last close; leaves if it happens again. */
   grace?: BiText | null;
   /** ৳ million that changes hands on a normal day (the middle day of 30). */
   trading_mn?: number | null;
@@ -73,7 +101,7 @@ export interface BuyListItem extends BuyListIdent {
 }
 
 export interface BuyListPlace extends BiText {
-  key: "under" | "bottom" | "lower" | "middle" | "upper";
+  key: "under" | "bottom" | "lower" | "middle" | "upper" | "over";
   pct: number | null;
 }
 
@@ -88,6 +116,8 @@ export function placeShort(p: BuyListPlace): BiText {
       return { en: "Lower half", bn: "নিচের অর্ধেকে" };
     case "middle":
       return { en: "Middle", bn: "মাঝামাঝি" };
+    case "over":
+      return { en: `${p.pct}% over`, bn: `${p.pct}% ওপরে` };
     default:
       return { en: "Above the middle", bn: "মাঝামাঝির ওপরে" };
   }
@@ -102,8 +132,8 @@ export function rangePos(item: Pick<BuyListItem, "price" | "fair">): number | nu
 }
 
 export interface BuyListAlmost extends BuyListIdent {
-  /** 2 the price · 3 trading · 4 profit · 5 two closes in a row. */
-  question: 2 | 3 | 4 | 5;
+  /** The question it misses (1 strong for 8 weeks · 2 its record · 3 nothing wrong). */
+  question: number;
   miss: BiText;
   /** `price`: the price that brings it in (question 2), for the row's figure
    *  and its price-alert bell. */
@@ -116,6 +146,10 @@ export interface BuyList {
   count: number;
   /** Passed every question today: the list plus those held out by a cap. */
   passed?: number;
+  /** How many shares carry each label. */
+  labels?: Record<BuyLabelKey, number>;
+  /** Each label group's heading and line. */
+  groups?: Record<BuyLabelKey, { title: BiText; line: BiText }>;
   /** Banks, finance companies and insurers on the list. */
   mix?: { financial: number; total: number };
   /** The fewest and most shares on the list since `since` (stored days). */
@@ -132,13 +166,16 @@ export interface BuyList {
   };
   free_pick: string | null;
   rules: {
-    profit_pct: number;
-    quarter_pct?: number;
+    group_weeks?: number;
+    profit_years?: number;
+    profit_window?: number;
+    cash_years?: number;
+    cash_misses?: number;
     trade_lakh?: number;
-    bank_years?: number;
     sector_cap: number;
     financial_cap: number;
     max_rows: number;
+    top_of_year?: number;
   };
   /** Served while DSE is trading: the list from the last close, today's prices. */
   live_prices?: boolean;
@@ -147,7 +184,7 @@ export interface BuyList {
 /** One share on the dashboard's Buy List card. */
 export type BuyListHomeItem = Pick<
   BuyListItem,
-  "rank" | "code" | "name" | "sector" | "sector_bn" | "price" | "change_pct" | "margin_pct" | "group" | "price_word" | "why" | "new"
+  "rank" | "code" | "name" | "sector" | "sector_bn" | "price" | "change_pct" | "margin_pct" | "group" | "price_word" | "why" | "new" | "label"
 >;
 
 /** `/api/user/home` `buy_list` (2026-11-08, `buy_list_service.home_summary`). */
@@ -162,77 +199,109 @@ export interface BuyListHome {
   almost: number;
 }
 
-/** The five questions, in order. Every share on the list says yes to all five.
- *  `short` = the name on the strip at the top of the page; `plain` = the one
- *  line under the question in "How we choose"; `line` = the full rule, folded
- *  under it; `miss` = the tag on an "Almost made it" row that missed it. */
+/** The three questions, in order (2026-11-29, quality first). Every share on
+ *  the list says yes to all three; its price then gives it a label (see
+ *  `PRICE_CHECKS`). `short` = the name on the strip at the top of the page;
+ *  `plain` = the line under the question in "How we choose"; `line` = the
+ *  full rule, folded under it; `miss` = the tag on a "Close, not yet" row. */
 export const QUESTIONS: { short: BiText; title: BiText; plain: BiText; line: BiText; miss: BiText }[] = [
   {
-    short: { en: "Strong company", bn: "শক্তিশালী কোম্পানি" },
-    title: { en: "Is it a strong company?", bn: "কোম্পানি কি শক্তিশালী?" },
+    short: { en: "Strong for 8 weeks", bn: "8 সপ্তাহ শক্তিশালী" },
+    title: { en: "Is it a strong company, and has it stayed one?", bn: "কোম্পানি কি শক্তিশালী, আর তা কি টিকে আছে?" },
     plain: {
-      en: "Mostly strong or strong all round on our four business checks.",
-      bn: "ব্যবসার চারটি যাচাইয়ে বেশিরভাগ দিকে বা সব দিকে শক্তিশালী।",
+      en: "Mostly strong or strong all round on our business checks, for about 8 weeks in a row.",
+      bn: "ব্যবসার যাচাইয়ে বেশিরভাগ দিকে বা সব দিকে শক্তিশালী, টানা প্রায় 8 সপ্তাহ।",
     },
-    miss: { en: "a strong company", bn: "শক্তিশালী কোম্পানি" },
+    miss: { en: "strong for 8 weeks", bn: "8 সপ্তাহ শক্তিশালী" },
     line: {
-      en: "Mostly strong or strong all round on our four business checks, on today's own figures.",
-      bn: "ব্যবসার চারটি যাচাইয়ে আজকের হিসাবেই বেশিরভাগ দিকে বা সব দিকে শক্তিশালী।",
+      en: "We grade it mostly strong or strong all round today, and did so on every close of the last 8 weeks or so. One good report isn't enough to join. A share already on the list only needs to stay mostly strong.",
+      bn: "আজ আমাদের গ্রেডে বেশিরভাগ দিকে বা সব দিকে শক্তিশালী, আর গত প্রায় 8 সপ্তাহের প্রতিটি দিনেও তা-ই ছিল। এক ভালো আর্থিক ফলে তালিকায় আসা যায় না। তালিকায় থাকা শেয়ারকে শুধু বেশিরভাগ দিকে শক্তিশালী থাকতে হয়।",
     },
   },
   {
-    short: { en: "Under our fair price", bn: "ন্যায্য দামের নিচে" },
-    title: { en: "Is today's price under our fair price?", bn: "আজকের দাম কি আমাদের ন্যায্য দামের নিচে?" },
+    short: { en: "A long record", bn: "দীর্ঘ রেকর্ড" },
+    title: { en: "Does it have a long, steady record?", bn: "এর কি দীর্ঘ, স্থির রেকর্ড আছে?" },
     plain: {
-      en: "Under the middle of what we work out it is worth, or under the bottom of it for a company that isn't strong all round.",
-      bn: "আমাদের হিসাবের ন্যায্য দামের মাঝামাঝির নিচে; যে কোম্পানি সব দিকে শক্তিশালী নয়, তার বেলায় ন্যায্য দামের নিচের প্রান্তেরও নিচে।",
+      en: "A profit almost every year, profit that comes in as cash, and cash dividends nearly every year.",
+      bn: "প্রায় প্রতি বছর মুনাফা, মুনাফা নগদে আসে, আর প্রায় প্রতি বছর নগদ ডিভিডেন্ড।",
     },
-    miss: { en: "today's price", bn: "আজকের দাম" },
+    miss: { en: "a long record", bn: "দীর্ঘ রেকর্ড" },
     line: {
-      en: "Today's price is under the middle of what we work out the company is worth, and it isn't near its highest of the year. A company that isn't strong all round needs more: a price at or under the bottom of our fair range, unless it is a bank, finance company or insurer. We also need to be sure of the fair price itself: an ordinary company whose ways of working it out are far apart stays off. A price far under our range, while profit isn't growing, doesn't count: a gap that big is usually there for a reason.",
-      bn: "আজকের দাম আমাদের হিসাবের ন্যায্য দামের মাঝামাঝির নিচে, আর বছরের সর্বোচ্চের কাছে নয়। যে কোম্পানি সব দিকে শক্তিশালী নয়, তার জন্য আরও বেশি চাই: দাম আমাদের ন্যায্য দামের নিচের প্রান্তে বা তার নিচে, যদি না সেটি ব্যাংক, আর্থিক প্রতিষ্ঠান বা বিমা কোম্পানি হয়। ন্যায্য দাম নিয়েও আমাদের নিশ্চিত হতে হবে: সাধারণ কোনো কোম্পানির ন্যায্য দামের হিসাবগুলো একে অন্যের থেকে অনেক দূরে হলে সেটি তালিকায় আসে না। মুনাফা না বাড়লে ন্যায্য দামের চেয়ে অনেক কম দাম গোনা হয় না: এত বড় ফারাক সাধারণত কোনো কারণে থাকে।",
+      en: "A profit in at least 8 of its last 10 years (every year when we have fewer). Its profit came in as real cash, not mostly on paper. A cash dividend in at least 4 of its last 5 years; a bank or finance company in every one of them.",
+      bn: "গত 10 বছরের অন্তত 8 বছর মুনাফা (কম বছরের হিসাব থাকলে প্রতি বছর)। মুনাফা আসল নগদে এসেছে, শুধু কাগজে নয়। গত 5 বছরের অন্তত 4 বছর নগদ ডিভিডেন্ড; ব্যাংক বা আর্থিক প্রতিষ্ঠান হলে প্রতি বছর।",
     },
   },
   {
     short: { en: "Nothing seriously wrong", bn: "গুরুতর সমস্যা নেই" },
     title: { en: "Is anything seriously wrong?", bn: "গুরুতর কোনো সমস্যা আছে কি?" },
     plain: {
-      en: "It makes a profit, with no warnings, no heavy loans and enough trading.",
-      bn: "মুনাফায় আছে, কোনো সতর্কতা নেই, ঋণ বেশি নয়, আর যথেষ্ট লেনদেন হয়।",
+      en: "A profit now, no serious warning, loans it can carry, category A, and enough trading.",
+      bn: "এখন মুনাফায়, কোনো গুরুতর সতর্কতা নেই, সামলানোর মতো ঋণ, A ক্যাটাগরি, আর যথেষ্ট লেনদেন।",
     },
     miss: { en: "our safety checks", bn: "নিরাপত্তা যাচাই" },
     line: {
-      en: "It makes a profit, with no auditor, regulator or meeting warning in a year and no heavy loans. It isn't in category Z, and at least ৳15 lakh of it changes hands on a normal day (under ৳30 lakh, the row says it trades slowly). A bank or finance company paid a cash dividend in each of its last 3 years.",
-      bn: "মুনাফায় আছে। এক বছরে নিরীক্ষক, নিয়ন্ত্রক বা সভা নিয়ে কোনো সতর্কতা নেই, ঋণও বেশি নয়। Z ক্যাটাগরিতে নয়, আর সাধারণ একটি দিনে অন্তত 15 লাখ টাকার লেনদেন হয় (30 লাখের কম হলে তালিকায় লেখা থাকে যে লেনদেন ধীর)। ব্যাংক বা আর্থিক প্রতিষ্ঠান হলে গত 3 বছরের প্রতি বছর নগদ ডিভিডেন্ড দিয়েছে।",
-    },
-  },
-  {
-    short: { en: "Profit holding up", bn: "মুনাফা টিকে আছে" },
-    title: { en: "Is the profit holding up?", bn: "মুনাফা কি টিকে আছে?" },
-    plain: {
-      en: "Profit in its latest results is not falling.",
-      bn: "সর্বশেষ আর্থিক ফলে মুনাফা কমছে না।",
-    },
-    miss: { en: "profit", bn: "মুনাফা" },
-    line: {
-      en: "To join, the latest results are not down more than 3% on the same months last year (about the same or better), and the latest quarter alone not more than 20%. A share already on the list leaves once profit is down more than 15%, or the quarter more than 30%.",
-      bn: "তালিকায় আসতে হলে সর্বশেষ আর্থিক ফলে মুনাফা আগের বছরের একই সময়ের চেয়ে 3%-এর বেশি কমেনি (প্রায় একই বা বেশি), আর শুধু সর্বশেষ প্রান্তিকে 20%-এর বেশি কমেনি। তালিকায় থাকা শেয়ার বাদ পড়ে মুনাফা 15%-এর বেশি, বা প্রান্তিকে 30%-এর বেশি কমলে।",
-    },
-  },
-  {
-    short: { en: "Passed two days in a row", bn: "টানা দুই দিন পাস" },
-    title: { en: "Has it passed on two closes in a row?", bn: "টানা দুই দিন পাস করেছে কি?" },
-    plain: {
-      en: "It joins only after passing at two closes in a row.",
-      bn: "টানা দুই দিন বাজার বন্ধের পর পাস করলে তবেই তালিকায় আসে।",
-    },
-    miss: { en: "two days in a row", bn: "টানা দুই দিন" },
-    line: {
-      en: "One good day isn't enough. It joins after passing at two closes in a row. A share on the list that misses on its price or trading gets one more close before it leaves; a serious problem takes it off at once.",
-      bn: "এক দিনের ভালো দাম যথেষ্ট নয়। টানা দুই দিন বাজার বন্ধের পর পাস করলে তবেই তালিকায় আসে। তালিকার কোনো শেয়ার দাম বা লেনদেনের কারণে আটকালে বাদ পড়ার আগে আরও এক দিন সময় পায়; গুরুতর সমস্যা হলে সঙ্গে সঙ্গে বাদ।",
+      en: "A profit in its latest results. No auditor, regulator or meeting warning in a year, and no serious problem in our checks (a factory found closed, old accounts, results overdue). Loans under the profit it has saved. In DSE category A, and at least ৳30 lakh of it changes hands on a normal day (a share already on the list stays to ৳20 lakh).",
+      bn: "সর্বশেষ আর্থিক ফলে মুনাফা। এক বছরে নিরীক্ষক, নিয়ন্ত্রক বা সভা নিয়ে কোনো সতর্কতা নেই, আর আমাদের যাচাইয়ে কোনো গুরুতর সমস্যা নেই (কারখানা বন্ধ পাওয়া, পুরোনো হিসাব, দেরিতে আর্থিক ফল)। ঋণ জমানো মুনাফার চেয়ে কম। ডিএসইর A ক্যাটাগরিতে, আর সাধারণ একটি দিনে অন্তত 30 লাখ টাকার লেনদেন হয় (তালিকায় থাকা শেয়ার 20 লাখ পর্যন্ত থাকে)।",
     },
   },
 ];
+
+/** How we read today's price (2026-11-29): three readings, because any one
+ *  of them, our fair price included, can be wrong. */
+export const PRICE_CHECKS: { title: BiText; line: BiText }[] = [
+  {
+    title: { en: "Our fair range", bn: "আমাদের ন্যায্য দাম" },
+    line: {
+      en: "Under it reads cheap, over it dear. Counted only when we are fairly sure of the range.",
+      bn: "এর নিচে সস্তা, ওপরে দামি। শুধু তখনই গোনা হয়, যখন ন্যায্য দাম নিয়ে আমরা মোটামুটি নিশ্চিত।",
+    },
+  },
+  {
+    title: { en: "Against its own usual price", bn: "নিজের স্বাভাবিক দামের তুলনায়" },
+    line: {
+      en: "The years of profit you pay for today, against what it has usually cost. 15% under its usual reads cheap, 25% over reads dear.",
+      bn: "আজ কত বছরের মুনাফার দাম দিচ্ছেন, আর সাধারণত কত লাগে। স্বাভাবিকের চেয়ে 15% কম হলে সস্তা, 25% বেশি হলে দামি।",
+    },
+  },
+  {
+    title: { en: "The cash it pays you", bn: "এটি যে নগদ দেয়" },
+    line: {
+      en: "Its cash dividend a year after tax, as a share of today's price. 6% or more reads cheap, under 2% dear.",
+      bn: "কর বাদে বছরের নগদ ডিভিডেন্ড, আজকের দামের হিসাবে। 6% বা বেশি হলে সস্তা, 2%-এর কম হলে দামি।",
+    },
+  },
+];
+
+/** The three labels, in the list's order, with the rule behind each. */
+export const LABEL_RULES: { key: BuyLabelKey; word: BiText; rule: BiText }[] = [
+  {
+    key: "now",
+    word: { en: "Buy now", bn: "এখন কেনা যায়" },
+    rule: {
+      en: "Two readings say cheap, or one says cheap and none says dear.",
+      bn: "দুটি হিসাবে সস্তা, অথবা একটিতে সস্তা আর কোনোটিতে দামি নয়।",
+    },
+  },
+  {
+    key: "parts",
+    word: { en: "Buy in parts", bn: "ধাপে ধাপে কিনুন" },
+    rule: {
+      en: "About fair. Buying some now and the rest over a few months is safer than buying all at once.",
+      bn: "মোটামুটি ন্যায্য। একবারে সব না কিনে এখন কিছুটা আর বাকিটা কয়েক মাসে কেনা বেশি নিরাপদ।",
+    },
+  },
+  {
+    key: "wait",
+    word: { en: "Wait", bn: "অপেক্ষা করুন" },
+    rule: {
+      en: "Two readings say dear, or the price is in the top tenth of its year. It stays on the list, with the price that ends the wait.",
+      bn: "দুটি হিসাবে দামি, অথবা দাম বছরের সর্বোচ্চ দশ ভাগের মধ্যে। তালিকায় থাকে, পাশে লেখা থাকে কোন দামে অপেক্ষা শেষ।",
+    },
+  },
+];
+
+/** The label's tone on the page. */
+export const LABEL_TONE: Record<BuyLabelKey, "positive" | "" | "watch"> = { now: "positive", parts: "", wait: "watch" };
 
 /** "৳13" / "৳4.75": cash a share, two decimals under ৳10 (money() would print ৳4.8). */
 export function cashWords(v: number | null | undefined): string {

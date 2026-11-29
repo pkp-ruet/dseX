@@ -29,7 +29,7 @@ const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "https://www.topstockbd.com
 const URL = `${BASE_URL}${BUY_LIST_PATH}`;
 const TITLE = "Buy List: the best DSE shares to buy today";
 const DESCRIPTION =
-  "The Dhaka Stock Exchange shares we would buy today: strong companies, priced under our fair price, with nothing seriously wrong. Checked after every close.";
+  "The Dhaka Stock Exchange companies we would own for years: strong for months, a long record of profit and cash dividends, nothing seriously wrong, and how to buy each at today's price. Checked after every close.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -99,18 +99,18 @@ export default async function BuyListPage() {
         lead={
           data.count > 0 && (data.passed ?? data.count) > data.count ? (
             <T
-              en={`The DSE shares we would buy today: ${data.passed} of the ${data.universe} companies we check passed all five of our checks. ${data.count} are on the list; the rest are left out to keep it spread across businesses.`}
-              bn={`আজ যে শেয়ারগুলো আমরা কেনার মতো মনে করি: আমরা যে ${data.universe}টি কোম্পানি যাচাই করি, তার ${data.passed}টি আমাদের পাঁচটি যাচাইয়েই পাস করেছে। তালিকায় ${data.count}টি; বাকিগুলো বাদ, যাতে তালিকা নানা ব্যবসায় ছড়ানো থাকে।`}
+              en={`Companies we would own for years, and how to buy each at today's price: ${data.passed} of the ${data.universe} companies we check passed all three of our questions. ${data.count} are on the list; the rest are left out to keep it spread across businesses.`}
+              bn={`যে কোম্পানিগুলো আমরা বছরের পর বছর রাখার মতো মনে করি, আর আজকের দামে প্রতিটি কীভাবে কিনবেন: আমরা যে ${data.universe}টি কোম্পানি যাচাই করি, তার ${data.passed}টি আমাদের তিনটি প্রশ্নেই পাস করেছে। তালিকায় ${data.count}টি; বাকিগুলো বাদ, যাতে তালিকা নানা ব্যবসায় ছড়ানো থাকে।`}
             />
           ) : data.count > 0 ? (
             <T
-              en={`The DSE shares we would buy today: ${data.count} of the ${data.universe} companies we check passed all five of our checks.`}
-              bn={`আজ যে শেয়ারগুলো আমরা কেনার মতো মনে করি: আমরা যে ${data.universe}টি কোম্পানি যাচাই করি, তার ${data.count}টি আমাদের পাঁচটি যাচাইয়েই পাস করেছে।`}
+              en={`Companies we would own for years, and how to buy each at today's price: ${data.count} of the ${data.universe} companies we check passed all three of our questions.`}
+              bn={`যে কোম্পানিগুলো আমরা বছরের পর বছর রাখার মতো মনে করি, আর আজকের দামে প্রতিটি কীভাবে কিনবেন: আমরা যে ${data.universe}টি কোম্পানি যাচাই করি, তার ${data.count}টি আমাদের তিনটি প্রশ্নেই পাস করেছে।`}
             />
           ) : (
             <T
-              en={`The DSE shares we would buy today. Of the ${data.universe} companies we check, none passes all five of our questions today.`}
-              bn={`আজ যে শেয়ারগুলো আমরা কেনার মতো মনে করি। আমরা যে ${data.universe}টি কোম্পানি যাচাই করি, আজ তার কোনোটিই আমাদের পাঁচটি প্রশ্নে পাস করেনি।`}
+              en={`Companies we would own for years. Of the ${data.universe} companies we check, none passes all three of our questions today.`}
+              bn={`যে কোম্পানিগুলো আমরা বছরের পর বছর রাখার মতো মনে করি। আমরা যে ${data.universe}টি কোম্পানি যাচাই করি, আজ তার কোনোটিই আমাদের তিনটি প্রশ্নে পাস করেনি।`}
             />
           )
         }
@@ -129,12 +129,12 @@ export default async function BuyListPage() {
               </div>
               {data.items.length > 0 ? (
                 <>
-                  <BuyListView items={data.items} />
+                  <BuyListView data={data} />
                   <ListNotes data={data} />
                 </>
               ) : (
                 <EmptyState
-                  title={<T en="No share passes all five questions today" bn="আজ কোনো শেয়ার পাঁচটি প্রশ্নে পাস করেনি" />}
+                  title={<T en="No share passes all three questions today" bn="আজ কোনো শেয়ার তিনটি প্রশ্নে পাস করেনি" />}
                   message={
                     <T
                       en="We never lower the bar to fill the list. The strong companies that came closest are below."

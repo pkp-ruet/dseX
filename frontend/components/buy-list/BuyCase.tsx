@@ -9,81 +9,46 @@ import { cashWords, tradeWords, type BuyListItem, type BuyListNext } from "@/lib
 
 const TONE: Record<string, string> = { good: "text-positive", neutral: "text-text-main", watch: "text-watch" };
 
-type Rung = { key: "fair" | "buy" | "now"; at: number; label: { en: string; bn: string }; value: { en: string; bn: string } };
+const VOTE_TONE: Record<string, string> = { cheap: "text-positive", fair: "text-text-main", dear: "text-watch" };
 
 /**
- * Today's price as a short ladder, highest first: our fair price (the
- * stock page's range, its middle placing the rung), the price it is worth
- * buying under (the price it would join the list at today) and today's
- * price. Read top to bottom, no key needed. A share kept on the list above
- * that price says what a new buy should wait for.
+ * Today's price, read three ways (2026-11-29): our fair range, its own usual
+ * price for its profit and the cash it pays, each with its word. The label
+ * and its line on top; a "Wait" share ends with the price that ends the wait.
+ * Read top to bottom, no key needed.
  */
-function PriceLadder({ item }: { item: BuyListItem }) {
-  const { price, buy_below: buy, fair } = item;
-  if (price == null || (!fair && buy == null)) return null;
-  const above = buy != null && price > buy;
-  const rungs: Rung[] = [];
-  if (fair) {
-    rungs.push({
-      key: "fair",
-      at: fair.mid,
-      label: { en: "Our fair range", bn: "আমাদের ন্যায্য দাম" },
-      value: { en: `${money(fair.low)} to ${money(fair.high)}`, bn: `${money(fair.low)} থেকে ${money(fair.high)}` },
-    });
-  }
-  if (buy != null) {
-    rungs.push({
-      key: "buy",
-      at: buy,
-      label: { en: "Worth buying under", bn: "এর নিচে কেনার মতো" },
-      value: { en: money(buy), bn: money(buy) },
-    });
-  }
-  rungs.push({ key: "now", at: price, label: { en: "Today", bn: "আজ" }, value: { en: money(price), bn: money(price) } });
-  const order = { fair: 0, buy: 1, now: 2 };
-  rungs.sort((a, b) => b.at - a.at || order[a.key] - order[b.key]);
-
+function PriceChecks({ item }: { item: BuyListItem }) {
+  const { label, rulers, fair } = item;
+  if (!label || !rulers?.length) return null;
   return (
     <div className="bl-lad">
       <p className="bl-k">
-        <T en="The price" bn="দাম" />
+        <T en="Today's price, read three ways" bn="আজকের দাম, তিনভাবে দেখা" />
       </p>
-      <ol className="bl-lad-rows">
-        {rungs.map((r) => (
-          <li key={r.key} className={`bl-lad-row bl-lad-row--${r.key}${r.key === "now" && above ? " is-above" : ""}`}>
-            <span className="bl-lad-mk" aria-hidden="true" />
-            <span className="bl-lad-label">
+      <p className={`bl-pc-label bl-pc-label--${label.key}`}>
+        <b>
+          <T en={label.word.en} bn={label.word.bn} />
+        </b>
+        <T en={label.line.en} bn={label.line.bn} />
+      </p>
+      <dl className="bl-facts">
+        {rulers.map((r) => (
+          <div key={r.key} className="bl-fact">
+            <dt>
               <T en={r.label.en} bn={r.label.bn} />
-            </span>
-            <b className="nums">
-              <T en={r.value.en} bn={r.value.bn} />
-              {r.key === "now" && buy != null && !above && (
-                <span className="bl-lad-tick" aria-hidden="true">
-                  <IconCheck size={12} />
-                </span>
-              )}
-            </b>
-          </li>
+            </dt>
+            <dd className={r.vote ? VOTE_TONE[r.vote] : "text-text-muted"}>
+              <T en={r.word.en} bn={r.word.bn} />
+              <small className="bl-pc-val">
+                <T en={r.value.en} bn={r.value.bn} />
+              </small>
+            </dd>
+          </div>
         ))}
-      </ol>
+      </dl>
       {fair?.sure && (
         <p className="bl-lad-sure">
           <T en={fair.sure.line.en} bn={fair.sure.line.bn} />
-        </p>
-      )}
-      {above && buy != null && (
-        <p className="bl-lad-note">
-          {item.leave_above != null ? (
-            <T
-              en={`A new buy is better at ${money(buy)} or lower. It stays on the list while its price is under ${money(item.leave_above)}.`}
-              bn={`নতুন করে কিনতে হলে ${money(buy)} বা তার কম দামে কেনা ভালো। দাম ${money(item.leave_above)}-এর নিচে থাকা পর্যন্ত তালিকায় থাকবে।`}
-            />
-          ) : (
-            <T
-              en={`A new buy is better at ${money(buy)} or lower. It stays on the list until its price rises a little further.`}
-              bn={`নতুন করে কিনতে হলে ${money(buy)} বা তার কম দামে কেনা ভালো। দাম আরও কিছুটা না বাড়া পর্যন্ত তালিকায় থাকবে।`}
-            />
-          )}
         </p>
       )}
     </div>
@@ -166,11 +131,12 @@ function NextRow({ n }: { n: BuyListNext }) {
 }
 
 /**
- * One share opened on the Buy List (shortened 2026-11-22): a note when it
- * missed at the last close, why it is here (the backend's sentence), the
- * price ladder beside four plain numbers, the dates coming up, ONE line on
- * the thing to watch, then the full analysis and a price alert at the price
- * it is worth buying under. No hooks of its own, so the free reader's share
+ * One share opened on the Buy List (shortened 2026-11-22; price read three
+ * ways since 2026-11-29): a note when it traded too little at the last close,
+ * why it is here (its record), today's price read three ways beside four plain
+ * numbers, the dates coming up, ONE line on the thing to watch, then the full
+ * analysis and, for a "Wait" share, a price alert at the price that ends the
+ * wait. No hooks of its own, so the free reader's share
  * of the day and the Premium list share it.
  */
 export default function BuyCase({ item }: { item: BuyListItem }) {
@@ -195,7 +161,7 @@ export default function BuyCase({ item }: { item: BuyListItem }) {
       </div>
 
       <div className="bl-case-grid">
-        <PriceLadder item={item} />
+        <PriceChecks item={item} />
         <GoodToKnow item={item} />
       </div>
 
@@ -248,7 +214,7 @@ export default function BuyCase({ item }: { item: BuyListItem }) {
             code={item.code}
             target={item.buy_below}
             ltp={item.price}
-            label={<T en={`Alert under ${money(item.buy_below)}`} bn={`${money(item.buy_below)}-এর নিচে এলে জানান`} />}
+            label={<T en={`Alert at ${money(item.buy_below)}`} bn={`${money(item.buy_below)}-এ এলে জানান`} />}
           />
         )}
       </div>

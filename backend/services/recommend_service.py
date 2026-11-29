@@ -333,12 +333,38 @@ def hide(user: dict, code: str, undo: bool = False) -> list[str]:
     return sorted(fy.hidden_codes(entries, now))
 
 
+def _list_cands(p: dict) -> Optional[list[dict]]:
+    """The explore pool's companies that sit on today's Buy List labelled
+    "Buy now" or "Buy in parts", each carrying its label as the price word
+    (2026-11-29: What to buy next follows the Buy List). None when the list
+    can't be read — the caller then keeps the Buy-signal pool."""
+    try:
+        from backend.services.buy_list_service import labels
+        lab = labels()
+    except Exception:  # noqa: BLE001
+        logger.exception("recommend: buy list labels failed")
+        return None
+    if not lab:
+        return None
+    word = {"now": "low", "parts": "fair"}
+    return [{**c, "list_word": word[lab[c["code"]]]} for c in p["cands"]
+            if lab.get(c["code"]) in word]
+
+
 def for_portfolio(user: dict, holdings: list[dict], watchlist: Optional[list[str]] = None) -> dict:
-    """The portfolio's "What to buy next" for one portfolio's holdings."""
-    p = pool()
+    """The portfolio's "What to buy next" for one portfolio's holdings: the
+    Buy List's shares labelled Buy now or Buy in parts (2026-11-29), ranked by
+    fit; the Buy-signal pool only when the list can't be read."""
+    ep = explore_pool()
+    cands = _list_cands(ep)
+    if cands is None:
+        p = pool()
+        cands, buys = p["cands"], p["funnel"]["buys"]
+    else:
+        p, buys = ep, len(cands)
     if watchlist is None:
         watchlist = _load_watchlist(user)
     prof = _profile(p, holdings, watchlist)
     rows = rc.holding_rows(holdings, p["facts"])
-    plan = rc.portfolio_plan(rows, p["cands"], p["levels"], prof, p["facts"], p["funnel"]["buys"])
+    plan = rc.portfolio_plan(rows, cands, p["levels"], prof, p["facts"], buys)
     return {"as_of": p["as_of"], "funnel": p["funnel"], **plan}

@@ -475,7 +475,11 @@ def group_words(c: dict) -> tuple[str, str]:
 
 
 def pick_price_word(c: dict) -> str:
-    """very_low | low | fair — the Buy list's price word (every pick is a Buy)."""
+    """very_low | low | fair — the Buy list's price word (every pick is a Buy).
+    A Buy List share carries its own (``list_word``: Buy now = low, Buy in
+    parts = fair, 2026-11-29)."""
+    if c.get("list_word") in ("very_low", "low", "fair"):
+        return c["list_word"]
     return _signal_price_word({"signal": "buy", "strength": c.get("strength"),
                                "reason_key": c.get("reason_key")}) or "low"
 

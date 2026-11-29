@@ -215,6 +215,19 @@ REASONS: dict[str, tuple[str, str]] = {
         "On its own it is worth buying, but this business already holds a large part of your money. Your next buy is best made in a different business.",
         "নিজে কেনার মতো, তবে এই ব্যবসায় আপনার টাকার বড় অংশ এরই মধ্যে আছে। পরের কেনাটি অন্য কোনো ব্যবসায় করাই ভালো।",
     ),
+    # 2026-11-29: Buy more follows the Buy List (quality first, price as a label).
+    "list_add_now": (
+        "It is on our Buy List, and its price looks good today. Adding a few more shares is reasonable.",
+        "এটি আমাদের কেনার তালিকায় আছে, আর আজ এর দাম ভালো। অল্প কিছু শেয়ার আরও কেনা যুক্তিসঙ্গত।",
+    ),
+    "list_add_parts": (
+        "It is on our Buy List at about a fair price. If you add more, spread it over a few months.",
+        "এটি আমাদের কেনার তালিকায় আছে, দাম মোটামুটি ন্যায্য। আরও কিনলে কয়েক মাসে ভাগ করে কিনুন।",
+    ),
+    "list_wait": (
+        "A company we would own, but its price is stretched today. Keep what you have; wait for a better price to add.",
+        "রাখার মতো কোম্পানি, তবে আজ দাম বেশি। যা আছে রেখে দিন; আরও কিনতে ভালো দামের অপেক্ষা করুন।",
+    ),
     "trim_big_share": (
         "It is a large part of your money and its price is high or near its top this year. Selling some lowers the risk.",
         "এটি আপনার টাকার বড় অংশ, আর এর দাম এখন বেশি বা বছরের সর্বোচ্চের কাছে। কিছুটা বিক্রি করলে ঝুঁকি কমে।",
@@ -492,7 +505,8 @@ def holding_signal(stock_sig: Optional[dict],
                    pct52: Optional[float] = None,
                    sector_pct: Optional[float] = None,
                    fin_pct: Optional[float] = None,
-                   prev: Optional[str] = None) -> dict:
+                   prev: Optional[str] = None,
+                   listed: Optional[str] = None) -> dict:
     """The advice for one owned share (user decision 2026-11-05, audit PR7).
     Never from what the reader paid — the same share held at a loss and at
     break-even gets the same advice:
@@ -514,12 +528,22 @@ def holding_signal(stock_sig: Optional[dict],
     share): over HEAVY_SECTOR_PCT / FIN_HEAVY_PCT there is no Buy more, the
     same lines the recommendation engine uses (2026-11-05). `prev` = the
     holding's stored advice, for the release lines.
+
+    `listed` (2026-11-29, user: the portfolio on the Buy List's rule) = the
+    share's label on today's Buy List — "now" / "parts" / "wait" — or "" when
+    it isn't on the list. When given, Buy more follows the list instead of the
+    Buy signal: a share on it labelled now or parts can be added to (same
+    weight and business lines), a "wait" one says so, and a share off the list
+    is never a Buy more. None = the list couldn't be read: the Buy signal
+    decides, as before.
     """
     sig = stock_sig or none_signal()
     base = sig.get("signal", NONE)
     reason = sig.get("reason_key")
     if base == SELL:
         return _mk_holding(HOLDING_SELL, reason or "weak_fundamentals")
+    if listed is not None:
+        return _listed_holding(sig, listed, weight_pct, pct52, p4, sector_pct, fin_pct, prev)
     w = _f(weight_pct)
     pct52 = _f(pct52 if pct52 is not None else sig.get("pct52"))
     p4 = _f(p4)
@@ -543,6 +567,42 @@ def holding_signal(stock_sig: Optional[dict],
             out["reason_en"], out["reason_bn"] = sig["reason_en"], sig.get("reason_bn") or sig["reason_en"]
         return out
     return _mk_holding(NONE, "hold_steady")
+
+
+def _listed_holding(sig: dict, listed: str, weight_pct, pct52, p4, sector_pct, fin_pct,
+                    prev: Optional[str]) -> dict:
+    """``holding_signal`` once the Buy List is known (not a Sell)."""
+    reason = sig.get("reason_key")
+    w = _f(weight_pct)
+    pct52 = _f(pct52 if pct52 is not None else sig.get("pct52"))
+    p4 = _f(p4)
+    high_or_top = ((p4 is not None and p4 < EXPENSIVE_P4) or reason in ("near_52w_high", "quality_expensive")
+                   or listed == "wait" or (pct52 is not None and pct52 >= NEAR_HIGH_PCT))
+    trim_line = TRIM_RELEASE_PCT if prev == HOLDING_TRIM else TRIM_WEIGHT_PCT
+    if w is not None and w > trim_line and high_or_top:
+        return _mk_holding(HOLDING_TRIM, "trim_big_share")
+    if listed in ("now", "parts"):
+        cap = BUY_MORE_RELEASE_PCT if prev == HOLDING_BUY_MORE else BUY_MORE_MAX_WEIGHT_PCT
+        if w is not None and w >= cap:
+            return _mk_holding(NONE, "big_share_hold")
+        slack = HEAVY_RELEASE_PTS if prev == HOLDING_BUY_MORE else 0.0
+        sec, fin = _f(sector_pct), _f(fin_pct)
+        if (sec is not None and sec > HEAVY_SECTOR_PCT + slack) or (fin is not None and fin > FIN_HEAVY_PCT + slack):
+            return _mk_holding(NONE, "heavy_sector_hold")
+        return _mk_holding(HOLDING_BUY_MORE, "list_add_now" if listed == "now" else "list_add_parts")
+    if listed == "wait":
+        return _mk_holding(NONE, "list_wait")
+    if reason in REVIEW_REASONS and sig.get("tier") in ("good", "excellent") and reason not in _PRICE_ONLY:
+        out = _mk_holding(HOLDING_REVIEW, reason)
+        if sig.get("reason_en"):
+            out["reason_en"], out["reason_bn"] = sig["reason_en"], sig.get("reason_bn") or sig["reason_en"]
+        return out
+    return _mk_holding(NONE, "hold_steady")
+
+
+# Reasons that are only about today's price: with the Buy List deciding, they
+# no longer ask the holder to review anything.
+_PRICE_ONLY = frozenset({"near_52w_high", "quality_expensive", "good_wait_price", "far_under"})
 
 
 def holding_weights(holdings: list[dict], prices: dict) -> dict[str, float]:
@@ -600,7 +660,8 @@ def _sector_map() -> dict[str, tuple]:
 
 
 def holding_signals_for(holdings: list[dict], prices: dict, signals: dict,
-                        prev: Optional[dict[str, str]] = None) -> dict[str, dict]:
+                        prev: Optional[dict[str, str]] = None,
+                        listed: Optional[dict[str, str]] = None) -> dict[str, dict]:
     """{code: holding advice} for one portfolio — THE one way to compute it
     (GET portfolio, buy-next, the daily flip recorder). Weight-, sector- and
     release-line aware; `prev` = {code: stored advice}."""
@@ -610,6 +671,14 @@ def holding_signals_for(holdings: list[dict], prices: dict, signals: dict,
     except Exception:  # noqa: BLE001 — sector lines are a refinement, never a blocker
         sectors = {}
     mix = holding_mix(weights, sectors)
+    # Buy more follows today's Buy List (2026-11-29). An unreadable list
+    # (empty dict) leaves the Buy signal in charge.
+    if listed is None:
+        try:
+            from backend.services.buy_list_service import labels as list_labels
+            listed = list_labels()
+        except Exception:  # noqa: BLE001
+            listed = {}
     out: dict[str, dict] = {}
     for h in holdings or []:
         code = (h.get("trading_code") or "").upper()
@@ -620,7 +689,8 @@ def holding_signals_for(holdings: list[dict], prices: dict, signals: dict,
         pnl = (ltp - buy) / buy * 100.0 if ltp and buy else None
         sig = signals.get(code)
         out[code] = holding_signal(sig, pnl, (sig or {}).get("p4_val"), weights.get(code),
-                                   **(mix.get(code) or {}), prev=(prev or {}).get(code))
+                                   **(mix.get(code) or {}), prev=(prev or {}).get(code),
+                                   listed=(listed.get(code) or "") if listed else None)
     return out
 
 

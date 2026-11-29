@@ -1,5 +1,8 @@
 """Buy List backtest — would the list's rules have picked shares that did
-better than the alternatives? INTERNAL ONLY: never show these numbers on the
+better than the alternatives? RETIRED 2026-11-29: it replays the old
+price-first rules (strong_today, profit_ok, the five questions), which
+buy_list.py no longer has, so it fails until rewritten for the quality-first
+rules. INTERNAL ONLY: never show these numbers on the
 site (no performance claims, CLAUDE.md).
 
 READ-ONLY. Never writes to MongoDB (signal_backtest's snapshot guard is
