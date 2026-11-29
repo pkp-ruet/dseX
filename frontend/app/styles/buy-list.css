@@ -31,50 +31,25 @@
 }
 .bl-howlink:hover { text-decoration: underline; }
 
-/* The six checks as one line of ticks, no box. Hidden from 1024px, where
-   the side card says it. */
+/* The three questions as one line of ticks, no box, at every width. */
 .bl-checks-line {
   display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-4);
   margin: calc(var(--space-3) * -1) 0 var(--space-6);
 }
 .bl-checks-line ol { display: flex; flex-wrap: wrap; gap: 6px var(--space-4); margin: 0; padding: 0; list-style: none; }
 .bl-checks-line li { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-xs); font-weight: 400; color: var(--text); }
-@media (min-width: 1024px) { .bl-checks-line { display: none; } }
 
 /* ---------- layout ---------- */
-.bl-layout { display: grid; gap: var(--space-6); }
 .bl-main { min-width: 0; display: grid; gap: var(--space-4); }
-.bl-side { display: none; }
-@media (min-width: 1024px) {
-  .bl-layout { grid-template-columns: minmax(0, 1fr) 280px; align-items: start; }
-  .bl-side { display: block; position: sticky; top: 88px; }
-}
 .bl-h2 { font-size: var(--fs-title); font-weight: 600; line-height: 1.25; color: var(--text); text-wrap: balance; }
 .bl-h2--lg { font-size: var(--fs-lg); }
 .bl-h3 { font-size: var(--fs-md); font-weight: 600; line-height: 1.3; color: var(--text); }
 .bl-note { margin-top: 4px; font-size: var(--fs-sm); line-height: 1.5; color: var(--text-muted); }
 .bl-k { margin-bottom: var(--space-2); font-size: var(--fs-xs); font-weight: 600; color: var(--text); }
 
-/* Today, at a glance (side card, from 1024px). */
-.bl-glance { display: grid; gap: var(--space-3); padding: var(--space-4); }
-.bl-glance .bl-k { margin: 0; }
-.bl-glance-n { display: grid; gap: 2px; font-size: var(--fs-sm); line-height: 1.4; color: var(--text); }
-.bl-glance-n b { font-size: var(--fs-2xl); line-height: 1.1; font-weight: 700; }
-.bl-glance-checks { display: grid; gap: 6px; margin: 0; padding: var(--space-3) 0 0; list-style: none; border-top: 1px solid var(--border); }
-.bl-glance-checks li { display: flex; align-items: center; gap: var(--space-2); font-size: var(--fs-sm); color: var(--text); }
-.bl-glance-close { padding-top: var(--space-3); border-top: 1px solid var(--border); font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }
-
 /* ---------- the list ---------- */
 .bl-list { display: grid; gap: var(--space-4); min-width: 0; }
 .bl-list-head { display: grid; gap: var(--space-2); }
-.bl-week-wrap { display: grid; gap: 4px; }
-.bl-week { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: var(--fs-xs); font-weight: 600; color: var(--text); }
-.bl-wchip {
-  padding: 2px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface);
-  font-size: var(--fs-xs); font-weight: 600; color: var(--text);
-}
-.bl-wchip--in { border-color: rgb(var(--positive-rgb) / 0.6); color: var(--positive); }
-.bl-left { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; font-size: var(--fs-xs); line-height: 1.5; color: var(--text); }
 
 .bl-rows { margin: 0; padding: 0; list-style: none; overflow: hidden; }
 .bl-row + .bl-row { border-top: 1px solid var(--border); }
@@ -88,7 +63,7 @@
 .bl-head:hover { background: rgb(var(--primary-rgb) / 0.04); }
 .bl-head:active { background: rgb(var(--primary-rgb) / 0.08); }
 .bl-head--static, .bl-head--static:hover, .bl-head--static:active { cursor: default; background: transparent; }
-.bl-head--static { grid-template-areas: "id gap" "status status" "reason reason"; }
+.bl-head--static { grid-template-areas: "id gap" "status status"; }
 .bl-id { grid-area: id; min-width: 0; display: grid; gap: 2px; }
 .bl-name {
   display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
@@ -109,8 +84,6 @@
 .bl-gap b.bl-gap-w { font-size: var(--fs-md); }
 .bl-gap b.bl-gap-w.is-plain { color: var(--text); }
 /* What we can't be sure of: quiet, under the reason. */
-.bl-caveat { flex-basis: 100%; font-size: var(--fs-xs); line-height: 1.45; color: var(--text-muted); }
-.bl-lv-lines .bl-caveat { display: block; margin-top: 2px; }
 /* Buy now or wait. */
 .bl-status { grid-area: status; min-width: 0; }
 .bl-st {
@@ -118,21 +91,11 @@
   background: var(--surface-2); font-size: var(--fs-xs); font-weight: 600; line-height: 1.35; color: var(--text);
 }
 .bl-st svg { flex: none; }
-.bl-st--ok { background: rgb(var(--positive-rgb) / 0.12); color: var(--positive); }
 .bl-st--wait { background: rgb(var(--watch-rgb) / 0.12); color: var(--watch); }
 .bl-reason {
   grid-area: reason; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px var(--space-2);
   font-size: var(--fs-sm); line-height: 1.45; color: var(--text);
 }
-.bl-tag {
-  display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px;
-  font-size: var(--fs-2xs); font-weight: 600; line-height: 1.5;
-}
-.bl-tag svg { flex: none; }
-.bl-tag--watch { background: rgb(var(--watch-rgb) / 0.12); color: var(--watch); }
-.bl-tag--red { background: rgb(var(--negative-rgb) / 0.1); color: var(--negative); }
-.bl-tag--note { background: var(--surface-2); color: var(--text); }
-.bl-tag--date { padding: 1px 9px; border: 1px solid rgb(var(--primary-rgb) / 0.5); color: var(--primary-ink); }
 .bl-chev {
   grid-area: chev; justify-self: end; align-self: center;
   flex: none; display: grid; place-items: center; width: 28px; height: 28px;
@@ -145,108 +108,27 @@
 .bl-case { display: grid; gap: var(--space-4); padding: 0 var(--space-4) var(--space-6); }
 @media (min-width: 640px) { .bl-case { padding-left: calc(var(--space-4) + 28px + var(--space-3)); } }
 .bl-why { font-size: var(--fs-sm); line-height: 1.55; color: var(--text); }
-.bl-case-grid { display: grid; gap: var(--space-4); }
-@media (min-width: 760px) { .bl-case-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
 
 /* The price ladder: highest first, a line through the marks. */
-.bl-lad-rows {
-  position: relative; display: grid; margin: 0; padding: var(--space-1) 0; list-style: none;
-  border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface);
-}
-.bl-lad-rows::before {
-  content: ""; position: absolute; left: calc(var(--space-3) + 8px); top: 22px; bottom: 22px;
-  width: 2px; border-radius: 2px; background: var(--border);
-}
-.bl-lad-row {
-  position: relative; display: grid; grid-template-columns: 18px minmax(0, 1fr) auto;
-  gap: var(--space-2); align-items: center; padding: 10px var(--space-3);
-  font-size: var(--fs-sm); line-height: 1.4; color: var(--text);
-}
-.bl-lad-row b { display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; text-align: right; font-weight: 700; }
-.bl-lad-row--now .bl-lad-label, .bl-lad-row--now b { font-size: var(--fs-base); font-weight: 600; }
-.bl-lad-mk { position: relative; z-index: 1; justify-self: center; }
-.bl-lad-row--fair .bl-lad-mk {
-  width: 16px; height: 10px; border-radius: 999px;
-  background: rgb(var(--positive-rgb) / 0.25); border: 1px solid rgb(var(--positive-rgb) / 0.6);
-}
-.bl-lad-row--buy .bl-lad-mk {
-  width: 12px; height: 12px; border-radius: 50%; background: var(--surface); border: 2px solid var(--primary);
-}
-.bl-lad-row--now .bl-lad-mk {
-  width: 14px; height: 14px; border-radius: 50%; background: var(--text);
-  box-shadow: 0 0 0 3px var(--surface);
-}
-.bl-lad-row--now.is-above .bl-lad-mk { background: var(--watch); }
-.bl-lad-row--now.is-above b { color: var(--watch); }
-.bl-lad-tick {
-  display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%;
-  background: var(--positive); color: var(--on-fill);
-}
-.bl-lad-note {
-  margin-top: var(--space-2); padding: 10px var(--space-3); border-radius: var(--radius);
-  background: rgb(var(--watch-rgb) / 0.09); font-size: var(--fs-sm); line-height: 1.5; color: var(--text-muted);
-}
 
 /* How sure we are of the fair price (2026-11-22): one plain line under the ladder. */
-.bl-lad-sure { margin: var(--space-2) 0 0; font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }
 
 /* Today's price, read three ways (2026-11-29): the label on top, then one
    reading a row, its word coloured, its figures under it. */
-.bl-pc-label { display: grid; gap: 2px; margin: 0 0 var(--space-3); font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }
-.bl-pc-label b { font-size: var(--fs-base); font-weight: 600; }
-.bl-pc-label--now b { color: var(--positive); }
-.bl-pc-label--wait b { color: var(--watch); }
-.bl-lad .bl-facts { grid-template-columns: minmax(0, 1fr); }
 .bl-how-price { margin: var(--space-6) 0 var(--space-2); }
 .bl-pc-rules { display: grid; gap: var(--space-2); margin: var(--space-3) 0 0; padding: 0; list-style: none; }
 .bl-pc-rules li { display: grid; gap: 2px; font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }
 .bl-pc-rules b { font-weight: 600; }
-.bl-pc-val { display: block; font-size: var(--fs-2xs); font-weight: 400; color: var(--text-muted); }
 
 /* Four plain numbers, two by two. */
-.bl-facts {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; margin: 0;
-  border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: var(--border);
-}
-.bl-fact { display: grid; gap: 2px; align-content: start; padding: 10px var(--space-3); background: var(--surface); }
-.bl-fact dt { font-size: var(--fs-2xs); font-weight: 400; color: var(--text-muted); }
-.bl-fact dd { margin: 0; font-size: var(--fs-sm); font-weight: 600; line-height: 1.35; color: var(--text); }
-
-.bl-next { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
-.bl-nx { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-3); align-items: start; }
-.bl-nx p { font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }
-.bl-nx b { display: block; font-weight: 700; }
 
 /* The one thing to watch, in one line. */
-.bl-watch {
-  display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: var(--space-2); align-items: start;
-  padding: 10px var(--space-3); border-radius: var(--radius); background: rgb(var(--watch-rgb) / 0.09);
-  font-size: var(--fs-sm); line-height: 1.5; color: var(--text);
-}
-.bl-watch-ic {
-  display: grid; place-items: center; width: 20px; height: 20px; margin-top: 1px; border-radius: 50%;
-  background: var(--watch); color: var(--on-fill);
-}
-.bl-watch--note { background: var(--surface-2); }
-.bl-watch--note .bl-watch-ic { background: var(--text); color: var(--surface); }
-.bl-watch--red { background: rgb(var(--negative-rgb) / 0.08); }
-.bl-watch--red .bl-watch-ic { background: var(--negative); }
-.bl-watch--ok { background: rgb(var(--positive-rgb) / 0.08); }
-.bl-watch--ok .bl-watch-ic { background: var(--positive); }
-
-.bl-note-line {
-  padding: 10px var(--space-3); border-radius: var(--radius); background: var(--surface-2);
-  font-size: var(--fs-sm); line-height: 1.5; color: var(--text);
-}
-.bl-note-line--watch { background: rgb(var(--watch-rgb) / 0.09); }
 
 .bl-acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .bl-read svg { flex: none; }
-.bl-since { margin-top: calc(var(--space-2) * -1); font-size: var(--fs-xs); font-weight: 400; color: var(--text-muted); }
 
 /* ---------- also passed · close, not yet ---------- */
 .bl-also { display: grid; gap: var(--space-2); padding: var(--space-4); }
-.bl-also-list { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }
 .bl-also-links { display: flex; flex-wrap: wrap; gap: var(--space-4); }
 .bl-al-link { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--fs-sm); font-weight: 600; color: var(--primary-ink); }
 .bl-al-link:hover { text-decoration: underline; }
@@ -387,5 +269,3 @@
 .bl-lv-lines { display: flex; flex-wrap: wrap; align-items: center; gap: 6px var(--space-2); }
 
 /* Under the list (2026-11-27): the order, the mix, how big the list has been. */
-.bl-notes { display: grid; gap: var(--space-2); margin-top: var(--space-4); font-size: var(--fs-xs); line-height: 1.55; color: var(--text-muted); }
-.bl-notes p { margin: 0; max-width: 68ch; }

@@ -2,9 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import ListView from "@/components/lists/ListView";
-import { T } from "@/components/i18n/T";
 import BuyCase from "@/components/buy-list/BuyCase";
-import { Status, Tag } from "@/components/buy-list/BuyListRows";
+import { RowLine } from "@/components/buy-list/BuyListRows";
 import { companyShort } from "@/lib/formatters";
 import { trackEvent } from "@/lib/track";
 import { SORT_NAME, SORT_PRICE, type ListRow, type ListSort } from "@/lib/lists";
@@ -26,17 +25,18 @@ const TIERS = new Set(["excellent", "good", "average", "weak"]);
  * Today's Buy List in THE list view (2026-11-25), quality first since
  * 2026-11-29: every share is a company worth owning for years; its key figure
  * is how to buy it today — Buy now · Buy in parts · Wait — and the rows sit
- * under those three headings in our own order. Each row: company · the one
- * short reason · the label's line (or the price that ends the wait) · one
- * named tag. A tap opens the share's case in place (`BuyCase`), the first
- * one open; `#bl-CODE` in the address opens that share.
+ * under those three headings in our own order. Each row is three lines since
+ * 2026-11-30 (user: "too much explanation … the caution feels confusing"):
+ * company, code · sector, then ONE line — the price to wait for on a "Wait"
+ * share, else the short reason. No warning tags or caveats: the stock page's
+ * analysis says them. A tap opens the share's short case in place
+ * (`BuyCase`), the first one open; `#bl-CODE` in the address opens that share.
  */
 export default function BuyListView({ data }: { data: BuyList }) {
   const items = data.items;
   const rows = useMemo<ListRow<BuyListItem>[]>(
     () =>
       items.map((item) => {
-        const reason = item.why_short ?? (item.why_short === undefined ? item.why : null);
         const label = item.label;
         return {
           code: item.code,
@@ -49,7 +49,7 @@ export default function BuyListView({ data }: { data: BuyList }) {
             ? { ...label.word, tone: LABEL_TONE[label.key], words: true }
             : { en: "On the list", bn: "তালিকায়", tone: "", words: true },
           sort: { steady: item.durability ?? null },
-          why: reason ?? null,
+          why: null,
           rank: item.rank,
           isNew: item.new,
           data: item,
@@ -90,13 +90,7 @@ export default function BuyListView({ data }: { data: BuyList }) {
       }}
       renderLines={(r) => (
         <span className="lv-lines bl-lv-lines">
-          <Status item={r.data!} />
-          <Tag item={r.data!} />
-          {r.data!.caveat && (
-            <span className="bl-caveat">
-              <T en={r.data!.caveat.en} bn={r.data!.caveat.bn} />
-            </span>
-          )}
+          <RowLine item={r.data!} />
         </span>
       )}
       renderOpen={(r) => <BuyCase item={r.data!} />}

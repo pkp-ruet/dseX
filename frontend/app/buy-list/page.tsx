@@ -5,15 +5,7 @@ import EmptyState from "@/components/ui/EmptyState";
 import PageGate from "@/components/premium/PageGate";
 import BuyListView from "@/components/buy-list/BuyListView";
 import BuyListPromo from "@/components/buy-list/BuyListPromo";
-import {
-  AlsoPassed,
-  ChecksLine,
-  CloseNotYet,
-  GlanceCard,
-  HowWeChoose,
-  ListChanges,
-  ListNotes,
-} from "@/components/buy-list/BuyListParts";
+import { AlsoPassed, ChecksLine, CloseNotYet, HowWeChoose } from "@/components/buy-list/BuyListParts";
 import { PersonalCodesProvider } from "@/components/market-analysis/PersonalCodes";
 import { dayShort } from "@/components/dividend-calendar/dates";
 import { IconCrown } from "@/components/ui/icons";
@@ -97,60 +89,46 @@ export default async function BuyListPage() {
         }
         title={<T en="Today's Buy List" bn="আজকের কেনার তালিকা" />}
         lead={
-          data.count > 0 && (data.passed ?? data.count) > data.count ? (
+          data.count > 0 ? (
             <T
-              en={`Companies we would own for years, and how to buy each at today's price: ${data.passed} of the ${data.universe} companies we check passed all three of our questions. ${data.count} are on the list; the rest are left out to keep it spread across businesses.`}
-              bn={`যে কোম্পানিগুলো আমরা বছরের পর বছর রাখার মতো মনে করি, আর আজকের দামে প্রতিটি কীভাবে কিনবেন: আমরা যে ${data.universe}টি কোম্পানি যাচাই করি, তার ${data.passed}টি আমাদের তিনটি প্রশ্নেই পাস করেছে। তালিকায় ${data.count}টি; বাকিগুলো বাদ, যাতে তালিকা নানা ব্যবসায় ছড়ানো থাকে।`}
-            />
-          ) : data.count > 0 ? (
-            <T
-              en={`Companies we would own for years, and how to buy each at today's price: ${data.count} of the ${data.universe} companies we check passed all three of our questions.`}
-              bn={`যে কোম্পানিগুলো আমরা বছরের পর বছর রাখার মতো মনে করি, আর আজকের দামে প্রতিটি কীভাবে কিনবেন: আমরা যে ${data.universe}টি কোম্পানি যাচাই করি, তার ${data.count}টি আমাদের তিনটি প্রশ্নেই পাস করেছে।`}
+              en={`Companies we would own for years. ${data.count} of the ${data.universe} we check made today's list. Tap one, then read our analysis before you decide.`}
+              bn={`যে কোম্পানিগুলো আমরা বছরের পর বছর রাখার মতো মনে করি। আমরা যে ${data.universe}টি যাচাই করি, আজ তার ${data.count}টি তালিকায়। একটিতে চাপুন, তারপর সিদ্ধান্তের আগে আমাদের বিশ্লেষণ পড়ুন।`}
             />
           ) : (
             <T
-              en={`Companies we would own for years. Of the ${data.universe} companies we check, none passes all three of our questions today.`}
-              bn={`যে কোম্পানিগুলো আমরা বছরের পর বছর রাখার মতো মনে করি। আমরা যে ${data.universe}টি কোম্পানি যাচাই করি, আজ তার কোনোটিই আমাদের তিনটি প্রশ্নে পাস করেনি।`}
+              en={`Companies we would own for years. None of the ${data.universe} we check passes all three of our questions today.`}
+              bn={`যে কোম্পানিগুলো আমরা বছরের পর বছর রাখার মতো মনে করি। আমরা যে ${data.universe}টি যাচাই করি, আজ তার কোনোটিই আমাদের তিনটি প্রশ্নে পাস করেনি।`}
             />
           )
         }
       />
       <ChecksLine />
 
-      <div className="bl-layout">
-        <div className="bl-main">
-          <PageGate promo={<BuyListPromo data={data} />} anchor={BUY_LIST_ANCHOR}>
-            <section className="bl-list" aria-labelledby="bl-list-t">
-              <div className="bl-list-head">
-                <h2 id="bl-list-t" className="bl-h2 bl-h2--lg">
-                  <T en={`Today's ${data.count} shares`} bn={`আজকের ${data.count}টি শেয়ার`} />
-                </h2>
-                <ListChanges data={data} />
-              </div>
-              {data.items.length > 0 ? (
-                <>
-                  <BuyListView data={data} />
-                  <ListNotes data={data} />
-                </>
-              ) : (
-                <EmptyState
-                  title={<T en="No share passes all three questions today" bn="আজ কোনো শেয়ার তিনটি প্রশ্নে পাস করেনি" />}
-                  message={
-                    <T
-                      en="We never lower the bar to fill the list. The strong companies that came closest are below."
-                      bn="তালিকা ভরাতে আমরা কখনো মান নামাই না। যারা সবচেয়ে কাছে এসেছিল, সেই শক্তিশালী কোম্পানিগুলো নিচে আছে।"
-                    />
-                  }
-                />
-              )}
-              <AlsoPassed data={data} />
-              <CloseNotYet data={data} />
-            </section>
-          </PageGate>
-        </div>
-        <aside className="bl-side">
-          <GlanceCard data={data} />
-        </aside>
+      <div className="bl-main">
+        <PageGate promo={<BuyListPromo data={data} />} anchor={BUY_LIST_ANCHOR}>
+          <section className="bl-list" aria-labelledby="bl-list-t">
+            <div className="bl-list-head">
+              <h2 id="bl-list-t" className="bl-h2 bl-h2--lg">
+                <T en={`Today's ${data.count} shares`} bn={`আজকের ${data.count}টি শেয়ার`} />
+              </h2>
+            </div>
+            {data.items.length > 0 ? (
+              <BuyListView data={data} />
+            ) : (
+              <EmptyState
+                title={<T en="No share passes all three questions today" bn="আজ কোনো শেয়ার তিনটি প্রশ্নে পাস করেনি" />}
+                message={
+                  <T
+                    en="We never lower the bar to fill the list. The strong companies that came closest are below."
+                    bn="তালিকা ভরাতে আমরা কখনো মান নামাই না। যারা সবচেয়ে কাছে এসেছিল, সেই শক্তিশালী কোম্পানিগুলো নিচে আছে।"
+                  />
+                }
+              />
+            )}
+            <AlsoPassed data={data} />
+            <CloseNotYet data={data} />
+          </section>
+        </PageGate>
       </div>
 
       <HowWeChoose rules={data.rules} />
