@@ -27,7 +27,6 @@ import {
   apiDeleteHolding,
   apiGetSignalEvents,
   apiGetPortfolioHistory,
-  apiGetBuyNext,
   apiGetWatchEvents,
   apiPortfolioAction,
   apiDeleteLogEntry,
@@ -43,7 +42,6 @@ import {
   type PortfolioListItem,
   type PortfolioHistory,
   type PortfolioWatchEvent,
-  type BuyNext,
   type GlanceRow,
   type UpcomingResult,
 } from "@/lib/api";
@@ -71,6 +69,7 @@ import { usePremiumOpen } from "@/components/premium/usePremiumOpen";
 import Chip from "@/components/ui/Chip";
 import PfCard from "./PfCard";
 import {
+  IconChevronDown,
   IconChevronRight,
   IconClose,
   IconLock,
@@ -98,8 +97,7 @@ import AddHoldingModal from "./AddHoldingModal";
 import BuySellModal from "./BuySellModal";
 import PortfolioNews from "./PortfolioNews";
 import PortfolioPromo from "./report/PortfolioPromo";
-import PfHealth, { PfHealthLocked } from "./report/PfHealth";
-import PfTodo from "./report/PfTodo";
+import { PfChecklist, PfGuideItems, PfNextShare, PfQuestions, PfQuestionsLocked } from "./guide/PfGuide";
 import PfShareSheet, { type ShareSheetRow } from "./report/PfShareSheet";
 import PfFirstNote from "./report/PfFirstNote";
 import PfMoneyRoom from "./report/PfMoneyRoom";
@@ -107,8 +105,9 @@ import TierPill from "@/components/ui/TierPill";
 import { type TierKey } from "@/lib/constants";
 import { visibleFeed } from "@/lib/feed";
 import { getCachedWatchlist, loadWatchlist, subscribeWatchlist } from "@/lib/watchlist";
-import { buildNextMove, gradeLifts, gradePath } from "@/lib/portfolio-next";
-import { buildPortfolioReport } from "@/lib/portfolio-report";
+import { buildNextMove } from "@/lib/portfolio-next";
+import { buildPortfolioReport, type ReportInput } from "@/lib/portfolio-report";
+import { buildPortfolioGuide } from "@/lib/portfolio-guide";
 import { SAMPLE_PORTFOLIOS } from "@/lib/sample-portfolios";
 import { isoLocal, todayDhaka } from "@/lib/dividend-dates";
 import ErrorState from "@/components/ui/ErrorState";
@@ -355,7 +354,6 @@ export default function PortfolioClient() {
   const [portfolios, setPortfolios] = useState<PortfolioListItem[]>([]);
   const [history, setHistory] = useState<PortfolioHistory | null>(null);
   // "What to buy next" from the recommendation engine (null → no card).
-  const [buyNext, setBuyNext] = useState<BuyNext | null>(null);
   const [watchEvents, setWatchEvents] = useState<PortfolioWatchEvent[]>([]);
   // The report's per-share reads (warnings, dividend safety, fair value,
   // profit change, next date) and the results calendar.
@@ -567,21 +565,6 @@ export default function PortfolioClient() {
     };
   }, [isLoggedIn, pid, historyKey]);
 
-  // Buy ideas — the engine re-reads the holdings, so refetch on the same key.
-  useEffect(() => {
-    if (!isLoggedIn || !historyKey) {
-      setBuyNext(null);
-      return;
-    }
-    let cancelled = false;
-    apiGetBuyNext(pid)
-      .then((b) => !cancelled && setBuyNext(b))
-      .catch(() => !cancelled && setBuyNext(null));
-    return () => {
-      cancelled = true;
-    };
-  }, [isLoggedIn, pid, historyKey]);
-
   // 52-week ranges + news for the held codes — refetch when the set changes.
   const holdingCodesKey = useMemo(
     () => holdings.map((h) => h.trading_code).sort().join(","),
@@ -702,23 +685,16 @@ export default function PortfolioClient() {
     }
     return out;
   }, [holdings, log]);
-  const rebalance = useMemo(() => planFromEngine(buyNext, lang), [buyNext, lang]);
-  // The report writes both languages, so the first move is built in each.
+  // The guide (2026-11-30) names no share to buy: the recommendation engine
+  // is no longer asked here, so the report runs on an empty plan, no grade
+  // lifts and no grade path.
+  const rebalance = useMemo(() => planFromEngine(null, lang), [lang]);
   const nextBoth = useMemo(
     () => ({
-      en: buildNextMove(analysis, planFromEngine(buyNext, "en"), "en"),
-      bn: buildNextMove(analysis, planFromEngine(buyNext, "bn"), "bn"),
+      en: buildNextMove(analysis, planFromEngine(null, "en"), "en"),
+      bn: buildNextMove(analysis, planFromEngine(null, "bn"), "bn"),
     }),
-    [analysis, buyNext],
-  );
-  const lifts = useMemo(
-    () => gradeLifts(rows, priceMap, analysis, rebalance, lang),
-    [rows, priceMap, analysis, rebalance, lang],
-  );
-  // Three changes to an A (2026-11-11): the grade lifts chained, step by step.
-  const path = useMemo(
-    () => gradePath(rows, priceMap, analysis, rebalance, { lines: priceLines }),
-    [rows, priceMap, analysis, rebalance, priceLines],
+    [analysis],
   );
   const proInsights = useMemo(() => buildProInsights(analysis, priceMap, lang), [analysis, priceMap, lang]);
   const { isPremium, state: planState } = usePremium();
@@ -734,10 +710,6 @@ export default function PortfolioClient() {
   const myWatch = useMemo(
     () => watchEvents.filter((e) => heldUpper.has(e.code.toUpperCase())),
     [watchEvents, heldUpper],
-  );
-  const myFlips = useMemo(
-    () => events.filter((e) => heldUpper.has(e.trading_code.toUpperCase())),
-    [events, heldUpper],
   );
   // Each share's updates: the Updates feed's own rows the reader may see
   // (a free reader's counted ones never name a share), newest first.
@@ -896,31 +868,34 @@ export default function PortfolioClient() {
 
   // The report (2026-10-30): the answer, four chapters, the plan and the
   // questions for the Premium card — all from what the page already holds.
-  const report = useMemo(
-    () =>
-      buildPortfolioReport({
-        analysis,
-        next: nextBoth,
-        plan: rebalance,
-        lifts,
-        pro: proInsights,
-        priceMap,
-        glance,
-        results,
-        watch: myWatch,
-        flips: myFlips,
-        today: isoLocal(todayDhaka()),
-        sinceLast: valueDelta,
-        feePct: settings.fee_pct,
-        divReceived,
-        path,
-        divTaxPct: settings.div_tax_pct,
-      }),
-    [analysis, nextBoth, rebalance, lifts, proInsights, priceMap, glance, results, myWatch, myFlips, valueDelta, settings.fee_pct, settings.div_tax_pct, divReceived, path],
+  const reportInput = useMemo<ReportInput>(
+    () => ({
+      analysis,
+      next: nextBoth,
+      plan: rebalance,
+      lifts: [],
+      pro: proInsights,
+      priceMap,
+      glance,
+      results,
+      watch: myWatch,
+      // Buy more / Sell marks are retired on this page (2026-11-30).
+      flips: [],
+      today: isoLocal(todayDhaka()),
+      sinceLast: valueDelta,
+      feePct: settings.fee_pct,
+      divReceived,
+      path: null,
+      divTaxPct: settings.div_tax_pct,
+    }),
+    [analysis, nextBoth, rebalance, proInsights, priceMap, glance, results, myWatch, valueDelta, settings.fee_pct, settings.div_tax_pct, divReceived],
   );
+  const report = useMemo(() => buildPortfolioReport(reportInput), [reportInput]);
+  // The guide (2026-11-30): five questions, be careful about, could be
+  // better, choosing your next share, and each share's observation.
+  const guide = useMemo(() => buildPortfolioGuide(reportInput, report), [reportInput, report]);
   // Each share's group (free) and the plan's word for it (Premium), for the rows.
   const insightOf = useMemo(() => new Map(analysis.holdings.map((h) => [h.code.toUpperCase(), h])), [analysis]);
-  const actionOf = useMemo(() => new Map(report.each.act.map((a) => [a.code.toUpperCase(), a])), [report.each]);
   // Each share's "getting back what you paid" (the old way-back item), for its sheet.
   const wayOf = useMemo(
     () => new Map((report.wayBack?.groups ?? []).flatMap((g) => g.items).map((it) => [it.code.toUpperCase(), it])),
@@ -1154,7 +1129,7 @@ export default function PortfolioClient() {
     const fresh = newOf.get(code.toUpperCase()) ?? 0;
     const ins = insightOf.get(code.toUpperCase());
     const tierOf = ins && ins.tierKey !== "unscored" ? (ins.tierKey as TierKey) : null;
-    const st = report.status[code.toUpperCase()] ?? null;
+    const st = guide.status[code.toUpperCase()] ?? null;
     return (
       <article key={row.holding.id} className="pf-hold">
         <button
@@ -1218,7 +1193,8 @@ export default function PortfolioClient() {
     <PfShareSheet
       open={sheetRow != null}
       row={sheetRow}
-      status={sheetRow ? report.status[sheetRow.code.toUpperCase()] ?? null : null}
+      status={sheetRow ? guide.status[sheetRow.code.toUpperCase()] ?? null : null}
+      think={sheetRow ? guide.shares[sheetRow.code.toUpperCase()] ?? null : null}
       way={sheetRow ? wayOf.get(sheetRow.code.toUpperCase()) ?? null : null}
       updates={sheetRow ? feedOf.get(sheetRow.code.toUpperCase()) ?? [] : []}
       premium={reportOpen}
@@ -1348,10 +1324,12 @@ export default function PortfolioClient() {
         // grasp"). Three answers on top, in the order a reader asks them —
         // what is it worth, is everything okay, what to do — then each share
         // once with one status (a tap opens its whole story in a sheet), then
-        // "More details" folded. The check stays Premium (everything we say,
-        // since 2026-11-02): a free reader sees the grade and counts, and the
-        // one Premium card sits where "What to do" would be. The Premium
-        // parts stay in the HTML, open, under `Locked`.
+        // "More details" folded. Since 2026-11-30 the middle part is the
+        // portfolio guide (five questions, be careful about, could be better,
+        // choosing your next share), which describes and asks but never
+        // orders a trade. It stays Premium: a free reader sees the grade, the
+        // questions' names and the one Premium card. The Premium parts stay
+        // in the HTML, open, under `Locked`.
         <PageLockScope anchor="pf-premium">
           {/* ── 1 · How much is my money worth? ── */}
           <section id="pf-money" className="dash-section pf-chapter pf-chapter--first" aria-label={L("Your money", "আপনার টাকা")}>
@@ -1387,20 +1365,22 @@ export default function PortfolioClient() {
 
           <PfFirstNote uid={userId} />
 
-          {/* ── 2 · Is everything okay? ── 3 · What to do ──
-              A free reader: the grade and counts, and the one Premium card
-              where "What to do" would be. A Premium reader keeps the
-              #pf-premium anchor (the watcher's teaser push lands there). */}
+          {/* ── 2 · The guide (2026-11-30, plan
+              https://claude.ai/artifact/2yPQa8hweVJTBVvWeovRx6): five
+              questions, be careful about, could be better, choosing your next
+              share. It describes and asks; it never orders a trade or names a
+              share to buy. A free reader: the grade, the questions' names and
+              the one Premium card. A Premium reader keeps the #pf-premium
+              anchor (the watcher's teaser push lands there). ── */}
           {reportOpen ? (
             <span id="pf-premium" className="dash-section block" aria-hidden="true" />
           ) : (
             <div className="pl-free pf-block pf-top2">
-              <PfHealthLocked grade={analysis.grade} toLook={report.health.toLook} />
+              <PfQuestionsLocked grade={analysis.grade} look={guide.look} />
               <PortfolioPromo
                 findings={report.findings}
                 promo={report.promo}
-                outline={report.outline}
-                things={report.todo.total}
+                guide={{ careful: guide.careful.length, better: guide.better.length, look: guide.look, n: holdings.length }}
                 sampleHref={`/sample-portfolio/${SAMPLE_PORTFOLIOS.diversified.slug}`}
               />
             </div>
@@ -1408,13 +1388,33 @@ export default function PortfolioClient() {
           <Locked>
             <OpenScope>
               <div className="pf-block pf-top2">
-                <PfHealth health={report.health} areas={report.areas} />
-                <PfTodo todo={report.todo} onOpenShare={openShareByCode}>
-                  <WhatIfCard rows={rows} priceMap={priceMap} allCodes={allCodes} lang={lang} />
-                </PfTodo>
+                <PfQuestions guide={guide} />
+                <PfGuideItems
+                  kind="careful"
+                  items={guide.careful}
+                  calm={guide.calm ? <T en={guide.calm.en} bn={guide.calm.bn} /> : undefined}
+                  onOpenShare={openShareByCode}
+                />
+              </div>
+              <div className="pf-block pf-top2">
+                <PfGuideItems kind="better" items={guide.better} onOpenShare={openShareByCode} />
+                <PfNextShare next={guide.next}>
+                  <details id="pf-whatif" className="pfg-tool soft-card dash-section">
+                    <summary>
+                      <T en="Try a change yourself" bn="নিজে একটি বদল করে দেখুন" />
+                      <IconChevronDown size={16} />
+                    </summary>
+                    <div className="pfg-tool-body">
+                      <WhatIfCard rows={rows} priceMap={priceMap} allCodes={allCodes} lang={lang} />
+                    </div>
+                  </details>
+                </PfNextShare>
               </div>
             </OpenScope>
           </Locked>
+          <div className="pf-block">
+            <PfChecklist />
+          </div>
 
           {/* ── Your shares: every share with its money; a tap opens its sheet
               (Bought more / Sold). My shares (/my) shows what is happening on them. ── */}
@@ -1651,7 +1651,6 @@ export default function PortfolioClient() {
           lang={lang}
           holdings={holdings}
           priceMap={priceMap}
-          plan={reportOpen ? actionOf.get(tx.holding.trading_code.toUpperCase()) ?? null : null}
         />
       )}
 

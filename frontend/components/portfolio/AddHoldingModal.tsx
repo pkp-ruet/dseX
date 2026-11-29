@@ -261,7 +261,6 @@ export default function AddHoldingModal({ allCodes, priceMap, existingCodes, hol
             holdings={holdings}
             priceMap={priceMap}
             source="add"
-            onUseQty={(n) => setForm((f) => ({ ...f, qty: String(n) }))}
           />
         )}
 

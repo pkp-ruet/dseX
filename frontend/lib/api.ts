@@ -2263,17 +2263,6 @@ export interface BuyNext {
   none_reason: BiText | null;
 }
 
-/** "What to buy next" for a sample portfolio's holdings (public). */
-export async function getSamplePlan(holdings: { trading_code: string; qty: number; buy_price: number }[]): Promise<BuyNext> {
-  const h = holdings.map((x) => `${x.trading_code}:${x.qty}:${x.buy_price}`).join(",");
-  return apiFetch<BuyNext>(`/api/portfolio/sample-plan?h=${encodeURIComponent(h)}`, 3600);
-}
-
-/** The portfolio's "What to buy next" for one portfolio (main when no pid). */
-export async function apiGetBuyNext(pid?: string | null): Promise<BuyNext> {
-  return apiAuthFetch<BuyNext>(`/api/user/portfolio/buy-next${pidQuery(pid)}`);
-}
-
 // ---------------------------------------------------------------------------
 // Portfolio
 // ---------------------------------------------------------------------------

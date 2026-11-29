@@ -86,7 +86,7 @@ for (const d of SRC_DIRS) {
 // Plain words in the portfolio report (2026-10-30): the stock report's reading
 // rules, no market jargon and no scores out of 10 or ratios in any sentence the
 // report writes (backend twin: test_no_bare_market_words_on_screen).
-const PLAIN_FILES = ["lib/portfolio-report.ts"];
+const PLAIN_FILES = ["lib/portfolio-report.ts", "lib/portfolio-guide.ts"];
 const PLAIN_RE = /\b(EPS|NOCFPS|NAV|P\/E|ROE|TTM|YoY|CAGR|ratio)\b|out of 10|\/ ?10\b|\d+(\.\d+)?x\b|times (its|their) (yearly )?profit|ইপিএস|পিই|এনএভি/;
 for (const rel of PLAIN_FILES) {
   readFileSync(join(ROOT, rel), "utf8")
@@ -96,6 +96,24 @@ for (const rel of PLAIN_FILES) {
       for (const lit of line.match(/(["'`])(?:\\.|(?!\1).)*\1/g) ?? []) {
         const m = lit.match(PLAIN_RE);
         if (m) findings.push(`${rel}:${i + 1}  plain words (no market jargon or ratios on screen): ${m[0]}`);
+      }
+    });
+}
+
+// The portfolio guide (2026-11-30): it describes and asks, never orders a
+// trade on a share and never names one to buy. A command verb followed by a
+// share (a code, a name in ${…}) or "buy more" fails; "Sell a part" as one of
+// the ways investors handle a thing is allowed.
+const GUIDE_FILES = ["lib/portfolio-guide.ts", "components/portfolio/guide/PfGuide.tsx"];
+const GUIDE_RE = /\b(?:Sell|Buy|Swap|Trim|Add)\s+(?:\$\{|[A-Z]{2,}\b|all\b|some\b)|\b[Bb]uy more\b|\bSwap\b|\bThink about selling\b|\bYour plan says\b|বিক্রি করুন|কিনুন|বদলে নিন/;
+for (const rel of GUIDE_FILES) {
+  readFileSync(join(ROOT, rel), "utf8")
+    .split("\n")
+    .forEach((line, i) => {
+      if (/^\s*(\/\/|\*|\/\*)/.test(line)) return;
+      for (const lit of line.match(/(["'`])(?:\\.|(?!\1).)*\1/g) ?? []) {
+        const m = lit.match(GUIDE_RE);
+        if (m) findings.push(`${rel}:${i + 1}  guide, not orders (no trade command, no share named to buy): ${m[0]}`);
       }
     });
 }

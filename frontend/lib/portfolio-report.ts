@@ -452,7 +452,7 @@ const SECTOR_PLAIN: Record<string, string> = {
 export const sectorWord = (name: string): Bi => B(SECTOR_PLAIN[name] ?? name.toLowerCase(), sectorBn(name) || name);
 
 /** "BRAC Bank" from the company name, else the code. */
-const nameOf = (h: HoldingInsight): string => companyShort(h.companyName) || h.code;
+export const nameOf = (h: HoldingInsight): string => companyShort(h.companyName) || h.code;
 const names = (hs: HoldingInsight[], max = 2): Bi => {
   const ns = hs.map(nameOf);
   if (ns.length <= max) return B(ns.join(" and "), ns.join(" আর "));
@@ -460,11 +460,11 @@ const names = (hs: HoldingInsight[], max = 2): Bi => {
 };
 const shares = (n: number): Bi => B(`${n} share${n === 1 ? "" : "s"}`, `${n}টি শেয়ার`);
 
-const valueOf = (h: HoldingInsight) => h.qty * (h.ltp ?? h.buyPrice);
+export const valueOf = (h: HoldingInsight) => h.qty * (h.ltp ?? h.buyPrice);
 const GOOD_TIERS = new Set(["excellent", "good"]);
 
 /** Day words for a date ("Tue 4 Nov"). */
-function dayWords(iso: string): Bi {
+export function dayWords(iso: string): Bi {
   const d = new Date(`${iso}T00:00:00Z`);
   if (Number.isNaN(d.getTime())) return same(iso);
   const dEn = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][d.getUTCDay()];
@@ -478,7 +478,7 @@ const daysBetween = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00
 
 // ── Lights ─────────────────────────────────────────────────────────────────
 
-interface Facts {
+export interface Facts {
   hs: HoldingInsight[];
   total: number;
   n: number;
@@ -499,7 +499,7 @@ interface Facts {
   amber: number;
 }
 
-function facts(inp: ReportInput): Facts {
+export function facts(inp: ReportInput): Facts {
   const hs = inp.analysis.holdings;
   const total = hs.reduce((a, h) => a + valueOf(h), 0) || 1;
   const sum = (pred: (h: HoldingInsight) => boolean) => hs.filter(pred).reduce((a, h) => a + h.weightPct, 0);
@@ -539,9 +539,9 @@ function facts(inp: ReportInput): Facts {
   };
 }
 
-type SpreadIssue = { kind: "stock" | "sector" | "finance" | "few" | "none"; tone: Tone };
+export type SpreadIssue = { kind: "stock" | "sector" | "finance" | "few" | "none"; tone: Tone };
 
-function spreadIssue(f: Facts): SpreadIssue {
+export function spreadIssue(f: Facts): SpreadIssue {
   const issues: SpreadIssue[] = [];
   if (f.n < 3) issues.push({ kind: "few", tone: "bad" });
   if (f.top && f.n > 1) {
@@ -559,7 +559,7 @@ function spreadIssue(f: Facts): SpreadIssue {
   return issues[0] ?? { kind: "none", tone: "good" };
 }
 
-function companiesLight(f: Facts): { word: Bi; tone: Tone } {
+export function companiesLight(f: Facts): { word: Bi; tone: Tone } {
   // Judged on the money in companies we grade: an ungraded share is not a weak
   // one (2026-11-05 — it used to pull "strong" down and read as "weak").
   if (f.gradedPct < 50) return { word: B("Can't tell yet", "এখনো বলা যায় না"), tone: "neutral" };
@@ -590,7 +590,7 @@ function spreadLight(f: Facts, s: SpreadIssue): { word: Bi; tone: Tone } {
 
 /** Today's prices (2026-11-05, was "prices you paid"): the stock page's
  *  valuation score weighted by money, read on its own bands (7 low, 4 fair). */
-function pricesLight(a: PortfolioAnalysis): { word: Bi; tone: Tone } {
+export function pricesLight(a: PortfolioAnalysis): { word: Bi; tone: Tone } {
   if (a.breakdown.judgeablePct < 30) return { word: B("Can't tell yet", "এখনো বলা যায় না"), tone: "neutral" };
   const p = a.subScores.price;
   if (p >= 7) return { word: B("Low", "কম"), tone: "good" };
@@ -1018,8 +1018,8 @@ function spreadChapter(inp: ReportInput, f: Facts, issue: SpreadIssue, light: { 
       top && top.weightPct > ONE_SHARE_FAIR_PCT
         ? top.signal.signal === "trim"
           ? B(
-              `Its price is high now: bringing ${top.code} down to a quarter frees about ${takaGroup(((top.weightPct - ONE_SHARE_FAIR_PCT) / 100) * f.total)}.`,
-              `এর দাম এখন বেশি: ${top.code} এক-চতুর্থাংশে নামালে প্রায় ${takaGroup(((top.weightPct - ONE_SHARE_FAIR_PCT) / 100) * f.total)} খালি হয়।`,
+              `Its price is high now. Bringing ${top.code} down to a quarter would mean about ${takaGroup(((top.weightPct - ONE_SHARE_FAIR_PCT) / 100) * f.total)} less in it.`,
+              `এর দাম এখন বেশি। ${top.code} এক-চতুর্থাংশে নামালে এতে প্রায় ${takaGroup(((top.weightPct - ONE_SHARE_FAIR_PCT) / 100) * f.total)} কম থাকবে।`,
             )
           : B(
               `Putting your next buys into other shares brings ${top.code} down toward a quarter.`,
@@ -1418,7 +1418,7 @@ const LOSS_PCT = -5;
 const MORE_MAX_PCT = BUY_MORE_MAX_PCT;
 
 
-interface LossItem {
+export interface LossItem {
   h: HoldingInsight;
   cost: number;
   value: number;
@@ -1440,7 +1440,7 @@ interface LossItem {
   cash: number;
 }
 
-interface LossFacts {
+export interface LossFacts {
   items: LossItem[];
   down: number;
   cost: number;
@@ -1456,7 +1456,7 @@ const breakEven = (avg: number, fee: number) => (avg * (1 + fee)) / (1 - fee);
 const breakEvenNet = (cost: number, qty: number, div: number, fee: number) =>
   qty > 0 ? breakEven(Math.max(0, cost - div) / qty, fee) : 0;
 
-function lossFacts(inp: ReportInput, f: Facts): LossFacts | null {
+export function lossFacts(inp: ReportInput, f: Facts): LossFacts | null {
   const fee = Math.max(0, inp.feePct ?? 0.4) / 100;
   const items: LossItem[] = [];
   for (const h of f.hs) {
@@ -1479,7 +1479,7 @@ function lossFacts(inp: ReportInput, f: Facts): LossFacts | null {
       why = B("its profit fell by a quarter or more", "এর মুনাফা এক-চতুর্থাংশ বা তার বেশি কমেছে");
     } else if (h.signal.signal === "sell") {
       kind = "worse";
-      why = B("it is marked Sell", "এতে বিক্রির সংকেত");
+      why = B("our checks have turned against it", "আমাদের যাচাই এখন এর বিপক্ষে");
     } else if (GOOD_TIERS.has(h.tierKey) && (profit == null || profit > -10)) {
       kind = "price";
       why = B("it is still a strong company", "কোম্পানিটি এখনো শক্তিশালী");

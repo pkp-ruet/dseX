@@ -41,8 +41,8 @@ export default function PfFirstNote({ uid }: { uid: string | null }) {
       </span>
       <p>
         <T
-          en="Your page has three parts: what your money is worth, whether everything is okay, and what to do. Tap any share for its full story."
-          bn="আপনার পেজে তিনটি অংশ: আপনার টাকার মূল্য, সব ঠিক আছে কি না, আর কী করবেন। যেকোনো শেয়ারে চাপ দিলে তার পুরো চিত্র দেখবেন।"
+          en="Your page has three parts: what your money is worth, a guide to your portfolio, and your shares. The guide explains what we see; the decisions stay yours. Tap any share for its full story."
+          bn="আপনার পেজে তিনটি অংশ: আপনার টাকার মূল্য, আপনার পোর্টফোলিওর গাইড, আর আপনার শেয়ারগুলো। গাইড দেখায় আমরা কী দেখছি, সিদ্ধান্ত আপনার। যেকোনো শেয়ারে চাপ দিলে তার পুরো চিত্র দেখবেন।"
         />
       </p>
       <button type="button" className="pf-first-x" onClick={close} aria-label={bn ? "বন্ধ করুন" : "Close"}>

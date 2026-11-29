@@ -595,8 +595,7 @@ a.pf-fold-name:hover { color: var(--primary-ink); text-decoration: underline; }
 .bys-lines li > span { flex: 1 1 9rem; min-width: 0; }
 .bys-lines b { margin-left: auto; font-weight: 700; white-space: nowrap; }
 .bys .pfq-watch { margin-top: 0; }
-.bys-size { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); font-size: var(--fs-sm); line-height: 1.45; color: var(--text); }
-.bys-size > span { flex: 1 1 12rem; min-width: 0; }
+.bys-size { margin: 0; font-size: var(--fs-sm); line-height: 1.45; color: var(--text); }
 .bys-lock {
   display: flex; align-items: flex-start; gap: var(--space-2); padding: var(--space-3);
   border: 1px dashed rgb(var(--gold-rgb) / 0.75); border-radius: var(--radius); background: rgb(var(--gold-rgb) / 0.1);
@@ -680,61 +679,84 @@ a.pf-fold-name:hover { color: var(--primary-ink); text-decoration: underline; }
 .pfh-sheet-head { display: grid; gap: 6px; justify-items: start; }
 .pfh-sheet-head p { margin: 0; font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }
 
-/* ---- What to do ---- */
-.pft { display: grid; gap: var(--space-3); padding: 18px 16px; }
-@media (min-width: 640px) { .pft { padding: 22px 24px; } }
-.pft-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.pft-count { font-size: var(--fs-sm); font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
-.pft-none { margin: 0; font-size: var(--fs-md); line-height: 1.5; color: var(--text); }
-.pft-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
-.pft-item { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; padding: 12px 0; }
-.pft-item + .pft-item { border-top: 1px solid var(--cell-rule); }
-.pft-n {
-  display: grid; place-items: center; width: 28px; height: 28px; border-radius: 999px;
-  background: var(--text); color: var(--surface); font-size: var(--fs-sm); font-weight: 600;
-}
-.pft-title { margin: 2px 0 0; font-size: var(--fs-md); font-weight: 600; line-height: 1.35; color: var(--text); }
-.pft-line { margin: 2px 0 0; font-size: var(--fs-sm); line-height: 1.45; color: var(--text); font-variant-numeric: tabular-nums; }
-.pft-why { margin: 6px 0 0; font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }
-.pft-how { margin-top: 8px; }
-.pft-how > summary {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; cursor: pointer; list-style: none;
-  border: 1px solid var(--border); border-radius: 999px; background: var(--surface);
-  font-size: var(--fs-sm); font-weight: 600; color: var(--primary-ink);
-}
-.pft-how > summary:hover { background: var(--surface-2); }
-.pft-how:not([open]) .pft-how-opened, .pft-how[open] .pft-how-closed { display: none; }
-.pft-how[open] > .pft-how-body { margin-top: 8px; }
-.pft-share {
-  display: inline-flex; align-items: center; gap: 2px; min-height: 40px; margin-top: 2px; padding: 0;
-  border: 0; background: none; cursor: pointer; text-decoration: none;
-  font: inherit; font-size: var(--fs-sm); font-weight: 600; color: var(--primary-ink);
-}
-.pft-share:hover { text-decoration: underline; }
-.pft-how > summary::-webkit-details-marker { display: none; }
-.pft-how > summary > svg { transition: transform 0.15s ease; }
-.pft-how[open] > summary > svg { transform: rotate(180deg); }
-.pft-how-body {
-  display: grid; gap: 8px; padding: 4px 0 4px 12px; border-left: 2px solid var(--primary-soft);
+/* ---- The guide (2026-11-30): five questions, be careful about, could be
+   better, choosing your next share, the checklist. It describes and asks. ---- */
+.pfg { display: grid; gap: var(--space-4); padding: 18px 16px; }
+@media (min-width: 640px) { .pfg { padding: 22px 24px; } }
+.pfg-lead { margin: 4px 0 0; font-size: var(--fs-sm); line-height: 1.5; color: var(--text-muted); }
+.pfg-principle { font-size: var(--fs-sm); line-height: 1.5; color: var(--text-muted); font-style: italic; }
+.pfh-sheet-head .pfg-principle { margin: 0; }
+.pfg-calm { margin: 0; font-size: var(--fs-md); line-height: 1.5; color: var(--text); }
+.pfg-list { display: flex; flex-direction: column; gap: var(--space-5); margin: 0; padding: 0; list-style: none; }
+.pfg-item { display: grid; gap: 10px; padding-left: 14px; border-left: 3px solid var(--border); }
+.pfg-item[data-tone="bad"] { border-left-color: var(--negative); }
+.pfg-item[data-tone="fair"] { border-left-color: var(--watch); }
+.pfg-item[data-tone="good"] { border-left-color: var(--positive); }
+.pfg-item[data-tone="neutral"] { border-left-color: var(--primary-soft); }
+.pfg-item-t { margin: 0; font-size: var(--fs-md); font-weight: 600; line-height: 1.35; color: var(--text); }
+.pfg-kv { display: grid; gap: 8px; margin: 0; }
+.pfg-kv dt { font-size: var(--fs-xs); color: var(--text-muted); }
+.pfg-kv dd { margin: 2px 0 0; font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }
+.pfg-ask {
+  margin: 0; padding: 10px 12px; border-radius: var(--radius); background: var(--surface-2);
   font-size: var(--fs-sm); line-height: 1.5; color: var(--text);
 }
-.pft-how-body p { margin: 0; }
-.pft-how-body .btn-link { justify-self: start; }
-.pft-trades { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
-.pft-trades li { display: flex; gap: 8px; align-items: baseline; }
-.pft-trades b { flex: none; font-size: var(--fs-xs); font-weight: 600; }
-.pft-trades b[data-side="sell"] { color: var(--negative); }
-.pft-trades b[data-side="buy"] { color: var(--positive); }
-.pft-grade {
-  margin: 0; padding: 10px 12px; border-radius: var(--radius); background: var(--surface-2);
-  font-size: var(--fs-sm); font-weight: 600; line-height: 1.45; color: var(--text);
+.pfg-ask b { font-weight: 600; }
+.pfg-ways > summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; padding: 0 12px;
+  cursor: pointer; list-style: none; border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--surface); font-size: var(--fs-sm); font-weight: 600; color: var(--primary-ink);
 }
-.pft-extra { margin: 0; font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }
-.pft-whatif { padding: 0 12px 12px; }
-.pft-fine { margin: 0; font-size: var(--fs-xs); color: var(--text-muted); }
-@media (prefers-reduced-motion: reduce) { .pft-how > summary > svg { transition: none; } }
+.pfg-ways > summary::-webkit-details-marker { display: none; }
+.pfg-ways > summary:hover { background: var(--surface-2); }
+.pfg-ways > summary > svg { transition: transform 0.15s ease; }
+.pfg-ways[open] > summary > svg { transform: rotate(180deg); }
+.pfg-ways-note { margin: 10px 0 6px; font-size: var(--fs-xs); color: var(--text-muted); }
+.pfg-ways-list { display: grid; gap: 8px; margin: 0; padding: 0 0 0 20px; }
+.pfg-ways-list li { font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }
+.pfg-ways-list b { display: block; font-weight: 600; }
+.pfg-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.pfg-code {
+  display: inline-flex; align-items: center; gap: 2px; min-height: 40px; padding: 0 2px;
+  border: 0; background: none; cursor: pointer; font: inherit; font-size: var(--fs-sm); font-weight: 600; color: var(--primary-ink);
+}
+.pfg-code:hover { text-decoration: underline; }
+.pfg-lesson { margin: 0; font-size: var(--fs-sm); }
+.pfg-lesson a { display: inline-flex; align-items: center; gap: 2px; min-height: 40px; color: var(--primary-ink); text-decoration: none; }
+.pfg-lesson a:hover { text-decoration: underline; }
+.pfg-bring { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.pfg-bring li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; align-items: start; }
+.pfg-bring li > span:last-child { display: grid; gap: 2px; font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }
+.pfg-bring b { font-weight: 600; }
+.pfg-note { margin: 0; font-size: var(--fs-xs); color: var(--text-muted); }
+.pfg-check { display: grid; gap: 8px; margin: 0; padding: 0 0 0 22px; }
+.pfg-check li { font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }
+.pfg-tool > summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; padding: 0 16px;
+  cursor: pointer; list-style: none; font-size: var(--fs-md); font-weight: 600; color: var(--text);
+}
+.pfg-tool > summary::-webkit-details-marker { display: none; }
+.pfg-tool > summary > svg { transition: transform 0.15s ease; }
+.pfg-tool[open] > summary > svg { transform: rotate(180deg); }
+.pfg-tool-body { padding: 0 12px 12px; }
+@media (prefers-reduced-motion: reduce) { .pfg-ways > summary > svg, .pfg-tool > summary > svg { transition: none; } }
 
-/* ---- The free card where "What to do" sits ---- */
+/* A share's sheet: thinking about it */
+.pfs-think { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-md); }
+.pfs-think .pfs-k { margin: 0; }
+.pfs-think .pfs-p { margin: 0; }
+.pfs-think-q { margin: 0; font-size: var(--fs-md); font-weight: 600; line-height: 1.35; color: var(--text); }
+.pfs-two { display: grid; gap: 8px; }
+@media (min-width: 480px) { .pfs-two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.pfs-two > div { padding: 10px; border-radius: var(--radius); background: var(--surface-2); font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }
+.pfs-two b { display: block; margin-bottom: 4px; font-weight: 600; }
+.pfs-two > div[data-side="keep"] b { color: var(--positive); }
+.pfs-two > div[data-side="again"] b { color: var(--negative); }
+.pfs-two ul, .pfs-change { display: grid; gap: 4px; margin: 0; padding-left: 18px; }
+.pfs-two p { margin: 0; }
+.pfs-change li { font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }
+
+/* ---- The free card where the guide sits ---- */
 .pfk { display: grid; gap: var(--space-3); padding: 18px 16px; border-color: var(--gold); }
 @media (min-width: 640px) { .pfk { padding: 22px 24px; } }
 .pfk-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }

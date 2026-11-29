@@ -10,11 +10,11 @@ import { isoLocal, todayDhaka } from "@/lib/dividend-dates";
 import { PREMIUM_PATH, usePremium } from "@/lib/premium";
 import { savePremiumContext } from "@/lib/premium-context";
 import { trackEvent } from "@/lib/track";
-import type { PfFinding, PfOutline, PfPromo, PfTaste } from "@/lib/portfolio-report";
+import type { PfFinding, PfPromo, PfTaste } from "@/lib/portfolio-report";
 import { PfQuestion } from "./PfArea";
 
 /** Which version of the card a GA event came from (old card = no variant). */
-const VARIANT = "v6";
+const VARIANT = "v7";
 
 /** The free answer: one a month per reader, kept in this browser. */
 const TASTE_KEY = (uid: string) => `dsex.pf.taste.${uid}`;
@@ -31,32 +31,32 @@ const readTaste = (uid: string): TasteUse | null => {
 const s = (n: number) => (n === 1 ? "" : "s");
 
 const TICKS: { en: string; bn: string }[] = [
-  { en: "Which shares, and why", bn: "কোন শেয়ার, আর কেন" },
-  { en: "How many to sell or buy, in taka", bn: "কতগুলো বিক্রি বা কিনবেন, টাকার হিসাবে" },
-  { en: "Each share's full story, and a check after every close", bn: "প্রতিটি শেয়ারের পুরো চিত্র, আর প্রতিদিন বাজার বন্ধের পর যাচাই" },
+  { en: "Your answers to the five questions, and why", bn: "পাঁচ প্রশ্নে আপনার উত্তর, আর কেন" },
+  { en: "What to be careful about, and how investors handle it", bn: "যেদিকে সতর্ক থাকবেন, আর বিনিয়োগকারীরা তা কীভাবে সামলান" },
+  { en: "What your next share could bring, and each share thought through", bn: "পরের শেয়ার কী আনতে পারে, আর প্রতিটি শেয়ার নিয়ে ভাবনা" },
 ];
 
 /**
- * THE Premium card on the portfolio page (`#pf-premium`), where "What to do"
- * sits for a Premium reader. Short since 2026-11-23 (the simple portfolio
- * page, plan https://claude.ai/artifact/Gmoy9sYiEcvK4wZL5eqTXN; supersedes
- * the four-part card of 2026-11-12): how many things the check found to do
- * (a count, never which share), what doing them does to the grade, three
- * ticks, the price and one button, then "Not sure yet?" (a sample check, and
- * one answer free a month). The watcher's teaser push lands on this id.
+ * THE Premium card on the portfolio page (`#pf-premium`), beside the five
+ * questions' names. Since 2026-11-30 (the portfolio guide) it counts what the
+ * guide found — things to be careful about, things that could be better —
+ * never which share, never what to do; three ticks, one button, then "Not
+ * sure yet?" (a sample check, and one answer free a month). The watcher's
+ * teaser push lands on this id.
  */
+/** The free answers that are observations (never the old Sell / buy rows). */
+const TASTE_OK = new Set<PfFinding["key"]>(["weak", "spread", "paid", "cash", "loss", "warn", "results", "week"]);
+
 export default function PortfolioPromo({
   findings,
   promo,
-  outline,
-  things,
+  guide,
   sampleHref,
 }: {
   findings: PfFinding[];
   promo: PfPromo;
-  outline: PfOutline;
-  /** How many things "What to do" holds for this portfolio. */
-  things: number;
+  /** What the guide found, counted. */
+  guide: { careful: number; better: number; look: number; n: number };
   /** A sample portfolio's page: the full check, free. */
   sampleHref: string;
 }) {
@@ -67,9 +67,7 @@ export default function PortfolioPromo({
   const seen = useRef(false);
 
   const href = `${PREMIUM_PATH}#pay`;
-  const grades = outline.path?.grades ?? null;
-  const from = grades?.[0] ?? null;
-  const to = grades ? grades[grades.length - 1] : null;
+  const things = guide.careful + guide.better;
 
   useEffect(() => {
     const el = ref.current;
@@ -78,21 +76,21 @@ export default function PortfolioPromo({
       (entries) => {
         if (seen.current || !entries.some((e) => e.isIntersecting)) return;
         seen.current = true;
-        trackEvent("premium_lock_view", { area: "portfolio", lock: "pf-todo", state, job: "watch", variant: VARIANT, things });
+        trackEvent("premium_lock_view", { area: "portfolio", lock: "pf-guide", state, job: "watch", variant: VARIANT, careful: guide.careful, better: guide.better });
         io.disconnect();
       },
       { threshold: 0.2 },
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [state, things]);
+  }, [state, guide.careful, guide.better]);
 
   const onTap = (where: string) => {
-    trackEvent("premium_lock_tap", { area: "portfolio", lock: "pf-todo", state, job: "watch", variant: VARIANT, where });
+    trackEvent("premium_lock_tap", { area: "portfolio", lock: "pf-guide", state, job: "watch", variant: VARIANT, where });
     savePremiumContext({
       from: "portfolio",
-      label: bn ? "আপনার পোর্টফোলিওর পূর্ণ যাচাই" : "The full check on your portfolio",
-      stakes: findings.slice(0, 3).map((x) => (bn ? x.title.bn : x.title.en)),
+      label: bn ? "আপনার পোর্টফোলিও গাইড" : "Your portfolio guide",
+      stakes: findings.filter((x) => TASTE_OK.has(x.key)).slice(0, 3).map((x) => (bn ? x.title.bn : x.title.en)),
     });
   };
 
@@ -100,7 +98,7 @@ export default function PortfolioPromo({
     <section ref={ref} id="pf-premium" className="soft-card pfk dash-section" aria-labelledby="pfk-t">
       <div className="pfk-top">
         <h2 id="pfk-t" className="pfh-title">
-          <T en="What to do" bn="কী করবেন" />
+          <T en="Your portfolio guide" bn="আপনার পোর্টফোলিও গাইড" />
         </h2>
         <span className="pfk-tag">
           <IconCrown size={13} />
@@ -108,20 +106,23 @@ export default function PortfolioPromo({
         </span>
       </div>
       <p className="pfk-found">
-        {things > 0 ? (
+        {guide.careful > 0 ? (
           <T
-            en={`We found ${things} thing${s(things)} to do on your shares.`}
-            bn={`আপনার শেয়ারে করার মতো ${things}টি বিষয় পেয়েছি।`}
+            en={`We found ${guide.careful} thing${s(guide.careful)} to be careful about${guide.better ? ` and ${guide.better} that could be better` : ""} in your ${guide.n} shares.`}
+            bn={`আপনার ${guide.n}টি শেয়ারে সতর্ক থাকার মতো ${guide.careful}টি${guide.better ? ` আর আরও ভালো হতে পারে এমন ${guide.better}টি` : ""} বিষয় পেয়েছি।`}
+          />
+        ) : guide.better > 0 ? (
+          <T
+            en={`We found ${guide.better} thing${s(guide.better)} that could be better in your ${guide.n} shares.`}
+            bn={`আপনার ${guide.n}টি শেয়ারে আরও ভালো হতে পারে এমন ${guide.better}টি বিষয় পেয়েছি।`}
           />
         ) : (
-          <T en={`We checked all ${outline.n} of your shares.`} bn={`আপনার ${outline.n}টি শেয়ারই যাচাই করেছি।`} />
-        )}
-        {from && to && from !== to && (
-          <>
-            {" "}
-            <T en={`Doing them would lift your grade from ${from} to ${to}.`} bn={`এগুলো করলে আপনার গ্রেড ${from} থেকে ${to} হয়।`} />
-          </>
-        )}
+          <T en={`We went through all ${guide.n} of your shares.`} bn={`আপনার ${guide.n}টি শেয়ারই দেখেছি।`} />
+        )}{" "}
+        <T
+          en="The guide explains what we see and why it matters. The decisions stay yours."
+          bn="গাইড দেখায় আমরা কী দেখছি আর কেন তা গুরুত্বপূর্ণ। সিদ্ধান্ত আপনার।"
+        />
       </p>
       <ul className="pfk-ticks">
         {TICKS.map((t) => (
@@ -133,7 +134,7 @@ export default function PortfolioPromo({
       </ul>
       <Button href={href} onClick={() => onTap("buy")} size="lg" block>
         {things > 0 ? (
-          <T en={`See the ${things} thing${s(things)} to do`} bn={`${things}টি বিষয় দেখুন`} />
+          <T en="Open your guide" bn="আপনার গাইড খুলুন" />
         ) : (
           <T en="Open your full check" bn="পূর্ণ যাচাই খুলুন" />
         )}
@@ -145,7 +146,7 @@ export default function PortfolioPromo({
         />
       </p>
 
-      <TryFirst uid={user?.user_id ?? null} tastes={promo.tastes} sampleHref={sampleHref} state={state} />
+      <TryFirst uid={user?.user_id ?? null} tastes={promo.tastes.filter((t) => TASTE_OK.has(t.finding))} sampleHref={sampleHref} state={state} />
     </section>
   );
 }

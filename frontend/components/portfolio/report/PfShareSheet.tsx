@@ -11,6 +11,7 @@ import { money, taka, takaGroup } from "@/lib/formatters";
 import type { NotificationItem } from "@/lib/api";
 import type { TierKey } from "@/lib/constants";
 import type { PfStatus, PfWayItem } from "@/lib/portfolio-report";
+import type { GuideShare } from "@/lib/portfolio-guide";
 import WatchButton from "@/components/watch-rules/WatchButton";
 import FeedRow, { itemRowProps } from "@/components/feed/FeedRow";
 import Link from "@/components/ui/Link";
@@ -35,8 +36,10 @@ const signed = (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${takaGroup(Ma
 /**
  * One share's whole story (2026-11-23, the simple portfolio page — plan
  * https://claude.ai/artifact/Gmoy9sYiEcvK4wZL5eqTXN): a tap on a share opens
- * this sheet instead of a drawer in the list. In order: the money, our take
- * (Premium: the share's status and why), getting back what you paid
+ * this sheet instead of a drawer in the list. In order: the money, what we
+ * see and "Thinking about this share" (Premium since 2026-11-30, the guide:
+ * reasons to keep it, reasons to think again, what would change the picture,
+ * never a verdict), getting back what you paid
  * (Premium, a share more than 5% below it — the old "Your way back" item),
  * what happened on it lately, the facts, then Bought more / Sold and "More"
  * (alert, watch rules, edit, remove). Everything that used to sit in five
@@ -50,6 +53,7 @@ const signed = (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${takaGroup(Ma
 export default function PfShareSheet({
   row,
   status,
+  think,
   way,
   updates,
   open,
@@ -64,6 +68,8 @@ export default function PfShareSheet({
 }: {
   row: ShareSheetRow | null;
   status: PfStatus | null;
+  /** "Thinking about this share" (the portfolio guide): reasons both ways, never a verdict. */
+  think: GuideShare | null;
   way: PfWayItem | null;
   /** The feed rows on this share the reader may see, newest first. */
   updates: NotificationItem[];
@@ -129,20 +135,55 @@ export default function PfShareSheet({
           </div>
         </div>
 
-        {/* Our take */}
-        {premium && status ? (
+        {/* What we see, and thinking about it (the guide, 2026-11-30): reasons
+            both ways and the question, never a verdict. */}
+        {premium && status && status.kind !== "ok" && (
           <div className="pfs-take" data-tone={status.tone}>
             <p className="pfs-k">
-              <T en="Our take" bn="আমাদের মত" />
+              <T en="What we see" bn="যা দেখছি" />
             </p>
             <p className="pfs-take-w">{tx(status.word)}</p>
             {status.why && <p className="pfs-take-why">{tx(status.why)}</p>}
+          </div>
+        )}
+        {premium && think ? (
+          <div className="pfs-think">
+            <p className="pfs-k">
+              <T en="Thinking about this share" bn="এই শেয়ার নিয়ে ভাবনা" />
+            </p>
+            <p className="pfs-think-q">{tx(think.ask)}</p>
+            <p className="pfs-p">{tx(think.askLine)}</p>
+            <div className="pfs-two">
+              <div data-side="keep">
+                <b><T en="Reasons to keep it" bn="রাখার কারণ" /></b>
+                {think.keep.length ? (
+                  <ul>{think.keep.map((k, i) => <li key={i}>{tx(k)}</li>)}</ul>
+                ) : (
+                  <p><T en="Nothing stands out for it on our checks." bn="আমাদের যাচাইয়ে পক্ষে আলাদা করে কিছু নেই।" /></p>
+                )}
+              </div>
+              <div data-side="again">
+                <b><T en="Reasons to think again" bn="আবার ভাবার কারণ" /></b>
+                {think.again.length ? (
+                  <ul>{think.again.map((k, i) => <li key={i}>{tx(k)}</li>)}</ul>
+                ) : (
+                  <p><T en="Nothing stands out against it on our checks." bn="আমাদের যাচাইয়ে বিপক্ষে আলাদা করে কিছু নেই।" /></p>
+                )}
+              </div>
+            </div>
+            <p className="pfs-k">
+              <T en="What would change the picture" bn="যা ছবিটা বদলাতে পারে" />
+            </p>
+            <ul className="pfs-change">{think.change.map((c, i) => <li key={i}>{tx(c)}</li>)}</ul>
           </div>
         ) : !premium ? (
           <a href={premiumHref} className="pfs-lock" onClick={onClose}>
             <IconCrown size={14} />
             <span>
-              <T en="Our take on this share, and what to do with it, is in Premium." bn="এই শেয়ার নিয়ে আমাদের মত আর কী করবেন, তা প্রিমিয়ামে।" />
+              <T
+                en="What we see on this share, and the questions worth asking about it, are in Premium."
+                bn="এই শেয়ারে আমরা যা দেখি, আর এ নিয়ে যে প্রশ্নগুলো করা উচিত, তা প্রিমিয়ামে।"
+              />
             </span>
             <IconChevronRight size={14} />
           </a>
@@ -173,15 +214,6 @@ export default function PfShareSheet({
                 <dd>{way.cash >= 1 ? takaGroup(way.cash) : <T en="Nothing" bn="কিছুই না" />}</dd>
               </div>
             </dl>
-            {way.more && <p className="pfs-p">{tx(way.more)}</p>}
-            {way.move && (
-              <p className="pfs-p">
-                <b>
-                  <T en="A stronger choice:" bn="আরও শক্তিশালী বিকল্প:" />
-                </b>{" "}
-                {tx(way.move.line)}
-              </p>
-            )}
           </div>
         )}
 

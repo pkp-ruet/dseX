@@ -1,10 +1,11 @@
-import type { BuyNext, GlanceRow, ScoreItem, ScoresResponse, UpcomingResult } from "@/lib/api";
+import type { GlanceRow, ScoreItem, ScoresResponse, UpcomingResult } from "@/lib/api";
 import { flattenTiers } from "@/lib/api";
 import { isoLocal, todayDhaka } from "@/lib/dividend-dates";
 import { planFromEngine, type AnalysisLang, type ComputedRow, type PortfolioAnalysis } from "@/lib/portfolio-analysis";
-import { buildNextMove, gradeLifts, gradePath } from "@/lib/portfolio-next";
+import { buildNextMove } from "@/lib/portfolio-next";
 import { buildProInsights } from "@/lib/portfolio-pro";
-import { buildPortfolioReport, type PortfolioReport } from "@/lib/portfolio-report";
+import { buildPortfolioReport, type PortfolioReport, type ReportInput } from "@/lib/portfolio-report";
+import { buildPortfolioGuide, type PortfolioGuide } from "@/lib/portfolio-guide";
 import { analyzeSample } from "@/lib/sample-portfolio-analysis";
 import type { SamplePortfolio } from "@/lib/sample-portfolios";
 
@@ -15,6 +16,8 @@ const SKIP_ROWS = new Set(["changed"]);
 
 export interface SampleReport {
   report: PortfolioReport;
+  /** The portfolio guide (2026-11-30), open on the sample. */
+  guide: PortfolioGuide;
   rows: ComputedRow[];
   analysis: PortfolioAnalysis;
 }
@@ -24,8 +27,8 @@ export interface SampleReport {
  * sample portfolio. its very old version. design the sample portfolio so it
  * shows most of our analysis"). The same `buildPortfolioReport` the
  * portfolio page runs, on the sample's holdings at today's prices, with the
- * glance rows, the results calendar and the recommendation engine's buy
- * ideas for these holdings (`/api/portfolio/sample-plan`).
+ * glance rows and the results calendar, and the portfolio guide on top
+ * (2026-11-30: no buy ideas — the guide names no share to buy).
  *
  * Built once per language and merged (`mergeLang`), because a few lines come
  * out of the analysis in one language only; the page server-renders both.
@@ -35,7 +38,6 @@ export function buildSampleReport(
   scores: ScoresResponse,
   glance: GlanceRow[],
   results: UpcomingResult[],
-  buyNext: BuyNext | null,
 ): SampleReport {
   const priceMap = new Map<string, ScoreItem>(flattenTiers(scores).map((s) => [s.trading_code.toUpperCase(), s]));
   const glanceMap = new Map(glance.map((g) => [g.code.toUpperCase(), g]));
@@ -43,15 +45,15 @@ export function buildSampleReport(
   const run = (lang: AnalysisLang) => {
     const lines = new Map([...glanceMap].filter(([, g]) => g.price_lines !== undefined).map(([code, g]) => [code, g.price_lines ?? null] as const));
     const { rows, analysis } = analyzeSample(portfolio, priceMap, lang, { lines });
-    const plan = planFromEngine(buyNext, lang);
-    const planEn = planFromEngine(buyNext, "en");
-    const planBn = planFromEngine(buyNext, "bn");
-    const report = buildPortfolioReport({
+    const input: ReportInput = {
       analysis,
-      next: { en: buildNextMove(analysis, planEn, "en"), bn: buildNextMove(analysis, planBn, "bn") },
-      plan,
-      lifts: gradeLifts(rows, priceMap, analysis, plan, lang),
-      path: gradePath(rows, priceMap, analysis, plan, { lines }),
+      next: {
+        en: buildNextMove(analysis, planFromEngine(null, "en"), "en"),
+        bn: buildNextMove(analysis, planFromEngine(null, "bn"), "bn"),
+      },
+      plan: planFromEngine(null, lang),
+      lifts: [],
+      path: null,
       pro: buildProInsights(analysis, priceMap, lang),
       priceMap,
       glance: glanceMap,
@@ -59,17 +61,21 @@ export function buildSampleReport(
       watch: [],
       flips: [],
       today,
-    });
-    return { rows, analysis, report };
+    };
+    const report = buildPortfolioReport(input);
+    return { rows, analysis, report, guide: buildPortfolioGuide(input, report) };
   };
   const en = run("en");
   const bn = run("bn");
   const report = mergeLang(en.report, bn.report);
+  const guide = mergeLang(en.guide, bn.guide);
+  // A sample has no watcher history: its "What changed this week?" row only says "quiet".
+  guide.questions = guide.questions.map((q) => ({ ...q, rows: q.rows.filter((r) => !SKIP_ROWS.has(r.key)) }));
   report.areas = report.areas.map((c) => ({ ...c, rows: c.rows.filter((r) => !SKIP_ROWS.has(r.key)) }));
   const answers = report.areas.reduce((a, c) => a + c.rows.length, 0);
   report.answered += answers - report.outline.answers;
   report.outline = { ...report.outline, answers };
-  return { report, rows: en.rows, analysis: en.analysis };
+  return { report, guide, rows: en.rows, analysis: en.analysis };
 }
 
 type Bi = { en: string; bn: string };

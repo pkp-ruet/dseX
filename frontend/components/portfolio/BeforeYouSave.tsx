@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useRef } from "react";
-import Button from "@/components/ui/Button";
 import Link from "@/components/ui/Link";
 import TierPill from "@/components/ui/TierPill";
 import { ToneChip, tx } from "@/components/report/chip";
@@ -44,7 +43,8 @@ const listOf = (xs: string[], and: string) => (xs.length > 1 ? `${xs.slice(0, -1
  * - Free: how many things change in the portfolio check, and what they are
  *   about, never which way; one gold line to Premium.
  * - Premium: the grade before and after, each change, a warning when a line
- *   is crossed, and a sensible size with "Use N" to set it in one tap.
+ *   is crossed, and a sensible size as guidance (since 2026-11-30 no "Use N"
+ *   button and no plan word: the guide never sets a trade for the reader).
  * It never stops the reader from saving.
  */
 export default function BeforeYouSave({
@@ -53,19 +53,14 @@ export default function BeforeYouSave({
   price,
   holdings,
   priceMap,
-  onUseQty,
   source,
-  plan,
 }: {
   code: string;
   qty: number | null;
   price: number | null;
   holdings: PortfolioHolding[];
   priceMap: Map<string, ScoreItem>;
-  onUseQty?: (n: number) => void;
   source: "add" | "more";
-  /** What the portfolio check's plan says for this share (Bought more), if anything. */
-  plan?: { label: Bi; line: Bi } | null;
 }) {
   const { bn } = useLang();
   const { isPremium, state } = usePremium();
@@ -222,40 +217,15 @@ export default function BeforeYouSave({
               <span>{tx(fit.warning)}</span>
             </p>
           )}
-          {plan && (
-            <p className="pfq-watch">
-              <span className="pfq-watch-icon" aria-hidden="true">
-                <IconAlert size={16} />
-              </span>
-              <span>
-                <T en={`Your plan says “${plan.label.en}” for this share.`} bn={`আপনার পরিকল্পনা এই শেয়ারে বলছে “${plan.label.bn}”।`} />{" "}
-                {tx(plan.line)}
-              </span>
+          {/* A size, as guidance (2026-11-30, the portfolio guide): never for a
+              share with a problem, and no button that sets it for them. */}
+          {sensible && !z && !loss && tier !== "weak" && (
+            <p className="bys-size pv">
+              <T
+                en={`Many investors keep one share to about ${sensible.why.en}: here about ${sensible.n.toLocaleString("en-IN")} shares (${takaGroup(sensible.amount)}).`}
+                bn={`অনেক বিনিয়োগকারী একটি শেয়ারে রাখেন ${sensible.why.bn}: এখানে প্রায় ${sensible.n.toLocaleString("en-IN")}টি শেয়ার (${takaGroup(sensible.amount)})।`}
+              />
             </p>
-          )}
-          {/* No size for a share with a problem: the check never suggests putting more into it. */}
-          {sensible && sensible.n !== qty && !z && !loss && tier !== "weak" && (!plan || plan.label.en === "Buy more") && (
-            <div className="bys-size">
-              <span className="pv">
-                <T
-                  en={`A sensible size: about ${sensible.n.toLocaleString("en-IN")} shares (${takaGroup(sensible.amount)}), ${sensible.why.en}.`}
-                  bn={`ভালো পরিমাণ: প্রায় ${sensible.n.toLocaleString("en-IN")}টি শেয়ার (${takaGroup(sensible.amount)}), ${sensible.why.bn}।`}
-                />
-              </span>
-              {onUseQty && (
-                <Button
-                  type="button"
-                  variant="quiet"
-                  size="sm"
-                  onClick={() => {
-                    trackEvent("buy_check_use_size", { source });
-                    onUseQty(sensible.n);
-                  }}
-                >
-                  <T en={`Use ${sensible.n.toLocaleString("en-IN")}`} bn={`${sensible.n.toLocaleString("en-IN")}টি নিন`} />
-                </Button>
-              )}
-            </div>
           )}
         </>
       ) : (

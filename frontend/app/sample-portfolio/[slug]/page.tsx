@@ -4,7 +4,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
 import { T } from "@/components/i18n/T";
 import { notFound } from "next/navigation";
-import { getGlanceCached, getSamplePlan, getScores, getUpcomingResults } from "@/lib/api";
+import { getGlanceCached, getScores, getUpcomingResults } from "@/lib/api";
 import {
   SAMPLE_PORTFOLIOS,
   SAMPLE_SLUGS,
@@ -13,8 +13,7 @@ import {
 } from "@/lib/sample-portfolios";
 import { buildSampleReport } from "@/lib/sample-portfolio-report";
 import { OpenScope } from "@/components/premium/LockScope";
-import PfHealth from "@/components/portfolio/report/PfHealth";
-import PfTodo from "@/components/portfolio/report/PfTodo";
+import { PfChecklist, PfGuideItems, PfNextShare, PfQuestions } from "@/components/portfolio/guide/PfGuide";
 import SampleHoldings from "@/components/sample-portfolio/SampleHoldings";
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "https://www.topstockbd.com";
@@ -118,14 +117,13 @@ export default async function SamplePortfolioPage({ params }: Props) {
   const codes = portfolio.holdings.map((h) => h.trading_code.toUpperCase());
   // The scores are the page's primary data: no catch, so a failure keeps the
   // last good page (ISR). The rest only adds detail and may be missing.
-  const [scores, glance, upcoming, buyNext] = await Promise.all([
+  const [scores, glance, upcoming] = await Promise.all([
     getScores(),
     getGlanceCached(codes).catch(() => []),
     getUpcomingResults().catch(() => null),
-    getSamplePlan(portfolio.holdings).catch(() => null),
   ]);
 
-  const { report, rows, analysis } = buildSampleReport(portfolio, scores, glance, upcoming?.meetings ?? [], buyNext);
+  const { guide, rows, analysis } = buildSampleReport(portfolio, scores, glance, upcoming?.meetings ?? []);
   const meta = META[portfolio.slug];
   const other = portfolio.slug === "diversified" ? SAMPLE_PORTFOLIOS.risky : SAMPLE_PORTFOLIOS.diversified;
 
@@ -165,16 +163,26 @@ export default async function SamplePortfolioPage({ params }: Props) {
         />
       </p>
 
-      {/* The full check, open, in the portfolio page's order (2026-11-23):
-          is everything okay, what to do, then each share with its status. */}
+      {/* The portfolio guide, open, in the portfolio page's order
+          (2026-11-30): five questions, be careful about, could be better,
+          choosing your next share, then each share with what we see. */}
       <OpenScope>
         <div className="smp-report pf-top2">
-          <PfHealth health={report.health} areas={report.areas} />
-          <PfTodo todo={report.todo} />
+          <PfQuestions guide={guide} />
+          <PfGuideItems
+            kind="careful"
+            items={guide.careful}
+            calm={guide.calm ? <T en={guide.calm.en} bn={guide.calm.bn} /> : undefined}
+          />
+        </div>
+        <div className="smp-report pf-top2">
+          <PfGuideItems kind="better" items={guide.better} />
+          <PfNextShare next={guide.next} />
         </div>
       </OpenScope>
+      <PfChecklist />
 
-      <SampleHoldings rows={rows} analysis={analysis} status={report.status} />
+      <SampleHoldings rows={rows} analysis={analysis} status={guide.status} />
 
       <section className="smp-cta soft-card" aria-labelledby="smp-cta-h">
         <h2 id="smp-cta-h" className="text-xl font-bold text-text-main">
