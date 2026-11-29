@@ -559,7 +559,7 @@ a.pfr-figs-k:active { opacity: 0.7; }
    reading order: 1 the verdict (`PfVerdict`), 2 your plan (`PfPlan`: your way
    back · three changes to an A · each of your shares), 3 why we say this
    (`PfArea` ×4, the questions folded). The free card (`.pfo`) is the outline
-   of the same three parts. Before you save (`.bys`) sits in the buy sheets. */
+   of the same three parts. */
 
 /* A grade letter in a box (path ladder, sheets, the free card) */
 .pf-gbox {
@@ -593,29 +593,6 @@ a.pfr-figs-k:active { opacity: 0.7; }
 a.pf-fold-name:hover { color: var(--primary-ink); text-decoration: underline; }
 .pf-fold-tag { font-size: var(--fs-xs); font-weight: 600; color: var(--primary-ink); }
 @media (prefers-reduced-motion: reduce) { .pf-fold > summary > svg { transition: none; } }
-
-/* Before you save (the Add stock and Bought more sheets) */
-.bys { display: grid; gap: var(--space-2); padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface-2); }
-.bys-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
-.bys-title { font-size: var(--fs-sm); font-weight: 600; color: var(--text); }
-.bys-fact { display: flex; align-items: flex-start; gap: var(--space-2); font-size: var(--fs-sm); line-height: 1.45; color: var(--text); }
-.bys-fact > svg { flex: none; margin-top: 2px; }
-.bys-fact--bad > svg { color: var(--negative); }
-.bys-grade { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding-top: var(--space-2); border-top: 1px dashed var(--border); font-size: var(--fs-sm); font-weight: 600; color: var(--text); }
-.bys-ladder { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
-.bys-lines { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.bys-lines li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px var(--space-3); font-size: var(--fs-sm); line-height: 1.4; color: var(--text); }
-.bys-lines li > span { flex: 1 1 9rem; min-width: 0; }
-.bys-lines b { margin-left: auto; font-weight: 700; white-space: nowrap; }
-.bys .pfq-watch { margin-top: 0; }
-.bys-size { margin: 0; font-size: var(--fs-sm); line-height: 1.45; color: var(--text); }
-.bys-lock {
-  display: flex; align-items: flex-start; gap: var(--space-2); padding: var(--space-3);
-  border: 1px solid var(--border); border-radius: var(--radius); background: transparent;
-  font-size: var(--fs-sm); line-height: 1.45; color: var(--text);
-}
-.bys-lock > svg { flex: none; margin-top: 2px; color: var(--gold-ink); }
-.bys-lock-link { font-weight: 600; color: var(--gold-ink); text-decoration: underline; }
 
 /* ===================================================================
    The simple portfolio page (2026-11-23, plan

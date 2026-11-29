@@ -1697,7 +1697,6 @@ export default function PortfolioClient() {
           allCodes={allCodes}
           priceMap={priceMap}
           existingCodes={existingCodes}
-          holdings={holdings}
           initialCode={addInitial}
           watchCodes={watchCodes}
           onClose={() => {
@@ -1721,8 +1720,6 @@ export default function PortfolioClient() {
           onDone={applyHoldings}
           pid={pid}
           lang={lang}
-          holdings={holdings}
-          priceMap={priceMap}
         />
       )}
 

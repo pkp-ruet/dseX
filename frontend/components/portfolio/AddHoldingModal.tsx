@@ -6,7 +6,6 @@ import { taka } from "@/lib/formatters";
 import Button from "@/components/ui/Button";
 import Sheet from "@/components/ui/Sheet";
 import type { AnalysisLang } from "@/lib/portfolio-analysis";
-import BeforeYouSave from "./BeforeYouSave";
 import { toast } from "@/lib/toast";
 import { T } from "@/components/i18n/T";
 import { watchItAction } from "@/components/watch-rules/watchItAction";
@@ -18,8 +17,6 @@ interface Props {
   allCodes: string[];
   priceMap: Map<string, ScoreItem>;
   existingCodes: Set<string>;
-  /** The open portfolio's holdings, for "Before you save" (2026-11-11). */
-  holdings?: PortfolioHolding[];
   onClose: () => void;
   /** Called with the server's authoritative holdings (and log) after a successful add. */
   onAdded: (holdings: PortfolioHolding[], log?: PortfolioLogEntry[]) => void;
@@ -56,7 +53,7 @@ const WATCH_PICKS = 8;
  * puts the cursor back on the code; "Done" closes it with one toast. Shares
  * the reader watches sit over an empty code field as one-tap picks.
  */
-export default function AddHoldingModal({ allCodes, priceMap, existingCodes, holdings = [], onClose, onAdded, pid, lang = "en", initialCode, watchCodes = [] }: Props) {
+export default function AddHoldingModal({ allCodes, priceMap, existingCodes, onClose, onAdded, pid, lang = "en", initialCode, watchCodes = [] }: Props) {
   const bn = lang === "bn";
   const L = (en: string, b: string) => (bn ? b : en);
   const [form, setForm] = useState(() => {
@@ -347,17 +344,6 @@ export default function AddHoldingModal({ allCodes, priceMap, existingCodes, hol
             />
           </div>
         </div>
-
-        {picked && holdings.length > 0 && (
-          <BeforeYouSave
-            code={code}
-            qty={parseInt(form.qty, 10) || null}
-            price={parseFloat(form.price) || null}
-            holdings={holdings}
-            priceMap={priceMap}
-            source="add"
-          />
-        )}
 
         {error && <p className="form-error">{error}</p>}
 
