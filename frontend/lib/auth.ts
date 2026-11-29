@@ -15,6 +15,20 @@ export interface TasteState {
   days_left: number;
 }
 
+/** The free week (2026-11-30): all of Premium for 7 days, once per account,
+ *  started by a tap (backend `free_week.state`). */
+export interface FreeWeekState {
+  /** May this reader start it now. */
+  available: boolean;
+  days: number;
+  started: string | null;
+  until: string | null;
+  /** Premium right now only because of the free week. */
+  active: boolean;
+  /** 7 on the first day, 1 on the last, 0 when not on it. */
+  days_left: number;
+}
+
 export interface AuthUser {
   user_id: string;
   email: string | null;
@@ -38,13 +52,15 @@ export interface AuthUser {
   is_premium?: boolean;
   premium_until?: string | null;
   trial_started_at?: string | null;
-  premium_source?: "trial" | "admin" | "paid" | null;
+  premium_source?: "trial" | "admin" | "paid" | "free_week" | null;
   /** The last plan bought (`lib/premium-plans.ts` key). */
   paid_plan?: string | null;
   /** null = unlimited. */
   limits?: { watchlist: number | null; holdings?: number | null; alerts: number | null; portfolios?: number | null; custom_lists?: number | null; compare?: number | null };
   /** The 7-day taste of the "your shares" layer (backend/services/taste.py), or null. */
   taste?: TasteState | null;
+  /** The free week: may it start, and its dates once started. Missing on an older backend. */
+  free_week?: FreeWeekState | null;
   /** Premium or the taste: Updates in full, same-evening pushes, the brief, watch rules past 3. */
   shares_open?: boolean;
   /** Ten full stock analyses a month for a free reader, opened by the stock page itself (backend/services/report_keys.py). */

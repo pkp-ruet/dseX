@@ -658,6 +658,10 @@ def run_portfolio_daily(not_before_dhaka_hour: Optional[int] = None) -> dict:
     counts["recaps"] = _send_trial_recaps(now, day, push_ok)
     counts["taste_recaps"] = _send_taste_recaps(now, day, push_ok)
     try:
+        counts["free_week"] = _send_free_week_notes(now, day, push_ok)
+    except Exception:  # noqa: BLE001 — the free week's notes never fail the portfolio job
+        log.warning("free week notes failed", exc_info=True)
+    try:
         from backend.services.custom_lists_service import run_alerts
         counts["custom_lists"] = run_alerts(now, day, push_ok)
     except Exception:  # noqa: BLE001 — the lists never fail the portfolio job
@@ -720,6 +724,67 @@ def _send_taste_recaps(now: datetime, day: str, push_ok: bool) -> int:
         if result["sent"]:
             sent += 1
     return sent
+
+
+def _analyses_read(uid: str, since: datetime) -> int:
+    """How many different stock pages the reader opened since `since`."""
+    codes = set()
+    for e in get_db()["user_events"].find(
+        {"user_id": uid, "ts": {"$gte": since}, "path": {"$regex": "^/stock/"}}, {"_id": 0, "path": 1}
+    ).limit(500):
+        code = (e.get("path") or "").split("/")[2:3]
+        if code and code[0]:
+            codes.add(code[0].split("?")[0].split("#")[0].upper())
+    return len(codes)
+
+
+def _send_free_week_notes(now: datetime, day: str, push_ok: bool) -> dict:
+    """The free week (free_week.py): day 6, one push on what Premium did and
+    that it ends tomorrow; the day after it ended, one note that nothing was
+    deleted. Each once per reader (stamped before sending)."""
+    from backend.services import free_week, push_service
+
+    users_col = get_db()["users"]
+    out = {"recaps": 0, "ended": 0}
+    since = now - timedelta(days=free_week.FREE_WEEK_DAYS + free_week.ENDED_NOTE_DAYS)
+    for u in users_col.find(
+        {"free_week_started_at": {"$gte": since}},
+        {"_id": 0, "user_id": 1, "free_week_started_at": 1, "free_week_recap_at": 1,
+         "free_week_ended_at": 1, "premium_until": 1, "premium_source": 1,
+         "push_enabled": 1, "notification_prefs": 1},
+    ):
+        uid = u["user_id"]
+        if free_week.recap_due(u, now):
+            kind, stamp = "recaps", "free_week_recap_at"
+        elif free_week.ended_due(u, now):
+            kind, stamp = "ended", "free_week_ended_at"
+        else:
+            continue
+        users_col.update_one({"user_id": uid}, {"$set": {stamp: now}})
+        prefs = {**push_service.DEFAULT_PREFS, **(u.get("notification_prefs") or {})}
+        if not (push_ok and u.get("push_enabled")):
+            continue
+        lang = prefs.get("language", "bn")
+        if kind == "recaps":
+            started = u["free_week_started_at"]
+            events = list(_events().find({"user_id": uid, "created_at": {"$gte": started}},
+                                         {"_id": 0, "kind": 1}))
+            kinds = watch.digest(events).get("kinds") or []
+            payload = free_week.recap_payload(watch.kinds_phrase(kinds, lang), len(events),
+                                              _analyses_read(uid, started), lang)
+        else:
+            payload = free_week.ended_payload(lang)
+        campaign = f"freeweek-{kind}-{uid}-{day}"
+        result = push_service.send_to_user(uid, payload)
+        get_db()["push_sends"].update_one(
+            {"campaign_id": campaign, "user_id": uid},
+            {"$set": {"campaign_id": campaign, "user_id": uid,
+                      "status": "sent" if result["sent"] else "failed", "result": result, "sent_at": now}},
+            upsert=True,
+        )
+        if result["sent"]:
+            out[kind] += 1
+    return out
 
 
 def _send_trial_recaps(now: datetime, day: str, push_ok: bool) -> int:

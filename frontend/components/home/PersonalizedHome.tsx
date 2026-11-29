@@ -263,7 +263,7 @@ export default function PersonalizedHome() {
           />
         </div>
 
-        <PremiumPromoCard lang={lang} />
+        <PremiumPromoCard lang={lang} hasPortfolio={hasPortfolio} />
 
         {todayFresh?.days && (
           <WeekOnDse key={todayFresh.as_of} lang={lang} days={todayFresh.days} todayIso={isoToday} held={held} watched={watched} />

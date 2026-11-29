@@ -67,7 +67,7 @@ function Tiles({ d }: { d: AdminAnalyticsResponse }) {
     { value: n(t.active_today), label: "Active today", sub: "Readers with a page view" },
     { value: n(t.active_7d), label: "Active in 7 days", sub: `${pc((t.active_7d / (t.accounts || 1)) * 100)} of accounts` },
     { value: n(t.active_30d), label: "Active in 30 days", sub: `${pc((t.active_30d / (t.accounts || 1)) * 100)} of accounts` },
-    { value: n(t.premium), label: "Premium members", sub: `${n(t.paying)} paying · ${n(t.given)} given` },
+    { value: n(t.premium), label: "Premium members", sub: `${n(t.paying)} paying · ${n(t.given)} given${t.free_week ? ` · ${n(t.free_week)} free week` : ""}` },
     { value: money(t.money_month), label: "Money this month", sub: `${n(t.payments_month)} payments` },
   ];
   return (
@@ -186,6 +186,23 @@ function PremiumBlock({ d }: { d: AdminAnalyticsResponse }) {
         </>
       )}
 
+      {p.free_week && p.free_week.started > 0 && (
+        <>
+          <h3 className="mb-3 mt-6 text-sm font-semibold text-text-main">Free week (7 days of Premium, once)</h3>
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+            <Stat value={n(p.free_week.on_now)} label="On it now" />
+            <Stat value={n(p.free_week.started_7d)} label="Started in 7 days" sub={`${n(p.free_week.started)} in total`} />
+            <Stat value={n(p.free_week.bought)} label="Bought a plan" sub={`${pc(p.free_week.bought_pct)} of finished`} />
+            <Stat value={n(p.free_week.ended)} label="Ended, didn't buy" />
+          </div>
+          {p.free_week.sources.length > 0 && (
+            <p className="mt-3 text-sm text-text-muted">
+              Started from: {p.free_week.sources.map((s) => `${s.src} ${n(s.n)}`).join(" · ")}
+            </p>
+          )}
+        </>
+      )}
+
       {p.renewals && <Renewals r={p.renewals} />}
 
       <h3 className="mb-2 mt-6 text-sm font-semibold text-text-main">
@@ -210,7 +227,7 @@ function PremiumBlock({ d }: { d: AdminAnalyticsResponse }) {
                   <td className="py-2 pr-3">
                     <span className="block font-semibold text-text-main">{r.name || r.contact || "Unnamed"}</span>
                     <span className="block text-xs text-text-muted">
-                      {r.name && r.contact ? `${r.contact} · ` : ""}{r.plan === "paid" ? "Paying" : "Given"}
+                      {r.name && r.contact ? `${r.contact} · ` : ""}{r.plan === "paid" ? "Paying" : r.plan === "free_week" ? "Free week" : "Given"}
                     </span>
                   </td>
                   <td className="nums py-2 pr-3 whitespace-nowrap">

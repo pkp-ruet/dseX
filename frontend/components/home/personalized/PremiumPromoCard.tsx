@@ -1,5 +1,6 @@
 "use client";
 
+import { PremiumGo } from "@/components/premium/FreeWeek";
 import { useEffect, useRef } from "react";
 import Button from "@/components/ui/Button";
 import type { Lang } from "@/context/LangContext";
@@ -21,20 +22,75 @@ const tk = (n: number) => `৳${n.toLocaleString("en-IN")}`;
  * Premium shows and nothing about cost. No feature list, no countdown, no
  * close button. Styles `.hm-promo*` in `app/styles/home.css`.
  */
-export default function PremiumPromoCard({ lang }: { lang: Lang }) {
+export default function PremiumPromoCard({ lang, hasPortfolio = false }: { lang: Lang; hasPortfolio?: boolean }) {
   const bn = lang === "bn";
   const { user } = useAuth();
-  const { isPremium } = usePremium();
+  const { isPremium, freeWeek } = usePremium();
   const show = !!user && !user.is_admin && !isPremium;
   const seen = useRef(false);
 
   useEffect(() => {
     if (!show || seen.current) return;
     seen.current = true;
-    trackEvent("premium_lock_view", { area: "home", lock: "home-promo" });
-  }, [show]);
+    trackEvent("premium_lock_view", { area: "home", lock: "home-promo", variant: freeWeek ? "free-week" : "price" });
+  }, [show, freeWeek]);
 
   if (!show) return null;
+
+  // The free week (2026-11-30): a reader who never had Premium is offered 7
+  // free days instead of the price; with shares, the portfolio check leads.
+  if (freeWeek) {
+    return (
+      <section
+        className={`hm-promo hm-promo--fw ${bn ? "font-bn" : ""}`}
+        lang={bn ? "bn" : undefined}
+        aria-labelledby="hm-promo-h"
+        data-card="premium-promo"
+      >
+        <div className="hm-promo-what">
+          <span className="hm-promo-ic" aria-hidden>
+            <IconCrown size={20} />
+          </span>
+          <div className="min-w-0">
+            <p className="hm-promo-k">
+              {bn ? "TopStockBD প্রিমিয়াম · 7 দিন ফ্রি" : "TopStockBD Premium · 7 days free"}
+            </p>
+            <h2 id="hm-promo-h" className="hm-promo-h">
+              {hasPortfolio
+                ? bn
+                  ? "আপনার পোর্টফোলিও যাচাই তৈরি। 7 দিন ফ্রিতে দেখুন।"
+                  : "Your portfolio check is ready. See it free for 7 days."
+                : bn
+                  ? "প্রিমিয়ামের সবকিছু 7 দিন ফ্রিতে দেখুন"
+                  : "Try all of Premium free for 7 days"}
+            </h2>
+          </div>
+        </div>
+
+        <div className="hm-promo-price">
+          <p className="hm-promo-amt">
+            <b>{bn ? "ফ্রি" : "Free"}</b>
+            <span>{bn ? "/ 7 দিন" : "/ 7 days"}</span>
+          </p>
+          <p className="hm-promo-sub">
+            {bn ? "কার্ড লাগে না, বাতিলও করতে হয় না" : "No card. Nothing to cancel."}
+          </p>
+        </div>
+
+        <div className="hm-promo-go">
+          <PremiumGo
+            src="home-promo"
+            href="/premium?plan=yearly&src=home-promo#pay"
+            onClick={() => trackEvent("premium_lock_tap", { area: "home", lock: "home-promo", variant: "free-week" })}
+            block
+            short
+          >
+            {bn ? "প্রিমিয়াম নিন" : "Get Premium"}
+          </PremiumGo>
+        </div>
+      </section>
+    );
+  }
 
   const year = YEARLY_PLAN.amount;
   const perMonth = Math.round(year / 12);

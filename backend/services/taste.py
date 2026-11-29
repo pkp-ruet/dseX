@@ -22,6 +22,9 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
 TASTE_DAYS = 7
+# Retired 2026-11-30 for the free week (`free_week.py`: all of Premium for 7
+# days, started by a tap). Tastes already running finish; none start.
+NEW_TASTES = False
 # The recap push goes out once this many days have passed (day 6).
 RECAP_AFTER_DAYS = 5
 MIN_FOLLOWED = 3

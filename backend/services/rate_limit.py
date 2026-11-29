@@ -150,6 +150,7 @@ RULES: list[Rule] = [
     _rule("push-subscribe", "POST", r"^/api/notifications/subscribe$", 20 * PER_HOUR, 10),
     _rule("survey", "PATCH POST", r"^/api/user/survey", 60, 20),
     _rule("payment", "POST", r"^/api/user/premium/payments$", 10 * PER_HOUR, 5),
+    _rule("free-week", "POST", r"^/api/user/premium/trial$", 10 * PER_HOUR, 5),
     _rule("rank-alerts", "POST", r"^/api/user/rank-alerts", 30, 15),
     _rule("div-reminders", "POST", r"^/api/user/dividend-reminders", 30, 15),
     _rule("watch-rules", "PUT POST", r"^/api/user/watch-rules/", 30, 15),

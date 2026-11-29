@@ -1846,6 +1846,12 @@ export async function apiSubmitPayment(body: {
   return apiAuthFetch("/api/user/premium/payments", { method: "POST", body: JSON.stringify(body) });
 }
 
+/** The free week: all of Premium for 7 days, once (backend `free_week_service.start`).
+ *  409 `free_week_used`, 403 `free_week_device`. */
+export async function apiStartFreeWeek(body: { src: string; device: string }): Promise<{ ok: boolean; premium_until: string; user: AuthUser }> {
+  return apiAuthFetch("/api/user/premium/trial", { method: "POST", body: JSON.stringify(body) });
+}
+
 export async function apiGetMyPayments(): Promise<{ ref_code: string; items: PremiumPayment[] }> {
   return apiAuthFetch("/api/user/premium/payments");
 }
@@ -3008,7 +3014,7 @@ export interface AdminGroupFigures {
 export interface AdminEnding {
   name: string | null;
   contact: string | null;
-  plan: "paid" | "gifted";
+  plan: "paid" | "gifted" | "free_week";
   until: string;         // YYYY-MM-DD (Dhaka)
   days_left: number;
   seen_7d: boolean;
@@ -3030,6 +3036,8 @@ export interface AdminAnalyticsResponse {
     premium: number;
     paying: number;
     given: number;
+    /** On the free week now (free_week.py). Missing on an older backend. */
+    free_week?: number;
     money_month: number;
     payments_month: number;
   };
@@ -3038,6 +3046,16 @@ export interface AdminAnalyticsResponse {
   premium: {
     paying: number;
     given: number;
+    /** The free week: started, on it now, ended without buying, bought a plan, where starts came from. */
+    free_week?: {
+      started: number;
+      on_now: number;
+      started_7d: number;
+      ended: number;
+      bought: number;
+      bought_pct: number;
+      sources: { src: string; n: number }[];
+    };
     pending: number;
     lapsed_30d: number;
     money_month: number;

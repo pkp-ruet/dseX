@@ -7,6 +7,8 @@ import { formatDate } from "@/lib/formatters";
 import { bnDate } from "@/lib/bn";
 import { PREMIUM_PATH, usePremium } from "@/lib/premium";
 import { LOWEST_PRICE, planByKey } from "@/lib/premium-plans";
+import { PremiumGo } from "@/components/premium/FreeWeek";
+import { FREE_WEEK_FINE } from "@/lib/free-week";
 
 /** The plan's call to action — what the reader can do next, by account state.
  *  Used in the /premium hero and in the profile "Your plan" card (`linkOnly`,
@@ -20,14 +22,16 @@ export default function PremiumPlanCta({
   align?: "start" | "center";
   linkOnly?: boolean;
 }) {
-  const { state, daysLeft, premiumUntil, premiumSource, paidPlan } = usePremium();
+  const { state, daysLeft, premiumUntil, premiumSource, paidPlan, freeWeek } = usePremium();
   const justify = align === "center" ? "items-center text-center" : "items-start";
   const payHref = linkOnly ? `${PREMIUM_PATH}#pay` : "#pay";
 
   if (state === "premium") {
     const plan = planByKey(paidPlan);
     const name =
-      premiumSource === "trial" ? (
+      premiumSource === "free_week" ? (
+        <T en="Your free Premium week" bn="আপনার ফ্রি প্রিমিয়াম সপ্তাহ" />
+      ) : premiumSource === "trial" ? (
         <T en="Your free month" bn="আপনার ফ্রি মাস" />
       ) : premiumSource === "paid" ? (
         <T en={`Premium · ${plan?.name ?? "paid"} plan`} bn={`প্রিমিয়াম · ${plan?.bn ?? ""} প্ল্যান`} />
@@ -50,9 +54,21 @@ export default function PremiumPlanCta({
         <p className="text-sm text-text-muted">
           <T en="Every Premium feature is on." bn="প্রিমিয়ামের সব সুবিধা চালু আছে।" />
         </p>
+        {premiumSource === "free_week" && (
+          <p className="text-sm text-text-muted">
+            <T
+              en="It simply ends: no card, nothing to cancel. A plan bought now starts after your free days."
+              bn="সময় শেষে নিজেই বন্ধ হবে: কার্ড লাগে না, বাতিলও করতে হয় না। এখন প্ল্যান নিলে তা শুরু হবে ফ্রি দিনগুলোর পরে।"
+            />
+          </p>
+        )}
         {premiumUntil && (
           <Button href={payHref} variant="link" size="sm">
-            <T en="Add more days" bn="আরও দিন যোগ করুন" />
+            {premiumSource === "free_week" ? (
+              <T en="Keep Premium after it" bn="এরপরও প্রিমিয়াম রাখুন" />
+            ) : (
+              <T en="Add more days" bn="আরও দিন যোগ করুন" />
+            )}
           </Button>
         )}
       </div>
@@ -88,14 +104,18 @@ export default function PremiumPlanCta({
         <p className="text-sm font-semibold text-text-main">
           <T en="Free plan" bn="ফ্রি প্ল্যান" />
         </p>
-        <Button href={PREMIUM_PATH}>
+        <PremiumGo src="profile-plan" href={PREMIUM_PATH}>
           <T en="See Premium" bn="প্রিমিয়াম দেখুন" />
-        </Button>
+        </PremiumGo>
         <p className="text-sm text-text-muted">
-          <T
-            en={`See what it adds. Plans start at ৳${LOWEST_PRICE}, paid by bKash or Nagad.`}
-            bn={`কী কী যোগ হয়, দেখুন। প্ল্যান ৳${LOWEST_PRICE} থেকে, বিকাশ বা নগদে পেমেন্ট।`}
-          />
+          {freeWeek ? (
+            <T en={FREE_WEEK_FINE.en} bn={FREE_WEEK_FINE.bn} />
+          ) : (
+            <T
+              en={`See what it adds. Plans start at ৳${LOWEST_PRICE}, paid by bKash or Nagad.`}
+              bn={`কী কী যোগ হয়, দেখুন। প্ল্যান ৳${LOWEST_PRICE} থেকে, বিকাশ বা নগদে পেমেন্ট।`}
+            />
+          )}
         </p>
       </div>
     );

@@ -1,8 +1,8 @@
 "use client";
 
+import { FreeWeekFine, PremiumGo } from "@/components/premium/FreeWeek";
 import { useEffect, useRef } from "react";
 import Link from "@/components/ui/Link";
-import Button from "@/components/ui/Button";
 import { IconCrown, IconLock } from "@/components/ui/icons";
 import ReportKeyButton from "@/components/premium/ReportKeyButton";
 import { T } from "@/components/i18n/T";
@@ -324,9 +324,9 @@ export default function PremiumPromo({
       </div>
       <div className="sp-foot">
         <div className="sp-cta">
-          <Button href={href} onClick={onTap} size="lg" block>
+          <PremiumGo src="stock-promo" href={href} onClick={onTap} size="lg" block>
             <T en="Read the full analysis" bn="পুরো বিশ্লেষণ পড়ুন" />
-          </Button>
+          </PremiumGo>
         </div>
       </div>
 

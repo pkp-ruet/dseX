@@ -2,7 +2,6 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import Sheet from "@/components/ui/Sheet";
-import Button from "@/components/ui/Button";
 import Link from "@/components/ui/Link";
 import { IconCrown, IconLock } from "@/components/ui/icons";
 import { T } from "@/components/i18n/T";
@@ -11,6 +10,7 @@ import { PREMIUM_PATH, usePremium } from "@/lib/premium";
 import { savePremiumContext } from "@/lib/premium-context";
 import { trackEvent } from "@/lib/track";
 import { PremiumCtaWords, PremiumFine, usePremiumHref } from "@/components/premium/PremiumCard";
+import { PremiumGo } from "@/components/premium/FreeWeek";
 
 type Bi = { en: string; bn: string };
 
@@ -149,9 +149,9 @@ function PremiumSheet({ pitch, lock, onClose }: { pitch: PremiumPitch; lock: Loc
       }
       footer={
         <div className="psh-foot">
-          <Button href={href} onClick={onTap} size="lg" block>
+          <PremiumGo src={pitch.src} href={href} onClick={onTap} onStarted={onClose} size="lg" block>
             <PremiumCtaWords cta={pitch.cta} />
-          </Button>
+          </PremiumGo>
         </div>
       }
     >

@@ -1,8 +1,8 @@
 "use client";
 
+import { PremiumGo } from "@/components/premium/FreeWeek";
 import { useEffect, useMemo, useState } from "react";
 import Link from "@/components/ui/Link";
-import Button from "@/components/ui/Button";
 import TierPill from "@/components/ui/TierPill";
 import { T } from "@/components/i18n/T";
 import { IconClose, IconCrown, IconLock, IconSearch, IconShare } from "@/components/ui/icons";
@@ -402,9 +402,9 @@ function PendingLock({
         />
       </p>
       <div className="cmp-lock-acts">
-        <Button href={href} onClick={onTap}>
+        <PremiumGo src="compare-add" href={href} onClick={onTap}>
           <T en="Get Premium" bn="প্রিমিয়াম নিন" />
-        </Button>
+        </PremiumGo>
         <button type="button" className="cmp-lock-later" onClick={onDismiss}>
           <T en="Not now" bn="এখন না" />
         </button>

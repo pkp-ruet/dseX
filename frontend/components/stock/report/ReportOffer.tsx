@@ -1,6 +1,6 @@
 "use client";
 
-import Button from "@/components/ui/Button";
+import { FreeWeekFine, PremiumGo } from "@/components/premium/FreeWeek";
 import { IconCrown } from "@/components/ui/icons";
 import { useLockScope } from "@/components/premium/LockScope";
 import { T } from "@/components/i18n/T";
@@ -83,12 +83,14 @@ export default function ReportOffer({
         )}
       </p>
       <div className="mt-5">
-        <Button href={PREMIUM_PATH} onClick={onTap} size="lg" block>
+        <PremiumGo src="stock-offer" href={PREMIUM_PATH} onClick={onTap} size="lg" block>
           <T en="Get this on every share" bn="সব শেয়ারের বিশ্লেষণ পান" />
-        </Button>
+        </PremiumGo>
       </div>
       <p className="mt-3 text-sm text-text-muted">
-        <T en="Pay by bKash, Nagad or bank transfer. Nothing renews by itself." bn="bKash, Nagad বা ব্যাংক ট্রান্সফারে টাকা দিতে পারবেন। মেয়াদ শেষে নিজে থেকে নবায়ন হয় না।" />
+        <FreeWeekFine>
+          <T en="Pay by bKash, Nagad or bank transfer. Nothing renews by itself." bn="bKash, Nagad বা ব্যাংক ট্রান্সফারে টাকা দিতে পারবেন। মেয়াদ শেষে নিজে থেকে নবায়ন হয় না।" />
+        </FreeWeekFine>
       </p>
     </div>
   );

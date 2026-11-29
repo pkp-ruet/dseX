@@ -5,7 +5,10 @@ Nagad or bank transfer (`payments.py` — the days start at once, an admin accep
 later), and admins can grant or revoke days by hand. A user is premium while
 `users.premium_until` is in the future (admins always are). Accounts that
 started the old free month keep its days until they run out
-(`premium_source="trial"`).
+(`premium_source="trial"`). Since 2026-11-30 a reader who has never had
+Premium may open it all for 7 days, once, by a tap (`free_week.py`,
+`premium_source="free_week"`): ordinary Premium days, so every rule here
+applies unchanged.
 
 Limits are enforced server-side for the watchlist and price alerts (holdings
 have no free cap since 2026-11-02, only the hard ceiling). The stock-page and portfolio locks are screen-only by design — the data still
@@ -152,6 +155,8 @@ def plan_fields(user: dict) -> dict:
         "limits": limits_for(user),
         # The 7-day taste of the "your shares" layer (taste.py), or None.
         "taste": _taste_state(user, now),
+        # The free week: all of Premium for 7 days, once, by a tap (free_week.py).
+        "free_week": _free_week_state(user, now),
         "shares_open": shares_open(user, now),
         # Ten full stock analyses a month for a free reader, opened by the page (report_keys.py).
         "report_keys": keys_state(user.get("report_keys"), now),
@@ -175,6 +180,12 @@ def _survey_state(user: dict, now: datetime) -> Optional[dict]:
         return survey.me_state(user, now, admin=is_admin(user))
     except Exception:  # noqa: BLE001 — never fail /me over the survey
         return None
+
+
+def _free_week_state(user: dict, now: datetime) -> dict:
+    from backend.services import free_week
+
+    return free_week.state(user, now, premium=is_premium(user, now), admin=is_admin(user))
 
 
 def _taste_state(user: dict, now: datetime) -> Optional[dict]:

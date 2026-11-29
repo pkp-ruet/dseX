@@ -1,7 +1,7 @@
 "use client";
 
+import { FreeWeekFine, PremiumGo } from "@/components/premium/FreeWeek";
 import { useEffect, useState } from "react";
-import Link from "@/components/ui/Link";
 import { usePathname } from "next/navigation";
 import { T } from "@/components/i18n/T";
 import Button from "@/components/ui/Button";
@@ -151,12 +151,14 @@ export default function LimitSheet() {
           </ul>
         </div>
         <div className="ans-foot">
-          <Link href={href} prefetch={false} className="btn-primary ans-cta" onClick={onTap}>
+          <PremiumGo src={`limit-${kind}`} href={href} link className="btn-primary ans-cta" onClick={onTap}>
             <IconCrown size={16} />
             <T en="See Premium" bn="প্রিমিয়াম দেখুন" />
-          </Link>
+          </PremiumGo>
           <span className="ans-price">
-            <T en="bKash, Nagad or bank · no auto-renewal" bn="বিকাশ, নগদ বা ব্যাংক · নিজে থেকে নবায়ন হয় না" />
+            <FreeWeekFine>
+              <T en="bKash, Nagad or bank · no auto-renewal" bn="বিকাশ, নগদ বা ব্যাংক · নিজে থেকে নবায়ন হয় না" />
+            </FreeWeekFine>
           </span>
         </div>
       </div>

@@ -117,6 +117,8 @@ def account_days(user: dict, now: datetime) -> Optional[int]:
 def segment(user: dict, now: datetime) -> str:
     """free · premium · ending (within ENDING_DAYS Dhaka days) · ended."""
     until = as_utc(user.get("premium_until"))
+    if until and until > now and user.get("premium_source") == "free_week":
+        return "free"  # on the free week: asked as a free reader
     if until and until > now:
         days = (dhaka_date(until) - dhaka_date(now)).days
         return "ending" if days <= ENDING_DAYS else "premium"

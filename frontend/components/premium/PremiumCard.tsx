@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
-import Button from "@/components/ui/Button";
 import { IconCheck, IconCrown } from "@/components/ui/icons";
 import { T } from "@/components/i18n/T";
 import { useAuth } from "@/context/AuthContext";
@@ -9,6 +8,7 @@ import { useLang } from "@/context/LangContext";
 import { PREMIUM_PATH, usePremium } from "@/lib/premium";
 import { savePremiumContext } from "@/lib/premium-context";
 import { trackEvent } from "@/lib/track";
+import { FreeWeekFine, PremiumGo } from "@/components/premium/FreeWeek";
 
 type Bi = { en: string; bn: string };
 
@@ -112,9 +112,9 @@ export default function PremiumCard({
 
       <div className="sp-foot">
         <div className="sp-cta">
-          <Button href={href} onClick={onTap} size="lg" block>
+          <PremiumGo src={src} href={href} onClick={onTap} size="lg" block>
             <PremiumCtaWords cta={cta} />
-          </Button>
+          </PremiumGo>
         </div>
       </div>
 
@@ -146,7 +146,7 @@ export function PremiumCtaWords({ cta }: { cta: Bi }) {
 export function PremiumFine({ fine }: { fine?: Bi }) {
   const { state } = usePremium();
   return (
-    <>
+    <FreeWeekFine>
       {fine && (
         <>
           <T en={fine.en} bn={fine.bn} />{" "}
@@ -163,7 +163,7 @@ export function PremiumFine({ fine }: { fine?: Bi }) {
           bn="bKash, Nagad বা ব্যাংক ট্রান্সফারে টাকা দিতে পারবেন। মেয়াদ শেষে নিজে থেকে নবায়ন হয় না।"
         />
       )}
-    </>
+    </FreeWeekFine>
   );
 }
 

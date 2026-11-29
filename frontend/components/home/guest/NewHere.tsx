@@ -138,8 +138,8 @@ export default function NewHere() {
           </ul>
           <p className="hm-g-taste">
             <T
-              en="Add one share and you get 7 days of every update on your shares, free."
-              bn="একটি শেয়ার যোগ করলেই 7 দিন আপনার শেয়ারের সব আপডেট ফ্রি।"
+              en="Every new account can try all of Premium free for 7 days, once. No card, nothing to cancel."
+              bn="প্রতিটি নতুন অ্যাকাউন্টে একবার 7 দিন প্রিমিয়ামের সবকিছু ফ্রিতে দেখা যায়। কার্ড লাগে না, বাতিলও করতে হয় না।"
             />
           </p>
         </div>

@@ -1,7 +1,7 @@
 "use client";
 
+import { PremiumGo } from "@/components/premium/FreeWeek";
 import { useEffect, useMemo, useRef } from "react";
-import Link from "@/components/ui/Link";
 import TierPill from "@/components/ui/TierPill";
 import { ToneChip, tx } from "@/components/report/chip";
 import { IconAlert, IconCheck, IconLock } from "@/components/ui/icons";
@@ -237,9 +237,9 @@ export default function BeforeYouSave({
                 en={`This changes ${abouts.length} thing${abouts.length === 1 ? "" : "s"} in your portfolio check: ${listOf(abouts.map((a) => a.en), "and")}. `}
                 bn={`এতে আপনার পোর্টফোলিও যাচাইয়ে ${abouts.length}টি জিনিস বদলায়: ${listOf(abouts.map((a) => a.bn), "আর")}। `}
               />
-              <Link href={`${PREMIUM_PATH}#pay`} onClick={onLock} className="bys-lock-link">
+              <PremiumGo src="pf-buy-check" href={`${PREMIUM_PATH}#pay`} link short onClick={onLock} className="bys-lock-link">
                 <T en="See how with Premium" bn="প্রিমিয়ামে দেখুন কীভাবে" />
-              </Link>
+              </PremiumGo>
             </span>
           </p>
         )

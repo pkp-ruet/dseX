@@ -676,3 +676,8 @@ html[data-signed-in="1"] .home-landing { display: none; }
   }
 }
 @media (min-width: 1024px) { .hm-promo { grid-column: 1 / -1; } }
+/* The free week's card (2026-11-30): the button's label is longer than "Get Premium". */
+@media (min-width: 640px) {
+  .hm-promo--fw { grid-template-columns: minmax(0, 1fr) auto minmax(200px, 240px); }
+}
+.hm-promo .btn-primary { padding-inline: var(--space-6); }

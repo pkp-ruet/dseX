@@ -630,6 +630,8 @@ def ensure_users_indexes() -> None:
     col.create_index("phone", unique=True, sparse=True)
     col.create_index("google_id", unique=True, sparse=True, name="google_id_unique")
     col.create_index([("created_at", -1)])
+    # The free week: one per device (free_week_service.start).
+    col.create_index("free_week_device", sparse=True, name="free_week_device")
 
     # Per-user page-view events (route-level). Raw paths stored; grouped at
     # read time. TTL auto-purges after 90 days so the collection stays bounded.

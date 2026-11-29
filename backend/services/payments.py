@@ -328,6 +328,8 @@ def _grant(doc: dict, now: datetime) -> None:
     users = _db()["users"]
     u = users.find_one({"user_id": doc["user_id"]}, {"premium_until": 1, "taste_started_at": 1})
     # A plan bought during the 7-day taste starts after it ends (taste.py).
+    # During the free week `premium_until` is its end, so the paid days land
+    # after it the same way (free_week.py).
     from backend.services import taste
     base = (u or {}).get("premium_until")
     taste_end = taste.until(u)

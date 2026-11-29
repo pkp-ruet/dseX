@@ -108,6 +108,8 @@ def _users(db, now: datetime, start30: datetime, admins: list[str], push_users: 
             "premium_until": 1,
             "premium_source": 1,
             "paid_plan": 1,
+            "free_week_started_at": 1,
+            "free_week_src": 1,
         }},
         {"$facet": {
             "plans": [{"$group": {
@@ -135,6 +137,11 @@ def _users(db, now: datetime, start30: datetime, admins: list[str], push_users: 
                 {"$match": {"premium": True}},
                 {"$project": {"user_id": 1, "premium_until": 1, "premium_source": 1, "paid_plan": 1,
                               "last_seen_at": 1}},
+            ],
+            "free_week": [
+                {"$match": {"free_week_started_at": {"$type": "date"}}},
+                {"$project": {"free_week_started_at": 1, "premium_until": 1, "premium_source": 1,
+                              "free_week_src": 1}},
             ],
             "lapsed": [
                 {"$match": {"premium_source": "paid",
@@ -229,12 +236,14 @@ def _build() -> dict:
         {"user_id": m["user_id"],
          "name": ((names.get(m["user_id"]) or {}).get("display_name") or "").strip(),
          "contact": (names.get(m["user_id"]) or {}).get("email") or (names.get(m["user_id"]) or {}).get("phone"),
-         "plan": "paid" if m.get("premium_source") == "paid" else "gifted",
+         "plan": ua.plan_of(m.get("premium_until"), m.get("premium_source"), now),
          "until": m.get("premium_until"), "last_seen_at": m.get("last_seen_at")}
         for m in members if m["user_id"] in names
     ], today, act["last"], push_set)
 
     paying = sum(1 for m in members if m.get("premium_source") == "paid")
+    on_free_week = sum(1 for m in members if m.get("premium_source") == "free_week")
+    free_week = ua.free_week_summary(users.get("free_week", []), now)
 
     def group(p: dict, g: dict, free: bool) -> dict:
         accounts = int(p.get("accounts") or 0)
@@ -271,7 +280,8 @@ def _build() -> dict:
             "active_30d": G["all"]["d30"],
             "premium": len(members),
             "paying": paying,
-            "given": len(members) - paying,
+            "given": len(members) - paying - on_free_week,
+            "free_week": on_free_week,
             "money_month": money["month"],
             "payments_month": money["month_payments"],
         },
@@ -279,7 +289,8 @@ def _build() -> dict:
         "came_back": {"eligible": eligible, "returned": returned, "pct": ua.pct(returned, eligible)},
         "premium": {
             "paying": paying,
-            "given": len(members) - paying,
+            "given": len(members) - paying - on_free_week,
+            "free_week": free_week,
             "pending": pending,
             "lapsed_30d": lapsed,
             "money_month": money["month"],

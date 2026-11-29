@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "@/components/ui/Link";
+import { PremiumGo } from "@/components/premium/FreeWeek";
 import { usePathname } from "next/navigation";
 import { forwardRef, useEffect, useRef, type ReactNode } from "react";
 import { T } from "@/components/i18n/T";
@@ -268,9 +268,9 @@ export default function AnswerLock({
               <T en="See with Premium" bn="প্রিমিয়ামে দেখুন" />
             </a>
           ) : (
-            <Link href={href} prefetch={false} className="btn-quiet btn-sm lk-line-btn" onClick={onTap}>
+            <PremiumGo src={`answer-${area}`} href={href} link short className="btn-quiet btn-sm lk-line-btn" onClick={onTap}>
               <T en="See with Premium" bn="প্রিমিয়ামে দেখুন" />
-            </Link>
+            </PremiumGo>
           )}
         </div>
       </div>
@@ -300,9 +300,9 @@ export default function AnswerLock({
                 {linkBody}
               </a>
             ) : (
-              <Link href={href} prefetch={false} onClick={onTap} className={linkCls}>
+              <PremiumGo src={`answer-${area}`} href={href} link onClick={onTap} className={linkCls}>
                 {linkBody}
-              </Link>
+              </PremiumGo>
             )}
             {!brief && (
               <span className="ans-price">

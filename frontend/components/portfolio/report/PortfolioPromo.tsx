@@ -1,5 +1,6 @@
 "use client";
 
+import { FreeWeekFine, PremiumGo } from "@/components/premium/FreeWeek";
 import { useEffect, useRef, useState } from "react";
 import Button from "@/components/ui/Button";
 import { IconCheck, IconCrown } from "@/components/ui/icons";
@@ -132,18 +133,20 @@ export default function PortfolioPromo({
           </li>
         ))}
       </ul>
-      <Button href={href} onClick={() => onTap("buy")} size="lg" block>
+      <PremiumGo src="pf-guide" href={href} onClick={() => onTap("buy")} size="lg" block>
         {things > 0 ? (
           <T en="Open your guide" bn="আপনার গাইড খুলুন" />
         ) : (
           <T en="Open your full check" bn="পূর্ণ যাচাই খুলুন" />
         )}
-      </Button>
+      </PremiumGo>
       <p className="pfk-price">
-        <T
-          en="bKash, Nagad or bank. Nothing renews by itself."
-          bn="bKash, Nagad বা ব্যাংক। নিজে থেকে নবায়ন হয় না।"
-        />
+        <FreeWeekFine>
+          <T
+            en="bKash, Nagad or bank. Nothing renews by itself."
+            bn="bKash, Nagad বা ব্যাংক। নিজে থেকে নবায়ন হয় না।"
+          />
+        </FreeWeekFine>
       </p>
 
       <TryFirst uid={user?.user_id ?? null} tastes={promo.tastes.filter((t) => TASTE_OK.has(t.finding))} sampleHref={sampleHref} state={state} />

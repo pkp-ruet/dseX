@@ -74,6 +74,7 @@ import LimitSheet from "@/components/premium/LimitSheet";
 import WatchRulesHost from "@/components/watch-rules/WatchRulesHost";
 import PingTracker from "@/components/analytics/PingTracker";
 import SurveyHost from "@/components/survey/SurveyHost";
+import { FreeWeekHost } from "@/components/premium/FreeWeek";
 import PushOptInPrompt from "@/components/push/PushOptInPrompt";
 import InstallPrompt from "@/components/pwa/InstallPrompt";
 
@@ -185,6 +186,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <LimitSheet />
             <WatchRulesHost />
             <SurveyHost />
+            <FreeWeekHost />
             <PushOptInPrompt />
             <InstallPrompt />
           </GoogleAuthProvider>

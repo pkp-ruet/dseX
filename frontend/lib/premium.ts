@@ -105,6 +105,10 @@ export function usePremium() {
     /** Premium or the 7-day taste: the "your shares" layer is open. */
     sharesOpen: userSharesOpen(user),
     taste: user?.taste ?? null,
+    /** The free week can start now (a signed-in reader who never had Premium). */
+    freeWeek: !!user && !user.is_admin && !isPremium && !!user.free_week?.available,
+    /** On the free week right now (Premium only because of it). */
+    onFreeWeek: isPremium && user?.premium_source === "free_week",
     premiumSource: user?.premium_source ?? null,
     paidPlan: user?.paid_plan ?? null,
     daysLeft: daysLeft(user),

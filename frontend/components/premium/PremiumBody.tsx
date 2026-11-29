@@ -7,6 +7,7 @@ import Button from "@/components/ui/Button";
 import { T } from "@/components/i18n/T";
 import { IconCheck, IconChevronDown, IconCrown } from "@/components/ui/icons";
 import PremiumContextCard from "@/components/premium/PremiumContextCard";
+import FreeWeekOffer from "@/components/premium/FreeWeekOffer";
 import PlanPicker, { BuyWords } from "@/components/premium/PlanPicker";
 import PaySheet from "@/components/premium/PaySheet";
 import YourPayments from "@/components/premium/YourPayments";
@@ -119,6 +120,7 @@ export default function PremiumBody() {
           lead={<Tx b={HERO.lead} />}
         />
         <PremiumContextCard />
+        <FreeWeekOffer />
         <PlanPicker
           plan={plan}
           onPlan={setPlan}

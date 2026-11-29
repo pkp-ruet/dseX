@@ -1,5 +1,6 @@
 "use client";
 
+import { PremiumGo } from "@/components/premium/FreeWeek";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "@/components/ui/Link";
 import Button from "@/components/ui/Button";
@@ -566,14 +567,16 @@ function LockedCount({ items }: { items: NotificationItem[] }) {
           bn={`গত 30 দিনে আমরা পেয়েছি ${kinds.bn}। কোন শেয়ারে, প্রিমিয়াম তা দেখায়, আর সেদিন সন্ধ্যায়ই জানায়।`}
         />
       </p>
-      <Button
+      <PremiumGo
+        src="my-shares"
         href={`${PREMIUM_PATH}?src=my-shares#pay`}
+        short
         size="sm"
         className="my-lock-btn"
         onClick={() => trackEvent("premium_lock_tap", { area: "my-shares", lock: "my-shares-count", n })}
       >
         <T en="See which shares" bn="কোন শেয়ার, দেখুন" />
-      </Button>
+      </PremiumGo>
     </section>
   );
 }

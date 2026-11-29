@@ -1,5 +1,6 @@
 "use client";
 
+import { PremiumGo } from "@/components/premium/FreeWeek";
 import { useEffect, useState } from "react";
 import Link from "@/components/ui/Link";
 import { useAuth } from "@/context/AuthContext";
@@ -12,7 +13,6 @@ import {
 } from "@/lib/api";
 import { usePremium, PREMIUM_PATH } from "@/lib/premium";
 import { T } from "@/components/i18n/T";
-import Button from "@/components/ui/Button";
 import EmptyState from "@/components/ui/EmptyState";
 import ErrorState from "@/components/ui/ErrorState";
 import Skeleton from "@/components/ui/Skeleton";
@@ -192,13 +192,16 @@ export default function NotificationsClient() {
             en="Premium sends each of these to your phone the same day, and adds a 9 AM brief on the mornings something is about your shares, and the whole Friday letter."
             bn="প্রিমিয়াম এর প্রতিটি সেদিনই আপনার ফোনে পাঠায়, আপনার শেয়ারে কিছু থাকলে সকাল 9টায় একটি ছোট খবর দেয়, আর পুরো শুক্রবারের চিঠি।"
           />{" "}
-          <Link
+          <PremiumGo
+            src="notifications-line"
             href={PREMIUM_PATH}
+            link
+            short
             className="font-semibold text-primary-ink hover:underline"
             onClick={() => trackEvent("premium_lock_tap", { area: "notifications", lock: "notifications-line" })}
           >
             <T en="See Premium" bn="প্রিমিয়াম দেখুন" />
-          </Link>
+          </PremiumGo>
         </p>
       )}
     </div>
@@ -235,13 +238,15 @@ function LockedUpdates({ items }: { items: NotificationItem[] }) {
           bn="কোন শেয়ারে, আপনার জন্য প্রতিটির মানে কী, প্রিমিয়াম দেখায়, আর সেদিন সন্ধ্যায়ই ফোনে পাঠায়। নিচে এ সপ্তাহের একটি, ফ্রি।"
         />
       </p>
-      <Button
+      <PremiumGo
+        src="updates"
         href={`${PREMIUM_PATH}?src=updates#pay`}
+        short
         size="sm"
         onClick={() => trackEvent("premium_lock_tap", { area: "notifications", lock: "updates-count", n })}
       >
         <T en="See which shares" bn="কোন শেয়ার, দেখুন" />
-      </Button>
+      </PremiumGo>
     </section>
   );
 }
@@ -371,9 +376,9 @@ function Letter({ parts, premium }: { parts: LetterPart[]; premium: boolean }) {
               bn={`প্রিমিয়ামে আরও ${locked}টি অংশ: পাঁচ লাইনে বাজার, এ সপ্তাহের গুরুতর সমস্যা, আগামী সপ্তাহে আপনার শেয়ার${parts.some((p) => p.key === "reads") ? ", আর আপনার পড়া শেয়ারে কী বদলেছে" : ""}।`}
             />
           </p>
-          <Button href={`${PREMIUM_PATH}#pay`} variant="quiet" size="sm">
+          <PremiumGo src="letter" href={`${PREMIUM_PATH}#pay`} short variant="quiet" size="sm">
             <T en="See Premium" bn="প্রিমিয়াম দেখুন" />
-          </Button>
+          </PremiumGo>
         </div>
       )}
     </div>

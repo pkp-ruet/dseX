@@ -1,8 +1,8 @@
 "use client";
 
+import { PremiumGo } from "@/components/premium/FreeWeek";
 import { useEffect, useState } from "react";
 import Link from "@/components/ui/Link";
-import Button from "@/components/ui/Button";
 import { IconChevronRight, IconLock } from "@/components/ui/icons";
 import { T } from "@/components/i18n/T";
 import { apiGetReadShares } from "@/lib/api";
@@ -119,13 +119,15 @@ export default function SharesYouRead({ exclude }: { exclude: Set<string> }) {
               bn="প্রতিটিতে কী বদলেছে প্রিমিয়াম দেখায়, আর আপনার পড়া শেয়ারে আমাদের মত বদলালে জানিয়ে দেয়।"
             />
           </p>
-          <Button
+          <PremiumGo
+            src="shares-you-read"
             href={`${PREMIUM_PATH}?src=shares-you-read#pay`}
+            short
             size="sm"
             onClick={() => trackEvent("premium_lock_tap", { area: "my-shares", lock: "shares-you-read", n: changed })}
           >
             <T en="See what changed" bn="কী বদলেছে, দেখুন" />
-          </Button>
+          </PremiumGo>
         </div>
       )}
     </section>

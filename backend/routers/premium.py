@@ -55,3 +55,29 @@ def my_payments(current_user: dict = Depends(get_current_user)):
     uid = current_user["user_id"]
     return {"ref_code": payments.ref_code(uid), "items": payments.user_payments(uid)}
 
+
+
+class FreeWeekBody(BaseModel):
+    # Which button started it ("stock-promo", "home-promo" …).
+    src: str = Field("", max_length=60)
+    # The browser's own id (localStorage), for one free week per device.
+    device: str = Field("", max_length=80)
+
+
+@router.post("/trial")
+def start_free_week(body: FreeWeekBody, current_user: dict = Depends(get_current_user)):
+    """Open all of Premium for 7 days, once per account (free_week.py). 409 when
+    the reader has had Premium or a free week before, 403 when another account
+    already used it on this device."""
+    from backend.services import free_week, free_week_service
+
+    try:
+        until = free_week_service.start(current_user, body.src, body.device)
+    except ValueError as e:
+        code = str(e)
+        raise HTTPException(status_code=403 if code == free_week.ERR_DEVICE else 409, detail=code)
+    return {
+        "ok": True,
+        "premium_until": until.isoformat(),
+        "user": public_user(get_user_by_id(current_user["user_id"])),
+    }

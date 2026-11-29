@@ -1,5 +1,6 @@
 "use client";
 
+import { PremiumGo } from "@/components/premium/FreeWeek";
 import Link from "@/components/ui/Link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
@@ -166,9 +167,15 @@ function Panel({
             </>
           )}
         </p>
-        <Link href={href} prefetch={false} className="btn-quiet btn-sm lk-line-btn" onClick={onTap}>
-          <T en="See with Premium" bn="প্রিমিয়ামে দেখুন" />
-        </Link>
+        {href.startsWith("#") ? (
+          <Link href={href} prefetch={false} className="btn-quiet btn-sm lk-line-btn" onClick={onTap}>
+            <T en="See with Premium" bn="প্রিমিয়ামে দেখুন" />
+          </Link>
+        ) : (
+          <PremiumGo src={`lock-${area}`} href={href} link short className="btn-quiet btn-sm lk-line-btn" onClick={onTap}>
+            <T en="See with Premium" bn="প্রিমিয়ামে দেখুন" />
+          </PremiumGo>
+        )}
       </div>
     );
   }
@@ -198,9 +205,15 @@ function Panel({
         </ul>
       )}
       <div className="lk-foot">
-        <Link href={href} prefetch={false} className="btn-primary lk-cta" onClick={onTap}>
-          <T en={button.en} bn={button.bn} />
-        </Link>
+        {href.startsWith("#") ? (
+          <Link href={href} prefetch={false} className="btn-primary lk-cta" onClick={onTap}>
+            <T en={button.en} bn={button.bn} />
+          </Link>
+        ) : (
+          <PremiumGo src={`lock-${area}`} href={href} link className="btn-primary lk-cta" onClick={onTap}>
+            <T en={button.en} bn={button.bn} />
+          </PremiumGo>
+        )}
         <span className="lk-price">
           <T en="No auto-renewal" bn="নিজে থেকে নবায়ন হয় না" />
         </span>

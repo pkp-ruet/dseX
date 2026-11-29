@@ -159,6 +159,13 @@ export const SECTIONS = {
 
 export const FAQS: { q: Bi; a: Bi }[] = [
   {
+    q: { en: "Can I try it free first?", bn: "আগে কি ফ্রিতে দেখা যায়?" },
+    a: {
+      en: "Yes. Every account that has never had Premium can open all of it free for 7 days, once. There is no card and nothing to cancel: it simply ends. If you buy a plan during those days, the plan starts after them.",
+      bn: "হ্যাঁ। যে অ্যাকাউন্টে আগে কখনো প্রিমিয়াম ছিল না, সেখানে একবার 7 দিন প্রিমিয়ামের সবকিছু ফ্রিতে দেখা যায়। কার্ড লাগে না, বাতিলও করতে হয় না: সময় শেষে নিজেই বন্ধ হয়। এর মধ্যে প্ল্যান নিলে তা শুরু হবে ফ্রি দিনগুলোর পরে।",
+    },
+  },
+  {
     q: { en: "Does it renew by itself?", bn: "নিজে থেকে কি নবায়ন হয়?" },
     a: {
       en: "No. Nothing is ever taken from your account. A few days before your plan ends we remind you, and you pay again only if you want to.",

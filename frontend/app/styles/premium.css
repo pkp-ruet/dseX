@@ -108,6 +108,41 @@ html[data-plan="premium"] .pl-open { display: inline; }
   background: rgb(var(--primary-rgb) / 0.07);
 }
 
+/* The free week (FreeWeekOffer, 2026-11-30): above the plans, for a reader who may start it.
+   Phones: crown + words, the button full width under them; from 640px one row. */
+.pm-fw {
+  margin-top: var(--space-6);
+  padding: var(--space-4);
+  border: 1px solid rgb(var(--gold-rgb) / 0.45);
+  border-radius: var(--radius-lg);
+  background: rgb(var(--gold-rgb) / 0.07);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+}
+.pm-fw-ic {
+  display: grid; place-items: center; width: 44px; height: 44px;
+  border-radius: var(--radius-md); background: var(--surface);
+  border: 1px solid rgb(var(--gold-rgb) / 0.45); color: var(--gold-ink);
+}
+.pm-fw-txt { min-width: 0; }
+.pm-fw-h { margin: 0; font-size: var(--fs-md); font-weight: 600; line-height: 1.3; color: var(--text); }
+.pm-fw-p { margin: 2px 0 0; font-size: var(--fs-sm); line-height: 1.45; color: var(--text-muted); }
+.pm-fw-go { grid-column: 1 / -1; }
+@media (min-width: 640px) {
+  .pm-fw { grid-template-columns: auto minmax(0, 1fr) auto; padding: var(--space-4) var(--space-6); }
+  .pm-fw-go { grid-column: auto; }
+  .pm-fw-go .btn-primary { width: auto; padding-inline: var(--space-6); }
+}
+/* "or choose a plan", between two hairlines */
+.pm-fw-or {
+  display: flex; align-items: center; gap: var(--space-3);
+  margin: var(--space-6) 0 calc(-1 * var(--space-2));
+  font-size: var(--fs-2xs); color: var(--text-muted);
+}
+.pm-fw-or::before, .pm-fw-or::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+
 /* The plans + one button (PlanPicker) */
 .pm-buy { display: flex; flex-direction: column; gap: var(--space-4); margin-top: var(--space-6); }
 .pm-runs {

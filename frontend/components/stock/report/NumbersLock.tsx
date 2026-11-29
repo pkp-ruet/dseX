@@ -1,5 +1,6 @@
 "use client";
 
+import { PremiumGo } from "@/components/premium/FreeWeek";
 import type { ReactNode } from "react";
 import Button from "@/components/ui/Button";
 import { IconLock } from "@/components/ui/icons";
@@ -65,14 +66,27 @@ export default function NumbersLock({
                   <T en={what.en} bn={what.bn} />
                 </p>
               </div>
-              <Button
-                href={to}
-                size="sm"
-                className="room-lock-btn"
-                onClick={() => trackEvent("premium_lock_tap", { area: "stock", lock: `numbers-${tab}` })}
-              >
-                <T en="Unlock" bn="খুলুন" />
-              </Button>
+              {to.startsWith("#") ? (
+                <Button
+                  href={to}
+                  size="sm"
+                  className="room-lock-btn"
+                  onClick={() => trackEvent("premium_lock_tap", { area: "stock", lock: `numbers-${tab}` })}
+                >
+                  <T en="Unlock" bn="খুলুন" />
+                </Button>
+              ) : (
+                <PremiumGo
+                  src="stock-numbers"
+                  href={to}
+                  short
+                  size="sm"
+                  className="room-lock-btn"
+                  onClick={() => trackEvent("premium_lock_tap", { area: "stock", lock: `numbers-${tab}` })}
+                >
+                  <T en="Unlock" bn="খুলুন" />
+                </PremiumGo>
+              )}
             </div>
           </div>
         </div>

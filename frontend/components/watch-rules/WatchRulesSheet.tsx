@@ -1,9 +1,10 @@
 "use client";
 
+import { PremiumGo } from "@/components/premium/FreeWeek";
+import Link from "@/components/ui/Link";
 import { useEffect, useMemo, useState } from "react";
 import Sheet from "@/components/ui/Sheet";
 import Button from "@/components/ui/Button";
-import Link from "@/components/ui/Link";
 import { T } from "@/components/i18n/T";
 import { useLang } from "@/context/LangContext";
 import { apiKeepWatchRule, apiSetWatchRules, type ScoreItem, type ScoresResponse, type WatchRulesState } from "@/lib/api";
@@ -371,13 +372,16 @@ export default function WatchRulesSheet({
               en="Premium watches as many as you need, and tells you the same evening. Free rules show in Updates the next time you open the app."
               bn="প্রিমিয়াম যত দরকার তত নিয়মে নজর রাখে, আর সেদিন সন্ধ্যায়ই জানায়। ফ্রি নিয়ম পরের বার অ্যাপ খুললে আপডেটে দেখা যায়।"
             />{" "}
-            <Link
+            <PremiumGo
+              src="watch-rules"
               href={`${PREMIUM_PATH}?src=watch-rules#pay`}
+              link
+              short
               className="font-semibold text-primary-ink hover:underline"
               onClick={() => trackEvent("premium_lock_tap", { area: "watch-rules", lock: "watch-rules", code: up })}
             >
               <T en="See Premium" bn="প্রিমিয়াম দেখুন" />
-            </Link>
+            </PremiumGo>
           </p>
         </div>
       ) : tasteEnd ? (

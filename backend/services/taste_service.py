@@ -16,6 +16,8 @@ def maybe_start(user: dict) -> dict:
     the user with `taste_started_at` set when it started."""
     from backend.services.entitlements import is_premium
 
+    if not taste.NEW_TASTES:
+        return user
     try:
         if not taste.eligible(user, is_premium(user)):
             return user

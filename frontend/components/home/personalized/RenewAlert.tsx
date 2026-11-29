@@ -30,7 +30,20 @@ export default function RenewAlert({ lang }: { lang: Lang }) {
 
   if (days == null) return null;
 
-  const text = bn
+  const free = user?.premium_source === "free_week";
+  const text = free
+    ? bn
+      ? days <= 0
+        ? "আপনার ফ্রি প্রিমিয়াম আজ শেষ হচ্ছে।"
+        : days === 1
+          ? "আপনার ফ্রি প্রিমিয়াম কাল শেষ হবে।"
+          : `ফ্রি প্রিমিয়াম · আর ${days} দিন।`
+      : days <= 0
+        ? "Your free Premium ends today."
+        : days === 1
+          ? "Your free Premium ends tomorrow."
+          : `Free Premium · ${days} days left.`
+    : bn
     ? days <= 0
       ? "আপনার প্রিমিয়াম আজ শেষ হচ্ছে।"
       : days === 1
@@ -47,11 +60,11 @@ export default function RenewAlert({ lang }: { lang: Lang }) {
       <IconCrown size={16} />
       <span className="hm-renew-txt">{text}</span>
       <Link
-        href="/premium?src=home-renew#pay"
+        href={free ? "/premium?plan=yearly&src=free-week-alert#pay" : "/premium?src=home-renew#pay"}
         className="hm-renew-go"
-        onClick={() => trackEvent("premium_renew_alert_tap", { days_left: days })}
+        onClick={() => trackEvent("premium_renew_alert_tap", { days_left: days, free_week: free ? 1 : 0 })}
       >
-        {bn ? "এখনই রিনিউ করুন" : "Renew now"}
+        {free ? (bn ? "প্রিমিয়াম রাখুন" : "Keep Premium") : bn ? "এখনই রিনিউ করুন" : "Renew now"}
       </Link>
     </p>
   );

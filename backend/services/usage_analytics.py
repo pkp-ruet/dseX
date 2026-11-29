@@ -40,6 +40,8 @@ def plan_of(premium_until, premium_source, now: datetime) -> str:
     until = as_utc(premium_until)
     if not until or until <= now:
         return "free"
+    if premium_source == "free_week":
+        return "free_week"
     return "paid" if premium_source == "paid" else "gifted"
 
 
@@ -351,6 +353,41 @@ def renewal_rows(payments: list[dict], now: datetime, wait_days: int = RENEW_WAI
 # ---------------------------------------------------------------------------
 # What readers opened
 # ---------------------------------------------------------------------------
+
+def free_week_summary(rows: list[dict], now: datetime, top: int = 5) -> dict:
+    """The free week on the admin page (free_week.py): readers on it now,
+    started in the last 7 days, ended without buying, bought a plan (during or
+    after), and where the starts came from. `rows` = users with
+    `free_week_started_at` (+ premium_until, premium_source, free_week_src)."""
+    on_now = started_7d = ended = bought = 0
+    srcs: dict[str, int] = {}
+    for r in rows:
+        start = as_utc(r.get("free_week_started_at"))
+        if not start:
+            continue
+        until = as_utc(r.get("premium_until"))
+        source = r.get("premium_source")
+        if start >= now - timedelta(days=7):
+            started_7d += 1
+        if source == "paid":
+            bought += 1
+        elif source == "free_week" and until and until > now:
+            on_now += 1
+        else:
+            ended += 1
+        key = (r.get("free_week_src") or "other").split("?")[0][:40] or "other"
+        srcs[key] = srcs.get(key, 0) + 1
+    done = bought + ended
+    return {
+        "started": len([r for r in rows if r.get("free_week_started_at")]),
+        "on_now": on_now,
+        "started_7d": started_7d,
+        "ended": ended,
+        "bought": bought,
+        "bought_pct": pct(bought, done),
+        "sources": [{"src": k, "n": v} for k, v in sorted(srcs.items(), key=lambda kv: (-kv[1], kv[0]))[:top]],
+    }
+
 
 def area_rows(rows: list[dict], active7: dict[str, int]) -> list[dict]:
     """`rows` from Mongo: {area, premium: bool, users}. One row per area with
