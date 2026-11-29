@@ -110,7 +110,7 @@ export default function MarketLine({
       </span>
       <Sparkline history={history} todayUp={chg == null ? null : up} />
       <span className="hm-chev" aria-hidden>
-        <IconChevronRight size={18} />
+        <IconChevronRight size={20} />
       </span>
     </Link>
   );

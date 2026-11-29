@@ -211,7 +211,7 @@ export function PlainWords({ plain }: { plain: Bi }) {
       <h2 id="cmp-plain-t">
         <T en="In plain words" bn="সহজ ভাষায়" />
         <span className="cmp-prem-tag">
-          <IconCrown size={13} />
+          <IconCrown size={12} />
           <T en="Premium" bn="প্রিমিয়াম" />
         </span>
       </h2>

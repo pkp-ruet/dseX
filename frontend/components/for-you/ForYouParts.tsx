@@ -31,7 +31,7 @@ const NOTE = {
 function IntroEyebrow({ asOf }: { asOf?: string | null }) {
   return (
     <p className="fu-eyebrow">
-      <IconEye size={15} />
+      <IconEye size={16} />
       <T en="Worth a look" bn="দেখে রাখার মতো" />
       {asOf && (
         <span className="fu-eyebrow-date">

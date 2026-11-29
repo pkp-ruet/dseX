@@ -46,7 +46,7 @@ export default function ExpandRow({
         <span className="min-w-0">{head}</span>
         <span className="dc-fig">{fig}</span>
         <span className="dc-x-chev" aria-hidden="true">
-          <IconChevronDown size={18} />
+          <IconChevronDown size={20} />
         </span>
       </button>
       <div id={id} className="dc-x-body" hidden={!open}>

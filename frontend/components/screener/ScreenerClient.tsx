@@ -715,10 +715,10 @@ function ScreenerInner({ data }: { data: ScreenerUniverse }) {
                 <li key={w.id}>
                   <button type="button" className="ls-want" aria-haspopup="dialog" onClick={() => openWant(w)} data-card={`lists-want-${w.id}`}>
                     <span className="ls-want-top">
-                      <span className="ls-want-ic" aria-hidden="true"><Icon size={18} /></span>
+                      <span className="ls-want-ic" aria-hidden="true"><Icon size={20} /></span>
                       {watched && (
                         <span className="ls-want-watch" title={t("You watch a list here", "এখানের একটি তালিকা আপনার নজরে")}>
-                          <IconBell size={14} />
+                          <IconBell size={16} />
                           <span className="sr-only">{t("You watch a list here", "এখানের একটি তালিকা আপনার নজরে")}</span>
                         </span>
                       )}
@@ -845,7 +845,7 @@ function ScreenerInner({ data }: { data: ScreenerUniverse }) {
                 <Button variant="quiet" size="sm" onClick={watch} disabled={watchBusy}>
                   <IconBell size={16} />
                   {tt("Watch", "নজর রাখুন")}
-                  {!isPremium && <span className="text-gold-ink" aria-hidden="true"><IconCrown size={14} /></span>}
+                  {!isPremium && <span className="text-gold-ink" aria-hidden="true"><IconCrown size={16} /></span>}
                 </Button>
               ))}
             </div>
@@ -913,7 +913,7 @@ function ScreenerInner({ data }: { data: ScreenerUniverse }) {
                         </span>
                         <button type="button" className="scr-chip-x" onClick={() => setOwnFilter(f.key, null)}
                           aria-label={t(`Remove ${d.short_en}`, `${d.short_bn} বাদ দিন`)}>
-                          <IconClose size={14} />
+                          <IconClose size={16} />
                         </button>
                       </li>
                     );

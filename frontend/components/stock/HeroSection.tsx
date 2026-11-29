@@ -12,6 +12,7 @@ import { sectorSlug } from "@/lib/sector";
 import { sectorBn } from "@/lib/bn";
 import type { CompanyDetail } from "@/lib/api";
 import type { NextSection } from "@/lib/stock-report";
+import Money from "@/components/ui/Money";
 
 interface Props {
   detail: CompanyDetail;
@@ -200,7 +201,7 @@ export default function HeroSection({ detail }: Props) {
         <div className="cv-body">
           <div className="cv-pricebox">
             <div className="cv-price">
-              <span className="nums cv-ltp">{ltp != null ? taka(ltp, 1) : "--"}</span>
+              <Money className="cv-ltp" text={ltp != null ? taka(ltp, 1) : "--"} />
               {chg != null && (
                 <span className="cv-chg nums" data-dir={isPositive ? "up" : isNegative ? "down" : "flat"}>
                   {(isPositive || isNegative) && <span aria-hidden="true">{isPositive ? "▲" : "▼"}</span>}

@@ -47,7 +47,7 @@ a.rr-eyebrow:hover { text-decoration: underline; text-underline-offset: 3px; }
 .rr-taste { margin-bottom: var(--space-6); }
 .rr-taste-card {
   margin-top: var(--space-3); padding: var(--space-4);
-  border: 1px dashed rgb(var(--gold-rgb) / 0.7); border-radius: var(--radius-md);
+  border: 1px solid var(--border); border-radius: var(--radius-md);
 }
 .rr-taste-name { font-size: var(--fs-md); font-weight: 600; line-height: 1.4; color: var(--text); }
 .rr-gets-k { margin-top: 0; }
@@ -90,9 +90,9 @@ a.rr-eyebrow:hover { text-decoration: underline; text-underline-offset: 3px; }
 .rr-count { flex: none; font-size: var(--fs-xs); font-weight: 600; color: var(--text); }
 .rr-count--many { color: var(--negative); }
 .rr-new {
-  flex: none; padding: 2px var(--space-2); border-radius: 999px;
+  flex: none; padding: 0;
   font-size: var(--fs-xs); font-weight: 600;
-  color: var(--primary-ink); background: rgb(var(--primary-rgb) / 0.12);
+  color: var(--primary-ink);
 }
 .rr-move { flex: none; font-size: var(--fs-md); font-weight: 600; color: var(--text); }
 .rr-up { color: var(--positive); }
@@ -231,7 +231,7 @@ a.rr-eyebrow:hover { text-decoration: underline; text-underline-offset: 3px; }
   border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface);
   text-decoration: none; color: var(--text);
 }
-.rr-more-card:hover { border-color: rgb(var(--gold-rgb) / 0.7); }
+.rr-more-card:hover { border-color: var(--border); }
 .rr-more-card:active { background: var(--surface-2); }
 .rr-more-t { display: block; font-size: var(--fs-md); font-weight: 600; }
 .rr-more-q { display: block; margin-top: var(--space-1); font-size: var(--fs-sm); line-height: 1.45; }
@@ -245,7 +245,7 @@ a.rr-eyebrow:hover { text-decoration: underline; text-underline-offset: 3px; }
 .rr-report {
   display: flex; flex-direction: column; gap: var(--space-2);
   padding: var(--space-6) var(--space-4);
-  border: 1px solid rgb(var(--gold-rgb) / 0.55); border-radius: var(--radius-xl);
+  border: 1px solid var(--border); border-radius: var(--radius-xl);
   background: var(--surface); box-shadow: var(--shadow-soft);
   text-decoration: none; color: var(--text);
 }
@@ -255,12 +255,12 @@ a.rr-eyebrow:hover { text-decoration: underline; text-underline-offset: 3px; }
 .rr-report-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .rr-report-icon {
   width: 40px; height: 40px; border-radius: var(--radius-md);
-  display: grid; place-items: center; background: var(--gold-light); color: var(--gold-ink);
+  display: grid; place-items: center; background: transparent; color: var(--gold-ink);
 }
 .rr-badge {
   display: inline-flex; align-items: center; gap: 4px; padding: 2px var(--space-2);
   border-radius: 999px; font-size: var(--fs-xs); font-weight: 600;
-  color: var(--gold-ink); background: var(--gold-light);
+  color: var(--gold-ink); background: var(--surface-2);
 }
 .rr-report-t { margin-top: var(--space-2); font-size: var(--fs-lg); font-weight: 700; line-height: 1.3; }
 .rr-report-q { font-size: var(--fs-sm); line-height: 1.5; }

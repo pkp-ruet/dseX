@@ -16,6 +16,7 @@ import { usePriceTime } from "@/lib/use-price-time";
 import MarketStatusPill from "@/components/home/personalized/MarketStatusPill";
 import { openGlobalSearch } from "@/components/layout/GlobalSearch";
 import { IconChevronRight, IconEye, IconEyeOff, IconSearch } from "@/components/ui/icons";
+import Money from "@/components/ui/Money";
 
 function greetingForHour(h: number, lang: Lang): string {
   if (h < 12) return t(lang, "goodMorning");
@@ -133,7 +134,7 @@ export default function HomeHeader({
             </span>
           </span>
           <span className="hm-money-chev" aria-hidden>
-            <IconChevronRight size={18} />
+            <IconChevronRight size={20} />
           </span>
         </span>
       </Link>
@@ -150,7 +151,7 @@ export default function HomeHeader({
         <span className="hm-money-top">
           <span className="hm-money-lbl">{label}</span>
           <span className="hm-money-eye" aria-hidden>
-            <IconEye size={18} />
+            <IconEye size={20} />
           </span>
         </span>
         <span className="hm-money-row">
@@ -215,12 +216,12 @@ export default function HomeHeader({
             aria-pressed
             aria-label={bn ? "পোর্টফোলিওর মূল্য লুকান" : "Hide my portfolio value"}
           >
-            <IconEyeOff size={18} />
+            <IconEyeOff size={20} />
           </button>
         </span>
         <Link href="/portfolio" className="hm-money-row hm-money-open">
           <span className="hm-money-txt">
-            <span className="hm-money-val nums">{money?.value != null ? takaGroup(money.value) : "—"}</span>
+            <Money className="hm-money-val" text={money?.value != null ? takaGroup(money.value) : "—"} />
             {parts.length > 0 && (
               <span className="hm-money-l2 nums">
                 {parts.map((p, i) => (
@@ -233,7 +234,7 @@ export default function HomeHeader({
             )}
           </span>
           <span className="hm-money-chev" aria-hidden>
-            <IconChevronRight size={18} />
+            <IconChevronRight size={20} />
           </span>
         </Link>
       </div>
@@ -264,7 +265,7 @@ export default function HomeHeader({
             openGlobalSearch();
           }}
         >
-          <IconSearch size={18} />
+          <IconSearch size={20} />
           <span>{bn ? "যেকোনো ডিএসই শেয়ার খুঁজুন" : "Search any DSE share"}</span>
         </button>
       </div>

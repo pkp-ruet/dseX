@@ -287,7 +287,7 @@ export default function PremiumPromo({
             </li>
           )}
           <li className="spa-row">
-            <span className="spa-mk spa-mk--lock" aria-hidden="true"><IconLock size={13} /></span>
+            <span className="spa-mk spa-mk--lock" aria-hidden="true"><IconLock size={12} /></span>
             <span className="min-w-0">
               <b className="spa-name"><T en="Today's price, against what we think it is worth" bn="আমাদের হিসাবে ন্যায্য দামের তুলনায় আজকের দাম" /></b>
               <Ghosts n={1} bar />
@@ -295,7 +295,7 @@ export default function PremiumPromo({
           </li>
           {nChanges > 0 && (
             <li className="spa-row">
-              <span className="spa-mk spa-mk--lock" aria-hidden="true"><IconLock size={13} /></span>
+              <span className="spa-mk spa-mk--lock" aria-hidden="true"><IconLock size={12} /></span>
               <span className="min-w-0">
                 <b className="spa-name"><T en="What changed in our analysis, with dates" bn="আমাদের বিশ্লেষণে কী বদলেছে, তারিখসহ" /></b>
               </span>
@@ -303,7 +303,7 @@ export default function PremiumPromo({
             </li>
           )}
           <li className="spa-row">
-            <span className="spa-mk spa-mk--lock" aria-hidden="true"><IconLock size={13} /></span>
+            <span className="spa-mk spa-mk--lock" aria-hidden="true"><IconLock size={12} /></span>
             <span className="min-w-0">
               <b className="spa-name">
                 <T

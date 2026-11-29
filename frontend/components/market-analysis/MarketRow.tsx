@@ -42,7 +42,7 @@ export default function MarketRow({
       name={name}
       leading={
         <span className="mk-tile" aria-hidden="true">
-          {hasIcon ? <SectorIcon sector={sector} size={18} /> : masked ? null : code.charAt(0)}
+          {hasIcon ? <SectorIcon sector={sector} size={20} /> : masked ? null : code.charAt(0)}
         </span>
       }
       mark={masked ? undefined : <PersonalMark code={code} />}

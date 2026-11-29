@@ -134,7 +134,7 @@ export default function DividendTimeline({ rows, faceValue, ltp, anchorId = "div
                 className="inline-flex items-center justify-center rounded-full shrink-0"
                 style={{ width: 28, height: 28, color: "var(--positive)", background: "color-mix(in srgb, var(--positive) 12%, transparent)" }}
               >
-                <IconCalendar size={15} />
+                <IconCalendar size={16} />
               </span>
               <p className="text-sm font-semibold leading-snug min-w-0 text-text-main">
                 <T en="Next dividend. Record date: " bn="পরের ডিভিডেন্ড। রেকর্ড ডেট: " />

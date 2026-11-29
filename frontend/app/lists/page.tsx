@@ -131,7 +131,7 @@ export default async function ListsPage() {
   const page = (k: string) => pageByKey(k);
   const icon = (k: string) => {
     const I = PAGE_ICON[k];
-    return I ? <I size={18} /> : null;
+    return I ? <I size={20} /> : null;
   };
 
   const jsonLd = {

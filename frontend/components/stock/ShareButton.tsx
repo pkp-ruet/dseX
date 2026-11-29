@@ -61,7 +61,7 @@ export default function ShareButton({ code, companyName, score, ltp, className =
       aria-label={bn ? `${code} শেয়ার করুন` : `Share ${code}`}
       title={bn ? "এই শেয়ারের লিংক পাঠান" : "Share this stock"}
     >
-      <IconShare size={14} />
+      <IconShare size={16} />
       <span>
         <T en="Share" bn="শেয়ার করুন" />
       </span>

@@ -144,7 +144,7 @@ export default function PlanPicker({
         {PROMISES.map((p) => (
           <li key={p.en}>
             <span className="pm-tick" aria-hidden>
-              <IconCheck size={14} />
+              <IconCheck size={16} />
             </span>
             <T en={p.en} bn={p.bn} />
           </li>

@@ -12,7 +12,7 @@ function HowLink() {
   return (
     <a href={`#${HOW_ANCHOR}`} className="bl-howlink">
       <T en="How we check" bn="কীভাবে যাচাই করি" />
-      <IconChevronRight size={14} />
+      <IconChevronRight size={16} />
     </a>
   );
 }
@@ -26,7 +26,7 @@ export function ChecksLine() {
         {QUESTIONS.map((q) => (
           <li key={q.short.en}>
             <span className="bl-tick" aria-hidden="true">
-              <IconCheck size={10} />
+              <IconCheck size={12} />
             </span>
             <T en={q.short.en} bn={q.short.bn} />
           </li>
@@ -61,7 +61,7 @@ export function HowWeChoose({ rules }: { rules: BuyList["rules"] }) {
                   <T en={q.plain.en} bn={q.plain.bn} />
                 </span>
                 <span className="bl-q-chev" aria-hidden="true">
-                  <IconChevronDown size={14} />
+                  <IconChevronDown size={16} />
                 </span>
               </summary>
               <p className="bl-q-full">

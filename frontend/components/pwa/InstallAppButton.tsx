@@ -45,7 +45,7 @@ export default function InstallAppButton({
     <button type="button" onClick={handle} className={className} aria-label={label}>
       {children ?? (
         <>
-          <IconDownload size={14} />
+          <IconDownload size={16} />
           <span>{label}</span>
         </>
       )}

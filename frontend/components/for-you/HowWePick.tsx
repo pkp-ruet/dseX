@@ -25,7 +25,7 @@ export default function HowWePick({ funnel }: { funnel: ForYouFunnel | null }) {
           </span>
         </span>
         <span className="fu-how-chev transition-transform group-open:rotate-180" aria-hidden="true">
-          <IconChevronDown size={18} />
+          <IconChevronDown size={20} />
         </span>
       </summary>
 
@@ -52,7 +52,7 @@ export default function HowWePick({ funnel }: { funnel: ForYouFunnel | null }) {
               {checks.map((c) => (
                 <li key={c.key}>
                   <span className="fu-gate-tick" aria-hidden="true">
-                    <IconCheck size={13} />
+                    <IconCheck size={12} />
                   </span>
                   <span className="min-w-0 flex-1">
                     <T en={c.en} bn={c.bn} />

@@ -154,7 +154,7 @@ export default function TodaysLists({
                   {Icon && <Icon size={20} />}
                   {r.crown && (
                     <span className="hm-sc-crown">
-                      <IconCrown size={10} />
+                      <IconCrown size={12} />
                     </span>
                   )}
                 </span>

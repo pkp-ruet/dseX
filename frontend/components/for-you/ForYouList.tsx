@@ -62,7 +62,7 @@ function PickPanel({ pick, onHide }: { pick: ForYouPick; onHide?: (p: ForYouPick
       <div className="fu-acts">
         <Link href={`/stock/${pick.code}#ch-analysis`} className="fu-read" data-pick={pick.code}>
           <T en="Read our analysis" bn="বিশ্লেষণ পড়ুন" />
-          <IconArrowRight size={14} />
+          <IconArrowRight size={16} />
         </Link>
         <span className="fu-acts-end">
           {onHide && (

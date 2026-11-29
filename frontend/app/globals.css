@@ -49,11 +49,15 @@
   /* Radius scale (the ONLY radii in the app besides 999px pills and ≤4px hairlines):
      8 tight controls · 10 controls · 12 inputs + small cards · 16 cards · 20 hero panels.
      tailwind.config.ts maps rounded-md/DEFAULT/lg/xl/3xl onto the same five values. */
+  /* Clean pass 2026-11-30: three corners. 8 for controls (inputs, chips, icon
+     tiles, small panels) · 14 for cards, sheets and panels · 999px for pills and
+     buttons. The five names stay so no rule had to move: sm = DEFAULT = 8,
+     md = lg = xl = 14. */
   --radius-sm: 8px;
-  --radius: 10px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 20px;
+  --radius: 8px;
+  --radius-md: 14px;
+  --radius-lg: 14px;
+  --radius-xl: 14px;
   /* THE focus ring for fields; buttons/links use a 2px primary outline. */
   --ring: 0 0 0 3px color-mix(in srgb, var(--primary) 24%, transparent);
 
@@ -85,9 +89,11 @@
   --space-8: 32px;
   --space-12: 48px;
 
-  /* Resting shadow calmed in the 2026-10 redesign (was 0 12px 32px -12px @ .12):
-     a card is set off by its hairline border first, the shadow only hints at lift. */
-  --shadow-soft: 0 1px 2px rgba(22, 32, 45, 0.05), 0 6px 16px -10px rgba(22, 32, 45, 0.10);
+  /* One level of surface (clean pass 2026-11-30): a resting card is set off by
+     its hairline border alone, so the resting shadow is none (every card had a
+     border AND a shadow). --shadow-lift stays for what really floats: sheets,
+     menus, sticky bars, toasts. Never put both on a resting card. */
+  --shadow-soft: none;
   --shadow-lift: 0 1px 2px rgba(22, 32, 45, 0.05), 0 22px 48px -16px rgba(22, 32, 45, 0.16);
 
   /* Fundamental-strength tier colors (excellent/good/average/weak) */
@@ -160,7 +166,7 @@
   --border: #2B3644;
   --text: #E5ECF5;
   --text-muted: #A8B5C6;    /* secondary ink, same step as light: 8.2:1 on --surface, 7.3:1 on --surface-2 */
-  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.30), 0 6px 16px -10px rgba(0, 0, 0, 0.50);
+  --shadow-soft: none;
   --shadow-lift: 0 1px 2px rgba(0, 0, 0, 0.30), 0 22px 48px -16px rgba(0, 0, 0, 0.60);
   --tier-excellent: #3FBF8E;
   --tier-good: #93B6D9;
@@ -489,7 +495,7 @@ a:hover .ticker-tag,
 }
 .rank-page-title {
   font-size: clamp(2rem, 4.4vw, 2.95rem);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.03em;
   color: var(--text);
   margin: 0 0 10px;
@@ -537,7 +543,7 @@ a:hover .ticker-tag,
   background: color-mix(in srgb, var(--info) 55%, transparent);
 }
 .rank-limits-point b {
-  font-weight: 800;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 .rank-limits-note {
@@ -942,14 +948,14 @@ a:hover .ticker-tag,
 }
 .star-btn:hover {
   color: var(--gold-ink);
-  background: color-mix(in srgb, var(--gold) 14%, transparent);
+  background: transparent;
 }
 .star-btn--on {
   color: var(--gold);
 }
 .star-btn--on:hover {
   color: var(--gold-ink);
-  background: color-mix(in srgb, var(--gold) 18%, transparent);
+  background: transparent;
 }
 .star-btn:active {
   transform: scale(0.92);
@@ -1336,7 +1342,7 @@ a:hover .ticker-tag,
   align-items: center;
   gap: 12px;
   font-size: var(--fs-2xs);
-  font-weight: 500;
+  font-weight: 400;
   color: var(--text-muted);
 }
 .auth-divider::before,
@@ -1460,7 +1466,7 @@ a:hover .ticker-tag,
   gap: 6px;
   margin: 2px 0 6px;
 }
-.pa-current b { font-size: var(--fs-xl); font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+.pa-current b { font-size: var(--fs-xl); font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
 .pa-current span { font-size: var(--fs-2xs); font-weight: 600; color: var(--text-muted); }
 /* Quick-pick chips */
 .pa-chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -1493,7 +1499,7 @@ a:hover .ticker-tag,
   border-radius: var(--radius-sm);
   text-align: center;
 }
-.pa-sentence b { font-weight: 800; }
+.pa-sentence b { font-weight: 700; }
 /* ===================================================================
    Market page — "the whole market, in plain words" (/market-analysis)
    Bold, vibrant, plain-language. Catchy headers, no finance terms.
@@ -1550,7 +1556,7 @@ a:hover .ticker-tag,
 }
 .ms-stat::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--ms-accent, var(--primary)); }
 .ms-stat-label { font-size: var(--fs-xs); color: var(--text-muted); margin: 0 0 5px; font-weight: 600; }
-.ms-stat-value { font-size: var(--fs-lg); font-weight: 800; margin: 0; color: var(--text); letter-spacing: -0.01em; line-height: 1.12; }
+.ms-stat-value { font-size: var(--fs-lg); font-weight: 700; margin: 0; color: var(--text); letter-spacing: -0.01em; line-height: 1.12; }
 /* ---- Section header (catchy, numbered) ---- */
 
 .ms-section-title {
@@ -1678,7 +1684,7 @@ a:hover .ticker-tag,
 }
 .ed-sector {
   font-size: var(--fs-2xs);
-  font-weight: 500;
+  font-weight: 400;
   color: var(--text-muted);
   border: 1px solid var(--border);
   border-radius: 999px;
@@ -1978,7 +1984,7 @@ a:hover .ticker-tag,
 .app-toast-action {
   flex-shrink: 0;
   font: inherit;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--gold-soft);
   background: transparent;
   border: 0;
@@ -2017,7 +2023,7 @@ a:hover .ticker-tag,
   color: var(--warm-ink);
   background: color-mix(in srgb, var(--warm) 14%, var(--surface));
 }
-.error-state-title { font-size: var(--fs-lg); font-weight: 800; color: var(--text); margin: 0; letter-spacing: -0.01em; }
+.error-state-title { font-size: var(--fs-lg); font-weight: 700; color: var(--text); margin: 0; letter-spacing: -0.01em; }
 .error-state--inline .error-state-title { font-size: var(--fs-md); }
 .error-state-msg { font-size: var(--fs-sm); color: var(--text-muted); margin: 8px 0 0; line-height: 1.55; }
 .error-state-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 18px; }
@@ -2127,12 +2133,12 @@ a:hover .ticker-tag,
 .page-guide-p {
   margin: 0 0 10px;
   font-size: var(--fs-sm);
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1.65;
   color: var(--text);
   max-width: 72ch;
 }
-.page-guide-p b { font-weight: 800; }
+.page-guide-p b { font-weight: 700; }
 .page-guide-p a { color: var(--primary); text-decoration: underline; }
 .page-faq { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--cell-rule); }
 .page-faq-title {
@@ -2158,7 +2164,7 @@ a:hover .ticker-tag,
   position: absolute;
   right: 4px;
   top: 8px;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text-muted);
 }
 .page-faq-item[open] .page-faq-q::after { content: "–"; }
@@ -2278,3 +2284,82 @@ h2.info-col-header { margin: 0; }
 .dash-pair > * { display: flex; flex-direction: column; min-width: 0; }
 .dash-pair > * > :last-child { flex: 1 1 auto; }
 }
+/* ===================================================================
+   Clean pass (2026-11-30, https://claude.ai/artifact/9oELFGaQwKtr2T4Auy5fTK).
+   THE tag: one shape, four tones. A neutral fill with a small coloured dot
+   carries the meaning, so a row of tags never turns into a row of coloured
+   pills. At most one per row. Rendered by components/ui/Tag.tsx and by a
+   static (no handler) ui/Chip. In the components layer so per-use utilities
+   (margins, `shrink-0`) still win.
+   =================================================================== */
+@layer components {
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 26px;
+    padding: 3px 9px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: var(--fs-2xs);
+    font-weight: 400;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+  .tag::before {
+    content: "";
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--text-muted);
+  }
+  .tag[data-tone="good"]::before { background: var(--positive); }
+  .tag[data-tone="warn"]::before { background: var(--watch); }
+  .tag[data-tone="bad"]::before { background: var(--negative); }
+  .tag[data-tone="info"]::before { background: var(--info); }
+  .tag[data-dot="none"]::before { display: none; }
+  .tag > svg { flex: none; }
+
+  /* THE answer word (rule 7): a group name, Buy / Sell, an answer is coloured
+     text with a small dot, never a filled pill. TierPill and SignalChip render it. */
+  .word {
+    --w: var(--text);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--w);
+    font-weight: 600;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+  .word[data-dot="true"]::before {
+    content: "";
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--w);
+  }
+}
+
+/* THE big number (ui/Money.tsx, clean pass 2026-11-30): digits lead, the taka
+   sign smaller and lighter, decimals one step down, equal-width digits. */
+.money {
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+  font-optical-sizing: auto;
+  white-space: nowrap;
+}
+.money-tk {
+  display: inline-block;
+  margin-right: 0.06em;
+  font-size: 0.6em;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--text-muted);
+  transform: translateY(-0.28em);
+}
+.money-dec { font-size: 0.62em; font-weight: 600; letter-spacing: -0.01em; }

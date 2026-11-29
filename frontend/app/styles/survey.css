@@ -308,7 +308,7 @@
   gap: 6px;
   padding: 12px 14px;
   border-radius: var(--radius);
-  background: var(--gold-light);
+  background: transparent;
   font-size: var(--fs-sm);
   color: var(--text);
 }

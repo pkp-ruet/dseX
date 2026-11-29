@@ -41,11 +41,10 @@
 .scr-chip-x:focus-visible { outline: none; box-shadow: var(--ring); }
 
 .scr-new {
+  /* Clean pass 2026-11-30: "New" is a green word, not a pill. */
   display: inline-flex;
   align-items: center;
-  padding: 1px 8px;
-  border-radius: 999px;
-  background: rgb(var(--positive-rgb) / 0.12);
+  padding: 0;
   font-size: var(--fs-2xs);
   font-weight: 600;
   color: var(--positive);

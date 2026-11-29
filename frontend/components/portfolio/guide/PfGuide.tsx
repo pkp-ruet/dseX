@@ -76,12 +76,12 @@ export function LessonLink({ lesson }: { lesson: GuideLesson }) {
       <T
         en={
           <Link href={lesson.href.en}>
-            Lesson: {lesson.title.en} <IconChevronRight size={13} />
+            Lesson: {lesson.title.en} <IconChevronRight size={12} />
           </Link>
         }
         bn={
           <Link href={lesson.href.bn}>
-            পাঠ: {lesson.title.bn} <IconChevronRight size={13} />
+            পাঠ: {lesson.title.bn} <IconChevronRight size={12} />
           </Link>
         }
       />
@@ -127,7 +127,7 @@ export function PfGlance({ guide }: { guide: PortfolioGuide }) {
               </span>
               <span className="pfh-see">
                 <T en="See" bn="দেখুন" />
-                <IconChevronDown size={14} />
+                <IconChevronDown size={16} />
               </span>
             </a>
           </li>
@@ -182,7 +182,7 @@ export function PfGlanceLocked({ grade, look }: { grade: Grade; look: number }) 
           <li key={k}>
             <a href="#pf-premium" className="pfh-check pfh-check--locked">
               <span className="pfh-mark" data-tone="lock" aria-hidden="true">
-                <IconLock size={11} />
+                <IconLock size={12} />
               </span>
               <span className="pfh-check-t">
                 <T en={QUESTION_NAME[k].en} bn={QUESTION_NAME[k].bn} />
@@ -243,7 +243,7 @@ function Figures({ row }: { row: PfRow }) {
         <button type="button" className="pft-all" aria-expanded={all} onClick={() => setAll((a) => !a)}>
           {all ? <T en="Show fewer" bn="কম দেখান" /> : <T en={`Show all ${n}`} bn={`সব ${n}টি দেখুন`} />}
           <span className="pft-all-chev" data-open={all ? "" : undefined}>
-            <IconChevronDown size={14} />
+            <IconChevronDown size={16} />
           </span>
         </button>
       )}

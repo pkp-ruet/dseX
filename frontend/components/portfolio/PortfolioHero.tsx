@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { takaGroup } from "@/lib/formatters";
 import Button from "@/components/ui/Button";
 import type { AnalysisLang, Grade } from "@/lib/portfolio-analysis";
+import Money from "@/components/ui/Money";
 
 interface Props {
   /** Sum of buy cost across holdings. */
@@ -114,7 +115,7 @@ export default function PortfolioHero({
             </Button>
           </div>
 
-          <p className="pf-money-value pv">{takaGroup(hasValue ? totalValue : totalInvested)}</p>
+          <p className="pf-money-value pv"><Money text={takaGroup(hasValue ? totalValue : totalInvested)} /></p>
 
           <p className="pf-money-meta">
             {hasValue ? (

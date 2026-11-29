@@ -66,7 +66,7 @@ export default function CalendarSummary({ data, promo }: { data: DividendCalenda
       {next && nextWhen && (
         <p className="dc-next">
           <span className="dc-next-icon" aria-hidden="true">
-            <IconCalendar size={18} />
+            <IconCalendar size={20} />
           </span>
           <span className="min-w-0 flex-1">
             <T

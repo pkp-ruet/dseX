@@ -33,7 +33,7 @@ export default function FooterFold({
           onClick={() => setOpen((v) => !v)}
         >
           <T en={title.en} bn={title.bn} />
-          <IconChevronDown size={18} />
+          <IconChevronDown size={20} />
         </button>
       </h3>
       <h3 className="ft-h">

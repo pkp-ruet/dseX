@@ -435,13 +435,13 @@ export default function MySharesClient() {
             {compareCodes.length >= 2 && (
               <Link href={compareHref(compareCodes)} className="ms-go" data-card="my-compare">
                 <T en="Compare your shares side by side" bn="আপনার শেয়ার পাশাপাশি তুলনা করুন" />
-                <IconChevronRight size={14} />
+                <IconChevronRight size={16} />
               </Link>
             )}
             <ShareWatchlistButton codes={allCodes} />
             <Link href="/lists?mine=1" className="ms-go" data-card="my-on-lists">
               <T en="Which of your shares are on our lists" bn="আপনার কোন শেয়ার আমাদের তালিকায়" />
-              <IconChevronRight size={14} />
+              <IconChevronRight size={16} />
             </Link>
           </div>
         )}
@@ -525,7 +525,7 @@ function Row({ s, group, onOpen }: { s: MyShare; group: GroupKey; onOpen: (s: My
         {date && group !== "rest" && (
           <span className="my-when">
             <span className="my-cal" aria-hidden>
-              <IconCalendar size={15} />
+              <IconCalendar size={16} />
             </span>
             <span>
               <b>

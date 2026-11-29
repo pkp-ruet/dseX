@@ -113,7 +113,7 @@ export default function BuyListPromo({ data }: { data: BuyList }) {
                     i.margin_pct != null && i.margin_pct >= 1 && <T en={`${i.margin_pct}% under`} bn={`${i.margin_pct}% কম`} />
                   )}
                   <span className="bl-mk-lock" aria-hidden="true">
-                    <IconLock size={14} />
+                    <IconLock size={16} />
                   </span>
                 </span>
                 <span className="sr-only">

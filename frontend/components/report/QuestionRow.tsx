@@ -92,7 +92,7 @@ export default function QuestionRow({
           </span>
         </span>
         <span className="rq-why-icon" aria-hidden="true">
-          <IconChevronDown size={18} />
+          <IconChevronDown size={20} />
         </span>
       </summary>
       <div className="rq-why-body">

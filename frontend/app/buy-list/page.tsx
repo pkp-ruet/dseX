@@ -74,7 +74,7 @@ export default async function BuyListPage() {
         eyebrow={
           <span className="bl-eyebrow">
             <span className="bl-crown">
-              <IconCrown size={14} />
+              <IconCrown size={16} />
               <T en="Premium" bn="প্রিমিয়াম" />
             </span>
             {data.live_prices ? (

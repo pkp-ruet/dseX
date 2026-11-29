@@ -72,7 +72,7 @@ export function PfQuestion({ row, summarized = false }: { row: PfRow; summarized
               </span>
             </span>
             <span className="pfq-more-icon" aria-hidden="true">
-              <IconChevronDown size={18} />
+              <IconChevronDown size={20} />
             </span>
           </summary>
           <div className="pfq-more-body">

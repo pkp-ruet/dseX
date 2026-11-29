@@ -20,7 +20,7 @@ export default function AnalysisBadge() {
   const keys = user?.report_keys;
   return (
     <span className="an-badge">
-      <IconCrown size={13} />
+      <IconCrown size={12} />
       {isPremium ? (
         <T en="Premium" bn="প্রিমিয়াম" />
       ) : scope?.reason === "showcase" ? (

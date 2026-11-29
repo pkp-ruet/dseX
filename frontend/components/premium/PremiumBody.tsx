@@ -113,7 +113,7 @@ export default function PremiumBody() {
         <PageHeader
           eyebrow={
             <span className="pm-eyebrow">
-              <IconCrown size={14} /> <Tx b={HERO.eyebrow} />
+              <IconCrown size={16} /> <Tx b={HERO.eyebrow} />
             </span>
           }
           title={<span id="pm-h1"><Tx b={HERO.title} /></span>}
@@ -138,7 +138,7 @@ export default function PremiumBody() {
           {FEATURES.map((f) => (
             <li key={f.key} id={`pm-${f.key}`} className="pm-feat">
               <span className="pm-tick" aria-hidden>
-                <IconCheck size={14} />
+                <IconCheck size={16} />
               </span>
               <div className="min-w-0">
                 <h3 className="pm-feat-name"><Tx b={f.name} /></h3>
@@ -165,7 +165,7 @@ export default function PremiumBody() {
             <details key={f.q.en} className="pm-faq-item">
               <summary className="pm-fold-summary">
                 <span className="min-w-0 font-semibold text-text-main"><Tx b={f.q} /></span>
-                <span className="pm-fold-chev" aria-hidden><IconChevronDown size={18} /></span>
+                <span className="pm-fold-chev" aria-hidden><IconChevronDown size={20} /></span>
               </summary>
               <div className="pm-faq-body">
                 <p className="text-sm leading-relaxed text-text-main"><Tx b={f.a} /></p>
@@ -180,7 +180,7 @@ export default function PremiumBody() {
               <span className="block font-semibold text-text-main"><Tx b={SECTIONS.help} /></span>
               <span className="mt-1 block text-sm text-text-muted"><Tx b={SECTIONS.helpLead} /></span>
             </span>
-            <span className="pm-fold-chev" aria-hidden><IconChevronDown size={18} /></span>
+            <span className="pm-fold-chev" aria-hidden><IconChevronDown size={20} /></span>
           </summary>
           <div className="pm-help-body">
             <PaymentHelp />

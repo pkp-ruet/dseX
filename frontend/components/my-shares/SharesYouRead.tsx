@@ -98,7 +98,7 @@ export default function SharesYouRead({ exclude }: { exclude: Set<string> }) {
                   )}
                   {n > 0 && !premium && (
                     <span className="my-read-lock">
-                      <IconLock size={13} />
+                      <IconLock size={12} />
                       <T en={`${n} ${n === 1 ? "change" : "changes"} since you looked`} bn={`দেখার পর ${n}টি বদল`} />
                     </span>
                   )}

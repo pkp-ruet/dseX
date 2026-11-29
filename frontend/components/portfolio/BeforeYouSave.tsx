@@ -147,7 +147,7 @@ export default function BeforeYouSave({
       )}
       {(z || loss) && (
         <p className="bys-fact bys-fact--bad">
-          <IconAlert size={15} />
+          <IconAlert size={16} />
           <span>
             {z && loss ? (
               <T
@@ -175,7 +175,7 @@ export default function BeforeYouSave({
       )}
       {!z && !loss && !fit.warning && (
         <p className="bys-fact">
-          <IconCheck size={15} />
+          <IconCheck size={16} />
           <span>
             <T en={`No warnings on ${CODE} today.`} bn={`আজ ${CODE}-এ কোনো সতর্কতা নেই।`} />
           </span>
@@ -231,7 +231,7 @@ export default function BeforeYouSave({
       ) : (
         abouts.length > 0 && (
           <p className="bys-lock">
-            <IconLock size={15} />
+            <IconLock size={16} />
             <span>
               <T
                 en={`This changes ${abouts.length} thing${abouts.length === 1 ? "" : "s"} in your portfolio check: ${listOf(abouts.map((a) => a.en), "and")}. `}

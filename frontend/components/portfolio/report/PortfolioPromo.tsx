@@ -102,7 +102,7 @@ export default function PortfolioPromo({
           <T en="Your portfolio guide" bn="আপনার পোর্টফোলিও গাইড" />
         </h2>
         <span className="pfk-tag">
-          <IconCrown size={13} />
+          <IconCrown size={12} />
           <T en="Premium" bn="প্রিমিয়াম" />
         </span>
       </div>
@@ -128,7 +128,7 @@ export default function PortfolioPromo({
       <ul className="pfk-ticks">
         {TICKS.map((t) => (
           <li key={t.en}>
-            <IconCheck size={14} />
+            <IconCheck size={16} />
             <T en={t.en} bn={t.bn} />
           </li>
         ))}

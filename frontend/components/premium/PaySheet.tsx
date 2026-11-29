@@ -223,7 +223,7 @@ export default function PaySheet({
                   )}
                 </span>
                 <span className="pay-method-chev" aria-hidden>
-                  <IconChevronRight size={18} />
+                  <IconChevronRight size={20} />
                 </span>
               </button>
             );
@@ -496,7 +496,7 @@ export default function PaySheet({
     body = (
       <div className="pay-done">
         <span className="pay-done-ic" aria-hidden>
-          <IconCheck size={32} />
+          <IconCheck size={24} />
         </span>
         <p className="text-sm text-text-main">
           {until ? (

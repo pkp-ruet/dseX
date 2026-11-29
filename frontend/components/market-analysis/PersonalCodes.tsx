@@ -58,7 +58,7 @@ export function PersonalMark({ code }: { code: string }) {
       title={tip}
       aria-label={tip}
     >
-      {held ? "H" : <IconStar size={10} />}
+      {held ? "H" : <IconStar size={12} />}
     </span>
   );
 }

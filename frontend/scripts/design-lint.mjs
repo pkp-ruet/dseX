@@ -45,6 +45,8 @@ const TSX_RULES = [
   // into view (tens of MB of readers' data on the ranking). Use the wrapper,
   // which preloads on touch / hover only.
   { name: "next/link import (use @/components/ui/Link)", re: /from\s+["']next\/link["']/g, skipFile: /components[\\/]ui[\\/]Link\.tsx$/ },
+  // Clean pass (2026-11-30): icons come in 12 (inside small marks), 16, 20 and 24.
+  { name: "icon size (use 12, 16, 20 or 24)", re: /<(?:Icon\w*|PlaceIcon|SectorIcon)\b[^>]*\bsize=\{(?!(?:12|16|20|24)\})\d+\}/g },
 ];
 
 // `(?=\S)` pins the lookahead to the first non-space character so `\s*` cannot
@@ -53,7 +55,15 @@ const CSS_RULES = [
   { name: "raw font-size (use var(--fs-*))", re: /font-size:\s*(?=\S)\d*\.?\d+(?:px|rem)\b/g },
   { name: "raw border-radius (use var(--radius*))", re: /border-radius:\s*(?=\S)(?!(?:var\(|999|50%|[0-4]px\b|0\b|inherit))[^;]+;/g },
   { name: "raw box-shadow (use var(--shadow-*))", re: /box-shadow:\s*(?=\S)(?!(?:none|var\(|inset|0 0 0 \d|inherit))[^;]+;/g },
+  // Clean pass (2026-11-30): three weights by role (Inter is a variable font now).
+  { name: "font weight (use 400, 600 or 700)", re: /font-weight:\s*(?:[123589]00|bolder|lighter)\b/g },
 ];
+
+// Clean pass (2026-11-30): gold is for where you can buy. No gold-tinted panel
+// or gold border outside the Premium page (pm-*), the pay sheet (pay-*) and the
+// home Premium card (hm-promo*). Checked per rule block, so the selector decides.
+const GOLD_DECL = /(?:background|border(?:-[a-z]+)?):[^;]*(?:var\(--gold-light\)|--gold-rgb|var\(--gold-soft\))/;
+const GOLD_OK = /\.(?:pm-|pay-|hm-promo)/;
 
 function walk(dir, out = []) {
   for (const name of readdirSync(dir)) {
@@ -138,6 +148,10 @@ for (const d of SRC_DIRS) {
       const clean = src.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, " "));
       for (const m of clean.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
         const [, sel, body] = m;
+        if (GOLD_DECL.test(body) && !GOLD_OK.test(sel)) {
+          const at = clean.slice(0, m.index + sel.length).split("\n").length;
+          findings.push(`${rel}:${at}  gold fill or border (gold is for where you can buy): ${sel.trim().split("\n").pop().trim()}`);
+        }
         if (!SMALL_CSS.test(body) || !HEAVY_CSS.test(body) || HEAVY_OK.test(sel)) continue;
         const line = clean.slice(0, m.index + sel.length).split("\n").length;
         findings.push(`${rel}:${line}  bold small text (15px and under is at most 600): ${sel.trim().split("\n").pop().trim()}`);

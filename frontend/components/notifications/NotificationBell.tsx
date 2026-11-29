@@ -85,7 +85,7 @@ export default function NotificationBell({ variant }: { variant: "desktop" | "mo
         aria-current={here ? "page" : undefined}
       >
         <span className="navbar-link-icon">
-          <IconBell size={18} />
+          <IconBell size={20} />
           {badge}
         </span>
       </Link>

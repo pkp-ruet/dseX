@@ -48,7 +48,7 @@ export default function AnalysisPart({
       {extra}
       <a href={more.href} className="an-pc-more">
         <T en={more.label.en} bn={more.label.bn} />
-        <IconChevronRight size={14} />
+        <IconChevronRight size={16} />
       </a>
     </article>
   );

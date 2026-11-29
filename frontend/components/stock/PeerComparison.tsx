@@ -232,7 +232,7 @@ export default function PeerComparison({ current, peers, sector, note = null }: 
       {compareCodes.length > 1 && (
         <div className="mt-3">
           <Button variant="quiet" size="sm" href={compareHref(compareCodes)}>
-            <IconCompare size={14} />
+            <IconCompare size={16} />
             <span>
               <T en="Compare these side by side" bn="এগুলো পাশাপাশি তুলনা করুন" />
             </span>

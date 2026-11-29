@@ -33,7 +33,7 @@ function LockedRow({ row }: { row: VerdictRow }) {
       <span className="cv-v-hint">
         {row.hint && <span className="cv-v-hinttext">{tx(row.hint)}</span>}
         <a href="#ch-premium" className="cv-v-lock">
-          <IconLock size={13} />
+          <IconLock size={12} />
           {tx(ask)}
         </a>
       </span>

@@ -126,7 +126,7 @@ th[aria-sort="descending"] .dt-sort-icon { opacity: 1; }
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: var(--fs-2xs);
-  font-weight: 500;
+  font-weight: 400;
   color: var(--text-muted);
 }
 .dt-price { font-weight: 700; color: var(--text); }
@@ -289,10 +289,10 @@ th[aria-sort="descending"] .dt-sort-icon { opacity: 1; }
   -webkit-tap-highlight-color: transparent;
 }
 .star-btn--lg { width: 44px; height: 44px; }
-.star-btn:hover { color: var(--gold-ink); background: color-mix(in srgb, var(--gold) 14%, transparent); }
-.star-btn:active { transform: scale(0.9); background: color-mix(in srgb, var(--gold) 22%, transparent); }
+.star-btn:hover { color: var(--gold-ink); background: transparent; }
+.star-btn:active { transform: scale(0.9); background: transparent; }
 .star-btn:focus-visible { outline: none; box-shadow: var(--ring); }
 .star-btn--on,
 .star-btn[aria-pressed="true"] { color: var(--gold); }
 .star-btn--on:hover,
-.star-btn[aria-pressed="true"]:hover { color: var(--gold-ink); background: color-mix(in srgb, var(--gold) 18%, transparent); }
+.star-btn[aria-pressed="true"]:hover { color: var(--gold-ink); background: transparent; }

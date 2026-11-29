@@ -56,7 +56,7 @@ export default function NumbersLock({
             </div>
             <div className="room-lock-card">
               <span className="room-lock-ic" aria-hidden="true">
-                <IconLock size={18} />
+                <IconLock size={20} />
               </span>
               <div className="room-lock-txt">
                 <p className="room-lock-k">

@@ -35,7 +35,7 @@ export function JobTag({ job, className = "" }: { job: Job; className?: string }
   const name = JOBS[job].name;
   return (
     <span className={`ans-job ${className}`.trim()}>
-      <IconCrown size={14} />
+      <IconCrown size={16} />
       <span>
         Premium · <T en={name.en} bn={name.bn} />
       </span>
@@ -85,7 +85,7 @@ export const AnswerCard = forwardRef<
           </p>
         </div>
         <span className="ans-locked">
-          <IconLock size={14} />
+          <IconLock size={16} />
           <T en="Locked" bn="লক করা" />
         </span>
       </div>
@@ -228,7 +228,7 @@ export default function AnswerLock({
     return (
       <div className={`ans ${className}`.trim()} data-open="true">
         <p className="ans-label">
-          <IconCrown size={14} />
+          <IconCrown size={16} />
           <T en="Premium analysis" bn="প্রিমিয়াম বিশ্লেষণ" />
           <span className="ans-tag">
             {sample ? <T en="Free sample" bn="ফ্রি নমুনা" /> : <T en="Your free analysis" bn="আপনার ফ্রি বিশ্লেষণ" />}
@@ -280,7 +280,7 @@ export default function AnswerLock({
   const linkBody = (
     <>
       <T en="Unlock with Premium" bn="প্রিমিয়ামে খুলুন" />
-      <IconArrowRight size={18} />
+      <IconArrowRight size={20} />
     </>
   );
   const linkCls = "btn-primary btn-lg ans-cta";

@@ -297,7 +297,7 @@ export default function BuilderQuestions({
                   disabled={full}
                   onClick={() => toggleLike(k)}
                 >
-                  {on && <IconCheck size={14} />}
+                  {on && <IconCheck size={16} />}
                   <T en={LIKE_WORDS[k].en} bn={LIKE_WORDS[k].bn} />
                 </button>
               );
@@ -311,7 +311,7 @@ export default function BuilderQuestions({
               const on = answers.leave_out.includes(k);
               return (
                 <button key={k} type="button" className="pbq-chip" aria-pressed={on} onClick={() => toggleLeave(k)}>
-                  {on && <IconCheck size={14} />}
+                  {on && <IconCheck size={16} />}
                   <T en={LEAVE_WORDS[k].en} bn={LEAVE_WORDS[k].bn} />
                 </button>
               );

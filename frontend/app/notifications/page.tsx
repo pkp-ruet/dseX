@@ -35,7 +35,7 @@ export default function UpdatesPage() {
       <NotificationsClient />
       <Link href="/my" className="wrp-link">
         <span className="wrp-link-ic" aria-hidden="true">
-          <IconEye size={22} />
+          <IconEye size={24} />
         </span>
         <span className="wrp-link-text">
           <strong>
@@ -46,7 +46,7 @@ export default function UpdatesPage() {
             bn="ওয়াচলিস্টে যেকোনো শেয়ারের নজরে বোতামে চাপুন: আর্থিক ফল, ডিভিডেন্ড, গ্রেড, বড় দরপতন, একটি দাম।"
           />
         </span>
-        <IconChevronRight size={18} />
+        <IconChevronRight size={20} />
       </Link>
     </div>
   );

@@ -13,7 +13,7 @@ export default function BuilderSignIn() {
   return (
     <section className="pb-signin" aria-labelledby="pb-signin-t">
       <span className="pb-signin-ic" aria-hidden="true">
-        <IconBlocks size={22} />
+        <IconBlocks size={24} />
       </span>
       <h2 id="pb-signin-t" className="pb-signin-h">
         <T en="Sign in to build your portfolio" bn="পোর্টফোলিও বানাতে সাইন ইন করুন" />

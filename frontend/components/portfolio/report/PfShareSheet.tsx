@@ -173,14 +173,14 @@ export default function PfShareSheet({
           </div>
         ) : !premium ? (
           <a href={premiumHref} className="pfs-lock" onClick={onClose}>
-            <IconCrown size={14} />
+            <IconCrown size={16} />
             <span>
               <T
                 en="What we see on this share, and the questions worth asking about it, are in Premium."
                 bn="এই শেয়ারে আমরা যা দেখি, আর এ নিয়ে যে প্রশ্নগুলো করা উচিত, তা প্রিমিয়ামে।"
               />
             </span>
-            <IconChevronRight size={14} />
+            <IconChevronRight size={16} />
           </a>
         ) : null}
 
@@ -226,7 +226,7 @@ export default function PfShareSheet({
             {updates.length > 4 && (
               <Link href="/notifications" className="pfs-feed-all">
                 <T en={`All ${updates.length} in Updates`} bn={`আপডেটে সব ${updates.length}টি`} />
-                <IconChevronRight size={14} />
+                <IconChevronRight size={16} />
               </Link>
             )}
           </div>
@@ -265,7 +265,7 @@ export default function PfShareSheet({
         <div className="pfs-links">
           <Button href={`/stock/${row.code}`} variant="quiet" size="sm">
             <T en={`Open the ${row.code} page`} bn={`${row.code}-এর পেজ খুলুন`} />
-            <IconChevronRight size={14} />
+            <IconChevronRight size={16} />
           </Button>
         </div>
         {/* Watch, fix a mistake, remove: plain buttons, open (2026-11-30, the

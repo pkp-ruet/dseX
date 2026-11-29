@@ -1,16 +1,26 @@
 import Link from "@/components/ui/Link";
+import Tag, { type TagTone } from "@/components/ui/Tag";
 import type { ReactNode } from "react";
 
 /**
  * THE chip (2026-10 redesign, step 0). Two jobs:
  * - a filter or choice (`onClick` or `href`, with `active`) — 40px tall, the
  *   app's touch-target floor;
- * - a small static label (no handler) — compact, for tags inside rows.
+ * - a small static label (no handler) — since the clean pass (2026-11-30) this
+ *   renders THE tag (`ui/Tag`): a neutral fill with a coloured dot.
  *
  * Neutral by default. A tone is for meaning only (up/down, a warning), never
  * for decoration. Market words keep their own primitives: SignalChip, TierPill.
  */
 type Tone = "neutral" | "positive" | "negative" | "watch" | "info";
+
+const TAG_TONE: Record<Tone, TagTone> = {
+  neutral: "neutral",
+  positive: "good",
+  negative: "bad",
+  watch: "warn",
+  info: "info",
+};
 
 const TONE: Record<Tone, string> = {
   neutral: "border-border bg-surface text-text-main",
@@ -40,6 +50,13 @@ export default function Chip({
   "aria-label"?: string;
 }) {
   const interactive = !!(onClick || href);
+  if (!interactive) {
+    return (
+      <Tag tone={TAG_TONE[tone]} icon={icon} className={className}>
+        {children}
+      </Tag>
+    );
+  }
   const base = interactive
     ? "inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3.5 text-sm font-semibold transition-colors active:scale-[0.98]"
     : "inline-flex min-h-6 items-center gap-1 rounded-full border px-2.5 text-xs font-semibold";

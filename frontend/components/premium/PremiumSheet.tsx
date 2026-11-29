@@ -143,7 +143,7 @@ function PremiumSheet({ pitch, lock, onClose }: { pitch: PremiumPitch; lock: Loc
       title={<T en={pitch.title.en} bn={pitch.title.bn} />}
       subtitle={
         <span className="psh-tag">
-          <IconCrown size={14} />
+          <IconCrown size={16} />
           <T en={`Premium · ${pitch.tag.en}`} bn={`প্রিমিয়াম · ${pitch.tag.bn}`} />
         </span>
       }

@@ -82,7 +82,7 @@ export default function LearnHub({ lang }: { lang: Lang }) {
 
   const premiumTag = (
     <span className="lh-prem">
-      <IconCrown size={14} />
+      <IconCrown size={16} />
       Premium
     </span>
   );
@@ -146,7 +146,7 @@ export default function LearnHub({ lang }: { lang: Lang }) {
                 <span className="lh-row-m">
                   {p.premium ? (
                     <span className="lh-row-crown" aria-label="Premium">
-                      <IconCrown size={13} />
+                      <IconCrown size={12} />
                     </span>
                   ) : null}
                   {say(`${c.minutes} min`, `${c.minutes} মিনিট`)}

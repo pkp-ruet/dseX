@@ -219,7 +219,7 @@ function LockedUpdates({ items }: { items: NotificationItem[] }) {
   return (
     <section className="nt-lock" aria-labelledby="nt-lock-h">
       <p className="nt-lock-k">
-        <IconLock size={14} />
+        <IconLock size={16} />
         <T en="Premium" bn="প্রিমিয়াম" />
       </p>
       <h2 id="nt-lock-h" className="nt-lock-h">
@@ -288,7 +288,7 @@ function Row({
         <button type="button" className="nt-row" aria-expanded={open} onClick={onToggle}>
           {body}
           <span className="nt-chev" data-open={open || undefined} aria-hidden="true">
-            <IconChevronDown size={18} />
+            <IconChevronDown size={20} />
           </span>
         </button>
         {open && <Letter parts={i.parts} premium={premium} />}

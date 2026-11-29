@@ -65,7 +65,7 @@ function ShareRead({ s, n }: { s: CompareShare; n: number | undefined }) {
       )}
       <Link href={`/stock/${s.code}#ch-analysis`} className="cmp-an-open">
         <T en={`Full analysis of ${s.code}`} bn={`${s.code}-এর পূর্ণ বিশ্লেষণ`} />
-        <IconArrowRight size={14} />
+        <IconArrowRight size={16} />
       </Link>
     </li>
   );
@@ -181,7 +181,7 @@ export default function CompareAnalysis({ data, nums }: { data: ComparePayload; 
         <h2 id="cmp-an-t">
           <T en="Our analysis, side by side" bn="পাশাপাশি আমাদের বিশ্লেষণ" />
           <span className="cmp-prem-tag">
-            <IconCrown size={13} />
+            <IconCrown size={12} />
             <T en="Premium" bn="প্রিমিয়াম" />
           </span>
         </h2>

@@ -35,12 +35,14 @@ import "./styles/watch-rules.css";
 import "./styles/survey.css";
 import "./styles/learn.css";
 
-// One Latin family, three weights (2026-10 redesign): regular, semibold, bold.
-// font-medium renders as regular and font-extrabold/black as bold — fewer font
-// files for budget phones.
+// One Latin family. Since the clean pass (2026-11-30) Inter is the variable
+// font with its optical-size axis: large titles and big numbers draw with the
+// display cut (tighter, crisper), body text with the text cut, from one file.
+// Still three weights by role (400 / 600 / 700): tailwind.config.ts maps
+// font-medium to 400 and font-extrabold / black to 700, and the CSS uses no other.
 const inter = Inter({
   subsets: ["latin"],
-  weight: ["400", "600", "700"],
+  axes: ["opsz"],
   variable: "--font-inter",
   display: "swap",
 });

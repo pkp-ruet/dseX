@@ -38,7 +38,7 @@ export default function ReportShell({
         eyebrow={
           <Link href="/lists#research" className="rr-eyebrow">
             <span className="rr-crown" aria-hidden="true">
-              <IconCrown size={14} />
+              <IconCrown size={16} />
             </span>
             <T en="Premium research" bn="প্রিমিয়াম গবেষণা" />
           </Link>

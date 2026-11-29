@@ -141,7 +141,7 @@ export default function CompareShares({
               {asOf && <T en={`Official close, ${asOf.en}`} bn={`অফিশিয়াল সমাপনী দাম, ${asOf.bn}`} />}
             </span>
             <button type="button" className="cmp-copy" onClick={copyLink}>
-              <IconShare size={14} />
+              <IconShare size={16} />
               <T en="Copy link" bn="লিংক কপি করুন" />
             </button>
           </p>
@@ -169,7 +169,7 @@ export default function CompareShares({
       ) : (
         <div className="cmp-find">
           <label className="cmp-search-box" htmlFor="cmp-q">
-            <IconSearch size={18} />
+            <IconSearch size={20} />
             <span className="sr-only">
               <T en="Add a share" bn="শেয়ার যোগ করুন" />
             </span>
@@ -266,7 +266,7 @@ export default function CompareShares({
                   onClick={() => onRemove(c)}
                   aria-label={bn ? `${name} বাদ দিন` : `Take ${name} off`}
                 >
-                  <IconClose size={15} />
+                  <IconClose size={16} />
                 </button>
                 {ready && s && lead && (
                   <span className="cmp-row-ahead">
@@ -302,7 +302,7 @@ export default function CompareShares({
             return (
               <li key={c} className="cmp-row cmp-row--locked">
                 <span className="cmp-num cmp-num--lock" aria-hidden="true">
-                  <IconLock size={13} />
+                  <IconLock size={12} />
                 </span>
                 <span className="cmp-row-co">
                   <b>{name}</b>
@@ -318,7 +318,7 @@ export default function CompareShares({
                   onClick={onDismissPending}
                   aria-label={bn ? `${name} যোগ করবেন না` : `Don't add ${name}`}
                 >
-                  <IconClose size={15} />
+                  <IconClose size={16} />
                 </button>
               </li>
             );
@@ -385,7 +385,7 @@ function PendingLock({
   return (
     <div className="cmp-lock" role="status">
       <p className="cmp-lock-tag">
-        <IconCrown size={15} />
+        <IconCrown size={16} />
         <T en="Premium" bn="প্রিমিয়াম" />
       </p>
       <p className="cmp-lock-h">

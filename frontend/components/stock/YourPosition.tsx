@@ -114,7 +114,7 @@ export default function YourPosition({ code, ltp }: Props) {
       >
         <div className="flex items-center justify-between gap-3 mb-3">
           <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-ink">
-            <IconWallet size={14} />
+            <IconWallet size={16} />
             {t("position")}
           </span>
           <Link href="/portfolio" className="inline-flex items-center min-h-10 text-xs font-semibold text-primary-ink hover:underline">
@@ -166,7 +166,7 @@ export default function YourPosition({ code, ltp }: Props) {
         className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl px-4 py-3 text-sm bg-surface-2 border border-border text-text-main"
       >
         <span className="inline-flex items-center gap-1.5 font-semibold text-primary-ink">
-          <IconStar size={14} />
+          <IconStar size={16} />
           {t("watching")}
         </span>
         {addedAt && (

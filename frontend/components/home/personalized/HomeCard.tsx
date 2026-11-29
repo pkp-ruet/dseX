@@ -125,7 +125,7 @@ export default function HomeCard({
       "start",
       "clay",
       <>
-        {eyebrow(<IconStar size={14} />, bn ? "প্রথম ধাপ" : "Your first step")}
+        {eyebrow(<IconStar size={16} />, bn ? "প্রথম ধাপ" : "Your first step")}
         <h3 className="hm-sl-title">{bn ? "আপনার শেয়ার যোগ করুন, বা কয়েকটিতে নজর রাখুন" : "Add your shares, or watch a few"}</h3>
         <p className="hm-sl-body">
           {bn
@@ -163,7 +163,7 @@ export default function HomeCard({
       "free-week",
       "gold",
       <>
-        {eyebrow(<IconCrown size={14} />, bn ? "আপনার ফ্রি প্রিমিয়াম সপ্তাহ" : "Your free Premium week")}
+        {eyebrow(<IconCrown size={16} />, bn ? "আপনার ফ্রি প্রিমিয়াম সপ্তাহ" : "Your free Premium week")}
         <h3 className="hm-sl-title">{bn ? "এগুলো দিয়ে শুরু করুন" : "Try these first"}</h3>
         <p className="hm-sl-body">
           {bn
@@ -214,7 +214,7 @@ export default function HomeCard({
       "plain",
       pushMode === "ios" ? (
         <>
-          {eyebrow(<IconBell size={14} />, bn ? "নোটিফিকেশন" : "Notifications")}
+          {eyebrow(<IconBell size={16} />, bn ? "নোটিফিকেশন" : "Notifications")}
           <h3 className="hm-sl-title">{bn ? "আইফোনে নোটিফিকেশন পান" : "Get notifications on your iPhone"}</h3>
           <p className="hm-sl-body">
             {bn
@@ -229,7 +229,7 @@ export default function HomeCard({
         </>
       ) : (
         <>
-          {eyebrow(<IconBell size={14} />, bn ? "এই ফোনে নোটিফিকেশন বন্ধ" : "Notifications are off on this phone")}
+          {eyebrow(<IconBell size={16} />, bn ? "এই ফোনে নোটিফিকেশন বন্ধ" : "Notifications are off on this phone")}
           <h3 className="hm-sl-title">{bn ? "আপনার শেয়ারের নোটিফিকেশন চালু করুন" : "Turn on notifications for your shares"}</h3>
           <p className="hm-sl-body">
             {bn

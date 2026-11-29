@@ -176,8 +176,8 @@ button.nt-row:active { background: var(--surface-2); }
 .nt-premium {
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-md);
-  background: var(--gold-light);
-  border: 1px solid var(--gold-soft);
+  background: transparent;
+  border: 1px solid var(--border);
   font-size: var(--fs-sm);
   line-height: 1.5;
 }
@@ -190,8 +190,8 @@ button.nt-row:active { background: var(--surface-2); }
    2026-11-22): one gold-edged box above the list, the week's free one below. */
 .nt-lock {
   display: grid; gap: var(--space-2); margin-top: var(--space-4); padding: 16px;
-  border: 1px solid rgb(var(--gold-rgb) / 0.55); border-radius: var(--radius-md);
-  background: rgb(var(--gold-rgb) / 0.08);
+  border: 1px solid var(--border); border-radius: var(--radius-md);
+  background: transparent;
 }
 .nt-lock-k { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: var(--fs-xs); font-weight: 600; color: var(--gold-ink); }
 .nt-lock-h { margin: 0; font-size: var(--fs-title); font-weight: 600; line-height: 1.3; color: var(--text); text-wrap: balance; }

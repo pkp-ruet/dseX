@@ -133,7 +133,7 @@ export default function ListRows<T>({
             <>
               {picking ? (
                 <span className={`scl-rank scl-tick${ticked ? " is-on" : ""}`} aria-hidden="true">
-                  {ticked && <IconCheck size={14} />}
+                  {ticked && <IconCheck size={16} />}
                 </span>
               ) : (
                 <span className="scl-rank nums">{unranked ? "" : r.rank ?? i + 1}</span>

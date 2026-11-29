@@ -44,7 +44,7 @@ export default function ExploreSite({ lang, crowns, todayIso }: { lang: Lang; cr
                       {bn ? p.name.bn : p.name.en}
                       {crowns && p.premium && (
                         <span className="hm-ex-crown" aria-label="Premium">
-                          <IconCrown size={11} />
+                          <IconCrown size={12} />
                         </span>
                       )}
                     </Link>

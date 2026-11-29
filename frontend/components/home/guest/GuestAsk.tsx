@@ -57,7 +57,7 @@ export function GuestSearch() {
         openGlobalSearch();
       }}
     >
-      <IconSearch size={18} />
+      <IconSearch size={20} />
       <span>
         <T en="Look up any DSE share, no account needed" bn="যেকোনো ডিএসই শেয়ার খুঁজুন, অ্যাকাউন্ট ছাড়াই" />
       </span>

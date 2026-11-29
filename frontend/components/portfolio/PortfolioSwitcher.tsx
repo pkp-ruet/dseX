@@ -102,7 +102,7 @@ export default function PortfolioSwitcher({
         // One portfolio: no chip row (it only repeated the page title), just a
         // quiet link under the money card to start another one.
         <button type="button" className="pf-addpf" onClick={openNew}>
-          {!isPremium && <IconLock size={14} />}
+          {!isPremium && <IconLock size={16} />}
           {L("+ Another portfolio, for a family member's account", "+ আরেকটি পোর্টফোলিও, পরিবারের কারও অ্যাকাউন্টের জন্য")}
         </button>
       ) : (
@@ -113,7 +113,7 @@ export default function PortfolioSwitcher({
             <span className="ml-1 text-text-muted">{p.count}</span>
           </Chip>
         ))}
-        <Chip onClick={openNew} icon={isPremium ? undefined : <IconLock size={14} />}>
+        <Chip onClick={openNew} icon={isPremium ? undefined : <IconLock size={16} />}>
           {L("+ New portfolio", "+ নতুন পোর্টফোলিও")}
         </Chip>
         {current && current.id !== MAIN_PORTFOLIO_ID && (

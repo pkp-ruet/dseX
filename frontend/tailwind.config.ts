@@ -64,6 +64,13 @@ const config: Config = {
         // kept as an alias so existing headings don't need touching.
         display: ["var(--font-inter)", "var(--font-bengali)", "Inter", "system-ui", "sans-serif"],
       },
+      // Three weights by role (clean pass 2026-11-30): Inter is a variable font now,
+      // so the in-between steps are pinned to the three the design uses.
+      fontWeight: {
+        medium: "400",
+        extrabold: "700",
+        black: "700",
+      },
       // Type scale mirrors the `--fs-*` tokens. The audience reads on budget
       // Android phones; nothing is smaller than `text-xs`. Since 2026-11-23 (calm
       // plan step 1) the three small steps read the tokens too, so they follow the
@@ -76,17 +83,17 @@ const config: Config = {
         "2xs": ["var(--fs-2xs)", { lineHeight: "1.25" }],
         display: ["var(--fs-display)", { lineHeight: "1.05" }],
       },
-      // One radius scale: 6 chips, 8 controls-tight, 10 controls, 12 inputs/small
-      // cards, 16 cards, 20 hero panels. Mirrors `--radius-sm/--radius/--radius-md/
+      // Three corners (clean pass 2026-11-30): 8 controls, 14 cards, full pills.
+      // Mirrors `--radius-sm/--radius/--radius-md/
       // --radius-lg/--radius-xl` in globals.css.
       borderRadius: {
-        sm: "6px",
+        sm: "8px",
         md: "8px",
-        DEFAULT: "10px",
-        lg: "12px",
-        xl: "16px",
-        "2xl": "16px",
-        "3xl": "20px",
+        DEFAULT: "8px",
+        lg: "14px",
+        xl: "14px",
+        "2xl": "14px",
+        "3xl": "14px",
       },
       // Every shadow utility resolves to one of the two tokens; nothing glows.
       boxShadow: {

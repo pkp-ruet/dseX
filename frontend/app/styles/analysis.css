@@ -92,19 +92,18 @@
 
 .cv-price { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
 .cv-ltp { font-size: var(--fs-display); font-weight: 700; line-height: 1; letter-spacing: -0.03em; color: var(--text); }
+/* Clean pass 2026-11-30: today's move is coloured text beside the price, not a pill. */
 .cv-chg {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: var(--fs-sm);
+  font-size: var(--fs-base);
   font-weight: 600;
-  background: var(--surface-2);
+  font-variant-numeric: tabular-nums;
   color: var(--text);
 }
-.cv-chg[data-dir="up"] { background: rgb(var(--positive-rgb) / 0.1); color: var(--positive); }
-.cv-chg[data-dir="down"] { background: rgb(var(--negative-rgb) / 0.08); color: var(--negative); }
+.cv-chg[data-dir="up"] { color: var(--positive); }
+.cv-chg[data-dir="down"] { color: var(--negative); }
 .cv-close { margin: var(--space-2) 0 0; font-size: var(--fs-2xs); font-weight: 400; color: var(--text-muted); }
 .cv-year { margin-top: var(--space-4); max-width: 28rem; }
 .cv-year-top {
@@ -131,12 +130,13 @@
 /* Our verdict (2026-11-24, components/stock/analysis/CoverVerdict.tsx): four
    rows in one inset: the company (free), its dividend, today's price and
    problems. A free reader sees the last three as gold locks. */
+/* Clean pass 2026-11-30: the verdict is a plain list inside the cover, split by
+   hairlines and topped by one, never a grey panel inside the card. */
 .cv-verdict {
   min-width: 0;
-  padding: 0 var(--space-4) var(--space-1);
-  border-radius: var(--radius-lg);
-  background: var(--surface-2);
+  border-top: 1px solid var(--border);
 }
+@media (min-width: 768px) { .cv-verdict { border-top: 0; padding-left: var(--space-6); border-left: 1px solid var(--border); } }
 .cv-v-k { margin: 0; padding-top: var(--space-3); font-size: var(--fs-xs); font-weight: 400; color: var(--text-muted); }
 .cv-v-k a { color: inherit; text-decoration: none; }
 .cv-v-k a:hover { color: var(--primary-ink); text-decoration: underline; }
@@ -187,13 +187,13 @@
   min-height: 32px;
   padding: 0 12px;
   border-radius: 999px;
-  background: rgb(var(--gold-rgb) / 0.16);
+  background: var(--surface-2);
   color: var(--gold-ink);
   font-size: var(--fs-sm);
   font-weight: 600;
   text-decoration: none;
 }
-.cv-v-lock:hover { background: rgb(var(--gold-rgb) / 0.26); }
+.cv-v-lock:hover { background: transparent; }
 
 /* The foot: the next date and the page's address. */
 .cv-foot {
@@ -256,7 +256,7 @@
   gap: 5px;
   padding: 3px 10px 3px 8px;
   border-radius: 999px;
-  background: var(--gold-light);
+  background: var(--surface-2);
   color: var(--gold-ink);
   font-size: var(--fs-2xs);
   font-weight: 600;
@@ -343,7 +343,7 @@
 }
 .spa-mk[data-tone="good"] { --t: var(--positive); }
 .spa-mk[data-tone="fair"] { --t: var(--watch); }
-.spa-mk--lock { --t: var(--gold-ink); background: rgb(var(--gold-rgb) / 0.16); }
+.spa-mk--lock { --t: var(--gold-ink); background: transparent; }
 .spa-name { display: block; font-size: var(--fs-base); font-weight: 600; line-height: 1.35; color: var(--text); }
 .spa-cnt { padding-top: 2px; font-size: var(--fs-sm); color: var(--text-muted); white-space: nowrap; }
 .spa-ghosts { display: grid; gap: 6px; margin-top: var(--space-2); }
@@ -510,9 +510,9 @@
   gap: var(--space-3) var(--space-4);
   align-items: center;
   padding: var(--space-4);
-  border: 1px solid rgb(var(--gold-rgb) / 0.55);
+  border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  background: rgb(var(--gold-rgb) / 0.12);
+  background: transparent;
   box-shadow: var(--shadow-soft);
 }
 .room-lock-ic { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--gold); color: var(--on-fill); }

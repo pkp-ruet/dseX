@@ -42,7 +42,7 @@ export default function CompareButton({ code, name, peers = [] }: { code: string
         }}
         title="Compare with other shares"
       >
-        <IconCompare size={14} />
+        <IconCompare size={16} />
         <span>
           <T en="Compare" bn="তুলনা" />
         </span>

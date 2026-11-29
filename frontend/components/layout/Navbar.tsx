@@ -279,7 +279,7 @@ export default function Navbar() {
                   {/* Members see their membership on every page. */}
                   {premium && (
                     <span className="navbar-premium-badge" aria-hidden="true">
-                      <IconCrown size={10} />
+                      <IconCrown size={12} />
                     </span>
                   )}
                 </span>
@@ -423,7 +423,7 @@ export default function Navbar() {
                   {(user?.display_name?.trim() || "U")[0].toUpperCase()}
                   {premium && (
                     <span className="navbar-premium-badge">
-                      <IconCrown size={10} />
+                      <IconCrown size={12} />
                     </span>
                   )}
                 </span>
@@ -467,7 +467,7 @@ export default function Navbar() {
                   ) : (
                     <Link href={place.href} className="mobile-menu-place" onClick={closeMenu}>
                       <T en={place.name.en} bn={place.name.bn} />
-                      <IconChevron size={14} />
+                      <IconChevron size={16} />
                     </Link>
                   )}
                 </h2>

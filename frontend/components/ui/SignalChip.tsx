@@ -53,28 +53,20 @@ export default function SignalChip({
   const labelEn = SIGNAL_LABELS[signal];
   const labelBn = SIGNAL_LABELS_BN[signal];
 
-  const bg = `color-mix(in srgb, ${color} 12%, transparent)`;
-  const textColor = color;
-  const border = `color-mix(in srgb, ${color} 28%, transparent)`;
-
+  // Clean pass (2026-11-30): the answer is a coloured word with its glyph,
+  // never a filled pill (`.word` in globals.css).
   return (
     <span
       title={reason ?? undefined}
-      className={`inline-flex items-center gap-1 rounded-md font-bold whitespace-nowrap leading-tight ${
-        reason ? "cursor-help" : ""
-      } ${className}`}
+      className={`word ${reason ? "cursor-help" : ""} ${className}`.trim()}
       style={{
-        color: textColor,
-        background: bg,
-        border: `1px solid ${border}`,
-        padding: size === "md" ? "4px 12px" : "2px 8px",
-        fontSize: size === "md" ? "var(--fs-xs)" : "var(--fs-2xs)",
+        ["--w" as string]: color,
+        fontSize: size === "md" ? "var(--fs-sm)" : "var(--fs-xs)",
         opacity: muted ? 0.75 : 1,
       }}
     >
       <Glyph kind={isSell ? "down" : "up"} />
-      {/* Uppercase is an English-only treatment; Bengali has no case. */}
-      <T en={<span className="uppercase tracking-wide">{labelEn}</span>} bn={labelBn} />
+      <T en={labelEn} bn={labelBn} />
     </span>
   );
 }

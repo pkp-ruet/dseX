@@ -32,7 +32,7 @@ export default function StartChoices({
     <div className="pf-start">
       <div className="pf-start-card">
         <span className="pf-start-ic" aria-hidden="true">
-          <IconPlus size={18} />
+          <IconPlus size={20} />
         </span>
         <h3 className="pf-start-t">
           <T en="I already own shares" bn="আমার শেয়ার আছে" />
@@ -56,7 +56,7 @@ export default function StartChoices({
 
       <div className="pf-start-card pf-start-card--build">
         <span className="pf-start-ic" aria-hidden="true">
-          <IconBlocks size={18} />
+          <IconBlocks size={20} />
         </span>
         <h3 className="pf-start-t">
           <T en="I have money to invest" bn="আমার কাছে বিনিয়োগের টাকা আছে" />

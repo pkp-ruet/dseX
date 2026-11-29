@@ -74,7 +74,7 @@ export default function CompareStart({ options, limit, onPick }: Props) {
       {mine && (
         <section className="cmp-card cmp-mine" aria-labelledby="cmp-mine-t">
           <span className="cmp-mine-ic" aria-hidden="true">
-            <IconBriefcase size={18} />
+            <IconBriefcase size={20} />
           </span>
           <div className="min-w-0">
             <h2 id="cmp-mine-t">

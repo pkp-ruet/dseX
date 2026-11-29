@@ -131,7 +131,7 @@ export default function LimitSheet() {
       <div className="ans" data-open="false">
         <div className="ans-top">
           <span className="ans-medal" aria-hidden="true">
-            <IconCrown size={22} />
+            <IconCrown size={24} />
           </span>
           <div className="min-w-0">
             <p className="ans-eyebrow">Premium</p>
@@ -144,7 +144,7 @@ export default function LimitSheet() {
           <ul className="ans-gets">
             {[c.gets, ...ALSO].map((g) => (
               <li key={g.en}>
-                <IconCheck size={14} />
+                <IconCheck size={16} />
                 <T en={g.en} bn={g.bn} />
               </li>
             ))}

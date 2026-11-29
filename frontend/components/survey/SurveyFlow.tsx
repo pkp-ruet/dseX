@@ -274,7 +274,7 @@ export default function SurveyFlow({
         <div className="sv-body" ref={bodyRef}>
           <div className="sv-hero">
             <span className="sv-badge sv-badge--ok" aria-hidden="true">
-              <IconCheck size={26} />
+              <IconCheck size={24} />
             </span>
             <h2 className="sv-title" id="sv-heading" ref={headRef} tabIndex={-1}>
               {name ? <T en={`Thank you, ${name}`} bn={`ধন্যবাদ, ${name}`} /> : <T en="Thank you" bn="ধন্যবাদ" />}
@@ -517,7 +517,7 @@ function Question({
                 disabled={!on && atCap && k !== EXCLUSIVE[qid]}
                 onClick={() => onMany(k as string)}
               >
-                {on && <IconCheck size={14} />}
+                {on && <IconCheck size={16} />}
                 <Txt v={label(k)} />
               </button>
             );
@@ -538,7 +538,7 @@ function Question({
                 disabled={off}
                 onClick={() => onOne(k)}
               >
-                {on && <IconCheck size={14} />}
+                {on && <IconCheck size={16} />}
                 <Txt v={label(k)} />
               </button>
             );

@@ -526,7 +526,7 @@ details[open] > .pm-fold-summary .pm-fold-chev { transform: rotate(180deg); }
 .ans { margin-top: var(--space-4); }
 .ans[data-open="true"] {
   padding-top: var(--space-4);
-  border-top: 1px solid rgb(var(--gold-rgb) / 0.55);
+  border-top: 1px solid var(--border);
 }
 /* The open sample's label: "Premium analysis" + "Free sample". */
 .ans-label {
@@ -536,7 +536,7 @@ details[open] > .pm-fold-summary .pm-fold-chev { transform: rotate(180deg); }
 }
 .ans-tag {
   margin-left: auto; padding: 1px 10px; border-radius: 999px;
-  background: rgb(var(--gold-rgb) / 0.16); color: var(--gold-ink);
+  background: var(--surface-2); color: var(--gold-ink);
   font-size: var(--fs-2xs); font-weight: 600; white-space: nowrap;
 }
 
@@ -547,7 +547,7 @@ details[open] > .pm-fold-summary .pm-fold-chev { transform: rotate(180deg); }
    price on a gold-washed footer. Solid fills, no gradients. */
 .ans[data-open="false"] {
   overflow: hidden;
-  border: 1px solid var(--gold-soft);
+  border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--surface);
   box-shadow: var(--shadow-lift);
@@ -555,8 +555,8 @@ details[open] > .pm-fold-summary .pm-fold-chev { transform: rotate(180deg); }
 .ans-top {
   display: flex; align-items: center; gap: var(--space-3);
   padding: var(--space-4);
-  background: var(--gold-light);
-  border-bottom: 1px solid var(--gold-soft);
+  background: transparent;
+  border-bottom: 1px solid var(--border);
 }
 @media (min-width: 640px) { .ans-top { padding: var(--space-4) var(--space-6); } }
 .ans-medal {
@@ -571,7 +571,7 @@ details[open] > .pm-fold-summary .pm-fold-chev { transform: rotate(180deg); }
   display: inline-flex; flex: none; align-items: center; gap: 5px;
   padding: 4px 10px; border-radius: 999px;
   font-size: var(--fs-2xs); font-weight: 600; color: var(--gold-ink);
-  background: var(--surface); border: 1px solid var(--gold-soft);
+  background: var(--surface); border: 1px solid var(--border);
 }
 @media (max-width: 419.98px) { .ans-locked { display: none; } }
 .ans-body { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); }
@@ -588,7 +588,7 @@ details[open] > .pm-fold-summary .pm-fold-chev { transform: rotate(180deg); }
 .ans-q-icon {
   display: inline-flex; flex: none; align-items: center; justify-content: center;
   width: 22px; height: 22px; border-radius: 999px;
-  color: var(--gold-ink); background: var(--gold-light);
+  color: var(--gold-ink); background: var(--surface-2);
 }
 .ans-gets { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .ans-gets > li {
@@ -601,8 +601,8 @@ details[open] > .pm-fold-summary .pm-fold-chev { transform: rotate(180deg); }
 .ans-foot {
   display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4);
   padding: var(--space-4);
-  border-top: 1px solid rgb(var(--gold-rgb) / 0.35);
-  background: rgb(var(--gold-rgb) / 0.1);
+  border-top: 1px solid var(--border);
+  background: transparent;
 }
 @media (min-width: 640px) { .ans-foot { padding: var(--space-4) var(--space-6); } }
 .ans-cta { gap: 8px; font-weight: 600; }
@@ -623,7 +623,7 @@ details[open] > .pm-fold-summary .pm-fold-chev { transform: rotate(180deg); }
   background: var(--surface-2); color: var(--text);
   font-size: var(--fs-xs); font-weight: 600;
 }
-.ans-pill[data-premium="true"] { background: rgb(var(--gold-rgb) / 0.16); color: var(--gold-ink); }
+.ans-pill[data-premium="true"] { background: transparent; color: var(--gold-ink); }
 .ans-stakes { list-style: none; margin: 0; padding: 0; }
 .ans-stakes > li {
   display: flex; align-items: flex-start; gap: 10px;
@@ -653,7 +653,7 @@ details[open] > .pm-fold-summary .pm-fold-chev { transform: rotate(180deg); }
    columns. 900px: the yearly plan in a gold panel on the right. */
 .prb {
   margin-top: var(--space-4);
-  border: 1px solid rgb(var(--gold-rgb) / 0.55);
+  border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--surface);
   box-shadow: var(--shadow-soft);
@@ -684,7 +684,7 @@ details[open] > .pm-fold-summary .pm-fold-chev { transform: rotate(180deg); }
   width: 28px;
   height: 28px;
   border-radius: var(--radius-sm);
-  background: rgb(var(--gold-rgb) / 0.18);
+  background: transparent;
   color: var(--gold);
 }
 .prb-title {
@@ -702,7 +702,7 @@ details[open] > .pm-fold-summary .pm-fold-chev { transform: rotate(180deg); }
   margin-top: var(--space-2);
   padding: 14px;
   border-radius: var(--radius-md);
-  background: rgb(var(--gold-rgb) / 0.12);
+  background: transparent;
   list-style: none;
 }
 @media (min-width: 640px) {
@@ -729,7 +729,7 @@ details[open] > .pm-fold-summary .pm-fold-chev { transform: rotate(180deg); }
   height: 20px;
   margin-top: 1px;
   border-radius: 999px;
-  background: rgb(var(--gold-rgb) / 0.2);
+  background: var(--surface-2);
   color: var(--gold-ink);
 }
 .prb-item-t { font-weight: 600; }
@@ -742,7 +742,7 @@ details[open] > .pm-fold-summary .pm-fold-chev { transform: rotate(180deg); }
     gap: var(--space-3);
     padding: var(--space-6);
     border-radius: var(--radius-md);
-    background: rgb(var(--gold-rgb) / 0.12);
+    background: transparent;
   }
 }
 .prb-pay-head,
@@ -804,7 +804,7 @@ details[open] > .pm-fold-summary .pm-fold-chev { transform: rotate(180deg); }
    free facts from the page beside the questions they leave. */
 .pq-anchor { display: block; scroll-margin-top: 96px; }
 .pq-rows { display: grid; }
-.pq-row { display: grid; grid-template-columns: fit-content(13rem) minmax(0, 1fr); gap: var(--space-3); align-items: start; padding: var(--space-3) 0; border-top: 1px solid rgb(var(--gold-rgb) / 0.35); }
+.pq-row { display: grid; grid-template-columns: fit-content(13rem) minmax(0, 1fr); gap: var(--space-3); align-items: start; padding: var(--space-3) 0; border-top: 1px solid var(--border); }
 .pq-row:first-child { border-top: 0; padding-top: 0; }
 .pq-row .rp-chip { justify-self: start; max-width: 100%; }
 .pq-q { display: grid; gap: 2px; min-width: 0; }
@@ -822,15 +822,15 @@ details[open] > .pm-fold-summary .pm-fold-chev { transform: rotate(180deg); }
    =================================================================== */
 .glock {
   flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  width: 32px; height: 32px; padding: 0; border: 1px solid rgb(var(--gold-rgb) / 0.45); border-radius: 50%;
-  background: var(--gold-light); color: var(--gold-ink); font: inherit; text-decoration: none; cursor: pointer;
+  width: 32px; height: 32px; padding: 0; border: 1px solid var(--border); border-radius: 50%;
+  background: transparent; color: var(--gold-ink); font: inherit; text-decoration: none; cursor: pointer;
 }
 button.glock, a.glock { width: 40px; height: 40px; }
 .glock--label, button.glock--label, a.glock--label {
   width: auto; min-height: 40px; height: auto; padding: 0 14px; border-radius: 999px;
   font-size: var(--fs-sm); font-weight: 600; line-height: 1.2;
 }
-button.glock:hover, a.glock:hover { background: rgb(var(--gold-rgb) / 0.22); }
+button.glock:hover, a.glock:hover { background: transparent; }
 button.glock:active, a.glock:active { opacity: 0.85; }
 .glock:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
@@ -848,7 +848,7 @@ button.glock:active, a.glock:active { opacity: 0.85; }
 .psh-tag { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--gold-ink); }
 .psh-what {
   display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 12px 14px;
-  border: 1px solid rgb(var(--gold-rgb) / 0.40); border-radius: var(--radius-md); background: var(--gold-light);
+  border: 1px solid var(--border); border-radius: var(--radius-md); background: transparent;
   font-size: var(--fs-base); line-height: 1.5; color: var(--text);
 }
 .psh-what-icon { flex: none; display: inline-flex; margin-top: 3px; color: var(--gold-ink); }

@@ -76,7 +76,7 @@ export default function BuilderPlan({
       <T en="Build again" bn="আবার বানান" />
       {crown && (
         <span className="pb-crown" aria-label="Premium">
-          <IconCrown size={14} />
+          <IconCrown size={16} />
         </span>
       )}
     </>
@@ -545,7 +545,7 @@ function Row({
         </button>
         {wait && item.wait_under != null && (
           <button type="button" className="pb-alert" onClick={() => onAlert(item)}>
-            <IconBell size={14} />
+            <IconBell size={16} />
             <T en={`Alert me at ${unitPrice(item.wait_under)}`} bn={`${unitPrice(item.wait_under)} হলে জানান`} />
           </button>
         )}

@@ -54,7 +54,7 @@ export default function PlanCard({ heldCodes }: { heldCodes: Set<string> }) {
     return (
       <section className="pf-plan" aria-labelledby="pf-plan-h" data-card="pf-plan-new">
         <span className="pf-start-ic" aria-hidden="true">
-          <IconBlocks size={18} />
+          <IconBlocks size={20} />
         </span>
         <div className="pf-plan-main">
           <h3 className="pf-plan-t" id="pf-plan-h">
@@ -93,7 +93,7 @@ export default function PlanCard({ heldCodes }: { heldCodes: Set<string> }) {
   return (
     <section className="pf-plan pf-plan--kept" aria-labelledby="pf-plan-h" data-card="pf-plan">
       <span className="pf-start-ic" aria-hidden="true">
-        <IconBlocks size={18} />
+        <IconBlocks size={20} />
       </span>
       <div className="pf-plan-main">
         <h3 className="pf-plan-t" id="pf-plan-h">

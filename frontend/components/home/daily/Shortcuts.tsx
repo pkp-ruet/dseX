@@ -49,10 +49,10 @@ export default function Shortcuts({
                 aria-label={b ? `${name}, ${bn ? b.say.bn : b.say.en}` : undefined}
               >
                 <span className="hm-sc-ic" aria-hidden>
-                  {Icon && <Icon size={22} />}
+                  {Icon && <Icon size={24} />}
                   {crowns && p.premium && (
                     <span className="hm-sc-crown">
-                      <IconCrown size={10} />
+                      <IconCrown size={12} />
                     </span>
                   )}
                   {b && <span className="hm-sc-badge nums">{bn ? b.text.bn : b.text.en}</span>}

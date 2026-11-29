@@ -81,7 +81,7 @@ export default function NewHere() {
             <div key={pl.key} className="hm-tcard hm-g-place">
               <Link href={pl.href} className="hm-g-place-h" data-card={`guest-place-${pl.key}`}>
                 <span className="hm-g-place-ic" aria-hidden>
-                  <PlaceIcon size={18} />
+                  <PlaceIcon size={20} />
                 </span>
                 <span className="min-w-0">
                   <span className="hm-g-place-name">
@@ -151,7 +151,7 @@ export default function NewHere() {
           <ul className="hm-g-fp-list hm-g-fp-list--prem">
             {PREMIUM_LIST.map((x) => (
               <li key={x.en}>
-                <IconCrown size={14} />
+                <IconCrown size={16} />
                 <span>
                   <T en={x.en} bn={x.bn} />
                 </span>
@@ -172,7 +172,7 @@ function pageInner(name: string, line: string, tag: string, premium: boolean) {
         <span className="hm-g-page-line">{line}</span>
       </span>
       <span className={`hm-g-tag ${premium ? "hm-g-tag--prem" : ""}`}>
-        {premium && <IconCrown size={11} />}
+        {premium && <IconCrown size={12} />}
         {tag}
       </span>
     </>

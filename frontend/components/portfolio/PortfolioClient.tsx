@@ -1176,7 +1176,7 @@ export default function PortfolioClient() {
           {/* What the row opens, in words (2026-11-23) */}
           <span className="pf-hold-go" aria-hidden="true">
             {L("Details", "বিস্তারিত")}
-            <IconChevronRight size={14} />
+            <IconChevronRight size={16} />
           </span>
           {/* A share that needs something shows why, open (2026-11-23) */}
           {reportOpen && st?.why && st.kind !== "ok" && (
@@ -1444,7 +1444,7 @@ export default function PortfolioClient() {
                 )}
                 {!readOnly && (
                   <Button type="button" onClick={openAdd} variant="quiet" size="md" className="pf-add">
-                    <span className="pf-add-dot"><IconPlus size={14} /></span>
+                    <span className="pf-add-dot"><IconPlus size={16} /></span>
                     <span className={bnCls}>{L("Add", "যোগ")}</span>
                   </Button>
                 )}
