@@ -75,6 +75,23 @@ def _week_members(start: str, before: str) -> set[str]:
     return out
 
 
+def _size_history(as_of: str, today: int) -> Optional[dict]:
+    """``{since, min, max}``: the fewest and most shares on the list on the
+    stored days of the last year, today included. None before a week of days."""
+    try:
+        from datetime import date, timedelta
+        start = (date.fromisoformat(as_of) - timedelta(days=365)).isoformat()
+        sizes = {d["date"]: len(d.get("members") or [])
+                 for d in _col().find({"date": {"$gte": start, "$lt": as_of}}, {"date": 1, "members": 1})}
+    except Exception:  # noqa: BLE001 — the line is just left out
+        logger.exception("buy list: size history failed")
+        return None
+    if len(sizes) < 5:
+        return None
+    vals = list(sizes.values()) + [today]
+    return {"since": min(sizes), "min": min(vals), "max": max(vals)}
+
+
 def _prev_buys(before: str) -> set[str]:
     from backend.services.signal_service import _previous_signals
     return {c for c, s in _previous_signals(before).items() if s.get("signal") == "buy"}
@@ -254,6 +271,11 @@ def _item(c: dict, rank: int, since: dict, was: set[str], fresh: bool, rows: dic
         "price": px, "change_pct": rc._n(c.get("change_pct")),
         "price_word": rc.pick_price_word(c),
         "margin_pct": round(m) if m is not None else None,
+        # Where the price sits in our fair range (2026-11-27): the row's words.
+        "place": bl.price_place(c),
+        # What we can't be sure of (an insurer's three checks, a fair price
+        # we are less sure of), said quietly on the row.
+        "caveat": bl.caveat(c),
         "fair": _fair(c),
         "buy_below": buy,
         # On the list by its staying lines, but above the price it would join at.
@@ -274,7 +296,7 @@ def _item(c: dict, rank: int, since: dict, was: set[str], fresh: bool, rows: dic
     }
 
 
-_ALMOST_KEYS = {"trading", "profit", "quarter"}
+_ALMOST_KEYS = {"trading", "profit", "quarter", "discount", "unsure"}
 # Strong companies outside the engine's pool that miss only on the Buy
 # signal's price or profit line: the "Close, not yet" rows for questions 2 / 4.
 _ALMOST_SIGNAL = {"good_wait_price": 2, "profit_slipping": 4}
@@ -311,7 +333,13 @@ def _outside_almost(pool_codes: set[str]) -> list[tuple[dict, int, Optional[str]
             continue
         q = _ALMOST_SIGNAL[sigs[code]["reason_key"]]
         if q == 2:
-            line, px = entry_price(rows.get(code) or {}, sigs[code].get("tier")), rc._n(c.get("ltp"))
+            if bl.unsure(c):
+                continue  # a lower price wouldn't bring it in (R2)
+            # The price it would join at: the signal's line, and for an
+            # ordinary company that isn't strong all round the bottom of our
+            # fair range (R3).
+            line = bl.join_price(c, entry_price(rows.get(code) or {}, sigs[code].get("tier")))
+            px = rc._n(c.get("ltp"))
             if not line or not px or line >= px or (px - line) / px * 100 > ALMOST_PRICE_PCT:
                 continue
             c = {**c, "entry_price": line}
@@ -418,6 +446,12 @@ def _compute() -> tuple[dict, dict]:
         "as_of": as_of,
         "universe": (p.get("funnel") or {}).get("rated") or len(facts),
         "count": len(items),
+        # Passed every question today: the list plus those held out by a cap.
+        "passed": len(items) + len(also),
+        # Banks, finance companies and insurers on the list (they move together).
+        "mix": bl.mix(members),
+        # How big the list has been (the stored days, a year at most).
+        "size": _size_history(as_of, len(items)),
         "items": items,
         "also": also,
         "almost": almost,
@@ -467,9 +501,12 @@ def with_prices(payload: dict, prices: dict) -> dict:
         if not px or px <= 0:
             continue
         it["price"], it["change_pct"] = px, rc._n(p.get("change_pct"))
-        mid = rc._n((it.get("fair") or {}).get("mid"))
+        fair = it.get("fair") or {}
+        mid = rc._n(fair.get("mid"))
         if mid and mid > 0:
             it["margin_pct"] = round((1 - px / mid) * 100)
+            it["place"] = bl.price_place({"ltp": px, "fair_value": {
+                "center": mid, "low": fair.get("low"), "high": fair.get("high")}})
         buy = rc._n(it.get("buy_below"))
         it["held"] = bool(buy and px > buy)
     payload["live_prices"] = True

@@ -27,7 +27,7 @@ function PriceLadder({ item }: { item: BuyListItem }) {
     rungs.push({
       key: "fair",
       at: fair.mid,
-      label: { en: "Our fair price", bn: "আমাদের ন্যায্য দাম" },
+      label: { en: "Our fair range", bn: "আমাদের ন্যায্য দাম" },
       value: { en: `${money(fair.low)} to ${money(fair.high)}`, bn: `${money(fair.low)} থেকে ${money(fair.high)}` },
     });
   }

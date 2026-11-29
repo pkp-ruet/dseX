@@ -220,12 +220,14 @@ def _all_text(*parts):
     return out
 
 
-def test_why_line_names_the_gap_and_one_standout():
+def test_why_line_names_the_place_and_one_standout():
+    # The fair range is 80-120: a percentage only under the whole range.
     w = bl.why_line(C("A", ltp=78.0, div_yield_pct=5.9, **STEADY))
-    assert w["en"] == "A company strong all round, priced 22% under our fair price, and it pays 5.9% a year in cash."
-    assert "22% কম" in w["bn"] and "5.9%" in w["bn"]
+    assert w["en"] == "A company strong all round, priced 3% under our fair range, and it pays 5.9% a year in cash."
+    assert "3% কম" in w["bn"] and "5.9%" in w["bn"]
     g = bl.why_line(C("B", score=70.0, ltp=80.0, div_yield_pct=2.0, eps_yoy_pct=26.0))
-    assert g["en"].startswith("A mostly strong company, priced 20% under") and "profit up 26%" in g["en"]
+    assert g["en"].startswith("A mostly strong company, at the bottom of our fair range") and "profit up 26%" in g["en"]
+    assert bl.why_line(C("M", ltp=95.0))["en"].startswith("A company strong all round, in the lower half of our fair range")
     # The yield only when the dividend looks steady.
     risky = bl.why_line(C("R", ltp=78.0, div_yield_pct=7.8, eps=5.0, payout_pct=101.0, payout_latest_pct=101.0))
     assert "7.8%" not in risky["en"]
@@ -275,7 +277,7 @@ def test_almost_rows_say_what_would_bring_it_in():
     falling = bl.almost_row(C("D", eps_yoy_pct=-14.1), 4, meeting)
     assert falling["miss"]["en"] == "Profit is down 14% (last full year)."
     assert falling["fix"]["date"] == "2026-11-08"
-    assert "৳0.92" in falling["fix"]["en"] and "৳0.83 or more" in falling["fix"]["en"]
+    assert "৳0.92" in falling["fix"]["en"] and "৳0.89 or more" in falling["fix"]["en"]  # 3% under (R1)
     assert bl.almost_row(C("E"), bl.TWO_CLOSES_Q)["question"] == bl.TWO_CLOSES_Q == 5
 
 
@@ -359,3 +361,55 @@ def test_almost_price_row_under_the_middle_says_it_is_held_by_its_profit():
     row = bl.almost_row(C("K", ltp=82.0, entry_price=75.0), 2)
     assert row["miss"]["en"].startswith("Its price, ৳82.0, is under our fair price of ৳100")
     assert row["fix"]["price"] == 75.0
+
+
+# --- quality first (2026-11-27) -------------------------------------------
+
+def test_price_place_says_where_the_price_sits_in_the_range():
+    place = lambda px: bl.price_place(C("A", ltp=px))
+    assert place(70.0) == {"key": "under", "en": "Under our fair range", "bn": place(70.0)["bn"], "pct": 12}
+    assert place(82.0)["key"] == "bottom" and place(82.0)["pct"] is None
+    assert place(92.0)["key"] == "lower"
+    assert place(100.5)["key"] == "middle"
+    assert place(106.0)["key"] == "upper"
+    assert bl.price_place(C("B", fair_value=None)) is None
+
+
+def test_r1_profit_must_not_be_falling_to_join():
+    assert bl.miss_keys(C("A", eps_yoy_pct=-2.0)) == []
+    assert bl.miss_keys(C("B", eps_yoy_pct=-4.0)) == ["profit"]
+    assert bl.miss_keys(C("C", eps_yoy_pct=-12.0), member=True) == []          # leaves only past -15%
+
+
+def test_r2_an_ordinary_company_needs_a_fair_price_we_are_sure_of():
+    low = {"low": 80.0, "high": 120.0, "center": 100.0, "estimates_disagree": False, "confidence": "low"}
+    assert bl.miss_keys(C("A", fair_value=low)) == ["unsure"]
+    assert bl.miss_keys(C("B", fair_value=low, sector="Bank", sector_class="BANK")) == []
+    # A member gets a second close, then leaves.
+    res = bl.choose([C("A", fair_value=low)], ["A"], ["A"])
+    assert codes(res["members"]) == ["A"] and res["grace"] == ["A"]
+    res = bl.choose([C("A", fair_value=low)], ["A"], ["A"], prev_grace=["A"])
+    assert res["members"] == []
+    assert bl.caveat(C("A", fair_value=low))["en"].startswith("We are less sure")
+    assert bl.caveat(C("I", sector="Insurance", sector_class="INSURANCE"))["en"].startswith("We can't measure")
+    assert bl.caveat(C("N")) is None
+
+
+def test_r3_an_ordinary_mostly_strong_company_joins_at_the_bottom_of_the_range():
+    mostly = dict(score=70.0, checks_group="good")
+    assert bl.miss_keys(C("A", p4_val=6.2, **mostly)) == ["discount"]
+    assert bl.miss_keys(C("B", p4_val=7.1, **mostly)) == []
+    assert bl.miss_keys(C("C", p4_val=6.2, **mostly), member=True) == []          # stays to the signal's line
+    assert bl.miss_keys(C("D", p4_val=6.2)) == []                                 # strong all round
+    assert bl.miss_keys(C("E", p4_val=6.2, sector="Bank", sector_class="BANK", **mostly)) == []
+    # Its join price is the bottom of the range, under the signal's own line.
+    assert bl.join_price(C("F", **mostly), 100.0) == 80.0
+    assert bl.join_price(C("G"), 100.0) == 100.0
+    row = bl.almost_row(C("H", ltp=90.0, **mostly), 2, None, "discount")
+    assert row["fix"]["price"] == 80.0 and "bottom of our fair range, ৳80.0" in row["miss"]["en"]
+    assert bl.almost_row(C("I", ltp=90.0, fair_value={"confidence": "low"}), 2, None, "unsure")["question"] == 2
+
+
+def test_mix_counts_banks_finance_and_insurers():
+    items = [C("A"), C("B", sector_class="BANK"), C("C", sector_class="INSURANCE"), C("D", sector_class="NBFI")]
+    assert bl.mix(items) == {"financial": 3, "total": 4}

@@ -320,9 +320,11 @@ def test_fair_price_copies_match():
 
 
 def test_buy_list_profit_lines_are_the_signals():
-    """One profit check (2026-11-22): the Buy List reads the signal's lines."""
+    """One profit check (2026-11-22): the Buy List reads the signal's leave
+    lines. To join it asks more since 2026-11-27 (R1: profit not falling past
+    the site's "about the same" 3%), never less than the signal."""
     from backend.services import buy_list, signal_service
-    assert buy_list.PROFIT_JOIN_PCT == signal_service.PROFIT_BUY_PCT
+    assert signal_service.PROFIT_BUY_PCT < buy_list.PROFIT_JOIN_PCT == -3.0
     assert buy_list.PROFIT_LEAVE_PCT == signal_service.PROFIT_LEAVE_PCT
     assert buy_list.QUARTER_JOIN_PCT == signal_service.QUARTER_BUY_PCT
     assert buy_list.QUARTER_LEAVE_PCT == signal_service.QUARTER_LEAVE_PCT

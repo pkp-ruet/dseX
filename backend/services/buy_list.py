@@ -27,9 +27,10 @@ a yes:
    ``BANK_CASH_YEARS`` years. Under ``TRADE_SLOW_MN`` the row says "Trades
    slowly".
 4. Is the profit holding up? The Buy signal's own profit check
-   (``signal_service.profit_slipping``, the same lines read from there): the
-   latest results not down more than ``PROFIT_JOIN_PCT`` on the same months
-   last year, the latest quarter alone not more than ``QUARTER_JOIN_PCT``.
+   (``signal_service.profit_slipping``, the leave lines read from there), with
+   a stricter line to join since 2026-11-27: the latest results not down more
+   than ``PROFIT_JOIN_PCT`` (3%, "about the same") on the same months last
+   year, the latest quarter alone not more than ``QUARTER_JOIN_PCT``.
 5. Has it passed on two closes in a row? It passed 1-4 on the previous
    stored day too (on the first day, it had a Buy signal on the previous
    signal day).
@@ -51,6 +52,29 @@ the price, trading) stays one more close "on grace"; a serious one (a warning,
 a loss, loans, the grade falling, profit falling, a skipped bank dividend)
 takes it off at once.
 
+Quality first (2026-11-27, user: "Quality first" on the Buy List review
+https://claude.ai/artifact/5gMshQ4GirW1RHNcZsxitn; internal tests on 104 past
+days, Aug 2025 - Oct 2026, never published). Three join rules:
+
+* R1 profit not falling: join only with profit not down more than 3% (was
+  10%). Passers with profit down 0-10% lagged the market by 4.5% at 126 days
+  and beat it 29% of the time; ordinary companies down 0-3% lagged by 15.9%.
+* R2 a fair price we are sure of: an ordinary company (``sector_class``
+  GENERAL) whose fair price confidence is low stays off (``unsure``); a
+  member gets a second close. Those passers lagged by 29% at 126 days.
+  Banks, finance companies and insurers keep the old rule.
+* R3 a real discount: an ordinary company that isn't strong all round joins
+  only at or under the bottom of our fair range (``p4_val`` >= ``CHEAP_P4``,
+  ``discount``); a member stays to the Buy signal's own leave line. Ordinary
+  passers inside the range lagged by 9.3%, under it by 3.3%.
+
+Together: about 10.6 shares on an average past day (13.3 before), the
+ordinary companies' lag at 126 days from 6.8% to 1.7%, better in both halves
+of the year. The list's past edge came mostly from insurers and banks; the
+caps (3 a sector, 5 financial) stay so it never becomes a bet on one sector.
+The words say where the price sits in our fair range (``price_place``), a
+percentage only when it is under the whole range.
+
 No performance claims: never add "since it joined" returns.
 Bengali sentences use Western digits.
 """
@@ -69,8 +93,10 @@ _r = rl._r
 # Question 4 is the Buy signal's own profit check since 2026-11-22 (one check,
 # signal_service.profit_slipping): the same lines, read from there.
 from backend.services.signal_service import (  # noqa: E402
-    PROFIT_BUY_PCT as PROFIT_JOIN_PCT, PROFIT_LEAVE_PCT, QUARTER_BUY_PCT as QUARTER_JOIN_PCT,
-    QUARTER_LEAVE_PCT, QUARTER_MIN_BASE)
+    CHEAP_P4, PROFIT_LEAVE_PCT, QUARTER_BUY_PCT as QUARTER_JOIN_PCT, QUARTER_LEAVE_PCT, QUARTER_MIN_BASE)
+# R1 (2026-11-27): stricter than the signal's own -10% to join ("about the
+# same", the site's 3% band); the leave line stays the signal's.
+PROFIT_JOIN_PCT = -3.0
 TRADE_JOIN_MN = 1.5        # ৳15 lakh on a normal day (the middle day of 30) to join ...
 TRADE_LEAVE_MN = 1.0       # ... ৳10 lakh to stay (the Buy signal's thin-trading line)
 TRADE_SLOW_MN = 3.0        # under ৳30 lakh the row says "Trades slowly"
@@ -89,9 +115,11 @@ _LENDERS = {"BANK", "NBFI"}
 # Which question each miss belongs to, and the ones a member gets a second
 # close for. The price, a day's checks and trading can swing back by
 # tomorrow; a warning, a loss, falling profit or a skipped dividend can't.
-MISS_QUESTION = {"price_signal": 2, "strong": 1, "bank_cash": 3, "trading": 3,
-                 "profit": 4, "quarter": 4}
-SOFT_MISSES = frozenset({"price_signal", "strong", "trading"})
+MISS_QUESTION = {"price_signal": 2, "strong": 1, "discount": 2, "unsure": 2, "bank_cash": 3,
+                 "trading": 3, "profit": 4, "quarter": 4}
+# "unsure" can swing back with the next week's fair price; "discount" only
+# ever applies to a newcomer.
+SOFT_MISSES = frozenset({"price_signal", "strong", "trading", "unsure"})
 # The question "two closes in a row" is.
 TWO_CLOSES_Q = 5
 # The signal's own reasons that are only about the price or trading.
@@ -234,6 +262,31 @@ def skipped_year(c: dict) -> Optional[int]:
     return None
 
 
+def is_ordinary(c: dict) -> bool:
+    """Not a bank, finance company or insurer."""
+    return (c.get("sector_class") or "GENERAL") == "GENERAL"
+
+
+def needs_discount(c: dict) -> bool:
+    """R3: an ordinary company that isn't strong all round joins only at or
+    under the bottom of our fair range."""
+    return is_ordinary(c) and tier_key(_n(c.get("score"))) != "excellent"
+
+
+def discount_ok(c: dict, member: bool = False) -> bool:
+    """R3. A member stays to the Buy signal's own leave line. No valuation
+    score is not a pass: the signal then had no range to judge either."""
+    if member or not needs_discount(c):
+        return True
+    p4 = _n(c.get("p4_val"))
+    return p4 is not None and p4 >= CHEAP_P4
+
+
+def unsure(c: dict) -> bool:
+    """R2: an ordinary company whose fair price we are not sure of."""
+    return is_ordinary(c) and (c.get("fair_value") or {}).get("confidence") == "low"
+
+
 def miss_keys(c: dict, member: bool = False) -> list[str]:
     """Every question part a candidate fails today, in question order."""
     out = []
@@ -241,6 +294,10 @@ def miss_keys(c: dict, member: bool = False) -> list[str]:
         out.append("price_signal")
     if not strong_today(c):
         out.append("strong")
+    if not discount_ok(c, member):
+        out.append("discount")
+    if unsure(c):
+        out.append("unsure")
     if not cash_years_ok(c):
         out.append("bank_cash")
     if not trading_ok(c, member):
@@ -368,8 +425,81 @@ def week_start(day: str) -> str:
 def join_price(c: dict, signal_buy: Optional[float]) -> Optional[float]:
     """The highest price at which it would join the list today: the Buy
     signal's own buy price (``stock_report.buy_price_for``: the fair middle,
-    never past the near-the-top line). The case's "worth buying under" line."""
-    return round_price(signal_buy) if signal_buy and signal_buy > 0 else None
+    never past the near-the-top line), and for an ordinary company that isn't
+    strong all round no higher than the bottom of our fair range (R3). The
+    case's "worth buying under" line."""
+    lines = [signal_buy] if signal_buy and signal_buy > 0 else []
+    if needs_discount(c):
+        f = fair_price(c)
+        if f and f["low"] and f["low"] > 0:
+            lines.append(f["low"])
+    return round_price(min(lines)) if lines else None
+
+
+# ---------------------------------------------------------------------------
+# Where the price sits in our fair range (2026-11-27)
+# ---------------------------------------------------------------------------
+
+_PLACE = {
+    "under": ("Under our fair range", "আমাদের ন্যায্য দামের নিচে"),
+    "bottom": ("At the bottom of our fair range", "আমাদের ন্যায্য দামের নিচের প্রান্তে"),
+    "lower": ("In the lower half of our fair range", "আমাদের ন্যায্য দামের নিচের অর্ধেকে"),
+    "middle": ("About the middle of our fair range", "আমাদের ন্যায্য দামের মাঝামাঝি"),
+    "upper": ("Above the middle of our fair range", "আমাদের ন্যায্য দামের মাঝামাঝির ওপরে"),
+}
+
+
+def price_place(c: dict) -> Optional[dict]:
+    """``{key, en, bn, pct}``: where today's price sits in our fair range.
+    ``pct`` (how far under the bottom of the range) only for ``under``: a gap
+    from the middle reads sharper than our range is wide (IBNSINA "4% under"
+    inside a range of plus or minus 15%, 26 Nov 2026)."""
+    f, px = fair_price(c), _n(c.get("ltp"))
+    if not f or not px or px <= 0:
+        return None
+    low, mid, high = f["low"], f["mid"], f["high"]
+    pct = None
+    if low and px < low * 0.995:
+        key, pct = "under", max(1, round((1 - px / low) * 100))
+    elif low and high > low and (px - low) / (high - low) <= 0.1:
+        key = "bottom"
+    elif px < mid * 0.99:
+        key = "lower"
+    elif px <= mid * 1.01:
+        key = "middle"
+    else:
+        key = "upper"
+    en, bn = _PLACE[key]
+    return {"key": key, "en": en, "bn": bn, "pct": pct}
+
+
+def place_phrase(c: dict) -> Optional[tuple[str, str]]:
+    """The place inside a sentence: "priced 12% under our fair range" /
+    "at the bottom of our fair range"."""
+    p = price_place(c)
+    if not p:
+        return None
+    if p["key"] == "under":
+        return (f"priced {p['pct']}% under our fair range",
+                f"দাম আমাদের ন্যায্য দামের নিচের প্রান্তের চেয়েও {p['pct']}% কম")
+    return p["en"][0].lower() + p["en"][1:], f"দাম {p['bn']}"
+
+
+def caveat(c: dict) -> Optional[dict]:
+    """What we can't be sure of about this share, said quietly on its row."""
+    if (c.get("sector_class") or "") == "INSURANCE":
+        return _bi("We can't measure an insurer's business strength, so it is graded on three checks, not four.",
+                   "বিমা কোম্পানির ব্যবসার শক্তি মাপা যায় না, তাই চারটির বদলে তিনটি যাচাইয়ে গ্রেড দেওয়া হয়।")
+    if (c.get("fair_value") or {}).get("confidence") == "low":
+        return _bi("We are less sure of this share's fair price than of most.",
+                   "এই শেয়ারের ন্যায্য দাম নিয়ে আমরা বেশিরভাগের চেয়ে কম নিশ্চিত।")
+    return None
+
+
+def mix(items: list[dict]) -> dict:
+    """``{financial, total}``: banks, finance companies and insurers on the
+    list. They tend to move together; the page says how many there are."""
+    return {"financial": sum(1 for c in items if is_financial(c)), "total": len(items)}
 
 
 # ---------------------------------------------------------------------------
@@ -442,9 +572,9 @@ def watch_label(key: Optional[str], level: Optional[str]) -> Optional[dict]:
 
 
 def why_line(c: dict) -> dict:
-    """One sentence on why it is on the list: the company, how far under our
-    fair price, and the one figure that stands out. The cash yield only when
-    the dividend looks steady."""
+    """One sentence on why it is on the list: the company, where its price
+    sits in our fair range (``place_phrase``), and the one figure that stands
+    out. The cash yield only when the dividend looks steady."""
     m = margin_pct(c)
     mp = max(0, round(m)) if m is not None else None
     strong = tier_key(_n(c.get("score"))) == "excellent"
@@ -464,14 +594,14 @@ def why_line(c: dict) -> dict:
     elif c.get("paid_years") == 5:
         extra_en, extra_bn = ("and it has paid cash in each of the last 5 years",
                               "আর গত 5 বছরের প্রতি বছর নগদ ডিভিডেন্ড দিয়েছে")
-    if mp is None:
+    place = place_phrase(c)
+    if mp is None or place is None:
         en = f"{lead_en}, at a good price today."
         bn = f"{lead_bn}। আজ দামও ভালো।"
         return _bi(en, bn)
-    if mp < 1:  # a member kept by its staying line, back at about our fair price
-        return _bi(f"{lead_en}, now at about our fair price.", f"{lead_bn}। দাম এখন প্রায় আমাদের ন্যায্য দামের সমান।")
-    en = f"{lead_en}, priced {mp}% under our fair price" + (f", {extra_en}." if extra_en else ".")
-    bn = f"{lead_bn}। দাম আমাদের ন্যায্য দামের চেয়ে {mp}% কম" + (f", {extra_bn}।" if extra_bn else "।")
+    p_en, p_bn = place
+    en = f"{lead_en}, {p_en}" + (f", {extra_en}." if extra_en else ".")
+    bn = f"{lead_bn}। {p_bn}" + (f", {extra_bn}।" if extra_bn else "।")
     return _bi(en, bn)
 
 
@@ -567,6 +697,24 @@ def almost_row(c: dict, question: int, meeting: Optional[dict] = None, key: Opti
                             f"পারেন, তাই আমরা অন্তত {_lakh_bn(TRADE_JOIN_MN)}র লেনদেন চাই।"),
                 "fix": _bi("It comes in once more of it trades on a normal day.",
                            "সাধারণ দিনে লেনদেন বাড়লে তালিকায় আসবে।")}
+    if question == 2 and key == "discount":
+        f, px = fair_price(c), _n(c.get("ltp"))
+        if not f or not px or not f["low"] or px <= f["low"]:
+            return None
+        low = f["low"]
+        miss = _bi(f"Its price, {_money(px)}, is under the middle of our fair price but not yet under the bottom "
+                   f"of our fair range, {_money(low)}. For a company that isn't strong all round, we want that extra margin.",
+                   f"এর দাম {_money(px)}, আমাদের ন্যায্য দামের মাঝামাঝির নিচে, কিন্তু নিচের প্রান্ত {_money(low)}-এর "
+                   "নিচে এখনো নামেনি। যে কোম্পানি সব দিকে শক্তিশালী নয়, তার জন্য আমরা এই বাড়তি ফারাক চাই।")
+        fix = _bi(f"It comes in under {_money(low)}.", f"দাম {_money(low)}-এর নিচে এলে তালিকায় আসবে।")
+        fix["price"] = round_price(low)
+        return {"question": 2, "miss": miss, "fix": fix}
+    if question == 2 and key == "unsure":
+        return {"question": 2,
+                "miss": _bi("Our ways of working out its fair price are too far apart for us to be sure of it.",
+                            "এর ন্যায্য দাম বের করার আমাদের পদ্ধতিগুলোর ফল একে অন্যের থেকে অনেক দূরে, তাই আমরা নিশ্চিত নই।"),
+                "fix": _bi("It comes in once we are surer of its fair price.",
+                           "ন্যায্য দাম নিয়ে আমরা আরও নিশ্চিত হলে তালিকায় আসবে।")}
     if question == 2:
         # A strong company kept off the list only by the price (the Buy
         # signal's line, the middle of our fair price): what brings it in.
@@ -628,6 +776,7 @@ _MISS_WORDS = {
     "strong": ("the company was not mostly strong on that day's own figures",
                "সেদিনের হিসাবে কোম্পানিটি বেশিরভাগ দিকে শক্তিশালী ছিল না"),
     "trading": ("too little of it traded on a normal day", "সাধারণ দিনে এর লেনদেন খুব কম হয়েছে"),
+    "unsure": ("we are no longer sure enough of its fair price", "এর ন্যায্য দাম নিয়ে আমরা আর যথেষ্ট নিশ্চিত নই"),
 }
 
 
@@ -666,6 +815,8 @@ def left_reason(c: Optional[dict], key: Optional[str], signal_reason: Optional[d
     elif c is not None and key == "strong":
         out = _bi("The company is no longer mostly strong on today's figures.",
                   "আজকের হিসাবে কোম্পানিটি আর বেশিরভাগ দিকে শক্তিশালী নয়।")
+    elif c is not None and key == "unsure":
+        out = _bi("We are no longer sure enough of its fair price.", "এর ন্যায্য দাম নিয়ে আমরা আর যথেষ্ট নিশ্চিত নই।")
     elif c is not None and key == "trading":
         out = _bi("Too little of it has traded on a normal day lately.", "ইদানীং সাধারণ দিনে এর লেনদেন খুব কম।")
     elif c is not None and key == "bank_cash":

@@ -41,6 +41,7 @@ export default function ListView<T>({
   id,
   rows,
   figHead,
+  unranked = false,
   sorts,
   defaultSort,
   chips,
@@ -74,6 +75,8 @@ export default function ListView<T>({
   id: string;
   rows: ListRow<T>[];
   figHead: Bi;
+  /** No place numbers on the rows (the Buy List: our order is not a forecast). */
+  unranked?: boolean;
   sorts: ListSort[];
   /** The list's own order (its sort id); grouping and fixed ranks hold only in it. */
   defaultSort: string;
@@ -245,6 +248,7 @@ export default function ListView<T>({
         <ListRows
           rows={shown}
           figHead={figHead}
+          unranked={unranked}
           limit={searching && allInHtml ? shown.length : limit}
           onMore={() => setLimit((x) => (allInHtml ? shown.length : x + pageSize))}
           moreLabel={moreLabel}

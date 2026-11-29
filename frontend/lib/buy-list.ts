@@ -38,6 +38,12 @@ export interface BuyListItem extends BuyListIdent {
   /** How far under our fair price's middle, in % (2026-11-22; it was its
    *  usual price from its own history before). */
   margin_pct: number | null;
+  /** Where today's price sits in our fair range (2026-11-27): the row's
+   *  words. `pct` (how far under the bottom of the range) only for `under`. */
+  place?: BuyListPlace | null;
+  /** What we can't be sure of (an insurer's three checks, a fair price we
+   *  are less sure of), said quietly on the row. */
+  caveat?: BiText | null;
   /** Our fair price: the range and its middle (the stock page's figure),
    *  and how sure we are of it. */
   fair: { low: number; high: number; mid: number; sure?: { level: "high" | "medium" | "low"; word: BiText; line: BiText } } | null;
@@ -66,6 +72,35 @@ export interface BuyListItem extends BuyListIdent {
   conviction: number | null;
 }
 
+export interface BuyListPlace extends BiText {
+  key: "under" | "bottom" | "lower" | "middle" | "upper";
+  pct: number | null;
+}
+
+/** The place in a few words, for a row's figure ("12% under", "At the bottom"). */
+export function placeShort(p: BuyListPlace): BiText {
+  switch (p.key) {
+    case "under":
+      return { en: `${p.pct}% under`, bn: `${p.pct}% নিচে` };
+    case "bottom":
+      return { en: "At the bottom", bn: "নিচের প্রান্তে" };
+    case "lower":
+      return { en: "Lower half", bn: "নিচের অর্ধেকে" };
+    case "middle":
+      return { en: "Middle", bn: "মাঝামাঝি" };
+    default:
+      return { en: "Above the middle", bn: "মাঝামাঝির ওপরে" };
+  }
+}
+
+/** Where the price sits from the bottom (0) to the top (1) of our fair
+ *  range, for sorting: lower first. */
+export function rangePos(item: Pick<BuyListItem, "price" | "fair">): number | null {
+  const { price, fair } = item;
+  if (price == null || !fair || !(fair.high > fair.low)) return null;
+  return (price - fair.low) / (fair.high - fair.low);
+}
+
 export interface BuyListAlmost extends BuyListIdent {
   /** 2 the price · 3 trading · 4 profit · 5 two closes in a row. */
   question: 2 | 3 | 4 | 5;
@@ -79,6 +114,12 @@ export interface BuyList {
   as_of: string;
   universe: number;
   count: number;
+  /** Passed every question today: the list plus those held out by a cap. */
+  passed?: number;
+  /** Banks, finance companies and insurers on the list. */
+  mix?: { financial: number; total: number };
+  /** The fewest and most shares on the list since `since` (stored days). */
+  size?: { since: string; min: number; max: number } | null;
   items: BuyListItem[];
   also: (BuyListIdent & { margin_pct: number; why: BiText })[];
   almost: BuyListAlmost[];
@@ -143,13 +184,13 @@ export const QUESTIONS: { short: BiText; title: BiText; plain: BiText; line: BiT
     short: { en: "Under our fair price", bn: "ন্যায্য দামের নিচে" },
     title: { en: "Is today's price under our fair price?", bn: "আজকের দাম কি আমাদের ন্যায্য দামের নিচে?" },
     plain: {
-      en: "Under the middle of what we work out it is worth, and not near its high of the year.",
-      bn: "আমাদের হিসাবের ন্যায্য দামের মাঝামাঝির নিচে, আর বছরের সর্বোচ্চ দামের কাছে নয়।",
+      en: "Under the middle of what we work out it is worth, or under the bottom of it for a company that isn't strong all round.",
+      bn: "আমাদের হিসাবের ন্যায্য দামের মাঝামাঝির নিচে; যে কোম্পানি সব দিকে শক্তিশালী নয়, তার বেলায় ন্যায্য দামের নিচের প্রান্তেরও নিচে।",
     },
     miss: { en: "today's price", bn: "আজকের দাম" },
     line: {
-      en: "Today's price is under the middle of what we work out the company is worth, and it isn't near its highest of the year. A price far under that, while profit isn't growing, doesn't count: a gap that big is usually there for a reason.",
-      bn: "আজকের দাম আমাদের হিসাবের ন্যায্য দামের মাঝামাঝির নিচে, আর বছরের সর্বোচ্চের কাছে নয়। মুনাফা না বাড়লে ন্যায্য দামের চেয়ে অনেক কম দাম গোনা হয় না: এত বড় ফারাক সাধারণত কোনো কারণে থাকে।",
+      en: "Today's price is under the middle of what we work out the company is worth, and it isn't near its highest of the year. A company that isn't strong all round needs more: a price at or under the bottom of our fair range, unless it is a bank, finance company or insurer. We also need to be sure of the fair price itself: an ordinary company whose ways of working it out are far apart stays off. A price far under our range, while profit isn't growing, doesn't count: a gap that big is usually there for a reason.",
+      bn: "আজকের দাম আমাদের হিসাবের ন্যায্য দামের মাঝামাঝির নিচে, আর বছরের সর্বোচ্চের কাছে নয়। যে কোম্পানি সব দিকে শক্তিশালী নয়, তার জন্য আরও বেশি চাই: দাম আমাদের ন্যায্য দামের নিচের প্রান্তে বা তার নিচে, যদি না সেটি ব্যাংক, আর্থিক প্রতিষ্ঠান বা বিমা কোম্পানি হয়। ন্যায্য দাম নিয়েও আমাদের নিশ্চিত হতে হবে: সাধারণ কোনো কোম্পানির ন্যায্য দামের হিসাবগুলো একে অন্যের থেকে অনেক দূরে হলে সেটি তালিকায় আসে না। মুনাফা না বাড়লে ন্যায্য দামের চেয়ে অনেক কম দাম গোনা হয় না: এত বড় ফারাক সাধারণত কোনো কারণে থাকে।",
     },
   },
   {
@@ -169,13 +210,13 @@ export const QUESTIONS: { short: BiText; title: BiText; plain: BiText; line: BiT
     short: { en: "Profit holding up", bn: "মুনাফা টিকে আছে" },
     title: { en: "Is the profit holding up?", bn: "মুনাফা কি টিকে আছে?" },
     plain: {
-      en: "Profit in its latest results hasn't fallen much.",
-      bn: "সর্বশেষ আর্থিক ফলে মুনাফা তেমন কমেনি।",
+      en: "Profit in its latest results is not falling.",
+      bn: "সর্বশেষ আর্থিক ফলে মুনাফা কমছে না।",
     },
     miss: { en: "profit", bn: "মুনাফা" },
     line: {
-      en: "The latest results are not down more than 10% on the same months last year, and the latest quarter alone not more than 20%.",
-      bn: "সর্বশেষ আর্থিক ফলে মুনাফা আগের বছরের একই সময়ের চেয়ে 10%-এর বেশি কমেনি, আর শুধু সর্বশেষ প্রান্তিকে 20%-এর বেশি কমেনি।",
+      en: "To join, the latest results are not down more than 3% on the same months last year (about the same or better), and the latest quarter alone not more than 20%. A share already on the list leaves once profit is down more than 15%, or the quarter more than 30%.",
+      bn: "তালিকায় আসতে হলে সর্বশেষ আর্থিক ফলে মুনাফা আগের বছরের একই সময়ের চেয়ে 3%-এর বেশি কমেনি (প্রায় একই বা বেশি), আর শুধু সর্বশেষ প্রান্তিকে 20%-এর বেশি কমেনি। তালিকায় থাকা শেয়ার বাদ পড়ে মুনাফা 15%-এর বেশি, বা প্রান্তিকে 30%-এর বেশি কমলে।",
     },
   },
   {

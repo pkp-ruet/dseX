@@ -56,6 +56,7 @@ export interface ListGroup {
 export default function ListRows<T>({
   rows,
   figHead,
+  unranked = false,
   limit,
   onMore,
   moreLabel,
@@ -74,6 +75,8 @@ export default function ListRows<T>({
 }: {
   rows: ListRow<T>[];
   figHead: Bi;
+  /** The rank cell stays (it holds the grid) but shows no number. */
+  unranked?: boolean;
   limit: number;
   onMore?: () => void;
   moreLabel?: (left: number) => Bi;
@@ -110,7 +113,7 @@ export default function ListRows<T>({
   return (
     <div className={`scl${masked ? " scl--masked" : ""}`}>
       <div className="scl-head" aria-hidden="true">
-        <span className="scl-h-rank">{picking ? "" : "#"}</span>
+        <span className="scl-h-rank">{picking || unranked ? "" : "#"}</span>
         <span className="scl-h-main"><T en="Company" bn="কোম্পানি" /></span>
         <span className="scl-h-px">{masked || !showPrice ? null : <T en="Price today" bn="আজকের দাম" />}</span>
         <span className="scl-h-fig"><T en={figHead.en} bn={figHead.bn} /></span>
@@ -133,7 +136,7 @@ export default function ListRows<T>({
                   {ticked && <IconCheck size={14} />}
                 </span>
               ) : (
-                <span className="scl-rank nums">{r.rank ?? i + 1}</span>
+                <span className="scl-rank nums">{unranked ? "" : r.rank ?? i + 1}</span>
               )}
               <span className="scl-main">
                 <span className="scl-name">

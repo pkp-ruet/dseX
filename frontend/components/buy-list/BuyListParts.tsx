@@ -48,7 +48,7 @@ export function GlanceCard({ data }: { data: BuyList }) {
         <T en="Today, at a glance" bn="এক নজরে আজ" />
       </h2>
       <p className="bl-glance-n nums">
-        <b>{data.count}</b>
+        <b>{data.passed ?? data.count}</b>
         <T en={`of ${data.universe} companies passed all five`} bn={`${data.universe}টি কোম্পানির মধ্যে পাঁচটিতেই পাস`} />
       </p>
       <ol className="bl-glance-checks">
@@ -191,6 +191,41 @@ function names(list: { code: string; name: string | null }[], lang: "en" | "bn")
   const n = list.map((a) => companyShort(a.name) || a.code);
   if (n.length < 2) return n[0] ?? "";
   return `${n.slice(0, -1).join(", ")} ${lang === "en" ? "and" : "ও"} ${n[n.length - 1]}`;
+}
+
+/** Under the list (2026-11-27): what the order means, how many on the list
+ *  are banks, finance companies or insurers (they move together, which is
+ *  why the caps exist), and how big the list has been. */
+export function ListNotes({ data }: { data: BuyList }) {
+  const mix = data.mix;
+  const size = data.size;
+  const since = size ? dayShort(size.since) : null;
+  return (
+    <div className="bl-notes">
+      <p>
+        <T
+          en="The strongest companies come first. The order is not a forecast of which will do best."
+          bn="শক্তিশালী কোম্পানিগুলো আগে। কোনটি সবচেয়ে ভালো করবে, এই ক্রম তার পূর্বাভাস নয়।"
+        />
+      </p>
+      {mix && mix.total > 0 && mix.financial >= 2 && (
+        <p>
+          <T
+            en={`${mix.financial} of the ${mix.total} are banks, finance companies or insurers. Their prices tend to move together, so we never take more than ${data.rules.financial_cap}.`}
+            bn={`${mix.total}টির মধ্যে ${mix.financial}টি ব্যাংক, আর্থিক প্রতিষ্ঠান বা বিমা কোম্পানি। এদের দাম সাধারণত একসাথে ওঠানামা করে, তাই আমরা ${data.rules.financial_cap}টির বেশি নিই না।`}
+          />
+        </p>
+      )}
+      {size && since && size.max > size.min && (
+        <p>
+          <T
+            en={`Since ${since.en} the list has had between ${size.min} and ${size.max} shares. It grows when strong companies get cheaper and shrinks when they don't; we never fill it to a number.`}
+            bn={`${since.bn} থেকে তালিকায় ${size.min} থেকে ${size.max}টি শেয়ার ছিল। শক্তিশালী কোম্পানির দাম কমলে তালিকা বড় হয়, না কমলে ছোট; সংখ্যা পূরণ করতে আমরা কখনো তালিকা ভরাই না।`}
+          />
+        </p>
+      )}
+    </div>
+  );
 }
 
 /** "Also passed today": shares that passed all five but were left out to keep

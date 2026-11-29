@@ -12,6 +12,7 @@ import {
   GlanceCard,
   HowWeChoose,
   ListChanges,
+  ListNotes,
 } from "@/components/buy-list/BuyListParts";
 import { PersonalCodesProvider } from "@/components/market-analysis/PersonalCodes";
 import { dayShort } from "@/components/dividend-calendar/dates";
@@ -96,7 +97,12 @@ export default async function BuyListPage() {
         }
         title={<T en="Today's Buy List" bn="আজকের কেনার তালিকা" />}
         lead={
-          data.count > 0 ? (
+          data.count > 0 && (data.passed ?? data.count) > data.count ? (
+            <T
+              en={`The DSE shares we would buy today: ${data.passed} of the ${data.universe} companies we check passed all five of our checks. ${data.count} are on the list; the rest are left out to keep it spread across businesses.`}
+              bn={`আজ যে শেয়ারগুলো আমরা কেনার মতো মনে করি: আমরা যে ${data.universe}টি কোম্পানি যাচাই করি, তার ${data.passed}টি আমাদের পাঁচটি যাচাইয়েই পাস করেছে। তালিকায় ${data.count}টি; বাকিগুলো বাদ, যাতে তালিকা নানা ব্যবসায় ছড়ানো থাকে।`}
+            />
+          ) : data.count > 0 ? (
             <T
               en={`The DSE shares we would buy today: ${data.count} of the ${data.universe} companies we check passed all five of our checks.`}
               bn={`আজ যে শেয়ারগুলো আমরা কেনার মতো মনে করি: আমরা যে ${data.universe}টি কোম্পানি যাচাই করি, তার ${data.count}টি আমাদের পাঁচটি যাচাইয়েই পাস করেছে।`}
@@ -122,7 +128,10 @@ export default async function BuyListPage() {
                 <ListChanges data={data} />
               </div>
               {data.items.length > 0 ? (
-                <BuyListView items={data.items} />
+                <>
+                  <BuyListView items={data.items} />
+                  <ListNotes data={data} />
+                </>
               ) : (
                 <EmptyState
                   title={<T en="No share passes all five questions today" bn="আজ কোনো শেয়ার পাঁচটি প্রশ্নে পাস করেনি" />}

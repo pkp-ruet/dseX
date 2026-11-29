@@ -5,12 +5,11 @@ import BuyCase from "@/components/buy-list/BuyCase";
 import { T } from "@/components/i18n/T";
 import { dayShort } from "@/components/dividend-calendar/dates";
 import { PersonalMark } from "@/components/market-analysis/PersonalCodes";
-import { StockRank } from "@/components/ui/StockRow";
 import { IconAlert, IconCalendar, IconCheck, IconChevronDown } from "@/components/ui/icons";
 import { companyShort, money } from "@/lib/formatters";
 import { sectorBn } from "@/lib/bn";
 import { trackEvent } from "@/lib/track";
-import type { BuyListItem } from "@/lib/buy-list";
+import { placeShort, type BuyListItem } from "@/lib/buy-list";
 
 /** The thing to watch, named ("Auditor's note"), else the old words. */
 function watchWords(item: BuyListItem) {
@@ -99,14 +98,15 @@ export function Status({ item }: { item: BuyListItem }) {
   );
 }
 
-/** Rank · company · how far under our fair price, then buy-now-or-wait,
- *  then one short reason and its tag. */
+/** Company · where the price sits in our fair range, then buy-now-or-wait,
+ *  then one short reason, its tag and what we can't be sure of. No place
+ *  number (2026-11-27): our order is not a forecast. */
 function Head({ item }: { item: BuyListItem }) {
   const reason = item.why_short ?? (item.why_short === undefined ? item.why : null);
   const gap = item.margin_pct != null && item.margin_pct >= 1 ? item.margin_pct : null;
+  const place = item.place;
   return (
     <>
-      <StockRank n={item.rank} solid={item.rank <= 3} />
       <span className="bl-id">
         <span className="bl-name">
           {companyShort(item.name) || item.code}
@@ -128,7 +128,21 @@ function Head({ item }: { item: BuyListItem }) {
         </span>
       </span>
       <span className="bl-gap nums">
-        {gap != null ? (
+        {place ? (
+          place.key === "under" ? (
+            <>
+              <b>{place.pct}%</b>
+              <T en="under our fair range" bn="ন্যায্য দামের নিচে" />
+            </>
+          ) : (
+            <>
+              <b className={`bl-gap-w${place.key === "bottom" ? "" : " is-plain"}`}>
+                <T en={placeShort(place).en} bn={placeShort(place).bn} />
+              </b>
+              <T en="of our fair range" bn="ন্যায্য দামের" />
+            </>
+          )
+        ) : gap != null ? (
           <>
             <b>{gap}%</b>
             <T en="under our fair price" bn="ন্যায্য দামের চেয়ে কম" />
@@ -150,6 +164,11 @@ function Head({ item }: { item: BuyListItem }) {
           </span>
         )}
         <Tag item={item} />
+        {item.caveat && (
+          <span className="bl-caveat">
+            <T en={item.caveat.en} bn={item.caveat.bn} />
+          </span>
+        )}
       </span>
     </>
   );

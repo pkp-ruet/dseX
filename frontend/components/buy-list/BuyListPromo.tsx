@@ -1,11 +1,10 @@
 "use client";
 
 import { BuyRowOpen } from "@/components/buy-list/BuyListRows";
-import { StockRank } from "@/components/ui/StockRow";
 import { IconLock } from "@/components/ui/icons";
 import { T } from "@/components/i18n/T";
 import PremiumCard, { PremiumTicks } from "@/components/premium/PremiumCard";
-import { BUY_LIST_ANCHOR, type BuyList } from "@/lib/buy-list";
+import { BUY_LIST_ANCHOR, placeShort, type BuyList } from "@/lib/buy-list";
 
 const GETS = [
   { en: "Every share on the list, and why it's there", bn: "তালিকার প্রতিটি শেয়ার, আর কেন তালিকায় আছে" },
@@ -18,10 +17,10 @@ const LOCKED_SHOWN = 5;
 
 /**
  * The Buy List's one Premium card, for a reader without Premium (redone
- * 2026-11-22): today's free share first, open and complete ("Free today ·
- * No. 5 of 9", a different one each day, `free_pick`), then the other shares
- * as locked rows that show our group and how far under our fair price, never
- * the name or the sector (a sector and a gap can give a name away: telecom
+ * 2026-11-22): today's free share first, open and complete ("Free today", a
+ * different one each day, `free_pick`; no place number since 2026-11-27),
+ * then the other shares as locked rows that show our group and where the
+ * price sits in our fair range, never the name or the sector (a sector and a gap can give a name away: telecom
  * has three shares). Then what Premium shows, the price and one button.
  */
 export default function BuyListPromo({ data }: { data: BuyList }) {
@@ -38,7 +37,7 @@ export default function BuyListPromo({ data }: { data: BuyList }) {
       area="buy-list"
       lock="buy-list"
       src="buy-list"
-      track={{ count: n, variant: "v3" }}
+      track={{ count: n, variant: "v4" }}
       className="bl-promo"
       tag={{ en: "Buy List", bn: "কেনার তালিকা" }}
       title={
@@ -78,8 +77,8 @@ export default function BuyListPromo({ data }: { data: BuyList }) {
         <>
           <p className="bl-ex-tag">
             <T
-              en={`Free today · No. ${example.rank} of ${n} · a different share opens every day`}
-              bn={`আজ ফ্রি · ${n}টির মধ্যে ${example.rank} নম্বর · প্রতিদিন আলাদা একটি শেয়ার খোলা থাকে`}
+              en="Free today · a different share opens every day"
+              bn="আজ ফ্রি · প্রতিদিন আলাদা একটি শেয়ার খোলা থাকে"
             />
           </p>
           <div className="bl-pr-free">
@@ -98,8 +97,7 @@ export default function BuyListPromo({ data }: { data: BuyList }) {
           </p>
           <ol className="bl-pr-list">
             {shown.map((i) => (
-              <li key={i.rank} className="bl-mk">
-                <StockRank n={i.rank} solid={i.rank <= 3} />
+              <li key={i.code} className="bl-mk">
                 <span className="bl-mk-id">
                   <span className="bl-mk-bar" style={{ width: `${45 + ((i.rank * 13) % 40)}%` }} aria-hidden="true" />
                   <span className="bl-mk-group">
@@ -107,8 +105,10 @@ export default function BuyListPromo({ data }: { data: BuyList }) {
                   </span>
                 </span>
                 <span className="bl-mk-gap nums">
-                  {i.margin_pct != null && i.margin_pct >= 1 && (
-                    <T en={`${i.margin_pct}% under`} bn={`${i.margin_pct}% কম`} />
+                  {i.place ? (
+                    <T en={placeShort(i.place).en} bn={placeShort(i.place).bn} />
+                  ) : (
+                    i.margin_pct != null && i.margin_pct >= 1 && <T en={`${i.margin_pct}% under`} bn={`${i.margin_pct}% কম`} />
                   )}
                   <span className="bl-mk-lock" aria-hidden="true">
                     <IconLock size={14} />
