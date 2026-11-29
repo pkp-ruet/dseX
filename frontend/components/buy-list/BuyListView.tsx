@@ -51,7 +51,6 @@ export default function BuyListView({ data }: { data: BuyList }) {
           sort: { steady: item.durability ?? null },
           why: null,
           rank: item.rank,
-          isNew: item.new,
           data: item,
         };
       }),
