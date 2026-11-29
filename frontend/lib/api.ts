@@ -2513,6 +2513,18 @@ export async function apiOpenReportKey(code: string): Promise<{ status: "ok" | "
   return apiAuthFetch(`/api/user/report-keys/${encodeURIComponent(code)}`, { method: "POST" });
 }
 
+/** Auth-only (2026-11-30). The newest Dhaka day before today on which this
+ *  reader opened the share's page, or null — "since you last looked at it". */
+export async function apiGetStockRead(code: string): Promise<{ last: string | null }> {
+  return apiAuthFetch(`/api/user/stock-read/${encodeURIComponent(code)}`);
+}
+
+/** Auth-only (2026-11-30). Shares this reader opened in the last 60 days, each
+ *  with what changed in our analysis since their last look (My shares). */
+export async function apiGetReadShares(): Promise<{ items: import("@/lib/last-read").ReadShare[] }> {
+  return apiAuthFetch("/api/user/read-shares");
+}
+
 /** Auth-only. The dashboard paints from this + `/api/scores` + `/api/market/state`. */
 export async function apiGetHomeBundle(): Promise<HomeBundle> {
   return apiAuthFetch<HomeBundle>("/api/user/home");
@@ -2535,7 +2547,7 @@ export interface LetterLine {
 }
 
 export interface LetterPart {
-  key: "shares" | "market" | "risks" | "lists" | "dates";
+  key: "shares" | "market" | "risks" | "lists" | "dates" | "reads";
   title_en: string;
   title_bn: string;
   /** The reader's own shares — free; the other three parts are Premium. */

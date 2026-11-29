@@ -13,11 +13,13 @@ import { PREMIUM_PATH, usePremium } from "@/lib/premium";
 import { savePremiumContext } from "@/lib/premium-context";
 import { trackEvent } from "@/lib/track";
 import type { Bi, StockAnalysis } from "@/lib/stock-report";
+import { changesSince, shortDay, useLastRead } from "@/lib/last-read";
 import { useMyStake } from "../YourPosition";
 
 /** Which version of the card a GA event came from (v3 = the analysis card,
- *  2026-11-05; v4 = the "In short" shape, 2026-11-24). */
-const VARIANT = "v4";
+ *  2026-11-05; v4 = the "In short" shape, 2026-11-24; v5 = this share's
+ *  findings counted, one line free, 2026-11-30). */
+const VARIANT = "v5";
 
 /** "1 Dec" — when the month's free analyses come back (Dhaka calendar). */
 function comesBack(month: string | undefined): Bi {
@@ -49,6 +51,20 @@ function things(n: number): Bi {
   return { en: `${n} ${n === 1 ? "thing" : "things"}`, bn: `${n}টি` };
 }
 
+/** "We read X. We found 3 good things and 2 to keep an eye on." — counts only. */
+function foundLine(name: string, good: number, watch: number): Bi {
+  const g = { en: `${good} good ${good === 1 ? "thing" : "things"}`, bn: `${good}টি ভালো দিক` };
+  const w = { en: `${watch} ${watch === 1 ? "thing" : "things"} to keep an eye on`, bn: `খেয়াল রাখার মতো ${watch}টি বিষয়` };
+  const read = { en: `We read ${name}.`, bn: `${name} আমরা খুঁটিয়ে দেখেছি।` };
+  if (good && watch) return { en: `${read.en} We found ${g.en} and ${w.en}.`, bn: `${read.bn} ${g.bn} আর ${w.bn} পেয়েছি।` };
+  if (good) return { en: `${read.en} We found ${g.en}.`, bn: `${read.bn} ${g.bn} পেয়েছি।` };
+  if (watch) return { en: `${read.en} We found ${w.en}.`, bn: `${read.bn} ${w.bn} পেয়েছি।` };
+  return {
+    en: `We read ${name}: its profit, loans, business, dividend, price and safety.`,
+    bn: `${name}-এর মুনাফা, ঋণ, ব্যবসা, ডিভিডেন্ড, দাম আর নিরাপত্তা আমরা খুঁটিয়ে দেখেছি।`,
+  };
+}
+
 /** Grey bars where the hidden lines go: as many as there are lines (at most
  *  three), or one wide bar for the price. */
 function Ghosts({ n, bar = false }: { n: number; bar?: boolean }) {
@@ -65,19 +81,20 @@ function Ghosts({ n, bar = false }: { n: number; bar?: boolean }) {
 
 /**
  * THE Premium card on the stock page (`#ch-premium`; rebuilt 2026-11-05, user:
- * "the way we are introducing our premium need to change. right now it's
- * header focused on buy signal. but our main goal is to present our
- * fundamental analysis"). It sells OUR ANALYSIS of the company. Since
- * 2026-11-24 (analysis only, no Buy / Sell on the page) it has the shape of
- * the "In short" card it stands in for: what's good and what to watch as
- * counts with grey bars (never the lines), today's price against our fair
- * price and the six parts, locked. Then the price, one button, and the free
- * taste (for a guest: sign up for 10 a month). It sits right under the
- * cover, above the chart. GA events carry `variant: "v4"`.
+ * "the way we are introducing our premium need to change … our main goal is
+ * to present our fundamental analysis"). It sells OUR ANALYSIS of the company
+ * and sits right under the cover, above the chart.
  *
- * Since 2026-11-08 a signed-in free reader's first 10 shares a month open by
- * themselves, so a free reader only meets this card once those are read —
- * the card then says so first, naming the shares they read ("used_up" on GA).
+ * 2026-11-30 (the stock analysis plan, GA `variant: "v5"`): the card names
+ * what we found on THIS share, counted ("We read X. We found 3 good things
+ * and 2 to keep an eye on"), says when a safety check found a serious
+ * problem, opens the first good line for free, and says how many things
+ * changed since the reader last looked at the share. Then the locked rows
+ * (the rest counted with grey bars, the price, the dated changes, the six
+ * parts), one button, and the free taste. Never a hidden line's words.
+ *
+ * A signed-in free reader's first 3 shares a month open by themselves (10
+ * until 2026-11-30), so the card says first when those are read ("used_up").
  */
 export default function PremiumPromo({
   code,
@@ -102,9 +119,19 @@ export default function PremiumPromo({
   const held = qty > 0 && ltp != null ? qty * ltp : null;
 
   const g = analysis.grade;
-  // Counts only: how many good things and things to watch, never which.
-  const nGood = analysis.good?.length ?? null;
-  const nWatch = analysis.watch?.length ?? null;
+  // Counts only: how many good things and things to watch, never which
+  // (`tally` counts before the short lists are cut; older backends send none).
+  const nGood = analysis.tally?.good ?? analysis.good?.length ?? 0;
+  const nWatch = analysis.tally?.watch ?? analysis.watch?.length ?? 0;
+  const serious = analysis.tally?.serious ?? 0;
+  // One real line free on every share: the first good thing.
+  const freeGood = analysis.good?.[0] ?? null;
+  const restGood = Math.max(0, nGood - (freeGood ? 1 : 0));
+  const found = foundLine(name, nGood, nWatch);
+  const nChanges = analysis.changes?.length ?? 0;
+  // "Since you last looked at it": how many things changed, never which.
+  const { last } = useLastRead(code);
+  const since = changesSince(analysis.changes, last);
 
   // The month's free analyses, all read (a guest has none; a failed open has some left).
   const keys = user?.report_keys;
@@ -126,6 +153,7 @@ export default function PremiumPromo({
         trackEvent("premium_lock_view", {
           area: "stock", lock: "stock-promo", state, stakes: analysis.parts.length, variant: VARIANT,
           holder: held ? 1 : 0, grade: g.word.en, used_up: usedUp ? 1 : 0,
+          good: nGood, watch: nWatch, serious, since: since.length,
         });
         io.disconnect();
       },
@@ -133,10 +161,13 @@ export default function PremiumPromo({
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [state, analysis.parts.length, held, g.word.en, usedUp]);
+  }, [state, analysis.parts.length, held, g.word.en, usedUp, nGood, nWatch, serious, since.length]);
 
   const onTap = () => {
-    trackEvent("premium_lock_tap", { area: "stock", lock: "stock-promo", state, stakes: analysis.parts.length, variant: VARIANT, holder: held ? 1 : 0, used_up: usedUp ? 1 : 0 });
+    trackEvent("premium_lock_tap", {
+      area: "stock", lock: "stock-promo", state, stakes: analysis.parts.length, variant: VARIANT,
+      holder: held ? 1 : 0, used_up: usedUp ? 1 : 0, since: since.length,
+    });
     const stake = held ? (bn ? `${code}-এ আপনার ${takaGroup(held)}` : `Your ${takaGroup(held)} in ${code}`) : null;
     savePremiumContext({
       from: "stock",
@@ -144,8 +175,8 @@ export default function PremiumPromo({
       stakes: [
         ...(stake ? [stake] : []),
         ...(bn
-          ? ["কী ভালো", "কী খেয়াল রাখবেন", "আজকের দাম কি ন্যায্য"]
-          : ["What's good", "What to keep an eye on", "Is today's price fair"]
+          ? [`${nGood}টি ভালো দিক`, `খেয়াল রাখার মতো ${nWatch}টি বিষয়`, "আজকের দাম কি ন্যায্য"]
+          : [`${nGood} good ${nGood === 1 ? "thing" : "things"}`, `${nWatch} to keep an eye on`, "Is today's price fair"]
         ).slice(0, stake ? 2 : 3),
       ],
     });
@@ -178,53 +209,83 @@ export default function PremiumPromo({
             />
           </p>
         )}
-        {held ? (
-          <h2 id="sp-t" className="spx-stake">
+        {held != null && (
+          <p className="spx-stake">
             <b className="pv">{takaGroup(held)}</b>
             <span>
               <T
-                en={`${first ? `${first}, you` : "You"} have this much in ${code}. See what's good about it, what to keep an eye on, and whether today's price is fair.`}
-                bn={`${first ? `${first}, ` : ""}${code}-এ আপনার এতটা টাকা আছে। এর ভালো দিক কী, কী খেয়াল রাখবেন, আর আজকের দাম ন্যায্য কি না, দেখে নিন।`}
+                en={`${first ? `${first}, you` : "You"} have this much in ${code}.`}
+                bn={`${first ? `${first}, ` : ""}${code}-এ আপনার এতটা টাকা আছে।`}
               />
             </span>
-          </h2>
-        ) : (
-          <h2 id="sp-t" className="sp-title">
-            <T
-              en={`What's good about ${name}, what to keep an eye on, and is today's price fair?`}
-              bn={`${name}: কী ভালো, কী খেয়াল রাখবেন, আর আজকের দাম কি ন্যায্য?`}
-            />
-          </h2>
+          </p>
         )}
+        <h2 id="sp-t" className="sp-title">
+          <T en={found.en} bn={found.bn} />
+        </h2>
         <p className="sp-lead">
-          <T
-            en="We read its accounts, its dividends and its notices to DSE, and checked its price against what it earns. Then we say it in plain words."
-            bn="এর হিসাব, ডিভিডেন্ড আর ডিএসইতে দেওয়া নোটিশ আমরা খুঁটিয়ে দেখেছি, আর আয়ের তুলনায় দাম যাচাই করেছি। তারপর সহজ ভাষায় বলেছি।"
-          />
+          {serious > 0 ? (
+            <T
+              en={`Our safety checks also found ${serious === 1 ? "a serious problem" : `${serious} serious problems`}. Premium shows you each one, what we think today's price is worth, and why.`}
+              bn={`নিরাপত্তা যাচাইয়ে ${serious}টি গুরুতর সমস্যাও পেয়েছি। প্রিমিয়ামে প্রতিটি দেখবেন, সঙ্গে আজকের দাম আমাদের হিসাবে কত হওয়া উচিত আর কেন।`}
+            />
+          ) : (
+            <T
+              en="Premium shows you each one, what we think today's price is worth, and why."
+              bn="প্রিমিয়ামে প্রতিটি দেখবেন, সঙ্গে আজকের দাম আমাদের হিসাবে কত হওয়া উচিত আর কেন।"
+            />
+          )}
         </p>
+        {last && since.length > 0 && (
+          <p className="spa-since">
+            <T
+              en={`${since.length} ${since.length === 1 ? "thing has" : "things have"} changed in our analysis since you last looked at it on ${shortDay(last).en}.`}
+              bn={`${shortDay(last).bn} শেষ দেখার পর আমাদের বিশ্লেষণে ${since.length}টি বিষয় বদলেছে।`}
+            />
+          </p>
+        )}
       </div>
 
       <div className="sp-body">
+        {freeGood && (
+          <div className="spa-free">
+            <p className="spa-free-k">
+              <T en="Free: the first thing we found" bn="ফ্রি: প্রথম যা পেয়েছি" />
+            </p>
+            <p className="spa-free-t">
+              <span className="spa-mk" data-tone="good" aria-hidden="true">✓</span>
+              <span>
+                <T en={freeGood.en} bn={freeGood.bn} />
+              </span>
+            </p>
+          </div>
+        )}
         <p className="sp-k">
-          <T en="What's in our analysis" bn="আমাদের বিশ্লেষণে যা আছে" />
+          <T en="The rest of our analysis" bn="বিশ্লেষণের বাকি অংশ" />
         </p>
         <ul className="spa-rows">
-          <li className="spa-row">
-            <span className="spa-mk" data-tone="good" aria-hidden="true">✓</span>
-            <span className="min-w-0">
-              <b className="spa-name"><T en="What's good" bn="ভালো দিক" /></b>
-              <Ghosts n={nGood ?? 3} />
-            </span>
-            {nGood != null && <span className="spa-cnt"><T en={things(nGood).en} bn={things(nGood).bn} /></span>}
-          </li>
-          <li className="spa-row">
-            <span className="spa-mk" data-tone="fair" aria-hidden="true">!</span>
-            <span className="min-w-0">
-              <b className="spa-name"><T en="Keep an eye on" bn="যা খেয়াল রাখবেন" /></b>
-              <Ghosts n={nWatch ?? 1} />
-            </span>
-            {nWatch != null && <span className="spa-cnt"><T en={things(nWatch).en} bn={things(nWatch).bn} /></span>}
-          </li>
+          {restGood > 0 && (
+            <li className="spa-row">
+              <span className="spa-mk" data-tone="good" aria-hidden="true">✓</span>
+              <span className="min-w-0">
+                <b className="spa-name">
+                  <T en={freeGood ? "More good things" : "What's good"} bn={freeGood ? "আরও ভালো দিক" : "ভালো দিক"} />
+                </b>
+                <Ghosts n={restGood} />
+              </span>
+              <span className="spa-cnt"><T en={things(restGood).en} bn={things(restGood).bn} /></span>
+            </li>
+          )}
+          {nWatch > 0 && (
+            <li className="spa-row">
+              <span className="spa-mk" data-tone="fair" aria-hidden="true">!</span>
+              <span className="min-w-0">
+                <b className="spa-name"><T en="Keep an eye on" bn="যা খেয়াল রাখবেন" /></b>
+                <Ghosts n={nWatch} />
+              </span>
+              <span className="spa-cnt"><T en={things(nWatch).en} bn={things(nWatch).bn} /></span>
+            </li>
+          )}
           <li className="spa-row">
             <span className="spa-mk spa-mk--lock" aria-hidden="true"><IconLock size={13} /></span>
             <span className="min-w-0">
@@ -232,6 +293,15 @@ export default function PremiumPromo({
               <Ghosts n={1} bar />
             </span>
           </li>
+          {nChanges > 0 && (
+            <li className="spa-row">
+              <span className="spa-mk spa-mk--lock" aria-hidden="true"><IconLock size={13} /></span>
+              <span className="min-w-0">
+                <b className="spa-name"><T en="What changed in our analysis, with dates" bn="আমাদের বিশ্লেষণে কী বদলেছে, তারিখসহ" /></b>
+              </span>
+              <span className="spa-cnt"><T en={things(nChanges).en} bn={things(nChanges).bn} /></span>
+            </li>
+          )}
           <li className="spa-row">
             <span className="spa-mk spa-mk--lock" aria-hidden="true"><IconLock size={13} /></span>
             <span className="min-w-0">
@@ -247,15 +317,15 @@ export default function PremiumPromo({
         </ul>
         <p className="spa-every">
           <T
-            en="The same analysis on every DSE share, updated after every result, with a notification when our view of the price changes."
-            bn="ডিএসইর প্রতিটি শেয়ারে একই বিশ্লেষণ, প্রতিটি ফলের পর হালনাগাদ, আর দাম নিয়ে আমাদের মত বদলালে নোটিফিকেশন।"
+            en="Our analysis of every DSE share, kept up to date: read again after every result, with a note when our view of a share you read changes."
+            bn="ডিএসইর প্রতিটি শেয়ারে আমাদের বিশ্লেষণ, সবসময় হালনাগাদ: প্রতিটি ফলের পর আবার দেখা হয়, আর আপনার পড়া শেয়ারে আমাদের মত বদলালে জানিয়ে দিই।"
           />
         </p>
       </div>
       <div className="sp-foot">
         <div className="sp-cta">
           <Button href={href} onClick={onTap} size="lg" block>
-            <T en="Read our analysis" bn="আমাদের বিশ্লেষণ পড়ুন" />
+            <T en="Read the full analysis" bn="পুরো বিশ্লেষণ পড়ুন" />
           </Button>
         </div>
       </div>

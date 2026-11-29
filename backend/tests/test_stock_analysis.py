@@ -42,6 +42,18 @@ def _texts(a):
         yield f"verdict.{v['key']}.word", v["word"]
         if v.get("line"):
             yield f"verdict.{v['key']}.line", v["line"]
+        for k in ("hint", "ask"):
+            if v.get(k):
+                yield f"verdict.{v['key']}.{k}", v[k]
+    for i, c in enumerate(a.get("changes") or []):
+        yield f"changes[{i}]", c["text"]
+    rr = a.get("results_read")
+    if rr:
+        for k in ("title", "headline", "word", "landed", "meaning"):
+            if rr.get(k):
+                yield f"results_read.{k}", rr[k]
+    if a.get("peers"):
+        yield "peers.line", a["peers"]["line"]
     for i, g in enumerate(a.get("good") or []):
         yield f"good[{i}]", g
     for i, w in enumerate(a.get("watch") or []):
@@ -57,6 +69,8 @@ def _texts(a):
             yield f"{p['key']}.checks[{i}]", c["text"]
         for i, s in enumerate(p["stats"]):
             yield f"{p['key']}.stats[{i}].label", s["label"]
+        if p.get("levels"):
+            yield f"{p['key']}.levels", p["levels"]["line"]
 
 
 def test_six_parts_in_order_and_filled():
@@ -212,3 +226,21 @@ def test_the_analysis_reads_plainly():
             # One idea a sentence: an answer sentence carries two numbers at most.
             for sentence in re.split(r"(?<=\.)\s+", p["answer"]["en"]):
                 assert len(_NUM.findall(sentence)) <= 2, f"{inp['code']} {p['key']}: {sentence}"
+
+
+
+def test_a_locked_cover_row_never_carries_our_word():
+    """2026-11-30: a reader without the analysis sees counts and public facts
+    on the cover, never the word itself."""
+    for inp in (square(), _falling(), red_flag_company(), _bank()):
+        a = _report(inp)["analysis"]
+        t = a["tally"]
+        assert t["good"] >= len(a["good"]) and t["watch"] >= len(a["watch"])
+        for v in a["verdict"]:
+            if v["key"] == "company":
+                continue
+            assert v.get("ask"), v["key"]
+            hint = (v.get("hint") or {}).get("en") or ""
+            assert v["word"]["en"] not in hint or v["key"] == "problems", (inp["code"], v["key"], hint)
+            for word in ("Low", "Fair", "High", "Looks steady", "At risk"):
+                assert word not in hint, (inp["code"], v["key"], hint)

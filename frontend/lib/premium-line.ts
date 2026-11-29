@@ -46,7 +46,7 @@ export const AREAS = {
   "brief": { "layer": "shares", "free": "locked", "n": null, "per": null },
   "watch_rules": { "layer": "shares", "free": "limit", "n": 3, "per": null },
   "reminders": { "layer": "shares", "free": "locked", "n": null, "per": null },
-  "analysis": { "layer": "judgement", "free": "meter", "n": 10, "per": "month" },
+  "analysis": { "layer": "judgement", "free": "meter", "n": 3, "per": "month" },
   "portfolio_check": { "layer": "judgement", "free": "count", "n": null, "per": null },
   "compare_analysis": { "layer": "judgement", "free": "locked", "n": null, "per": null },
   "screener_lists": { "layer": "judgement", "free": "count", "n": null, "per": null },

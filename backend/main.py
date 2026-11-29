@@ -16,6 +16,7 @@ from backend.routers import watch_rules
 from backend.routers import portfolio_builder
 from backend.routers import survey
 from backend.routers import home_today
+from backend.routers import stock_reads
 
 app = FastAPI(title="dseX API", version="1.0.0")
 
@@ -96,6 +97,7 @@ app.include_router(watch_rules.router)
 app.include_router(portfolio_builder.router)
 app.include_router(survey.router)
 app.include_router(home_today.router)
+app.include_router(stock_reads.router)
 
 
 def _startup_step(name, fn) -> None:

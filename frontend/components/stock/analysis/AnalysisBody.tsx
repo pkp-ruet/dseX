@@ -1,5 +1,8 @@
 import { T } from "@/components/i18n/T";
 import AnalysisPart from "@/components/stock/analysis/AnalysisPart";
+import PeerChecks from "@/components/stock/analysis/PeerChecks";
+import ResultsRead from "@/components/stock/analysis/ResultsRead";
+import WhatChanged from "@/components/stock/analysis/WhatChanged";
 import { partExtra, partPicture } from "@/components/stock/analysis/pictures";
 import ReportDepth from "@/components/stock/report/ReportDepth";
 import ReportOffer from "@/components/stock/report/ReportOffer";
@@ -28,9 +31,19 @@ export default function AnalysisBody({
   const { profile } = detail;
   const code = profile.trading_code;
   const name = profile.company_name ?? code;
-  const depth = [ANALYSIS_ID, ...analysis.parts.map((p) => PART_ID(p.key))];
+  const depth = [
+    ANALYSIS_ID,
+    ...(analysis.results_read ? ["an-results"] : []),
+    ...((analysis.changes?.length ?? 0) > 0 ? ["an-changes"] : []),
+    ...analysis.parts.map((p) => PART_ID(p.key)),
+    ...(analysis.peers ? ["an-peers"] : []),
+  ];
   return (
     <>
+      {/* 2026-11-30 (the stock analysis plan): fresh results first, then
+          what changed, then the six parts, then its closest companies. */}
+      <ResultsRead r={analysis.results_read} />
+      <WhatChanged changes={analysis.changes} />
       <section className="an-why" aria-labelledby="an-why-t">
         <div className="an-why-head">
           <h2 id="an-why-t">
@@ -49,6 +62,7 @@ export default function AnalysisBody({
           ))}
         </div>
       </section>
+      <PeerChecks p={analysis.peers} />
       <ReportOffer code={code} name={name} lines={report.offer} />
       <ReportDepth code={code} chapters={depth} />
     </>

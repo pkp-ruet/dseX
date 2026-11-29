@@ -33,6 +33,9 @@ import math
 import re
 from typing import Optional
 
+from datetime import date
+
+from backend.services import analysis_changes as _ac
 from backend.services import grade_rules as _gr
 from backend.services import stock_report as sr
 from backend.services.tiers import tier_key
@@ -746,6 +749,8 @@ def _dividend_part(inp: dict, sec: dict, row: dict) -> dict:
                  watch=_check_watch(row, "p5_div"), callout=callout,
                  _brief_tone=brief_tone if dv else "fair", _vline=vline if dv else None,
                  _covers=("payout",) if (sf and sf.get("level") == "risk") else (),
+                 _hint=(bi(f"Paid cash in {k} of the last {n} years", f"গত {n} বছরের {k}টিতে নগদ দিয়েছে") if n
+                        else bi("No cash dividend on record", "নগদ ডিভিডেন্ডের কোনো রেকর্ড নেই")),
                  series=[{"year": h["year"], "value": h["cash_ps"]} for h in hist])
 
 
@@ -869,7 +874,39 @@ def _price_part(inp: dict, sec: dict, row: dict) -> Optional[dict]:
     else:
         vline = None
     return _part("price", word, tone, True, answer=ans, tile=tile, stats=stats, checks=checks,
-                 source=pr.get("source"), brief=brief, note=note, _vline=vline, _verdict=verdict)
+                 source=pr.get("source"), brief=brief, note=note, _vline=vline, _verdict=verdict,
+                 _hint=_price_hint(verdict, fair, now),
+                 levels=_levels(inp.get("price_lines"), verdict))
+
+
+def _levels(lines: Optional[dict], verdict: Optional[str]) -> Optional[dict]:
+    """Where our price word turns (2026-11-30): "low under ৳205, high over
+    ৳260". It describes our word, never a price to buy at."""
+    if not lines or verdict in (None, "unjudged"):
+        return None
+    lo, hi = _f(lines.get("low_below")), _f(lines.get("high_above"))
+    if lo and hi and lo < hi:
+        line = bi(f"We call it a low price under {sr.money(lo)} and a high price over {sr.money(hi)}.",
+                  f"{sr.money(lo)}-এর নিচে দাম কম, আর {sr.money(hi)}-এর ওপরে দাম বেশি বলে ধরি।")
+    elif hi:
+        line = bi(f"We call it a high price over {sr.money(hi)}.", f"{sr.money(hi)}-এর ওপরে দাম বেশি বলে ধরি।")
+    elif lo:
+        line = bi(f"We call it a low price under {sr.money(lo)}.", f"{sr.money(lo)}-এর নিচে দাম কম বলে ধরি।")
+    else:
+        return None
+    return {"low_below": round(lo, 2) if lo else None, "high_above": round(hi, 2) if hi else None, "line": line}
+
+
+def _price_hint(verdict: Optional[str], fair: Optional[dict], now: Optional[float]) -> Optional[dict]:
+    """What a reader without the analysis may see on the cover's price row: a
+    public fact, never our word (2026-11-30, the stock analysis plan)."""
+    if verdict == "unjudged":
+        return bi("It made a loss in its latest results", "সর্বশেষ ফলে লোকসান হয়েছে")
+    if fair:
+        return bi("We worked out what it is worth", "এর ন্যায্য দাম আমরা হিসাব করেছি")
+    if now:
+        return bi(f"You pay {now:.0f} years of its profit", f"এর {now:.0f} বছরের মুনাফার সমান দাম")
+    return None
 
 
 # ---------------------------------------------------------------- 6 · safety
@@ -986,12 +1023,19 @@ def build_analysis(inp: dict, sections: dict, answer: Optional[dict]) -> Optiona
         if p:
             out_parts.append({kk: vv for kk, vv in p.items() if not kk.startswith("_")})
     tier = tier_key(_f(row.get("score")))
+    today = inp.get("today") or date.today()
+    changes = _ac.build(inp.get("snapshot_days") or [], inp.get("score_history"), inp.get("notices"),
+                        inp.get("ledger") or [], inp.get("face_value"), today)
     return {
         "grade": grade, "summary": summary, "parts": out_parts,
+        "changes": changes,
+        "results_read": _results_read(inp, changes, today),
+        "peers": _peers(inp, row),
         "lead": _lead(tier, rank, total, parts.get("price")),
         "verdict": _verdict(grade, parts, sections.get("red_flags")),
         "good": _good(parts, vals, sections.get("red_flags")),
         "watch": _watch(parts, vals, sections.get("red_flags")),
+        "tally": _tally(parts, vals, sections.get("red_flags")),
     }
 
 
@@ -1045,11 +1089,12 @@ def _verdict(grade: dict, parts: dict, rf: Optional[dict]) -> list[dict]:
     dv = parts.get("dividend")
     if dv:
         rows.append({"key": "dividend", "label": bi("Its dividend", "ডিভিডেন্ড"), "word": dv["tile"],
-                     "tone": dv.get("_brief_tone") or dv["tone"], "line": dv.get("_vline")})
+                     "tone": dv.get("_brief_tone") or dv["tone"], "line": dv.get("_vline"),
+                     "hint": dv.get("_hint"), "ask": bi("Is it safe?", "নিরাপদ কি?")})
     pr = parts.get("price")
     if pr:
         rows.append({"key": "price", "label": bi("Today's price", "আজকের দাম"), "word": pr["word"], "tone": pr["tone"],
-                     "line": pr.get("_vline")})
+                     "line": pr.get("_vline"), "hint": pr.get("_hint"), "ask": bi("Our view", "আমাদের মত")})
     if rf:
         c = rf["counts"]
         red, amber, n = c["red"], c["amber"], c["checks"]
@@ -1057,16 +1102,31 @@ def _verdict(grade: dict, parts: dict, rf: Optional[dict]) -> list[dict]:
             first = next(x for x in rf["checks"] if x["level"] == "red")
             word = bi(f"{red} serious", f"{red}টি গুরুতর")
             rows.append({"key": "problems", "label": bi("Problems", "সমস্যা"), "word": word, "tone": "bad",
-                         "line": first["detail"]})
+                         "line": first["detail"], "hint": _problem_count(red, amber), "ask": bi("Which?", "কোনগুলো?")})
         elif amber:
             rows.append({"key": "problems", "label": bi("Problems", "সমস্যা"), "word": bi("None serious", "গুরুতর কিছু নেই"),
                          "tone": "good",
                          "line": bi(f"{amber} small {'thing' if amber == 1 else 'things'} to check",
-                                    f"দেখার মতো {amber}টি ছোট বিষয়")})
+                                    f"দেখার মতো {amber}টি ছোট বিষয়"),
+                         "hint": _problem_count(red, amber), "ask": bi("Which?", "কোনগুলো?")})
         else:
             rows.append({"key": "problems", "label": bi("Problems", "সমস্যা"), "word": bi("None found", "কিছু পাওয়া যায়নি"),
-                         "tone": "good", "line": bi(f"All {n} of our checks passed", f"আমাদের {n}টি যাচাইয়ের সবই ঠিক")})
+                         "tone": "good", "line": bi(f"All {n} of our checks passed", f"আমাদের {n}টি যাচাইয়ের সবই ঠিক"),
+                         "hint": bi(f"We ran {n} safety checks", f"আমরা {n}টি নিরাপত্তা যাচাই করেছি"),
+                         "ask": bi("The result", "ফলাফল")})
     return rows
+
+
+def _problem_count(red: int, amber: int) -> dict:
+    """The problems row for a reader without the analysis: counted, never named."""
+    parts_en, parts_bn = [], []
+    if red:
+        parts_en.append(f"{red} serious")
+        parts_bn.append(f"{red}টি গুরুতর")
+    if amber:
+        parts_en.append(f"{amber} small")
+        parts_bn.append(f"{amber}টি ছোট")
+    return bi(" · ".join(parts_en), " · ".join(parts_bn))
 
 
 def _check_parts(parts: dict, vals: dict) -> list[str]:
@@ -1075,7 +1135,16 @@ def _check_parts(parts: dict, vals: dict) -> list[str]:
     return sorted(keys, key=lambda k: -(vals.get(CHECK_OF[k]) if vals.get(CHECK_OF[k]) is not None else -1))
 
 
-def _good(parts: dict, vals: dict, rf: Optional[dict]) -> list[dict]:
+def _tally(parts: dict, vals: dict, rf: Optional[dict]) -> dict:
+    """How many things we found, before the short lists are cut (2026-11-30,
+    the stock analysis plan): the Premium card counts them for a reader
+    without the analysis, never naming one."""
+    c = (rf or {}).get("counts") or {}
+    return {"good": len(_good(parts, vals, rf, cap=None)), "watch": len(_watch(parts, vals, rf, cap=None)),
+            "serious": int(c.get("red") or 0), "small": int(c.get("amber") or 0)}
+
+
+def _good(parts: dict, vals: dict, rf: Optional[dict], cap: Optional[int] = GOOD_MAX) -> list[dict]:
     """Up to three good things: each check part whose short line is good."""
     out = []
     for k in _check_parts(parts, vals):
@@ -1085,7 +1154,7 @@ def _good(parts: dict, vals: dict, rf: Optional[dict]) -> list[dict]:
     if len(out) < GOOD_MAX and rf and not rf["counts"]["red"] and not rf["counts"]["amber"]:
         n = rf["counts"]["checks"]
         out.append(bi(f"Nothing wrong on any of our {n} safety checks.", f"আমাদের {n}টি নিরাপত্তা যাচাইয়ের কোনোটিতেই সমস্যা নেই।"))
-    return out[:GOOD_MAX]
+    return out if cap is None else out[:cap]
 
 
 def _first(b: dict) -> dict:
@@ -1101,7 +1170,7 @@ def _sentence(b: dict) -> dict:
     return bi(en if en.endswith((".", "!", "?")) else f"{en}.", bn_ if bn_.endswith(("।", ".", "?")) else f"{bn_}।")
 
 
-def _watch(parts: dict, vals: dict, rf: Optional[dict]) -> list[dict]:
+def _watch(parts: dict, vals: dict, rf: Optional[dict], cap: Optional[int] = WATCH_MAX) -> list[dict]:
     """Up to two things to watch, the most serious first: serious problems,
     then a weak part, then a part that slipped, then a smaller problem."""
     checks = (rf or {}).get("checks") or []
@@ -1119,4 +1188,151 @@ def _watch(parts: dict, vals: dict, rf: Optional[dict]) -> list[dict]:
             covered.update(p.get("_covers") or ())
     reds = [{"tone": "bad", "text": _sentence(c["detail"])} for c in checks if c["level"] == "red" and c["key"] not in covered]
     ambers = [{"tone": "fair", "text": _sentence(c["detail"])} for c in checks if c["level"] == "amber" and c["key"] not in covered]
-    return (reds + weak + slipped + ambers)[:WATCH_MAX]
+    out = reds + weak + slipped + ambers
+    return out if cap is None else out[:cap]
+
+
+# ---------------------------------------------------------------- results day
+# 2026-11-30 (the stock analysis plan, step 3): while the latest results are
+# fresh, our read of them opens the analysis. The headline is DSE's own
+# figures (free); where it landed against our lines, what it means and what
+# it moved in our analysis are Premium.
+
+READ_DAYS = 21
+
+_LEVEL_WORD = {
+    "better": (bi("Better", "ভালো"), "good"),
+    "same": (bi("About the same", "প্রায় একই"), "neutral"),
+    "little_weaker": (bi("A little weaker", "একটু দুর্বল"), "fair"),
+    "weaker": (bi("Weaker", "দুর্বল"), "bad"),
+}
+_LEVEL_MEANING = {
+    "better": bi("Profit is growing against last year. If the next results hold it, the company's profit check gets stronger.",
+                 "আগের বছরের তুলনায় মুনাফা বাড়ছে। পরের ফলেও এটা থাকলে কোম্পানির মুনাফার যাচাই আরও শক্তিশালী হবে।"),
+    "same": bi("Profit is about where it was a year ago. Nothing here changes our view of the company.",
+               "মুনাফা এক বছর আগের কাছাকাছি। এতে কোম্পানি নিয়ে আমাদের মত বদলায় না।"),
+    "little_weaker": bi("Profit is a little behind last year, not by enough to change our view yet. The next results will tell more.",
+                        "মুনাফা আগের বছরের চেয়ে একটু পিছিয়ে, তবে আমাদের মত বদলানোর মতো নয়। পরের ফলে আরও বোঝা যাবে।"),
+    "weaker": bi("Profit fell a lot against last year. If the next results are weak too, the company's profit check will weaken.",
+                 "আগের বছরের তুলনায় মুনাফা অনেক কমেছে। পরের ফলও দুর্বল হলে কোম্পানির মুনাফার যাচাই দুর্বল হবে।"),
+}
+
+
+def _results_read(inp: dict, changes: list[dict], today: date) -> Optional[dict]:
+    """Our read of the latest results while they are under `READ_DAYS` old."""
+    recs = _ac.result_records(inp.get("notices"))
+    if not recs:
+        return None
+    r = recs[0]
+    try:
+        age = (today - date.fromisoformat(r["posted"])).days
+    except ValueError:
+        return None
+    eps, prev = r["eps"], r["eps_prev"]
+    if age < 0 or age > READ_DAYS or eps is None:
+        return None
+    level = _ac.result_level(eps, prev)
+    title = _ac.result_title(r["months"], r["period_end"], r["yearly"])
+    p_en, p_bn = _ac.profit_words(eps)
+    if prev is not None:
+        q_en, q_bn = _ac.profit_words(prev, bare=True)
+        headline = bi(f"{p_en[0].upper()}{p_en[1:]}, against {q_en} a year earlier.",
+                      f"{p_bn}, এক বছর আগে একই সময়ে ছিল {q_bn}।")
+    else:
+        headline = bi(f"{p_en[0].upper()}{p_en[1:]}.", f"{p_bn}।")
+    better_at = round(prev * (1 + _ac.BETTER_PCT / 100), 2) if prev and prev > 0 else None
+    weaker_at = round(prev * (1 + _ac.WEAKER_PCT / 100), 2) if prev and prev > 0 else None
+    landed = None
+    if better_at and weaker_at:
+        got_en = "a loss" if eps < 0 else _ac._tk(eps)
+        got_bn = "লোকসান" if eps < 0 else _ac._tk(eps)
+        if level == "better":
+            landed = bi(f"Our line for better was over {_ac._tk(better_at)} a share. It came in at {got_en}.",
+                        f"ভালো বলার জন্য আমাদের সীমা ছিল শেয়ারপ্রতি {_ac._tk(better_at)}-এর বেশি। এসেছে {got_bn}।")
+        elif level == "weaker":
+            landed = bi(f"Our line for weaker was under {_ac._tk(weaker_at)} a share. It came in at {got_en}.",
+                        f"দুর্বল বলার জন্য আমাদের সীমা ছিল শেয়ারপ্রতি {_ac._tk(weaker_at)}-এর কম। এসেছে {got_bn}।")
+        else:
+            landed = bi(f"It came in at {got_en}, between our lines of {_ac._tk(weaker_at)} and {_ac._tk(better_at)}.",
+                        f"এসেছে {got_bn}, আমাদের দুই সীমা {_ac._tk(weaker_at)} আর {_ac._tk(better_at)}-এর মাঝে।")
+    word, tone = _LEVEL_WORD.get(level or "", (bi("Posted", "প্রকাশিত"), "neutral"))
+    moved = [c["text"] for c in changes if c["date"] >= r["posted"]
+             and c["kind"] in ("group", "price", "problem", "problem_gone")]
+    return {
+        "posted": r["posted"], "title": title, "headline": headline,
+        "eps": eps, "eps_prev": prev, "better_at": better_at, "weaker_at": weaker_at,
+        "word": word, "tone": tone, "landed": landed,
+        "meaning": _LEVEL_MEANING.get(level or ""), "moved": moved[:3],
+    }
+
+
+# ---------------------------------------------------------------- closest companies
+# 2026-11-30 (step 3): the four checks beside its closest companies in its
+# DSE sector, by size. "Is there a stronger company in this business?"
+
+PEERS_MAX = 3
+_GROUP_TONE = {"excellent": "good", "good": "good", "average": "fair", "weak": "bad"}
+_GROUP_WORDS = {
+    "excellent": bi("Strong all round", "সব দিকে শক্তিশালী"),
+    "good": bi("Mostly strong", "বেশিরভাগ দিকে শক্তিশালী"),
+    "average": bi("Mixed", "মিশ্র"),
+    "weak": bi("Mostly weak", "বেশিরভাগ দিকে দুর্বল"),
+}
+_GROUP_ORDER = ["weak", "average", "good", "excellent"]
+
+
+def _peer_checks(row: dict) -> list[dict]:
+    out = []
+    for key in ("profit", "finances", "business", "dividend"):
+        word, tone, _ = _check_word(row, CHECK_OF[key])
+        out.append({"key": key, "word": word, "tone": tone})
+    return out
+
+
+def _peers(inp: dict, row: dict) -> Optional[dict]:
+    """This company and its closest companies in its DSE sector by market
+    value (at most `PEERS_MAX`, at least 2), each with its group and checks."""
+    code = inp.get("code")
+    rows = [r for r in inp.get("sector_rows") or [] if _f(r.get("score")) is not None]
+    me = next((r for r in rows if r.get("trading_code") == code), None) or {**row, "trading_code": code}
+    my_cap = _f(me.get("mcap_mn"))
+    others = [r for r in rows if r.get("trading_code") != code and tier_key(_f(r.get("score"))) in _GROUP_WORDS]
+    if my_cap and my_cap > 0:
+        def gap(r: dict) -> float:
+            c = _f(r.get("mcap_mn"))
+            return abs(math.log(c / my_cap)) if c and c > 0 else 99.0
+        others.sort(key=lambda r: (gap(r), r.get("trading_code") or ""))
+    else:
+        others.sort(key=lambda r: (-(_f(r.get("mcap_mn")) or 0), r.get("trading_code") or ""))
+    others = others[:PEERS_MAX]
+    my_tier = tier_key(_f(me.get("score")))
+    if len(others) < 2 or my_tier not in _GROUP_WORDS:
+        return None
+    names = inp.get("company_names") or {}
+
+    def one(r: dict, self_: bool) -> dict:
+        t = tier_key(_f(r.get("score")))
+        c = r.get("trading_code") or ""
+        return {"code": c, "name": names.get(c) or (inp.get("name") if self_ else c) or c, "self": self_,
+                "group": _GROUP_WORDS[t], "tone": _GROUP_TONE[t], "checks": _peer_checks(r)}
+
+    mine = _GROUP_ORDER.index(my_tier)
+    stronger = [r["trading_code"] for r in others if _GROUP_ORDER.index(tier_key(_f(r.get("score")))) > mine]
+    n = len(others)
+    sector = inp.get("sector") or ""
+    sector_bn = inp.get("sector_bn") or sector
+    if not stronger:
+        line = bi(f"None of its {n} closest companies in {sector} is in a stronger group.",
+                  f"{sector_bn} সেক্টরে এর সবচেয়ে কাছের {n}টি কোম্পানির কোনোটিই এর চেয়ে শক্তিশালী গ্রুপে নেই।")
+    elif len(stronger) == 1:
+        line = bi(f"One of its {n} closest companies in {sector} is in a stronger group: {stronger[0]}.",
+                  f"{sector_bn} সেক্টরে এর সবচেয়ে কাছের {n}টি কোম্পানির একটি এর চেয়ে শক্তিশালী গ্রুপে: {stronger[0]}।")
+    elif len(stronger) == n:
+        line = bi(f"All {n} of its closest companies in {sector} are in a stronger group: {', '.join(stronger)}.",
+                  f"{sector_bn} সেক্টরে এর সবচেয়ে কাছের {n}টি কোম্পানির সবগুলোই এর চেয়ে শক্তিশালী গ্রুপে: "
+                  f"{', '.join(stronger)}।")
+    else:
+        line = bi(f"{len(stronger)} of its {n} closest companies in {sector} are in a stronger group: {', '.join(stronger)}.",
+                  f"{sector_bn} সেক্টরে এর সবচেয়ে কাছের {n}টি কোম্পানির {len(stronger)}টি এর চেয়ে শক্তিশালী গ্রুপে: "
+                  f"{', '.join(stronger)}।")
+    return {"line": line, "rows": [one(me, True)] + [one(r, False) for r in others]}

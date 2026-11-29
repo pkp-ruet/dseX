@@ -1,4 +1,4 @@
-"""Report keys: ten full stock analyses a month for a free reader, each open to the month's end."""
+"""Report keys: three full stock analyses (ten until 2026-11-30) a month for a free reader, each open to the month's end."""
 from datetime import datetime, timedelta, timezone
 
 from backend.services.report_keys import key_until, keys_state, month_of, use_key
@@ -10,15 +10,15 @@ def _k(code, days_ago):
     return {"code": code, "opened_at": NOW - timedelta(days=days_ago)}
 
 
-def test_a_fresh_month_has_ten_keys():
+def test_a_fresh_month_has_three_keys():
     s = keys_state([], NOW)
-    assert s == {"month": "2026-10", "per_month": 10, "used": 0, "left": 10, "read": [], "open": []}
+    assert s == {"month": "2026-10", "per_month": 3, "used": 0, "left": 3, "read": [], "open": []}
 
 
 def test_a_key_stays_open_to_the_end_of_its_month():
     # ACI on 21 Oct is past 7 days on 29 Oct but still open: it is October.
     s = keys_state([_k("gp", 2), _k("ACI", 8)], NOW)
-    assert s["used"] == 2 and s["left"] == 8
+    assert s["used"] == 2 and s["left"] == 1
     assert s["read"] == ["GP", "ACI"]
     assert {o["code"] for o in s["open"]} == {"GP", "ACI"}
     # On 2 Nov (Dhaka) October's keys are closed and don't count.

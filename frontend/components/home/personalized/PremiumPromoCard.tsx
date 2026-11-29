@@ -51,7 +51,9 @@ export default function PremiumPromoCard({ lang }: { lang: Lang }) {
           <IconCrown size={20} />
         </span>
         <div className="min-w-0">
-          <p className="hm-promo-k">{bn ? "TopStockBD প্রিমিয়াম" : "TopStockBD Premium"}</p>
+          <p className="hm-promo-k">
+            {bn ? "TopStockBD প্রিমিয়াম · ডিএসইর প্রতিটি শেয়ারে আমাদের বিশ্লেষণ" : "TopStockBD Premium · Our analysis of every DSE share"}
+          </p>
           <h2 id="hm-promo-h" className="hm-promo-h">
             {bn ? "এক বছরের প্রিমিয়াম নিন" : "Get Premium for one year"}
           </h2>

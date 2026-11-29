@@ -66,7 +66,9 @@ AREAS: dict[str, dict] = {
     "watch_rules": _a("shares", "limit", 3),  # step 4: 3 rules of any kind, price alerts included
     "reminders": _a("shares", "locked"),
     # Our judgement.
-    "analysis": _a("judgement", "meter", 10, "month"),
+    # 2026-11-30 (stock analysis plan): 3 a month, opened by the page (was 10;
+    # only 11% of free readers used all 10, and they paid no more often).
+    "analysis": _a("judgement", "meter", 3, "month"),
     "portfolio_check": _a("judgement", "count"),
     "compare_analysis": _a("judgement", "locked"),
     "screener_lists": _a("judgement", "count"),

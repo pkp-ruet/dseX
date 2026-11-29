@@ -984,3 +984,13 @@ a.pf-fold-name:hover { color: var(--primary-ink); text-decoration: underline; }
   display: inline-flex; align-items: center; gap: 4px; min-height: 40px; margin-top: var(--space-1);
   font-size: var(--fs-sm); font-weight: 600; color: var(--primary-ink);
 }
+
+/* Shares you read (2026-11-30, components/my-shares/SharesYouRead.tsx). */
+.my-read-ch { margin: var(--space-2) 0 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.my-read-ch li { font-size: var(--fs-sm); line-height: 1.45; color: var(--text); }
+.my-read-ch li[data-tone="good"] { color: var(--positive); }
+.my-read-ch li[data-tone="bad"] { color: var(--negative); }
+.my-read-more { color: var(--text-muted) !important; }
+.my-read-lock { display: inline-flex; align-items: center; gap: 5px; margin-top: var(--space-2); font-size: var(--fs-sm); font-weight: 600; color: var(--gold-ink); }
+.my-read-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: rgb(var(--gold-rgb) / 0.1); }
+.my-read-foot p { margin: 0; max-width: 52ch; font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }

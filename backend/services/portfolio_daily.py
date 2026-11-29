@@ -579,7 +579,13 @@ def run_portfolio_daily(not_before_dhaka_hour: Optional[int] = None) -> dict:
         if not uid or not rules:
             continue
         limit = entitlements.limits_for(u, now)["alerts"]
-        per_user_rules[uid] = wr.active_rules(rules, limit, armed_by_user.get(uid, 0))
+        active, paused = wr.active_rules(rules, limit, armed_by_user.get(uid, 0))
+        if not entitlements.is_premium(u, now):
+            # Our view of the price is our judgement (2026-11-30): told only
+            # to a reader with the analysis; anyone else hears "a rule fired".
+            paused = paused + [r for r in active if r.get("kind") in wr.PREMIUM_KINDS]
+            active = [r for r in active if r.get("kind") not in wr.PREMIUM_KINDS]
+        per_user_rules[uid] = (active, paused)
         rule_all.update(str(r["code"]).upper() for r in rules)
 
     facts = _facts(held_all, today, held_all | followed_all, rule_all)
@@ -667,6 +673,13 @@ def run_portfolio_daily(not_before_dhaka_hour: Optional[int] = None) -> dict:
         counts["plan_watch"] = run_plan_watch(now, day, push_ok)
     except Exception:  # noqa: BLE001 — the plan watch never fails the portfolio job
         log.warning("plan watch failed", exc_info=True)
+    try:
+        # The stock analysis plan, step 4 (2026-11-30): our view of the price
+        # changed on a share a Premium reader keeps reading.
+        from backend.services.read_shares_service import run_read_notes
+        counts["read_notes"] = run_read_notes(now, day, push_ok)
+    except Exception:  # noqa: BLE001 — the read note never fails the portfolio job
+        log.warning("read notes failed", exc_info=True)
     log.info("portfolio daily done: %s", counts)
     return counts
 

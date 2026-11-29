@@ -168,8 +168,18 @@
 .cv-v-word[data-tone="fair"] { --t: var(--watch); color: var(--watch); }
 .cv-v-word[data-tone="bad"] { --t: var(--negative); color: var(--negative); }
 .cv-v-line { padding-left: 17px; font-size: var(--fs-sm); font-weight: 400; line-height: 1.4; color: var(--text-muted); overflow-wrap: anywhere; }
-.cv-v-lock {
+/* 2026-11-30: a locked row says what we found (counted or a public fact)
+   beside the question the lock answers. */
+.cv-v-hint {
   grid-column: 2 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  min-width: 0;
+}
+.cv-v-hinttext { font-size: var(--fs-sm); font-weight: 600; line-height: 1.35; color: var(--text); overflow-wrap: anywhere; }
+.cv-v-lock {
   justify-self: start;
   display: inline-flex;
   align-items: center;
@@ -339,6 +349,11 @@
 .spa-ghosts { display: grid; gap: 6px; margin-top: var(--space-2); }
 .spa-ghost { display: block; height: 9px; border-radius: 999px; background: rgb(var(--text-rgb) / 0.12); }
 .spa-ghost[data-bar="true"] { height: 16px; border-radius: var(--radius-sm); }
+/* 2026-11-30: the one free line, and "N things changed since you looked". */
+.spa-free { display: grid; gap: var(--space-1); margin-bottom: var(--space-4); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--surface-2); }
+.spa-free-k { margin: 0; font-size: var(--fs-xs); color: var(--text-muted); }
+.spa-free-t { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: var(--space-3); align-items: start; margin: 0; font-size: var(--fs-base); line-height: 1.5; color: var(--text); }
+.spa-since { margin: var(--space-3) 0 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); background: rgb(var(--primary-rgb) / 0.1); font-size: var(--fs-sm); line-height: 1.45; color: var(--text); }
 .spa-every { margin: var(--space-3) 0 0; font-size: var(--fs-xs); font-weight: 400; color: var(--text-muted); }
 
 /* -- the data room's tab bar (components/stock/report/DataRoom.tsx, 2026-11-05) --
@@ -395,3 +410,90 @@
   color: var(--text);
 }
 .spa-used a { color: var(--primary-ink); }
+
+/* ---------------------------------------------------------------------------
+   2026-11-30 (the stock analysis plan): the results-day read, what changed,
+   "since you last looked", our price levels and the closest companies.
+   --------------------------------------------------------------------------- */
+.an-mk[data-tone="info"] { --t: var(--primary); }
+.an-sec-h { margin: 0; font-size: var(--fs-lg); font-weight: 700; line-height: 1.3; color: var(--text); }
+.an-sec-sub { margin: var(--space-1) 0 0; max-width: 62ch; font-size: var(--fs-sm); line-height: 1.5; color: var(--text-muted); }
+
+.an-ch { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: grid; gap: 0; }
+.an-ch-row {
+  display: grid;
+  grid-template-columns: 4.75rem 24px minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--border);
+}
+.an-ch-row:first-child { border-top: 0; padding-top: 0; }
+.an-ch-date { padding-top: 2px; font-size: var(--fs-xs); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.an-ch-text { font-size: var(--fs-base); line-height: 1.45; color: var(--text); overflow-wrap: anywhere; }
+.an-more {
+  margin-top: var(--space-3);
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--primary-ink);
+}
+.an-more:hover { background: var(--surface-2); }
+
+.an-since {
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: rgb(var(--primary-rgb) / 0.08);
+}
+.an-since-h { margin: 0; font-size: var(--fs-sm); font-weight: 600; color: var(--text); }
+.an-since .an-ch { margin-top: var(--space-3); }
+.an-since .an-ch-row { border-top-color: rgb(var(--primary-rgb) / 0.15); }
+.an-since-more { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--fs-sm); font-weight: 600; color: var(--primary-ink); }
+
+.an-rr-h { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-top: var(--space-1); }
+.an-rr-head { margin: var(--space-3) 0 0; font-size: var(--fs-md); font-weight: 600; line-height: 1.4; color: var(--text); }
+.an-rr-line { margin: var(--space-2) 0 0; max-width: 62ch; font-size: var(--fs-base); line-height: 1.5; color: var(--text); }
+.an-rr-moved { margin-top: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--border); }
+
+.an-pv-levels { color: var(--text-muted); }
+.an-pv-act { margin-top: var(--space-3); }
+
+/* Closest companies: a grid from 640px, one card a company below it. */
+.an-pr { display: grid; gap: var(--space-3); margin-top: var(--space-4); }
+.an-pr-head { display: none; }
+.an-pr-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+.an-pr-row[data-self] { background: var(--surface-2); }
+.an-pr-co { grid-column: 1 / -1; display: grid; gap: 2px; min-width: 0; font-size: var(--fs-base); }
+.an-pr-co a { font-weight: 600; color: var(--primary-ink); }
+.an-pr-g { font-size: var(--fs-xs); color: var(--text-muted); }
+.an-pr-c { display: grid; gap: 1px; font-size: var(--fs-sm); font-weight: 600; color: var(--text); }
+.an-pr-c[data-tone="good"] { color: var(--positive); }
+.an-pr-c[data-tone="fair"] { color: var(--watch); }
+.an-pr-c[data-tone="bad"] { color: var(--negative); }
+.an-pr-k { font-size: var(--fs-2xs); font-weight: 400; color: var(--text-muted); }
+@media (min-width: 640px) {
+  .an-pr { gap: 0; }
+  .an-pr-head { display: grid; }
+  .an-pr-row {
+    grid-template-columns: minmax(0, 2fr) repeat(4, minmax(0, 1fr));
+    align-items: center;
+    border: 0;
+    border-top: 1px solid var(--border);
+    border-radius: 0;
+  }
+  .an-pr-head { border-top: 0; font-size: var(--fs-xs); color: var(--text-muted); }
+  .an-pr-co { grid-column: auto; }
+  .an-pr-k { display: none; }
+}

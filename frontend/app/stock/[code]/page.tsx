@@ -430,7 +430,7 @@ export default async function StockDetailPage({ params }: PageProps) {
             />
           }
         >
-          <InShort analysis={analysis} report={report} />
+          <InShort analysis={analysis} report={report} code={profile.trading_code} name={name} />
         </ReportGate>
       )}
       <PriceChart code={profile.trading_code} events={report?.events} />

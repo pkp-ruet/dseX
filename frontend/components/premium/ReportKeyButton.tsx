@@ -1,5 +1,6 @@
 "use client";
 
+import { freeN } from "@/lib/premium-line";
 import { authHref } from "@/lib/next-path";
 import { useState } from "react";
 import Button from "@/components/ui/Button";
@@ -23,7 +24,7 @@ function nextMonth(month: string | undefined): { en: string; bn: string } {
 /**
  * Open this share's whole report with one of the month's free keys
  * (2026-10-29, the Free vs Premium plan, step 6 — backend/services/report_keys.py).
- * Since 2026-11-08 the stock page spends them by itself (10 a month), so this
+ * Since 2026-11-08 the stock page spends them by itself (3 a month since 2026-11-30), so this
  * button is the fallback when that call failed; it mostly asks a guest to
  * sign up and says when the month's analyses come back.
  * Shown on the stock report to a reader who can't see it yet: a guest is
@@ -31,6 +32,9 @@ function nextMonth(month: string | undefined): { en: string; bn: string } {
  * `StockLockScope` once `/me` is re-read), and with none left it says when
  * they come back. Nothing for Premium readers or an open report.
  */
+/** The month's free analyses (THE Premium line). */
+const FREE_ANALYSES = freeN("analysis") ?? 3;
+
 export default function ReportKeyButton({ code, className = "" }: { code: string; className?: string }) {
   const { user, refreshUser } = useAuth();
   const { state, isPremium } = usePremium();
@@ -42,14 +46,14 @@ export default function ReportKeyButton({ code, className = "" }: { code: string
     return (
       <div className={className}>
         <Button href={authHref("/register", `/stock/${code}`)} variant="quiet" block>
-          <T en="Sign up free and read 10 full analyses a month" bn="ফ্রি সাইন আপ করে মাসে 10টি পূর্ণ বিশ্লেষণ পড়ুন" />
+          <T en={`Sign up free and read ${FREE_ANALYSES} full analyses a month`} bn={`ফ্রি সাইন আপ করে মাসে ${FREE_ANALYSES}টি পূর্ণ বিশ্লেষণ পড়ুন`} />
         </Button>
       </div>
     );
   }
 
   const keys = user?.report_keys;
-  const per = keys?.per_month ?? 10;
+  const per = keys?.per_month ?? FREE_ANALYSES;
   const left = keys?.left ?? per;
   if (left <= 0) {
     const back = nextMonth(keys?.month);

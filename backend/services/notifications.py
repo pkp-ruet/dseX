@@ -38,7 +38,7 @@ STOCK_ANCHOR = {"results": "results", "grade": "ch-analysis", "red_flag": "an-sa
 RULE_ANCHOR = {"results": "results", "profit_drop": "results", "grade_down": "ch-analysis",
                "grade_up": "ch-analysis", "red_flag": "an-safety", "z_category": "an-safety",
                "dividend": "dividends", "dividend_cut": "dividends", "last_day": "dividends",
-               "breakeven": "ch-conclusion", "day_drop": "", "owners_selling": "news"}
+               "breakeven": "ch-conclusion", "day_drop": "", "owners_selling": "news", "price_view": "an-price"}
 
 
 def _iso(v: Any) -> Optional[str]:

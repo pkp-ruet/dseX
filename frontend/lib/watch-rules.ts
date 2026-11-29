@@ -17,6 +17,8 @@ export interface RuleKind {
   values?: number[];
   /** Only makes sense for a share the reader owns. */
   held?: boolean;
+  /** Our judgement (2026-11-30): fires only for a reader with the analysis. */
+  premium?: boolean;
 }
 
 export const RULE_KINDS: RuleKind[] = [
@@ -32,6 +34,7 @@ export const RULE_KINDS: RuleKind[] = [
   { key: "grade_up", label: { en: "Our grade moves up", bn: "আমাদের গ্রেড উঠলে" } },
   { key: "z_category", label: { en: "It moves to the Z category", bn: "জেড ক্যাটাগরিতে গেলে" } },
   { key: "owners_selling", label: { en: "Founders or directors announce a sale", bn: "উদ্যোক্তা বা পরিচালক বিক্রির ঘোষণা দিলে" } },
+  { key: "price_view", label: { en: "Our view of its price changes", bn: "দাম নিয়ে আমাদের মত বদলালে" }, premium: true },
 ];
 
 /** Ticked in the sheet when a share has no rules yet — saved only on Save. */

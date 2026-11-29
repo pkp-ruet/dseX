@@ -2,6 +2,8 @@ import { T } from "@/components/i18n/T";
 import AnalysisBadge from "@/components/stock/analysis/AnalysisBadge";
 import { Meter } from "@/components/stock/visuals/kit";
 import { DateT, ToneChip, money, tx } from "@/components/stock/report/fmt";
+import PriceViewAlert from "@/components/stock/analysis/PriceViewAlert";
+import { SinceLooked } from "@/components/stock/analysis/WhatChanged";
 import { ANALYSIS_ALIASES, ANALYSIS_ID, type Bi, type PriceSection, type StockAnalysis, type StockReport } from "@/lib/stock-report";
 
 /** A part's first sentence ("Low for what it earns and owns."), both languages. */
@@ -48,9 +50,14 @@ const WATCH_MARK = "!";
 export default function InShort({
   analysis,
   report,
+  code,
+  name,
 }: {
   analysis: StockAnalysis;
   report: StockReport;
+  /** The share (2026-11-30): "since you last looked" and the price alert. */
+  code: string;
+  name: string;
 }) {
   const good = analysis.good ?? [];
   const watch = analysis.watch ?? [];
@@ -77,6 +84,7 @@ export default function InShort({
         <T en="Our analysis, in short" bn="সংক্ষেপে আমাদের বিশ্লেষণ" />
       </h2>
       {analysis.lead && <p className="an-lead">{tx(analysis.lead)}</p>}
+      <SinceLooked code={code} changes={analysis.changes} />
 
       <div className="an-gw">
         <div>
@@ -134,6 +142,13 @@ export default function InShort({
             </>
           ) : (
             <p className="an-pv-line">{tx(pricePart.answer)}</p>
+          )}
+          {/* Where our word turns (2026-11-30): never a price to buy at. */}
+          {pricePart.levels && <p className="an-pv-line an-pv-levels">{tx(pricePart.levels.line)}</p>}
+          {pricePart.levels && (
+            <div className="an-pv-act">
+              <PriceViewAlert code={code} name={name} ltp={pr?.today ?? null} />
+            </div>
           )}
         </div>
       )}

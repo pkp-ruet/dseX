@@ -492,6 +492,9 @@ export interface AnalysisPart {
   ranks?: { label: Bi; rank: number; of: number; value: Bi }[] | null;
   sector?: string | null;
   peers?: number | null;
+  /** Price: where our word turns (2026-11-30). Low under `low_below`, high
+   *  over `high_above`; never a buy price. */
+  levels?: { low_below: number | null; high_above: number | null; line: Bi } | null;
 }
 
 export interface StockAnalysis {
@@ -518,6 +521,60 @@ export interface StockAnalysis {
   good?: Bi[];
   /** Up to two things to watch, the most serious first. */
   watch?: { tone: "bad" | "fair"; text: Bi }[];
+  /** How many things we found before the short lists are cut (2026-11-30):
+   *  the Premium card counts them, never naming one. */
+  tally?: { good: number; watch: number; serious: number; small: number };
+  /** What changed in our analysis, newest first (2026-11-30, from the daily
+   *  snapshots, the grade history, results posts and the dividend ledger). */
+  changes?: AnalysisChange[];
+  /** Our read of the latest results while they are fresh (2026-11-30). */
+  results_read?: ResultsRead | null;
+  /** The four checks beside its closest companies in its DSE sector. */
+  peers?: PeerChecks | null;
+}
+
+/** One dated change in our analysis (backend `analysis_changes.py`). */
+export interface AnalysisChange {
+  date: string;
+  kind: "price" | "group" | "problem" | "problem_gone" | "results" | "dividend";
+  tone: Tone;
+  text: Bi;
+}
+
+/** Our read of the latest results (backend `stock_analysis._results_read`). */
+export interface ResultsRead {
+  /** The day the results were posted (ISO). */
+  posted: string;
+  /** "Results for the 9 months to September". */
+  title: Bi;
+  /** The one-line headline (free: DSE's own figures). */
+  headline: Bi;
+  /** Profit a share this time, and the same months a year earlier. */
+  eps: number | null;
+  eps_prev: number | null;
+  /** Where we said it would read as better / weaker (vs a year earlier). */
+  better_at: number | null;
+  weaker_at: number | null;
+  /** Better / About the same / Weaker, and the sentence on where it landed. */
+  word: Bi;
+  tone: Tone;
+  landed: Bi | null;
+  meaning: Bi | null;
+  /** What it moved in our analysis (changes on or after the posting day). */
+  moved: Bi[];
+}
+
+/** The four checks beside the closest companies (backend `stock_analysis._peers`). */
+export interface PeerChecks {
+  line: Bi;
+  rows: {
+    code: string;
+    name: string;
+    self: boolean;
+    group: Bi;
+    tone: Tone;
+    checks: { key: string; word: Bi; tone: Tone }[];
+  }[];
 }
 
 /** One row of the cover's verdict (backend `stock_analysis._verdict`). */
@@ -527,6 +584,11 @@ export interface VerdictRow {
   word: Bi;
   tone: Tone;
   line: Bi | null;
+  /** For a reader without the analysis: a counted or public fact, never the
+   *  word (2026-11-30). Older backends send none. */
+  hint?: Bi | null;
+  /** The question the lock answers ("Is it safe?"). */
+  ask?: Bi | null;
 }
 
 /**

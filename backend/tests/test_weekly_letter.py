@@ -96,7 +96,8 @@ def test_free_reader_push_points_at_the_notifications():
     ])
     assert [p["free"] for p in letter["parts"]] == [True, False]
     free = wl.push_payload(letter, "en", premium=False)
-    assert free["body"] == "One. 3 more parts with Premium."
+    # The locked parts are counted (2026-11-30: the letter can carry a fifth).
+    assert free["body"] == "One. 1 more part with Premium."
     assert free["url"].startswith("/notifications")
     assert wl.push_payload(letter, "en", premium=True)["body"] == "One."
     assert wl.worth_sending(letter)

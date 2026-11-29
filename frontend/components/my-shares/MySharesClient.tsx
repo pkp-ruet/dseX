@@ -37,6 +37,7 @@ import { trackEvent } from "@/lib/track";
 import { stopWatching } from "@/components/watch-rules/store";
 import { IconCalendar, IconChevronRight, IconClose, IconLock, IconSearch, IconWallet } from "@/components/ui/icons";
 import WatchSearch from "@/components/portfolio/WatchSearch";
+import SharesYouRead from "@/components/my-shares/SharesYouRead";
 import ShareWatchlistButton from "@/components/watchlist/ShareWatchlistButton";
 import EmptyStateActions from "@/components/watchlist/EmptyStateActions";
 import StartChoices from "@/components/portfolio-builder/StartChoices";
@@ -422,6 +423,9 @@ export default function MySharesClient() {
           )}
         </>
       )}
+
+      {/* 2026-11-30 (the stock analysis plan, step 4): shares they keep reading. */}
+      <SharesYouRead exclude={new Set(allCodes)} />
 
       <div className="my-tools">
         <WatchSearch priceMap={prices} watched={watchedSet} owned={new Set(held.keys())} />

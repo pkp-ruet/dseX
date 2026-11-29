@@ -367,8 +367,8 @@ function Letter({ parts, premium }: { parts: LetterPart[]; premium: boolean }) {
         <div className="nt-letter-more">
           <p>
             <T
-              en={`${locked} more parts with Premium: the market in five lines, serious problems this week, and next week on your shares.`}
-              bn={`প্রিমিয়ামে আরও ${locked}টি অংশ: পাঁচ লাইনে বাজার, এ সপ্তাহের গুরুতর সমস্যা, আর আগামী সপ্তাহে আপনার শেয়ার।`}
+              en={`${locked} more parts with Premium: the market in five lines, serious problems this week, next week on your shares${parts.some((p) => p.key === "reads") ? ", and what changed on shares you read" : ""}.`}
+              bn={`প্রিমিয়ামে আরও ${locked}টি অংশ: পাঁচ লাইনে বাজার, এ সপ্তাহের গুরুতর সমস্যা, আগামী সপ্তাহে আপনার শেয়ার${parts.some((p) => p.key === "reads") ? ", আর আপনার পড়া শেয়ারে কী বদলেছে" : ""}।`}
             />
           </p>
           <Button href={`${PREMIUM_PATH}#pay`} variant="quiet" size="sm">

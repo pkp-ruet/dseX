@@ -145,12 +145,25 @@ def letter_for(u: dict, week: str, today: date, shared: dict) -> dict:
         week_digest = digest(recent_events(u["user_id"], days=7))
     except Exception:  # noqa: BLE001
         week_digest = None
+    try:
+        # 2026-11-30 (the stock analysis plan, step 4): shares they keep reading.
+        from backend.services.read_shares_service import week_changes
+        read_rows = week_changes(u["user_id"], week, mine)
+    except Exception:  # noqa: BLE001 — the part is an extra
+        read_rows = []
+    first = wl.shares_part(held, watched, shared["moves"], week_digest, shared["names"])
+    count = wl.reads_count_line(read_rows)
+    if count:
+        first = {**first, "lines": [*first.get("lines", []), count]}
     parts = [
-        wl.shares_part(held, watched, shared["moves"], week_digest, shared["names"]),
+        first,
         shared["market"] or wl.market_part(None),
         wl.risks_part(shared["risk_week"], shared["risk_codes"], mine, shared["names"]),
         wl.dates_part(mine, held, shared["meetings"], shared["record"], today),
     ]
+    reads = wl.reads_part(read_rows, shared["names"])
+    if reads:
+        parts.append(reads)
     return wl.build_letter(week, parts)
 
 

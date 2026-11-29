@@ -42,7 +42,7 @@ def test_free_n_reads_the_shape():
     assert pl.free_n("ranking") is None  # open: no cap
     assert pl.free_n("brief") == 0  # locked
     assert pl.free_n("for_you") == 0  # only a count
-    assert pl.free_n("analysis") == 10
+    assert pl.free_n("analysis") == 3
 
 
 def test_step_one_changes_nothing_a_reader_sees():
@@ -54,6 +54,6 @@ def test_step_one_changes_nothing_a_reader_sees():
         "watchlist": None, "holdings": None, "alerts": 3,  # step 5: watchlist open
         "portfolios": 1, "custom_lists": 0, "compare": 10,  # step 5: compare figures for 10
     }
-    assert report_keys.REPORT_KEYS_PER_MONTH == 10
+    assert report_keys.REPORT_KEYS_PER_MONTH == 3
     assert portfolio_watch.TEASER_WEEKLY_CAP == 0  # step 3: the Friday letter is the one free push
     assert compare.FREE_CODES == 10

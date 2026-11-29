@@ -44,7 +44,15 @@ KINDS: dict[str, dict] = {
     "z_category": {"en": "It moves to the Z category", "bn": "জেড ক্যাটাগরিতে গেলে", "base": "category"},
     "owners_selling": {"en": "Founders or directors announce a sale", "bn": "উদ্যোক্তা বা পরিচালক বিক্রির ঘোষণা দিলে",
                        "base": None},
+    # 2026-11-30 (the stock analysis plan, step 3): our view of the price is
+    # our judgement, so this rule fires only for a reader with the analysis
+    # (portfolio_daily pauses it for everyone else, like a rule over the cap).
+    "price_view": {"en": "Our view of its price changes", "bn": "দাম নিয়ে আমাদের মত বদলালে",
+                   "base": "price_view", "premium": True},
 }
+
+# Kinds that only a reader with our analysis can have fire.
+PREMIUM_KINDS = frozenset(k for k, v in KINDS.items() if v.get("premium"))
 
 # Ticked in the sheet when a share has no rules yet (a suggestion, saved only
 # when the reader saves: a free reader's 3 rules aren't spent for them).
@@ -294,6 +302,17 @@ def fire(code: str, rule: dict, facts: dict, day: str, today: date, events: list
                    f"{code}-এর {cash} ডিভিডেন্ড পেতে কাল কেনার শেষ দিন",
                    f"The record date is {str(row.get('record_date') or '')[:10]}.",
                    f"রেকর্ড ডেট {str(row.get('record_date') or '')[:10]}।")
+    if kind == "price_view":
+        ch = (facts.get("price_views") or {}).get(code)
+        to, frm = (ch or {}).get("to") or {}, (ch or {}).get("from") or {}
+        if not to.get("en") or not frm.get("en"):
+            return None
+        line = (ch or {}).get("line") or {}
+        return _ev(kind, code, f"{to['en']}-{ch.get('day') or day}", "watch",
+                   f"Our view of {code}'s price changed: now {to['en']}",
+                   f"{code}-এর দাম নিয়ে আমাদের মত বদলেছে: এখন {to.get('bn') or to['en']}",
+                   f"It was {frm['en']}. {line.get('en') or ''}".strip(),
+                   f"আগে ছিল {frm.get('bn') or frm['en']}। {line.get('bn') or ''}".strip())
     if kind == "owners_selling":
         sale = (facts.get("insider_sells") or {}).get(code)
         if not sale:

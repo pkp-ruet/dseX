@@ -31,8 +31,8 @@ export const HERO = {
   eyebrow: { en: "TopStockBD Premium", bn: "TopStockBD প্রিমিয়াম" },
   title: { en: "Choose your Premium plan", bn: "আপনার প্রিমিয়াম প্ল্যান বেছে নিন" },
   lead: {
-    en: "Every analysis, your shares watched every day, and every list. Pay by bKash, Nagad or bank.",
-    bn: "প্রতিটি বিশ্লেষণ, প্রতিদিন আপনার শেয়ারে নজর, আর সব তালিকা। পেমেন্ট বিকাশ, নগদ বা ব্যাংকে।",
+    en: "Our analysis of every DSE share, kept up to date. Your shares watched every day, and every list. Pay by bKash, Nagad or bank.",
+    bn: "ডিএসইর প্রতিটি শেয়ারে আমাদের বিশ্লেষণ, সবসময় হালনাগাদ। প্রতিদিন আপনার শেয়ারে নজর, আর সব তালিকা। পেমেন্ট বিকাশ, নগদ বা ব্যাংকে।",
   },
 } as const;
 
@@ -60,8 +60,8 @@ export const FEATURES: Feature[] = [
     key: "analysis",
     name: { en: "Stock analysis", bn: "শেয়ারের বিশ্লেষণ" },
     line: {
-      en: "Our full analysis of every DSE share: how strong the company is, the right price, and what could go wrong.",
-      bn: "ডিএসইর প্রতিটি শেয়ারের পূর্ণ বিশ্লেষণ: কোম্পানি কতটা শক্তিশালী, ঠিক দাম কত, আর কী ঝুঁকি আছে।",
+      en: "Our full analysis of every DSE share, kept up to date: how strong the company is, what its price is worth, what could go wrong, and what changed since you last looked.",
+      bn: "ডিএসইর প্রতিটি শেয়ারের পূর্ণ বিশ্লেষণ, সবসময় হালনাগাদ: কোম্পানি কতটা শক্তিশালী, দাম কত হওয়া উচিত, কী ঝুঁকি আছে, আর শেষ দেখার পর কী বদলেছে।",
     },
   },
   {

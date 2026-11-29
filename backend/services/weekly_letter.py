@@ -230,6 +230,40 @@ def risks_part(week: Optional[dict], on_list: set[str], mine: set[str], names: d
             "lines": lines}
 
 
+READ_LINES = 4
+
+
+def reads_part(rows: list[dict], names: dict[str, str]) -> Optional[dict]:
+    """Shares you read (2026-11-30, the stock analysis plan, step 4): what
+    changed this week in our analysis of shares the reader keeps opening but
+    doesn't own or follow. `rows` = [{code, changes}] (changes newest first,
+    analysis_changes' shape). None when nothing changed."""
+    rows = [r for r in rows if r.get("changes")]
+    if not rows:
+        return None
+    lines = []
+    for r in rows[:READ_LINES]:
+        c = r["changes"][0]
+        nm = names.get(r["code"]) or r["code"]
+        tone = c.get("tone") if c.get("tone") in ("good", "bad") else "neutral"
+        lines.append(line(f"{nm}: {c['text']['en']}", f"{nm}: {c['text']['bn']}",
+                          f"/stock/{r['code']}#ch-analysis", tone, r["code"]))
+    more = len(rows) - READ_LINES
+    if more > 0:
+        lines.append(line(f"And {more} more {_plural(more, 'share', 'shares')} you read.",
+                          f"আর আপনার পড়া আরও {more}টি শেয়ার।", "/my#read"))
+    return {"key": "reads", "title_en": "Shares you read", "title_bn": "আপনার পড়া শেয়ার", "lines": lines}
+
+
+def reads_count_line(rows: list[dict]) -> Optional[dict]:
+    """The free line in part 1: how many shares you read had a change, never which."""
+    n = len([r for r in rows if r.get("changes")])
+    if not n:
+        return None
+    return line(f"Our analysis changed on {n} {_plural(n, 'share', 'shares')} you read this week.",
+                f"এ সপ্তাহে আপনার পড়া {n}টি শেয়ারে আমাদের বিশ্লেষণ বদলেছে।", "/my#read")
+
+
 def _lab(label_en: Optional[str]) -> str:
     """"Q1 results" stays, "Yearly results" → "yearly results" mid-sentence."""
     lab = label_en or "results"
@@ -322,6 +356,8 @@ def push_payload(letter: dict, lang: str = "bn", premium: bool = False) -> Optio
             body += " " + ("কোন শেয়ারে কী হয়েছে, আর সেদিনই জানতে, প্রিমিয়াম।" if bn
                            else "Which shares, what each means, and hearing it the same evening: Premium.")
         else:
-            body += " " + ("আরও 3টি অংশ প্রিমিয়ামে।" if bn else "3 more parts with Premium.")
+            n = len([p for p in letter.get("parts") or [] if p["key"] != "shares"]) or 3
+            body += " " + (f"আরও {n}টি অংশ প্রিমিয়ামে।" if bn
+                           else f"{n} more {'part' if n == 1 else 'parts'} with Premium.")
     return {"title": "আপনার সাপ্তাহিক চিঠি" if bn else "Your weekly letter",
             "body": body[:300], "url": "/notifications?src=letter#letter", "tag": "letter"}

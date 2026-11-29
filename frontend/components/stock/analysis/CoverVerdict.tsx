@@ -22,14 +22,21 @@ function Row({ row, score }: { row: VerdictRow; score?: number | null }) {
   );
 }
 
+/** A row a reader without the analysis sees (2026-11-30): what we found on
+ *  this share, counted or as a public fact, and the question the lock answers
+ *  ("1 serious · 2 small · Which?"). Never the word. */
 function LockedRow({ row }: { row: VerdictRow }) {
+  const ask = row.ask ?? { en: "Premium", bn: "প্রিমিয়াম" };
   return (
     <li className="cv-vrow">
       <span className="cv-v-label">{tx(row.label)}</span>
-      <a href="#ch-premium" className="cv-v-lock">
-        <IconLock size={13} />
-        <T en="Premium" bn="প্রিমিয়াম" />
-      </a>
+      <span className="cv-v-hint">
+        {row.hint && <span className="cv-v-hinttext">{tx(row.hint)}</span>}
+        <a href="#ch-premium" className="cv-v-lock">
+          <IconLock size={13} />
+          {tx(ask)}
+        </a>
+      </span>
     </li>
   );
 }

@@ -275,6 +275,11 @@ export default function WatchRulesSheet({
                     <T en=" (if you own it)" bn=" (শেয়ারটি আপনার থাকলে)" />
                   </span>
                 )}
+                {k.premium && !isPremium && (
+                  <span className="wr-note">
+                    <T en=" (Premium: we only tell readers who see our analysis)" bn=" (প্রিমিয়াম: আমাদের বিশ্লেষণ যাঁরা দেখেন, শুধু তাঁদের জানাই)" />
+                  </span>
+                )}
                 {saved?.paused && (
                   <span className="wr-paused">
                     <T en=" · Paused" bn=" · থেমে আছে" />

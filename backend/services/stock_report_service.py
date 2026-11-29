@@ -134,7 +134,9 @@ def _sector_rows(sector: Optional[str]) -> list[dict]:
         df = build_scores_df()
         if df is None or df.empty:
             return []
-        cols = [c for c in ("trading_code", "score", "current_pe", "roe_pct", "eps_yoy_pct", "market_cat", "sector")
+        cols = [c for c in ("trading_code", "score", "current_pe", "roe_pct", "eps_yoy_pct", "market_cat", "sector",
+                            # 2026-11-30: the analysis's closest companies (four checks, size).
+                            "p1_biz", "p2_health", "p3_moat", "p5_div", "p2_coverage", "p3_coverage", "mcap_mn")
                 if c in df.columns]
         return [_clean(r) for r in df[df["sector"] == sector][cols].to_dict("records")]
     except Exception:  # noqa: BLE001
@@ -167,18 +169,29 @@ def _audit_opinion(code: str) -> Optional[dict]:
 ANSWER_DAYS = 120
 
 
-def _answer_days(code: str) -> list[dict]:
-    """The answers stored in the last `ANSWER_DAYS` days ({date, decision,
-    answer_word}), newest first — the answer card's "since when" line."""
+def _snapshot_days(code: str) -> list[dict]:
+    """The snapshots stored in the last `ANSWER_DAYS` days, newest first:
+    {date, decision, answer_word, price_word, red_keys, red_lines}. The answer
+    card's "since when" line reads the answers; "What changed" (2026-11-30)
+    reads the price words and the red keys."""
     try:
         from backend.services.db_service import get_db
         since = (_today() - timedelta(days=ANSWER_DAYS)).isoformat()
         return list(get_db()[SNAPSHOT_COLLECTION].find(
-            {"trading_code": code.upper(), "date": {"$gte": since}, "decision": {"$exists": True}},
-            {"_id": 0, "date": 1, "decision": 1, "answer_word": 1},
+            {"trading_code": code.upper(), "date": {"$gte": since}},
+            {"_id": 0, "date": 1, "decision": 1, "answer_word": 1, "price_word": 1, "red_keys": 1, "red_lines": 1},
         ).sort("date", -1).limit(ANSWER_DAYS))
     except Exception:  # noqa: BLE001 — the line is a refinement
         return []
+
+
+def _price_lines(score_row: Optional[dict]) -> Optional[dict]:
+    """Where our price word turns (watchlist_glance.price_lines), or None."""
+    try:
+        from backend.services.watchlist_glance import price_lines
+        return price_lines(score_row)
+    except Exception:  # noqa: BLE001
+        return None
 
 
 def _fair_ctx() -> Optional[dict]:
@@ -271,6 +284,7 @@ def gather(code: str, *, company: Optional[dict] = None, score_row: Optional[dic
     except Exception:  # noqa: BLE001
         range52 = {}
     notices, notices_ok = _notices(code, news)
+    snapshot_days = _snapshot_days(code)
     watch_items = [i for i in (flags or {}).get("items") or [] if i.get("tone") == "watch"]
     sector_rows = _sector_rows(sector)
     sector_codes = {r["trading_code"] for r in sector_rows}
@@ -307,7 +321,11 @@ def gather(code: str, *, company: Optional[dict] = None, score_row: Optional[dic
         "governance": governance_items(news or []),
         "audit_opinion": _audit_opinion(code),
         # Our stored answer on each day (audit N8): "Buy since 12 Oct".
-        "answer_days": _answer_days(code),
+        "answer_days": [d for d in snapshot_days if d.get("decision")],
+        # Every stored day (2026-11-30): "What changed" in the analysis.
+        "snapshot_days": snapshot_days,
+        # Where our price word turns (2026-11-30, the price part's levels).
+        "price_lines": _price_lines(score_row),
         "watch_items": watch_items,
         "score_history": score_history,
         "sector_rows": sector_rows,
