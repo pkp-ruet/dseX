@@ -181,20 +181,55 @@
 .pf-hold-count { margin: 0; font-size: var(--fs-sm); color: var(--text-muted); }
 .pf-hold-count strong { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
 .pf-hold-tools { display: flex; align-items: center; gap: 8px; }
-/* "Add stock": white pill, hairline, ink label, the plus in a small clay disc */
-.pf-add {
-  gap: 8px; padding: 0 16px 0 6px; border-radius: 999px;
-  font-size: var(--fs-sm); font-weight: 600;
-  box-shadow: var(--shadow-soft);
+/* "Add a share": the page's primary button (2026-11-30; a quiet "Add" pill
+   until then, which readers could not find) */
+.pf-add { gap: 6px; padding: 0 16px 0 12px; border-radius: 999px; font-size: var(--fs-sm); font-weight: 600; }
+
+/* The shares list's last row: "+ Add another share" */
+.pf-hold-addrow {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 12px 16px;
+  border: 0; border-top: 1px solid var(--cell-rule); background: transparent; cursor: pointer;
+  font: inherit; font-size: var(--fs-sm); font-weight: 600; color: var(--primary-ink); text-align: left;
 }
-.pf-add:hover { background: var(--surface); border-color: var(--text-muted); }
-.pf-add-dot {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 28px; height: 28px; border-radius: 999px; flex-shrink: 0;
-  background: var(--primary); color: var(--on-fill);
-  transition: background-color 0.15s ease;
+.pf-holds > .pf-hold-addrow:first-child { border-top: 0; }
+.pf-hold-addrow:hover { background: var(--surface-2); }
+.pf-hold-addrow:active { background: var(--surface-2); }
+@media (min-width: 640px) { .pf-hold-addrow { padding: 12px 24px; } }
+.pf-hold-addrow-dot {
+  display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 999px;
+  border: 1.5px dashed var(--primary-ink); color: var(--primary-ink);
 }
-.pf-add:hover .pf-add-dot { background: var(--primary-ink); }
+
+/* Finish adding your shares: one card while a new portfolio has under 3 */
+.pf-setup { display: grid; gap: 10px; padding: 20px 16px; border-color: var(--primary-soft); }
+@media (min-width: 640px) { .pf-setup { padding: 24px; } }
+.pf-setup-t { margin: 0; font-size: var(--fs-lg); font-weight: 700; line-height: 1.3; color: var(--text); }
+.pf-setup-codes { margin: 0; font-size: var(--fs-sm); font-weight: 600; color: var(--text); letter-spacing: 0.01em; }
+.pf-setup-text { margin: 0; max-width: 62ch; font-size: var(--fs-sm); line-height: 1.6; color: var(--text-muted); }
+.pf-setup-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 6px; }
+.pf-setup-actions .btn-primary { gap: 8px; }
+@media (max-width: 639px) { .pf-setup-actions .btn-primary { flex: 1 1 100%; } }
+
+/* The add dialog: shares added in this sitting, and watched shares to pick */
+.pf-added { list-style: none; margin: 0; padding: 4px 12px; border: 1px solid var(--border); border-radius: var(--radius-md); }
+.pf-added-row { display: flex; align-items: center; gap: 10px; min-height: 36px; font-size: var(--fs-sm); }
+.pf-added-row + .pf-added-row { border-top: 1px solid var(--cell-rule); }
+.pf-added-tick {
+  display: grid; place-items: center; flex: none; width: 20px; height: 20px; border-radius: 999px;
+  background: var(--positive); color: var(--on-fill);
+}
+.pf-added-code { font-weight: 600; color: var(--text); }
+.pf-added-txt { min-width: 0; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.pf-picks { display: grid; gap: 6px; }
+.pf-picks-t { margin: 0; font-size: var(--fs-2xs); color: var(--text-muted); }
+.pf-picks-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.pf-pick {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 12px;
+  border: 1px solid var(--border); border-radius: 999px; background: var(--surface); cursor: pointer;
+  font: inherit; font-size: var(--fs-sm); font-weight: 600; color: var(--text);
+}
+.pf-pick:hover { border-color: var(--text-muted); }
+.pf-pick:active { background: var(--surface-2); }
 /* Phones: "+ Add stock" sits on the title line (right), the sort takes the full
    line under it — the select is as wide as its longest option and used to push
    the page wider than the screen. */

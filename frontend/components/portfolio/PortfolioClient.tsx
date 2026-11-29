@@ -115,6 +115,12 @@ import { useLang } from "@/context/LangContext";
 const pidKey = (uid: string) => `dsex.portfolio.pid.${uid}`;
 const nudgeKey = (uid: string) => `dsex.portfolio.nudge3.${uid}`;
 const lastSeenKey = (uid: string) => `dsex.portfolio.lastseen.${uid}`;
+/** "That's all my shares" tapped, per portfolio (the setup card). */
+const setupKey = (uid: string, pid: string) => `dsex.portfolio.setupDone.${uid}.${pid}`;
+/** The setup card shows while a new portfolio has fewer shares than this… */
+const SETUP_UNTIL = 3;
+/** …and its first share was added within this many days. */
+const SETUP_DAYS = 14;
 /** Only surface a "since last visit" delta when the prior visit is at least this old. */
 const LAST_SEEN_MIN_AGE_MS = 60 * 60 * 1000;
 
@@ -979,6 +985,37 @@ export default function PortfolioClient() {
     setAddOpen(true);
   }
 
+  // Finish adding your shares (2026-11-30, user: after the first share the page
+  // "directly show the analysis based on that single share"). A portfolio
+  // started in the last SETUP_DAYS with fewer than SETUP_UNTIL shares shows one
+  // card asking for the rest, and holds back the check (on one share every
+  // answer is a warning) until it has them or the reader taps "That's all my
+  // shares". The tap is kept on this device, per portfolio.
+  const [setupDone, setSetupDone] = useState(false);
+  useEffect(() => {
+    if (!userId) return;
+    try {
+      setSetupDone(localStorage.getItem(setupKey(userId, pid)) === "1");
+    } catch {
+      setSetupDone(false);
+    }
+  }, [userId, pid]);
+  const startedRecently = useMemo(() => {
+    if (holdings.length === 0) return false;
+    const first = Math.min(...holdings.map((h) => Date.parse(h.added_at) || Date.now()));
+    return Date.now() - first < SETUP_DAYS * 86_400_000;
+  }, [holdings]);
+  const settingUp =
+    !readOnly && !dataLoading && !setupDone && startedRecently && holdings.length > 0 && holdings.length < SETUP_UNTIL;
+
+  function finishSetup() {
+    setSetupDone(true);
+    trackEvent("pf_setup", { action: "done", n: holdings.length });
+    try {
+      if (userId) localStorage.setItem(setupKey(userId, pid), "1");
+    } catch {}
+  }
+
   function startEdit(h: PortfolioHolding) {
     setEditId(h.id);
     setRowError(null);
@@ -1127,7 +1164,9 @@ export default function PortfolioClient() {
     const fresh = newOf.get(code.toUpperCase()) ?? 0;
     const ins = insightOf.get(code.toUpperCase());
     const tierOf = ins && ins.tierKey !== "unscored" ? (ins.tierKey as TierKey) : null;
-    const st = guide.status[code.toUpperCase()] ?? null;
+    // While setting up, a share's status would mostly say "big part of your
+    // money" (true of every share in a one-share portfolio): show its group.
+    const st = settingUp ? null : guide.status[code.toUpperCase()] ?? null;
     return (
       <article key={row.holding.id} className="pf-hold">
         <button
@@ -1361,13 +1400,50 @@ export default function PortfolioClient() {
             />
           </section>
 
+          {/* Finish adding your shares: one card, the check waits (see settingUp). */}
+          {settingUp && (
+            <section className={`soft-card pf-setup pf-block ${bnCls}`} lang={bn ? "bn" : undefined} aria-labelledby="pf-setup-t">
+              <h2 id="pf-setup-t" className="pf-setup-t">
+                {holdings.length === 1
+                  ? L("You've added 1 share. Add the rest.", "1টি শেয়ার যোগ হয়েছে। বাকিগুলো যোগ করুন।")
+                  : L(`You've added ${holdings.length} shares. Add the rest.`, `${holdings.length}টি শেয়ার যোগ হয়েছে। বাকিগুলো যোগ করুন।`)}
+              </h2>
+              <p className="pf-setup-codes">
+                {holdings.map((h) => h.trading_code.toUpperCase()).join(" · ")}
+              </p>
+              <p className="pf-setup-text">
+                {L(
+                  "Add every share you own, and we check the whole portfolio: how strong the companies are, how your money is spread and what to watch. On one or two shares, almost every answer would be a warning.",
+                  "আপনার সব শেয়ার যোগ করুন, আমরা পুরো পোর্টফোলিও যাচাই করব: কোম্পানিগুলো কতটা শক্তিশালী, টাকা কীভাবে ছড়ানো, কী খেয়াল রাখবেন। মাত্র এক-দুটি শেয়ারে প্রায় সব উত্তরই সতর্কতা হতো।",
+                )}
+              </p>
+              <div className="pf-setup-actions">
+                <Button
+                  type="button"
+                  variant="primary"
+                  size="lg"
+                  onClick={() => {
+                    trackEvent("pf_setup", { action: "add", n: holdings.length });
+                    openAdd();
+                  }}
+                >
+                  <IconPlus size={20} />
+                  <span>{L("Add another share", "আরেকটি শেয়ার যোগ করুন")}</span>
+                </Button>
+                <Button type="button" variant="link" size="md" onClick={finishSetup}>
+                  {L("That's all my shares", "আমার শেয়ার এগুলোই")}
+                </Button>
+              </div>
+            </section>
+          )}
+
           {/* The value over time, open under the money card (the Growth tab
               until 2026-11-30). What moved it today sits under the shares. */}
           <div className="pf-block">
             <ValueHistoryCard history={history} lang={lang} />
           </div>
 
-          <PfFirstNote uid={userId} />
+          {!settingUp && <PfFirstNote uid={userId} />}
 
           {/* Bonus shares / dividends waiting to be confirmed stay in sight */}
           {suggestions.length > 0 && (
@@ -1387,7 +1463,7 @@ export default function PortfolioClient() {
               A free reader: the grade, the questions' names and the one Premium
               card. A Premium reader keeps the #pf-premium anchor (the watcher's
               teaser push lands there). ── */}
-          {reportOpen ? (
+          {settingUp || reportOpen ? (
             <span id="pf-premium" className="dash-section block" aria-hidden="true" />
           ) : (
             <div className="pl-free pf-block pf-top2">
@@ -1400,13 +1476,15 @@ export default function PortfolioClient() {
               />
             </div>
           )}
-          <Locked>
-            <OpenScope>
-              <div className="pf-block">
-                <PfGlance guide={guide} />
-              </div>
-            </OpenScope>
-          </Locked>
+          {!settingUp && (
+            <Locked>
+              <OpenScope>
+                <div className="pf-block">
+                  <PfGlance guide={guide} />
+                </div>
+              </OpenScope>
+            </Locked>
+          )}
 
           {/* ── Your shares: every share with its money; a tap opens its sheet
               (Bought more / Sold). My shares (/my) shows what is happening on them. ── */}
@@ -1443,9 +1521,9 @@ export default function PortfolioClient() {
                   </>
                 )}
                 {!readOnly && (
-                  <Button type="button" onClick={openAdd} variant="quiet" size="md" className="pf-add">
-                    <span className="pf-add-dot"><IconPlus size={16} /></span>
-                    <span className={bnCls}>{L("Add", "যোগ")}</span>
+                  <Button type="button" onClick={openAdd} variant="primary" size="md" className="pf-add">
+                    <IconPlus size={16} />
+                    <span className={bnCls}>{L("Add a share", "শেয়ার যোগ করুন")}</span>
                   </Button>
                 )}
               </div>
@@ -1502,6 +1580,13 @@ export default function PortfolioClient() {
                 </div>
               )}
               {visibleRows.map(ownedRow)}
+              {/* The last row of the list: where the eye is after reading the shares */}
+              {!readOnly && (
+                <button type="button" className={`pf-hold-addrow ${bnCls}`} onClick={openAdd}>
+                  <span className="pf-hold-addrow-dot" aria-hidden="true"><IconPlus size={16} /></span>
+                  {L("Add another share", "আরেকটি শেয়ার যোগ করুন")}
+                </button>
+              )}
             </div>
             {!readOnly && holdings.length > 1 && (
               <div className="pf-hold-foot">
@@ -1525,6 +1610,7 @@ export default function PortfolioClient() {
               answer, its checks, its notes and its numbers, all open. Our part
               is Premium; the numbers (where the money sits, the dividends) are
               free. ── */}
+          {!settingUp && (
           <div className="pf-block pft-all-sec">
             <PfWhyHead />
             {guide.questions.map((q) => {
@@ -1549,16 +1635,19 @@ export default function PortfolioClient() {
               );
             })}
           </div>
+          )}
 
           {/* ── 4 · Your next share: what it could bring, a size, where to look,
               "Try a change yourself" open; the checklist free for everyone. ── */}
-          <div className="pf-block">
-            <PfNextSection
-              gated
-              next={guide.next}
-              tool={<WhatIfCard rows={rows} priceMap={priceMap} allCodes={allCodes} lang={lang} />}
-            />
-          </div>
+          {!settingUp && (
+            <div className="pf-block">
+              <PfNextSection
+                gated
+                next={guide.next}
+                tool={<WhatIfCard rows={rows} priceMap={priceMap} allCodes={allCodes} lang={lang} />}
+              />
+            </div>
+          )}
 
           {/* ── 5 · Records: entries to confirm, the history log, news (the
               Activity tab until 2026-11-30). ── */}
@@ -1610,6 +1699,7 @@ export default function PortfolioClient() {
           existingCodes={existingCodes}
           holdings={holdings}
           initialCode={addInitial}
+          watchCodes={watchCodes}
           onClose={() => {
             setAddOpen(false);
             setAddInitial(undefined);

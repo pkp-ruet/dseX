@@ -11,6 +11,8 @@ import { toast } from "@/lib/toast";
 import { T } from "@/components/i18n/T";
 import { watchItAction } from "@/components/watch-rules/watchItAction";
 import { loadWatchRules } from "@/components/watch-rules/store";
+import { IconCheck, IconPlus } from "@/components/ui/icons";
+import { trackEvent } from "@/lib/track";
 
 interface Props {
   allCodes: string[];
@@ -26,16 +28,35 @@ interface Props {
   lang?: AnalysisLang;
   /** A share to start from (My shares: "I own it" on a watched share). */
   initialCode?: string;
+  /** Shares the reader watches: offered as one-tap picks over an empty code field. */
+  watchCodes?: string[];
 }
 
 const emptyForm = () => ({ trading_code: "", price: "", qty: "" });
+
+/** One share saved in this sitting. */
+interface Added {
+  code: string;
+  qty: number;
+  price: number;
+  isNew: boolean;
+}
+
+/** How many watched shares to offer as picks. */
+const WATCH_PICKS = 8;
 
 /**
  * "Add a stock" — on the shared `ui/Sheet` (2026-10-26 redesign): bottom
  * sheet on phones, dialog from 640px. Code with type-ahead (company name
  * beside each code), price prefilled with today's price, quantity.
+ *
+ * Several shares in one go (2026-11-30, user: after the first share "user
+ * need to scroll and search for add stock button … and add one by one"):
+ * saving keeps the sheet open, lists what was added, clears the form and
+ * puts the cursor back on the code; "Done" closes it with one toast. Shares
+ * the reader watches sit over an empty code field as one-tap picks.
  */
-export default function AddHoldingModal({ allCodes, priceMap, existingCodes, holdings = [], onClose, onAdded, pid, lang = "en", initialCode }: Props) {
+export default function AddHoldingModal({ allCodes, priceMap, existingCodes, holdings = [], onClose, onAdded, pid, lang = "en", initialCode, watchCodes = [] }: Props) {
   const bn = lang === "bn";
   const L = (en: string, b: string) => (bn ? b : en);
   const [form, setForm] = useState(() => {
@@ -48,7 +69,9 @@ export default function AddHoldingModal({ allCodes, priceMap, existingCodes, hol
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [activeSuggestion, setActiveSuggestion] = useState(-1);
   const [saving, setSaving] = useState(false);
+  const [added, setAdded] = useState<Added[]>([]);
   const codeInputRef = useRef<HTMLInputElement>(null);
+  const priceInputRef = useRef<HTMLInputElement>(null);
 
   // The Sheet focuses its panel on open; move focus to the code field after it.
   useEffect(() => {
@@ -89,6 +112,37 @@ export default function AddHoldingModal({ allCodes, priceMap, existingCodes, hol
     setForm((f) => ({ ...f, trading_code: code, price: ltp != null ? String(ltp) : f.price }));
   }
 
+  /** A watched share tapped: fill it in, then go to the price they paid. */
+  function pickWatched(code: string) {
+    selectSuggestion(code);
+    trackEvent("pf_add_pick", { from: "watchlist" });
+    setTimeout(() => {
+      priceInputRef.current?.focus();
+      priceInputRef.current?.select();
+    }, 0);
+  }
+
+  /** Close, with one toast for everything added in this sitting. */
+  function finish() {
+    if (saving) return;
+    onClose();
+    if (added.length === 1) {
+      const a = added[0];
+      const watch = a.isNew ? watchItAction(a.code, null, "buy") : undefined;
+      toast({
+        message: <T en={`${a.code} is now in your portfolio`} bn={`${a.code} আপনার পোর্টফোলিওতে যোগ হয়েছে`} />,
+        tone: "success",
+        action: watch,
+      });
+    } else if (added.length > 1) {
+      const n = added.length;
+      toast({
+        message: <T en={`${n} shares added to your portfolio`} bn={`আপনার পোর্টফোলিওতে ${n}টি শেয়ার যোগ হয়েছে`} />,
+        tone: "success",
+      });
+    }
+  }
+
   function handleCodeKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
     if (suggestions.length === 0) return;
     if (e.key === "ArrowDown") {
@@ -123,36 +177,76 @@ export default function AddHoldingModal({ allCodes, priceMap, existingCodes, hol
     try {
       const res = await apiAddHolding({ trading_code: code, buy_price: price, qty }, pid);
       onAdded(res.holdings, res.log);
-      onClose();
-      // A new share: offer its rules while the reader is thinking about it.
-      const watch = isHeld ? undefined : watchItAction(code, null, "buy");
-      if (watch) {
-        toast({
-          message: <T en={`${code} is now in your portfolio`} bn={`${code} আপনার পোর্টফোলিওতে যোগ হয়েছে`} />,
-          tone: "success",
-          action: watch,
-        });
-      }
+      // Stay open for the next share: list this one, clear the form.
+      setAdded((a) => [...a, { code, qty, price, isNew: !isHeld }]);
+      setForm(emptyForm());
+      setSuggestions([]);
+      setSaving(false);
+      trackEvent("pf_add_saved", { n: added.length + 1 });
+      setTimeout(() => codeInputRef.current?.focus(), 0);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : L("We couldn't add it. Please try again.", "যোগ করা যায়নি। আবার চেষ্টা করুন।"));
       setSaving(false);
     }
   }
 
+  // Watched shares not in the portfolio yet, with a price, as one-tap picks.
+  const addedCodes = new Set(added.map((a) => a.code));
+  const watchPicks = watchCodes
+    .map((c) => c.toUpperCase())
+    .filter((c, i, all) => all.indexOf(c) === i && !existingCodes.has(c) && !addedCodes.has(c) && priceMap.has(c))
+    .slice(0, WATCH_PICKS);
+  const showPicks = !form.trading_code && watchPicks.length > 0;
+
   return (
     <Sheet
       open
-      onClose={onClose}
+      onClose={finish}
       dismissible={!saving}
-      title={L("Add a stock you own", "আপনার একটি শেয়ার যোগ করুন")}
-
+      title={added.length ? L("Add your next share", "পরের শেয়ারটি যোগ করুন") : L("Add a share you own", "আপনার একটি শেয়ার যোগ করুন")}
+      subtitle={
+        added.length
+          ? L(
+              `${added.length} added. Add every share you own, then tap Done.`,
+              `${added.length}টি যোগ হয়েছে। আপনার সব শেয়ার যোগ করে "হয়ে গেছে" চাপুন।`,
+            )
+          : L("Add them one after another here. No need to close this.", "এখানে একটির পর একটি যোগ করুন। বন্ধ করার দরকার নেই।")
+      }
     >
       <form onSubmit={handleSubmit} className={`flex flex-col gap-4 ${bn ? "font-bn" : ""}`} lang={bn ? "bn" : undefined}>
+        {/* What was added in this sitting */}
+        {added.length > 0 && (
+          <ul className="pf-added" aria-label={L("Added just now", "এইমাত্র যোগ হয়েছে")}>
+            {added.map((a, i) => (
+              <li key={`${a.code}-${i}`} className="pf-added-row">
+                <span className="pf-added-tick" aria-hidden="true"><IconCheck size={12} /></span>
+                <span className="pf-added-code">{a.code}</span>
+                <span className="pf-added-txt">
+                  {L(`${a.qty} shares at ${taka(a.price, 2)}`, `${a.qty}টি শেয়ার, ${taka(a.price, 2)} দামে`)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+
         {/* Stock code */}
         <div className="flex flex-col gap-1.5">
           <label htmlFor="ah-1" className="text-sm font-semibold text-text-main">
             {L("Stock code", "শেয়ারের কোড")}
           </label>
+          {showPicks && (
+            <div className="pf-picks">
+              <p className="pf-picks-t">{L("Shares you watch. Tap one you own:", "যে শেয়ারগুলো দেখছেন। যেটি আপনার আছে, চাপুন:")}</p>
+              <div className="pf-picks-row">
+                {watchPicks.map((c) => (
+                  <button key={c} type="button" className="pf-pick" onClick={() => pickWatched(c)}>
+                    <IconPlus size={12} />
+                    {c}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           <input
             id="ah-1"
             ref={codeInputRef}
@@ -225,6 +319,7 @@ export default function AddHoldingModal({ allCodes, priceMap, existingCodes, hol
             <label htmlFor="ah-2" className="text-sm font-semibold text-text-main">{L("Price you paid (৳)", "কেনার দাম (৳)")}</label>
             <input
               id="ah-2"
+              ref={priceInputRef}
               type="number"
               placeholder="295.50"
               min="0.01"
@@ -267,8 +362,17 @@ export default function AddHoldingModal({ allCodes, priceMap, existingCodes, hol
         {error && <p className="form-error">{error}</p>}
 
         <Button type="submit" disabled={saving} variant="primary" size="lg" block>
-          {saving ? L("Saving…", "সেভ হচ্ছে…") : L("Add to my portfolio", "পোর্টফোলিওতে যোগ করুন")}
+          {saving
+            ? L("Saving…", "সেভ হচ্ছে…")
+            : added.length
+              ? L("Add this share", "এই শেয়ারটি যোগ করুন")
+              : L("Add to my portfolio", "পোর্টফোলিওতে যোগ করুন")}
         </Button>
+        {added.length > 0 && (
+          <Button type="button" disabled={saving} variant="quiet" size="lg" block onClick={finish}>
+            {L("Done, see my portfolio", "হয়ে গেছে, পোর্টফোলিও দেখুন")}
+          </Button>
+        )}
       </form>
     </Sheet>
   );
