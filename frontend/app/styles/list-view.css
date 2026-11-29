@@ -32,12 +32,10 @@
 .lv-chips {
   display: flex;
   gap: 8px;
+  flex-wrap: wrap;
   margin: 0 0 var(--space-3);
-  overflow-x: auto;
-  scrollbar-width: none;
 }
-.lv-chips::-webkit-scrollbar { display: none; }
-.lv-chips > * { flex: none; }
+.lv-chips > * { flex: none; max-width: 100%; }
 .lv-chip-n { margin-left: 6px; font-size: var(--fs-xs); color: var(--text-muted); }
 
 /* A long list's search field, over the boxes. */
