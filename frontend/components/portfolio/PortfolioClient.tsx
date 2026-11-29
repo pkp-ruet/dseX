@@ -69,7 +69,6 @@ import { usePremiumOpen } from "@/components/premium/usePremiumOpen";
 import Chip from "@/components/ui/Chip";
 import PfCard from "./PfCard";
 import {
-  IconChevronDown,
   IconChevronRight,
   IconClose,
   IconLock,
@@ -97,10 +96,9 @@ import AddHoldingModal from "./AddHoldingModal";
 import BuySellModal from "./BuySellModal";
 import PortfolioNews from "./PortfolioNews";
 import PortfolioPromo from "./report/PortfolioPromo";
-import { PfChecklist, PfGuideItems, PfNextShare, PfQuestions, PfQuestionsLocked } from "./guide/PfGuide";
+import { PfGlance, PfGlanceLocked, PfNextSection, PfTopic, PfWhyHead } from "./guide/PfGuide";
 import PfShareSheet, { type ShareSheetRow } from "./report/PfShareSheet";
 import PfFirstNote from "./report/PfFirstNote";
-import PfMoneyRoom from "./report/PfMoneyRoom";
 import TierPill from "@/components/ui/TierPill";
 import { type TierKey } from "@/lib/constants";
 import { visibleFeed } from "@/lib/feed";
@@ -1363,20 +1361,37 @@ export default function PortfolioClient() {
             />
           </section>
 
+          {/* The value over time, open under the money card (the Growth tab
+              until 2026-11-30). What moved it today sits under the shares. */}
+          <div className="pf-block">
+            <ValueHistoryCard history={history} lang={lang} />
+          </div>
+
           <PfFirstNote uid={userId} />
 
-          {/* ── 2 · The guide (2026-11-30, plan
-              https://claude.ai/artifact/2yPQa8hweVJTBVvWeovRx6): five
-              questions, be careful about, could be better, choosing your next
-              share. It describes and asks; it never orders a trade or names a
-              share to buy. A free reader: the grade, the questions' names and
-              the one Premium card. A Premium reader keeps the #pf-premium
-              anchor (the watcher's teaser push lands there). ── */}
+          {/* Bonus shares / dividends waiting to be confirmed stay in sight */}
+          {suggestions.length > 0 && (
+            <p className={`pf-pending pf-block ${bnCls}`}>
+              <a href="#pf-corrections">
+                {L(
+                  `${suggestions.length} bonus or dividend ${suggestions.length === 1 ? "entry is" : "entries are"} waiting for you to confirm.`,
+                  `${suggestions.length}টি বোনাস বা ডিভিডেন্ড আপনার নিশ্চিত করার অপেক্ষায়।`,
+                )}
+              </a>
+            </p>
+          )}
+
+          {/* ── 2 · At a glance (2026-11-30, the open page — plan
+              https://claude.ai/artifact/FxdreTXNUbQM7xYdJTcFJD): the grade and
+              the five answers, one line each; a tap jumps to its section below.
+              A free reader: the grade, the questions' names and the one Premium
+              card. A Premium reader keeps the #pf-premium anchor (the watcher's
+              teaser push lands there). ── */}
           {reportOpen ? (
             <span id="pf-premium" className="dash-section block" aria-hidden="true" />
           ) : (
             <div className="pl-free pf-block pf-top2">
-              <PfQuestionsLocked grade={analysis.grade} look={guide.look} />
+              <PfGlanceLocked grade={analysis.grade} look={guide.look} />
               <PortfolioPromo
                 findings={report.findings}
                 promo={report.promo}
@@ -1387,34 +1402,11 @@ export default function PortfolioClient() {
           )}
           <Locked>
             <OpenScope>
-              <div className="pf-block pf-top2">
-                <PfQuestions guide={guide} />
-                <PfGuideItems
-                  kind="careful"
-                  items={guide.careful}
-                  calm={guide.calm ? <T en={guide.calm.en} bn={guide.calm.bn} /> : undefined}
-                  onOpenShare={openShareByCode}
-                />
-              </div>
-              <div className="pf-block pf-top2">
-                <PfGuideItems kind="better" items={guide.better} onOpenShare={openShareByCode} />
-                <PfNextShare next={guide.next}>
-                  <details id="pf-whatif" className="pfg-tool soft-card dash-section">
-                    <summary>
-                      <T en="Try a change yourself" bn="নিজে একটি বদল করে দেখুন" />
-                      <IconChevronDown size={16} />
-                    </summary>
-                    <div className="pfg-tool-body">
-                      <WhatIfCard rows={rows} priceMap={priceMap} allCodes={allCodes} lang={lang} />
-                    </div>
-                  </details>
-                </PfNextShare>
+              <div className="pf-block">
+                <PfGlance guide={guide} />
               </div>
             </OpenScope>
           </Locked>
-          <div className="pf-block">
-            <PfChecklist />
-          </div>
 
           {/* ── Your shares: every share with its money; a tap opens its sheet
               (Bought more / Sold). My shares (/my) shows what is happening on them. ── */}
@@ -1525,96 +1517,86 @@ export default function PortfolioClient() {
             )}
           </section>
 
-          {/* ── More details: four tabs, folded, all free ── */}
           <div className="pf-block">
-            <PfMoneyRoom
-              panels={[
-                {
-                  key: "growth",
-                  label: { en: "Growth", bn: "বৃদ্ধি" },
-                  anchors: ["value"],
-                  body: (
-                    <>
-                      <ValueHistoryCard history={history} lang={lang} />
-                      <ContributionStrip rows={rows} lang={lang} />
-                    </>
-                  ),
-                },
-                {
-                  key: "where",
-                  label: { en: "Where it sits", bn: "কোথায় আছে" },
-                  body: (
-                    <>
-                      <AllocationChart analysis={analysis} lang={lang} />
-                      <SectorBreakdownChart analysis={analysis} lang={lang} />
-                    </>
-                  ),
-                },
-                {
-                  key: "income",
-                  label: { en: "Income", bn: "আয়" },
-                  anchors: ["dividends", "made"],
-                  body: (
-                    <>
-                      <MoneyMadeCard made={made} settings={settings} lang={lang} onEditSettings={() => setSettingsOpen(true)} />
-                      <DividendIncomeCard rows={rows} priceMap={priceMap} dividends={dividends} calendar={calendar} lang={lang} />
-                    </>
-                  ),
-                },
-                {
-                  key: "activity",
-                  label: { en: "Activity", bn: "কার্যক্রম" },
-                  anchors: ["pf-news", "pf-corrections", "news"],
-                  body: (
-                    <>
-                      <span id="pf-corrections" />
-                      <CorrectionsCard
-                        log={log}
-                        suggestions={suggestions}
-                        holdings={holdings}
-                        lang={lang}
-                        readOnly={readOnly}
-                        onAction={runAction}
-                      />
-                      <HistoryCard
-                        log={log}
-                        lang={lang}
-                        readOnly={readOnly}
-                        statementHref={statementHref}
-                        onRemove={removeLogEntry}
-                      />
-                      <PfCard
-                        title={L("News on your shares", "আপনার শেয়ারের খবর")}
-                        note={L("Announcements from the companies you own.", "আপনার কোম্পানিগুলোর ঘোষণা।")}
-                        lang={lang}
-                        dataCard="news"
-                      >
-                        <span id="pf-news" />
-                        <PortfolioNews
-                          news={news}
-                          loading={newsLoading}
-                          names={new Map(rows.map((r) => [r.holding.trading_code.toUpperCase(), r.company_name]))}
-                          lang={lang}
-                        />
-                      </PfCard>
-                    </>
-                  ),
-                },
-              ]}
+            <ContributionStrip rows={rows} lang={lang} />
+          </div>
+
+          {/* ── 3 · Why we say this: the five questions, each a section with its
+              answer, its checks, its notes and its numbers, all open. Our part
+              is Premium; the numbers (where the money sits, the dividends) are
+              free. ── */}
+          <div className="pf-block pft-all-sec">
+            <PfWhyHead />
+            {guide.questions.map((q) => {
+              const numbers =
+                q.key === "spread" ? (
+                  <>
+                    <AllocationChart analysis={analysis} lang={lang} />
+                    <SectorBreakdownChart analysis={analysis} lang={lang} />
+                  </>
+                ) : q.key === "cash" ? (
+                  <>
+                    <span id="dividends" className="dash-section" aria-hidden="true" />
+                    <DividendIncomeCard rows={rows} priceMap={priceMap} dividends={dividends} calendar={calendar} lang={lang} />
+                    <span id="made" className="dash-section" aria-hidden="true" />
+                    <MoneyMadeCard made={made} settings={settings} lang={lang} onEditSettings={() => setSettingsOpen(true)} />
+                  </>
+                ) : undefined;
+              return (
+                <PfTopic key={q.key} q={q} gated numbersBelow={q.key === "spread"} onOpenShare={openShareByCode}>
+                  {numbers}
+                </PfTopic>
+              );
+            })}
+          </div>
+
+          {/* ── 4 · Your next share: what it could bring, a size, where to look,
+              "Try a change yourself" open; the checklist free for everyone. ── */}
+          <div className="pf-block">
+            <PfNextSection
+              gated
+              next={guide.next}
+              tool={<WhatIfCard rows={rows} priceMap={priceMap} allCodes={allCodes} lang={lang} />}
             />
           </div>
 
-          {/* Bonus shares / dividends waiting to be confirmed stay in sight */}
-          {suggestions.length > 0 && (
-            <p className={`pf-pending ${bnCls}`}>
-              <a href="#pf-corrections">
-                {L(
-                  `${suggestions.length} bonus or dividend ${suggestions.length === 1 ? "entry is" : "entries are"} waiting for you to confirm. See Activity.`,
-                  `${suggestions.length}টি বোনাস বা ডিভিডেন্ড আপনার নিশ্চিত করার অপেক্ষায়। কার্যক্রম দেখুন।`,
-                )}
-              </a>
-            </p>
-          )}
+          {/* ── 5 · Records: entries to confirm, the history log, news (the
+              Activity tab until 2026-11-30). ── */}
+          <section className="pf-block pft dash-section" aria-labelledby="pf-rec-t">
+            <span id="ch-money" className="dash-section" aria-hidden="true" />
+            <h2 id="pf-rec-t" className="pft-why-t">{L("Your records", "আপনার হিসাব")}</h2>
+            <span id="pf-corrections" className="dash-section" aria-hidden="true" />
+            <CorrectionsCard
+              log={log}
+              suggestions={suggestions}
+              holdings={holdings}
+              lang={lang}
+              readOnly={readOnly}
+              onAction={runAction}
+            />
+            <HistoryCard
+              log={log}
+              lang={lang}
+              readOnly={readOnly}
+              statementHref={statementHref}
+              onRemove={removeLogEntry}
+            />
+            <PfCard
+              title={L("News on your shares", "আপনার শেয়ারের খবর")}
+              note={L("Announcements from the companies you own.", "আপনার কোম্পানিগুলোর ঘোষণা।")}
+              lang={lang}
+              dataCard="news"
+            >
+              <span id="pf-news" />
+              <span id="news" />
+              <PortfolioNews
+                news={news}
+                loading={newsLoading}
+                names={new Map(rows.map((r) => [r.holding.trading_code.toUpperCase(), r.company_name]))}
+                lang={lang}
+              />
+            </PfCard>
+          </section>
 
           {shareSheet}
         </PageLockScope>

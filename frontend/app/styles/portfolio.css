@@ -505,28 +505,6 @@ a.pfr-figs-k:active { opacity: 0.7; }
 .smp-cta-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
 .smp-other { text-align: center; font-size: var(--fs-sm); }
 
-/* ---- "Your money in detail" tab bar (`PfMoneyRoom`, 2026-11-02) ----
-   A boxed bar so the six parts read as tabs: icon over label, three a row on
-   phones and six from 640px, the chosen one filled clay. */
-.pfm { display: grid; gap: var(--space-4); }
-.pfm-bar {
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 4px;
-  border: 1px solid var(--border); border-radius: var(--radius-md);
-  background: var(--surface); box-shadow: var(--shadow-soft);
-}
-.pfm-tab {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-  min-height: 64px; padding: var(--space-2) var(--space-1); border: 0; border-radius: var(--radius);
-  background: transparent; color: var(--text); font-size: var(--fs-sm); font-weight: 600; line-height: 1.2;
-  text-align: center; cursor: pointer;
-}
-.pfm-tab:hover { background: var(--surface-2); }
-.pfm-tab:active { background: var(--border); }
-.pfm-tab:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-.pfm-tab[data-on="true"] { background: var(--primary); color: var(--on-fill); box-shadow: var(--shadow-soft); }
-.pfm-icon { display: inline-flex; color: var(--primary-ink); }
-.pfm-tab[data-on="true"] .pfm-icon { color: var(--on-fill); }
-
 /* The free card's "Not sure yet?" row (`PortfolioPromo` → `TryFirst`). */
 .pfx-try { padding: var(--space-4); border-top: 1px solid var(--border); background: var(--surface-2); }
 .pfx-try-k { font-size: var(--fs-sm); font-weight: 600; color: var(--text); }
@@ -675,9 +653,6 @@ a.pf-fold-name:hover { color: var(--primary-ink); text-decoration: underline; }
 .pfh-mark[data-tone="bad"] { background: var(--negative); }
 .pfh-mark[data-tone="lock"] { background: var(--gold-light); color: var(--gold-ink); }
 .pfh-prem { font-size: var(--fs-xs); font-weight: 600; color: var(--gold-ink); }
-.pfh-sheet { display: grid; gap: var(--space-4); }
-.pfh-sheet-head { display: grid; gap: 6px; justify-items: start; }
-.pfh-sheet-head p { margin: 0; font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }
 
 /* ---- The guide (2026-11-30): five questions, be careful about, could be
    better, choosing your next share, the checklist. It describes and asks. ---- */
@@ -685,10 +660,12 @@ a.pf-fold-name:hover { color: var(--primary-ink); text-decoration: underline; }
 @media (min-width: 640px) { .pfg { padding: 22px 24px; } }
 .pfg-lead { margin: 4px 0 0; font-size: var(--fs-sm); line-height: 1.5; color: var(--text-muted); }
 .pfg-principle { font-size: var(--fs-sm); line-height: 1.5; color: var(--text-muted); font-style: italic; }
-.pfh-sheet-head .pfg-principle { margin: 0; }
 .pfg-calm { margin: 0; font-size: var(--fs-md); line-height: 1.5; color: var(--text); }
-.pfg-list { display: flex; flex-direction: column; gap: var(--space-5); margin: 0; padding: 0; list-style: none; }
+.pfg-list { display: flex; flex-direction: column; gap: 20px; margin: 0; padding: 0; list-style: none; }
 .pfg-item { display: grid; gap: 10px; padding-left: 14px; border-left: 3px solid var(--border); }
+.pfg-item-k { font-size: var(--fs-xs); color: var(--text-muted); }
+.pfg-item[data-tone="bad"] .pfg-item-k { color: var(--negative); }
+.pfg-item[data-tone="fair"] .pfg-item-k { color: var(--watch); }
 .pfg-item[data-tone="bad"] { border-left-color: var(--negative); }
 .pfg-item[data-tone="fair"] { border-left-color: var(--watch); }
 .pfg-item[data-tone="good"] { border-left-color: var(--positive); }
@@ -702,16 +679,9 @@ a.pf-fold-name:hover { color: var(--primary-ink); text-decoration: underline; }
   font-size: var(--fs-sm); line-height: 1.5; color: var(--text);
 }
 .pfg-ask b { font-weight: 600; }
-.pfg-ways > summary {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; padding: 0 12px;
-  cursor: pointer; list-style: none; border: 1px solid var(--border); border-radius: var(--radius);
-  background: var(--surface); font-size: var(--fs-sm); font-weight: 600; color: var(--primary-ink);
-}
-.pfg-ways > summary::-webkit-details-marker { display: none; }
-.pfg-ways > summary:hover { background: var(--surface-2); }
-.pfg-ways > summary > svg { transition: transform 0.15s ease; }
-.pfg-ways[open] > summary > svg { transform: rotate(180deg); }
-.pfg-ways-note { margin: 10px 0 6px; font-size: var(--fs-xs); color: var(--text-muted); }
+.pfg-ways { display: grid; gap: 6px; }
+.pfg-ways-t { margin: 0; font-size: var(--fs-sm); font-weight: 600; color: var(--text); }
+.pfg-ways-note { margin: 0; font-size: var(--fs-xs); color: var(--text-muted); }
 .pfg-ways-list { display: grid; gap: 8px; margin: 0; padding: 0 0 0 20px; }
 .pfg-ways-list li { font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }
 .pfg-ways-list b { display: block; font-weight: 600; }
@@ -731,16 +701,6 @@ a.pf-fold-name:hover { color: var(--primary-ink); text-decoration: underline; }
 .pfg-note { margin: 0; font-size: var(--fs-xs); color: var(--text-muted); }
 .pfg-check { display: grid; gap: 8px; margin: 0; padding: 0 0 0 22px; }
 .pfg-check li { font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }
-.pfg-tool > summary {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; padding: 0 16px;
-  cursor: pointer; list-style: none; font-size: var(--fs-md); font-weight: 600; color: var(--text);
-}
-.pfg-tool > summary::-webkit-details-marker { display: none; }
-.pfg-tool > summary > svg { transition: transform 0.15s ease; }
-.pfg-tool[open] > summary > svg { transform: rotate(180deg); }
-.pfg-tool-body { padding: 0 12px 12px; }
-@media (prefers-reduced-motion: reduce) { .pfg-ways > summary > svg, .pfg-tool > summary > svg { transition: none; } }
-
 /* A share's sheet: thinking about it */
 .pfs-think { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-md); }
 .pfs-think .pfs-k { margin: 0; }
@@ -855,10 +815,6 @@ a.pf-fold-name:hover { color: var(--primary-ink); text-decoration: underline; }
 .pfs-more { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 8px; border-top: 1px solid var(--cell-rule); }
 .pfs-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
-/* ---- More details: a heading, the four tabs always on screen ---- */
-.pfm-wrap { margin-top: var(--space-6); display: grid; gap: var(--space-3); }
-.pfm-head { display: grid; gap: 2px; }
-.pfm-head-sub { margin: 0; font-size: var(--fs-sm); color: var(--text-muted); }
 @media (prefers-reduced-motion: reduce) { .pfs-chev { transition: none; } }
 .smp-row .pf-st { display: flex; margin-top: 4px; }
 .smp-why { display: block; margin-top: 2px; font-size: var(--fs-sm); line-height: 1.45; color: var(--text); }
@@ -994,3 +950,66 @@ a.pf-fold-name:hover { color: var(--primary-ink); text-decoration: underline; }
 .my-read-lock { display: inline-flex; align-items: center; gap: 5px; margin-top: var(--space-2); font-size: var(--fs-sm); font-weight: 600; color: var(--gold-ink); }
 .my-read-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: rgb(var(--gold-rgb) / 0.1); }
 .my-read-foot p { margin: 0; max-width: 52ch; font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }
+
+/* ===================================================================
+   The portfolio check laid out open (2026-11-30, plan
+   https://claude.ai/artifact/FxdreTXNUbQM7xYdJTcFJD): at a glance (jumps,
+   never opens), the shares, then "Why we say this" — the five questions as
+   sections, each with its answer, its checks, its notes and its numbers —
+   then the next share and the records. No sheet and no fold except a list
+   over 6 rows. Space follows trouble: a fine check is one line.
+   =================================================================== */
+.pfg-count { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; font-size: var(--fs-sm); }
+.pfg-count span { display: inline-flex; align-items: center; gap: 6px; color: var(--text); }
+.pfg-count span::before { content: ""; width: 8px; height: 8px; border-radius: 999px; background: var(--text-muted); }
+.pfg-count span[data-tone="fair"]::before { background: var(--watch); }
+.pfg-count span[data-tone="neutral"]::before { background: var(--primary); }
+
+/* The heading over a group of sections (why we say this · next share · records) */
+.pft-all-sec { display: flex; flex-direction: column; gap: var(--space-8); }
+.pft-why { display: grid; gap: 4px; }
+.pft-why-t { margin: 0; font-size: var(--fs-xl); font-weight: 700; line-height: 1.25; color: var(--text); }
+.pft-why-sub { margin: 0; font-size: var(--fs-sm); line-height: 1.5; color: var(--text-muted); }
+
+/* One section: the question on the canvas, our card, the numbers cards */
+.pft { display: flex; flex-direction: column; gap: var(--space-3); }
+.pft-title { margin: 0; font-size: var(--fs-lg); font-weight: 600; line-height: 1.3; color: var(--text); text-wrap: balance; }
+.pft-card { display: grid; gap: 20px; padding: 18px 16px; }
+@media (min-width: 640px) { .pft-card { padding: 22px 24px; } }
+.pft-ans { display: grid; gap: 8px; justify-items: start; }
+.pft-ans-t { margin: 0; font-size: var(--fs-md); font-weight: 600; line-height: 1.45; color: var(--text); }
+.pft-k { margin: 0 0 6px; font-size: var(--fs-xs); color: var(--text-muted); }
+.pft-block { display: grid; }
+
+/* The checks: a fine one is one paragraph; one that needs a look has room */
+.pft-checks { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--cell-rule); }
+.pft-check {
+  display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; align-items: start;
+  padding: 12px 0; border-bottom: 1px solid var(--cell-rule);
+}
+.pft-check-body { display: grid; gap: 8px; min-width: 0; }
+.pft-check-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
+.pft-check-t { margin: 0; font-size: var(--fs-md); font-weight: 600; line-height: 1.35; color: var(--text); }
+.pft-check-t--in { font-size: inherit; }
+.pft-check-a { margin: 0; font-size: var(--fs-base); line-height: 1.5; color: var(--text); }
+.pft-check-why { margin: 0; font-size: var(--fs-sm); line-height: 1.5; color: var(--text-muted); }
+.pft-check .pfq-points, .pft-check .pfq-watch { margin: 0; }
+
+/* A list of figures with its own "Show all N" */
+.pft-figs { display: grid; gap: 4px; }
+.pft-figs .pfr-figs { margin: 0; }
+.pft-all {
+  display: inline-flex; align-items: center; gap: 4px; justify-self: start; min-height: 40px; padding: 0 2px;
+  border: 0; background: none; cursor: pointer; font: inherit; font-size: var(--fs-sm); font-weight: 600; color: var(--primary-ink);
+}
+.pft-all:hover { text-decoration: underline; }
+.pft-all-chev { display: inline-flex; transition: transform 0.15s ease; }
+.pft-all-chev[data-open] { transform: rotate(180deg); }
+
+.pft-foot { display: grid; gap: 2px; padding-top: var(--space-3); border-top: 1px solid var(--cell-rule); }
+.pft-foot .pfg-principle { margin: 0; }
+.pft-tool { display: grid; gap: 8px; padding-top: var(--space-4); border-top: 1px solid var(--cell-rule); }
+@media (prefers-reduced-motion: reduce) { .pft-all-chev { transition: none; } }
+/* A hidden Premium part takes no gap in the column (a free reader). */
+html:not([data-plan="premium"]) .pft-all-sec > .premium-locked[data-locked="true"],
+html:not([data-plan="premium"]) .pft > .premium-locked[data-locked="true"] { display: none; }

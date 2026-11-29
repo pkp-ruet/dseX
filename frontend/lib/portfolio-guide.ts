@@ -55,6 +55,8 @@ export interface GuideLesson {
 
 export interface GuideQuestion {
   key: GuideQuestionKey;
+  /** The section's anchor (`#pf-t-companies` …): the glance card's rows jump here. */
+  id: string;
   /** The question a careful investor asks. */
   title: Bi;
   tone: Tone;
@@ -62,9 +64,13 @@ export interface GuideQuestion {
   answer: Bi;
   /** The principle behind the question, one short sentence. */
   principle: Bi;
-  /** The report's rows behind it (opened in a sheet). */
+  /** The report's rows behind it, shown open in its section (2026-11-30,
+   *  the open page: no sheet, no fold). */
   rows: PfRow[];
   lesson: GuideLesson;
+  /** The notes that belong to this question, open in its section. */
+  careful: GuideItem[];
+  better: GuideItem[];
 }
 
 export interface GuideWay {
@@ -75,6 +81,8 @@ export interface GuideWay {
 /** One thing to be careful about, or one that could be better. */
 export interface GuideItem {
   key: string;
+  /** The question whose section it sits in. */
+  topic: GuideQuestionKey;
   tone: Tone;
   title: Bi;
   /** What we see, in their portfolio. */
@@ -83,7 +91,7 @@ export interface GuideItem {
   why: Bi;
   /** A question for the reader. */
   ask: Bi;
-  /** How investors handle it (folded); none picked for them. */
+  /** How investors handle it (open); none picked for them. */
   ways: GuideWay[];
   lesson: GuideLesson | null;
   /** The shares it is about (each opens its sheet). */
@@ -119,6 +127,7 @@ export interface PortfolioGuide {
   /** How many questions are not good. */
   look: number;
   questions: GuideQuestion[];
+  /** Every note, worst first (also attached to their questions). */
   careful: GuideItem[];
   better: GuideItem[];
   /** One sentence when neither list has anything. */
@@ -135,6 +144,30 @@ const B = (en: string, bn: string): Bi => ({ en, bn });
 const pct = (v: number) => `${Math.round(v)}%`;
 const lowerFirst = (s: string) => (s ? s[0].toLowerCase() + s.slice(1) : s);
 const MAX_ITEMS = 3;
+
+/** Which question's section each note sits in (2026-11-30, the open page:
+ *  one topic, one place). */
+const TOPIC_OF: Record<string, GuideQuestionKey> = {
+  warnings: "warnings",
+  one: "spread",
+  sector: "spread",
+  few: "spread",
+  more: "spread",
+  tiny: "spread",
+  weak: "companies",
+  unknown: "companies",
+  falling: "prices",
+  prices: "prices",
+  calm: "prices",
+  dividend: "cash",
+  cash: "cash",
+};
+const topicOf = (key: string): GuideQuestionKey => TOPIC_OF[key] ?? "warnings";
+
+/** Rows of the loss chapter shown in the prices section ("What would
+ *  buying more do?" and the cash-while-you-wait row stay out: the first reads
+ *  as advice, the second is the cash section's). */
+const LOSS_ROWS = new Set(["down", "why", "even"]);
 const NEAR_DAYS = 7;
 const TINY_PCT = 3;
 
@@ -204,7 +237,7 @@ export function buildPortfolioGuide(inp: ReportInput, report: PortfolioReport): 
   const look = questions.filter((q) => q.tone === "bad" || q.tone === "fair").length;
 
   // ── Be careful about ────────────────────────────────────────────────────
-  type Cand = GuideItem & { money: number };
+  type Cand = Omit<GuideItem, "topic"> & { money: number };
   const careful: Cand[] = [];
   const seriousCodes = new Set(f.serious.map((s) => s.h.code));
 
@@ -514,11 +547,13 @@ export function buildPortfolioGuide(inp: ReportInput, report: PortfolioReport): 
 
   const rank = { bad: 0, fair: 1, good: 2, neutral: 3 } as const;
   careful.sort((a, b) => rank[a.tone] - rank[b.tone] || b.money - a.money);
-  const carefulOut = careful.slice(0, MAX_ITEMS).map(({ money: _m, ...rest }) => rest);
+  // Every note shows now, each in its own section (the open page, 2026-11-30);
+  // the three-a-list cap made sense for a separate card.
+  const carefulOut: GuideItem[] = careful.map(({ money: _m, ...rest }) => ({ ...rest, topic: topicOf(rest.key) }));
   const taken = new Set(carefulOut.map((c) => c.key));
 
   // ── Could be better ─────────────────────────────────────────────────────
-  const better: GuideItem[] = [];
+  const better: Omit<GuideItem, "topic">[] = [];
   const businesses = inp.analysis.sectorSpread.length;
   if (f.n >= 3 && f.n < MIN_SHARES && !taken.has("few")) {
     better.push({
@@ -631,7 +666,7 @@ export function buildPortfolioGuide(inp: ReportInput, report: PortfolioReport): 
     });
   }
 
-  const betterOut = better.slice(0, MAX_ITEMS);
+  const betterOut: GuideItem[] = better.map((b) => ({ ...b, topic: topicOf(b.key) }));
   const calm: Bi | null =
     carefulOut.length || betterOut.length
       ? null
@@ -649,7 +684,11 @@ export function buildPortfolioGuide(inp: ReportInput, report: PortfolioReport): 
         ? B("All 5 answers look fine.", "5টি উত্তরই ঠিক আছে।")
         : B(`${look} of the 5 answers need a look.`, `5টির মধ্যে ${look}টি উত্তর দেখা দরকার।`),
     look,
-    questions,
+    questions: questions.map((q) => ({
+      ...q,
+      careful: carefulOut.filter((c) => c.topic === q.key),
+      better: betterOut.filter((b) => b.topic === q.key),
+    })),
     careful: carefulOut,
     better: betterOut,
     calm,
@@ -710,6 +749,9 @@ function buildQuestions(
   return [
     {
       key: "companies",
+      id: "pf-t-companies",
+      careful: [],
+      better: [],
       title: B("Do you own good businesses?", "আপনার কোম্পানিগুলো কি ভালো ব্যবসা?"),
       tone: cl.tone,
       answer: rowHead(report, "companies", "strength") ?? B("We can't grade enough of your shares yet.", "আপনার যথেষ্ট শেয়ারের গ্রেড এখনো দেওয়া যায়নি।"),
@@ -719,6 +761,9 @@ function buildQuestions(
     },
     {
       key: "spread",
+      id: "pf-t-spread",
+      careful: [],
+      better: [],
       title: B("Is your money spread out?", "আপনার টাকা কি ছড়িয়ে রাখা?"),
       tone: issue.kind === "none" ? "good" : issue.tone,
       answer: sectorOver && issue.kind === "sector"
@@ -733,15 +778,21 @@ function buildQuestions(
     },
     {
       key: "prices",
+      id: "pf-t-prices",
+      careful: [],
+      better: [],
       title: B("Are today's prices fair?", "আজকের দাম কি ন্যায্য?"),
       tone: pl.tone,
       answer: rowHead(report, "prices", "today") ?? B("We can't judge enough of your shares' prices yet.", "আপনার যথেষ্ট শেয়ারের দাম এখনো বিচার করা যায়নি।"),
       principle: B("A good company can still be a poor buy at too high a price.", "খুব বেশি দামে কিনলে ভালো কোম্পানিও খারাপ কেনা হতে পারে।"),
-      rows: prices?.rows ?? [],
+      rows: [...(prices?.rows ?? []), ...(report.loss?.rows ?? []).filter((r) => LOSS_ROWS.has(r.key))],
       lesson: LESSONS.price,
     },
     {
       key: "warnings",
+      id: "pf-t-warnings",
+      careful: [],
+      better: [],
       title: B("Do you know the warnings?", "সতর্কতাগুলো কি জানেন?"),
       tone: warnTone,
       answer: warn?.headline ?? B("Nothing seriously wrong on any of your shares.", "আপনার কোনো শেয়ারে গুরুতর কিছু নেই।"),
@@ -751,6 +802,9 @@ function buildQuestions(
     },
     {
       key: "cash",
+      id: "pf-t-cash",
+      careful: [],
+      better: [],
       title: B("Does your money earn cash while you wait?", "অপেক্ষার সময় কি আপনার টাকা নগদ আয় করছে?"),
       tone: pay?.tone ?? "neutral",
       answer: pay?.headline ?? B("None of your companies pays a regular cash dividend.", "আপনার কোনো কোম্পানি নিয়মিত নগদ ডিভিডেন্ড দেয় না।"),

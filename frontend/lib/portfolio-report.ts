@@ -362,6 +362,9 @@ export interface PortfolioReport {
   start: { title: Bi; href: string } | null;
   /** The four areas (companies, spread, prices, to watch), in "Why we say this". */
   areas: PfChapter[];
+  /** "What about your shares in a loss?" (the guide's prices topic shows
+   *  its rows, 2026-11-30); null when no share is more than 5% down. */
+  loss: PfChapter | null;
   wayBack: PfWayBack | null;
   path: PfPathView | null;
   each: PfEach;
@@ -673,7 +676,7 @@ export function buildPortfolioReport(inp: ReportInput): PortfolioReport {
   const todo = buildTodo(inp, f, path, each);
   const status = buildStatus(inp, f, each);
 
-  return { answer, start, areas, wayBack, path, each, plan, findings, outline, promo, answered, health, todo, status };
+  return { answer, start, areas, loss, wayBack, path, each, plan, findings, outline, promo, answered, health, todo, status };
 }
 
 function buildAnswer(inp: ReportInput, f: Facts, lights: PfLight[], issue: SpreadIssue): PfAnswer {

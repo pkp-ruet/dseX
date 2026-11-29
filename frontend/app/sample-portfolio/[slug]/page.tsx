@@ -13,7 +13,7 @@ import {
 } from "@/lib/sample-portfolios";
 import { buildSampleReport } from "@/lib/sample-portfolio-report";
 import { OpenScope } from "@/components/premium/LockScope";
-import { PfChecklist, PfGuideItems, PfNextShare, PfQuestions } from "@/components/portfolio/guide/PfGuide";
+import { PfGlance, PfNextSection, PfTopic, PfWhyHead } from "@/components/portfolio/guide/PfGuide";
 import SampleHoldings from "@/components/sample-portfolio/SampleHoldings";
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "https://www.topstockbd.com";
@@ -164,25 +164,27 @@ export default async function SamplePortfolioPage({ params }: Props) {
       </p>
 
       {/* The portfolio guide, open, in the portfolio page's order
-          (2026-11-30): five questions, be careful about, could be better,
-          choosing your next share, then each share with what we see. */}
+          (2026-11-30, the open page): at a glance, the shares, then why we say
+          this (the five questions, each a section) and the next share. */}
       <OpenScope>
-        <div className="smp-report pf-top2">
-          <PfQuestions guide={guide} />
-          <PfGuideItems
-            kind="careful"
-            items={guide.careful}
-            calm={guide.calm ? <T en={guide.calm.en} bn={guide.calm.bn} /> : undefined}
-          />
-        </div>
-        <div className="smp-report pf-top2">
-          <PfGuideItems kind="better" items={guide.better} />
-          <PfNextShare next={guide.next} />
+        <div className="smp-report">
+          <PfGlance guide={guide} />
         </div>
       </OpenScope>
-      <PfChecklist />
 
       <SampleHoldings rows={rows} analysis={analysis} status={guide.status} />
+
+      <OpenScope>
+        <div className="smp-report pft-all-sec">
+          <PfWhyHead />
+          {guide.questions.map((q) => (
+            <PfTopic key={q.key} q={q} />
+          ))}
+        </div>
+        <div className="smp-report">
+          <PfNextSection next={guide.next} />
+        </div>
+      </OpenScope>
 
       <section className="smp-cta soft-card" aria-labelledby="smp-cta-h">
         <h2 id="smp-cta-h" className="text-xl font-bold text-text-main">

@@ -1,11 +1,10 @@
 "use client";
 
-import { useState } from "react";
 import Sheet from "@/components/ui/Sheet";
 import Button from "@/components/ui/Button";
 import TierPill from "@/components/ui/TierPill";
 import { tx } from "@/components/report/chip";
-import { IconChevronDown, IconChevronRight, IconCrown } from "@/components/ui/icons";
+import { IconChevronRight, IconCrown } from "@/components/ui/icons";
 import { T } from "@/components/i18n/T";
 import { money, taka, takaGroup } from "@/lib/formatters";
 import type { NotificationItem } from "@/lib/api";
@@ -85,7 +84,6 @@ export default function PfShareSheet({
   /** Where the "Our take is in Premium" line points (the portfolio's one Premium card). */
   premiumHref?: string;
 }) {
-  const [more, setMore] = useState(false);
   if (!row) return null;
   const pos =
     row.ltp != null && row.w52High != null && row.w52Low != null && row.w52High > row.w52Low
@@ -95,10 +93,7 @@ export default function PfShareSheet({
   return (
     <Sheet
       open={open}
-      onClose={() => {
-        setMore(false);
-        onClose();
-      }}
+      onClose={onClose}
       size="lg"
       title={row.name}
       footer={
@@ -272,16 +267,10 @@ export default function PfShareSheet({
             <T en={`Open the ${row.code} page`} bn={`${row.code}-এর পেজ খুলুন`} />
             <IconChevronRight size={14} />
           </Button>
-          {!readOnly && (
-            <Button type="button" variant="link" size="sm" onClick={() => setMore((m) => !m)} aria-expanded={more}>
-              <T en="Watch, edit" bn="নজর, সম্পাদনা" />
-              <span className={more ? "pfs-chev pfs-chev--open" : "pfs-chev"}>
-                <IconChevronDown size={14} />
-              </span>
-            </Button>
-          )}
         </div>
-        {!readOnly && more && (
+        {/* Watch, fix a mistake, remove: plain buttons, open (2026-11-30, the
+            open page; they hid behind a "Watch, edit" toggle). */}
+        {!readOnly && (
           <div className="pfs-more">
             <WatchButton code={row.code} name={row.name} ltp={row.ltp} />
             <Button type="button" variant="quiet" size="sm" onClick={onEdit}>

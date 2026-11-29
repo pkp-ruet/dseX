@@ -120,7 +120,7 @@ const LONG_VALUE = 26;
  *  value is long ("৳2,770 · +6% from today · this year's high ৳2,777") the
  *  whole list puts each value under its name (2026-11-04: side by side, a
  *  long value ran over the name on phones). */
-function PfFigures({ figures }: { figures: PfFigure[] }) {
+export function PfFigures({ figures }: { figures: PfFigure[] }) {
   const stack = figures.some((f) => Math.max(f.value.en.length, f.value.bn.length) > LONG_VALUE);
   return (
     <ul className={`pfr-figs${stack ? " pfr-figs--stack" : ""}`}>
