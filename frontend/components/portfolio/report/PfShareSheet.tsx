@@ -13,6 +13,7 @@ import type { PfStatus, PfWayItem } from "@/lib/portfolio-report";
 import type { GuideShare } from "@/lib/portfolio-guide";
 import WatchButton from "@/components/watch-rules/WatchButton";
 import FeedRow, { itemRowProps } from "@/components/feed/FeedRow";
+import { dayHead, dhakaDay } from "@/lib/feed";
 import Link from "@/components/ui/Link";
 
 export interface ShareSheetRow {
@@ -85,6 +86,10 @@ export default function PfShareSheet({
   premiumHref?: string;
 }) {
   if (!row) return null;
+  // The newest sell alert on this share (Premium; a free reader's feed has
+  // none of them open). It leads the sheet and leaves the "Lately" list.
+  const sell = updates.find((i) => i.kind === "sell") ?? null;
+  const lately = sell ? updates.filter((i) => i.id !== sell.id) : updates;
   const pos =
     row.ltp != null && row.w52High != null && row.w52Low != null && row.w52High > row.w52Low
       ? Math.max(0, Math.min(1, (row.ltp - row.w52Low) / (row.w52High - row.w52Low)))
@@ -129,6 +134,24 @@ export default function PfShareSheet({
             )}
           </div>
         </div>
+
+        {/* A sell alert (2026-12-05): what we saw, why it matters and the
+            ways investors handle it — never an order. */}
+        {sell && (
+          <div className="pfs-take pfs-sell" data-tone={sell.level === "bad" ? "bad" : "fair"}>
+            <p className="pfs-k">
+              <T en="Sell alert" bn="বিক্রির সতর্কতা" /> · <T en={dayHead(dhakaDay(sell.at)).en} bn={dayHead(dhakaDay(sell.at)).bn} />
+            </p>
+            <p className="pfs-take-w">
+              <T en={sell.title_en} bn={sell.title_bn || sell.title_en} />
+            </p>
+            {sell.body_en && (
+              <p className="pfs-take-why">
+                <T en={sell.body_en} bn={sell.body_bn || sell.body_en} />
+              </p>
+            )}
+          </div>
+        )}
 
         {/* What we see, and thinking about it (the guide, 2026-11-30): reasons
             both ways and the question, never a verdict. */}
@@ -213,17 +236,17 @@ export default function PfShareSheet({
         )}
 
         {/* What happened lately: the feed's own rows */}
-        {updates.length > 0 && (
+        {lately.length > 0 && (
           <div>
             <p className="pfs-k">
               <T en="Lately on this share" bn="সম্প্রতি এই শেয়ারে" />
             </p>
             <ul className="nt-list pfs-feed">
-              {updates.slice(0, 4).map((i) => (
+              {lately.slice(0, 4).map((i) => (
                 <FeedRow key={i.id} href={i.url} {...itemRowProps(i, "day")} />
               ))}
             </ul>
-            {updates.length > 4 && (
+            {lately.length > 4 && (
               <Link href="/notifications" className="pfs-feed-all">
                 <T en={`All ${updates.length} in Updates`} bn={`আপডেটে সব ${updates.length}টি`} />
                 <IconChevronRight size={16} />

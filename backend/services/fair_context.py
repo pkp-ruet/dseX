@@ -160,12 +160,19 @@ PEER_MIN_COUNT = 5
 PEER_SIZE_FACTOR = 5.0
 # DSE groups with no common business are never a peer group.
 NO_PEER_SECTORS = {"Miscellaneous"}
+# A peer priced past this many years of its profit stands for nothing: its
+# profit is too small to price from (fair_value.USUAL_PE_MAX, the same line for
+# a company's own history). Without it the pharma middle (2026-11-29) was
+# 20.9, held up by ORIONINFU at 262 and IBP at 1,400; Engineering 32.2 with
+# three shares past 200. With it: 12.9 and 20.9.
+PEER_PE_MAX = 40.0
 
 
 def peer_pool(rows: Iterable[dict], turnover: Optional[dict] = None) -> dict[str, list[dict]]:
     """{sector: [{code, pe, pb, mcap}]} of the companies that may stand as
-    someone's peer: profitable today, not Z, accounts not stale and, when the
-    trading figures are there, trading at least PEER_MIN_TURNOVER_MN a day."""
+    someone's peer: profitable today and priced at no more than PEER_PE_MAX
+    years of that profit, not Z, accounts not stale and, when the trading
+    figures are there, trading at least PEER_MIN_TURNOVER_MN a day."""
     pool: dict[str, list[dict]] = {}
     for r in rows:
         sector = r.get("sector")
@@ -174,7 +181,7 @@ def peer_pool(rows: Iterable[dict], turnover: Optional[dict] = None) -> dict[str
         if str(r.get("market_cat") or "").upper() == "Z" or r.get("stale_data") is True:
             continue
         pe, pb = _num(r.get("current_pe")), _num(r.get("current_pb"))
-        if not pe or pe <= 0:
+        if not pe or pe <= 0 or pe > PEER_PE_MAX:
             continue
         if turnover is not None:
             t = _num(turnover.get(r.get("trading_code")))

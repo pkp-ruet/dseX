@@ -94,6 +94,15 @@ def test_pool_leaves_out_z_losses_stale_thin_and_miscellaneous():
     assert "Miscellaneous" not in pool
 
 
+def test_pool_leaves_out_tiny_profit_shares():
+    # The pharma group of 29 Nov 2026 in miniature: two shares priced at
+    # hundreds of years of a tiny profit held its middle up.
+    pes = [6, 7, 7, 10, 11, 11, 13, 13, 20, 262, 1400]
+    pool = fc.peer_pool([_row(f"P{i}", pe) for i, pe in enumerate(pes)])
+    assert max(p["pe"] for p in pool["Pharmaceuticals & Chemicals"]) <= fc.PEER_PE_MAX
+    assert fc.peer_ratios("ME", "Pharmaceuticals & Chemicals", 1000, pool)["pe"] == 11
+
+
 def test_peers_are_similar_size_when_enough_are():
     big = [_row(f"B{i}", 10 + i, mcap=50_000) for i in range(5)]
     small = [_row(f"S{i}", 40 + i, mcap=500) for i in range(5)]

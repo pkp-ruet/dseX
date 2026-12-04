@@ -805,6 +805,7 @@ a.pf-fold-name:hover { color: var(--primary-ink); text-decoration: underline; }
 .pfs-take[data-tone="bad"] { border-left-color: var(--negative); }
 .pfs-take-w { margin: 0; font-size: var(--fs-md); font-weight: 600; color: var(--text); }
 .pfs-take-why { margin: 4px 0 0; font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }
+.pfs-sell .pfs-k { color: var(--text-muted); font-weight: 400; }
 .pfs-lock {
   display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: var(--radius);
   background: transparent; color: var(--text); font-size: var(--fs-sm); line-height: 1.45; text-decoration: none;

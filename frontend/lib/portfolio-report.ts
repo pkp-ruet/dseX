@@ -2885,6 +2885,8 @@ function kindPhrase(kind: PortfolioWatchEvent["kind"] | "flip", n: number, cash:
         : B(`${n} changes in our view of the price`, `দাম নিয়ে আমাদের মতে ${n}টি বদল`);
     case "breakeven":
       return one ? B("a share back to your price", "একটি শেয়ার কেনা দামে ফিরেছে") : B(`${n} shares back to your price`, `${n}টি শেয়ার কেনা দামে ফিরেছে`);
+    case "sell":
+      return one ? B("a sell alert", "একটি বিক্রির সতর্কতা") : B(`${n} sell alerts`, `${n}টি বিক্রির সতর্কতা`);
     default:
       return one ? B("a new call on one of your shares", "আপনার একটি শেয়ারে নতুন সিদ্ধান্ত") : B(`new calls on ${n} of your shares`, `আপনার ${n}টি শেয়ারে নতুন সিদ্ধান্ত`);
   }

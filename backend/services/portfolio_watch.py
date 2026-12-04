@@ -21,6 +21,9 @@ Six things, each an *event* with English + Bengali copy:
     buylist   the share joined or left today's buy list, or came within 3% of
               the price where it stops being a Buy (2026-10-31, the buy list
               redesign), from ``signal_today_service.signals_today``
+    sell      a sell alert on a share they own (the company got worse, the
+              price went high, or one share grew past a quarter of a
+              portfolio), built by ``sell_alerts``, Premium (2026-12-05)
 
 ``results``, ``grade``, ``red_flag``, ``answer`` and ``buylist`` also cover the
 stocks a reader only follows (watchlist); the other four are about shares they hold.
@@ -467,7 +470,10 @@ def push_payload(events: list[dict], lang: str = "bn", url: str = "/portfolio?sr
         title = top["title_bn"] if bn else top["title_en"]
         body = top["body_bn"] if bn else top["body_en"]
         anchor = _STOCK_ANCHOR.get(top.get("kind"))
-        if anchor and top.get("code"):
+        if top.get("kind") == "sell" and top.get("code"):
+            # A sell alert opens the share on the reader's own portfolio.
+            url = f"/portfolio?share={top['code']}&src=sell"
+        elif anchor and top.get("code"):
             url = f"/stock/{top['code']}?src=watch#{anchor}"
     else:
         title = (f"আজ আপনার শেয়ারে {len(ranked)}টি আপডেট" if bn
@@ -503,12 +509,15 @@ def week_start(day: str) -> str:
 # an Avoid ranks worst, so "Our answer on X changed: Avoid. It was Buy …" went
 # out in full in free teaser pushes). The notifications list leaves them out too.
 PREMIUM_ONLY_KINDS = {"answer", "buylist", "price_view"}
+# A sell alert (`sell_alerts`, 2026-12-05) is shown in Updates but is Premium
+# like the three above: never a free reader's open event (counted for them).
+NEVER_FREE_KINDS = PREMIUM_ONLY_KINDS | {"sell"}
 
 
 def pick_free(events: list[dict]) -> Optional[dict]:
     """The event a free reader gets in full this week: the most serious of the
     first day anything happened (worst level first, then the order built)."""
-    open_ = [e for e in events or [] if e.get("kind") not in PREMIUM_ONLY_KINDS]
+    open_ = [e for e in events or [] if e.get("kind") not in NEVER_FREE_KINDS]
     if not open_:
         return None
     return min(enumerate(open_), key=lambda ie: (_LEVEL_ORDER.get(ie[1].get("level"), 3), ie[0]))[1]
@@ -577,6 +586,7 @@ def trial_recap_payload(caught: int, days_left: int, lang: str = "bn") -> dict:
 
 # Plain words per kind: (English one, English many, Bengali).
 KIND_WORDS = {
+    "sell": ("sell alert", "sell alerts", "বিক্রির সতর্কতা"),
     "red_flag": ("red flag", "red flags", "বড় সতর্কতা"),
     "answer": ("change in our answer", "changes in our answer", "আমাদের উত্তরে বদল"),
     "price_view": ("change in our view of the price", "changes in our view of the price", "দাম নিয়ে আমাদের মতে বদল"),

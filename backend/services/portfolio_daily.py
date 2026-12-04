@@ -291,6 +291,56 @@ def _facts(held_codes: set[str], today, followed_codes: Optional[set[str]] = Non
             **_rule_facts(rule_codes, today), "buy_rows": buy_rows}
 
 
+def _sell_company(held_codes: set[str], facts: dict) -> dict[str, dict]:
+    """Sell alerts' company events for every held share (`sell_alerts`). The
+    stock report's changes are read over every graded company, so a day on
+    which our rules moved many at once stays quiet."""
+    from backend.services import sell_alerts
+    from backend.services.scoring_service import build_scores_df
+    from backend.services.stock_report_service import price_view_changes, red_flag_changes
+    from backend.services.tiers import tier_key
+
+    if not held_codes:
+        return {}
+    df = build_scores_df()
+    if df is None or df.empty:
+        return {}
+    tiers, graded = {}, set()
+    for r in df[["trading_code", "score"]].to_dict("records"):
+        c, sc = r.get("trading_code"), r.get("score")
+        if c and isinstance(sc, (int, float)) and sc == sc:
+            graded.add(c)
+            tiers[c] = tier_key(sc)
+    red_all = red_flag_changes(graded)
+    price_all = price_view_changes(graded)
+    return sell_alerts.company_events(held_codes, facts.get("grades") or {}, facts.get("category") or {},
+                                      red_all, price_all, tiers)
+
+
+def _recent_sells(now: datetime) -> tuple[dict[str, dict[str, str]], dict[str, dict[str, str]]]:
+    """({uid: {code: day}} of sell alerts in the last week, the same for size
+    alerts in the last month) — the limits in `sell_alerts`."""
+    from backend.services import sell_alerts
+
+    week, month = {}, {}
+    cut_week = now - timedelta(days=sell_alerts.WEEK_DAYS)
+    for e in _events().find(
+        {"kind": "sell", "created_at": {"$gte": now - timedelta(days=sell_alerts.SIZE_QUIET_DAYS)}},
+        {"_id": 0, "user_id": 1, "code": 1, "sell_kind": 1, "day": 1, "created_at": 1},
+    ):
+        uid, code = e.get("user_id"), e.get("code")
+        if not uid or not code:
+            continue
+        at = e.get("created_at")
+        if isinstance(at, datetime) and at.tzinfo is None:
+            at = at.replace(tzinfo=timezone.utc)
+        if isinstance(at, datetime) and at >= cut_week:
+            week.setdefault(uid, {})[code] = e.get("day") or ""
+        if e.get("sell_kind") == "size":
+            month.setdefault(uid, {})[code] = e.get("day") or ""
+    return week, month
+
+
 def _rule_facts(codes: set[str], today) -> dict:
     """What only watch rules read: dividends declared in the last few days
     (with the same kind of dividend before it, for "cut or skipped") and
@@ -517,6 +567,7 @@ def run_portfolio_daily(not_before_dhaka_hour: Optional[int] = None) -> dict:
     per_user_cost: dict[str, dict[str, float]] = {}
     per_user_since: dict[str, dict[str, str]] = {}
     per_user_fee: dict[str, float] = {}
+    per_user_pfs: dict[str, list] = {}
     from backend.services import portfolio_store as store
 
     for u in users:
@@ -556,6 +607,14 @@ def run_portfolio_daily(not_before_dhaka_hour: Optional[int] = None) -> dict:
                 )
                 counts["snapshots"] += 1
         held, cost, since = reader_positions([(pid, new_h) for pid, new_h, _ in states])
+        names = {p.get("id"): p.get("name") or "" for p in u.get("extra_portfolios") or []}
+        pfs = []
+        for pid, new_h, _n in states:
+            q: dict[str, int] = {}
+            for h in new_h:
+                q[h["trading_code"]] = q.get(h["trading_code"], 0) + int(h.get("qty") or 0)
+            pfs.append((pid, names.get(pid, ""), q))
+        per_user_pfs[uid] = pfs
         per_user_held[uid] = held
         per_user_cost[uid] = cost
         per_user_since[uid] = since
@@ -589,6 +648,14 @@ def run_portfolio_daily(not_before_dhaka_hour: Optional[int] = None) -> dict:
         rule_all.update(str(r["code"]).upper() for r in rules)
 
     facts = _facts(held_all, today, held_all | followed_all, rule_all)
+    # Sell alerts (four-jobs plan step 2): the company side once, then per reader.
+    from backend.services import sell_alerts
+    try:
+        sell_company = _sell_company(held_all, facts)
+        recent_sell, recent_size = _recent_sells(now)
+    except Exception:  # noqa: BLE001 — sell alerts never stop the watcher
+        log.warning("sell alert read failed", exc_info=True)
+        sell_company, recent_sell, recent_size = None, {}, {}
     push_ok = push_service.is_configured()
     sends = get_db()["push_sends"]
 
@@ -607,6 +674,18 @@ def run_portfolio_daily(not_before_dhaka_hour: Optional[int] = None) -> dict:
         # A rule that says what the watcher would say replaces its event.
         cov = wr.covered(fired)
         built = [e for e in built if (e.get("code"), e.get("kind")) not in cov]
+        if sell_company is not None and held:
+            sells = sell_alerts.build(held, per_user_pfs.get(uid) or [], sell_company,
+                                      facts.get("prices") or {}, facts.get("trade_day") or day, day,
+                                      per_user_cost.get(uid), recent_sell.get(uid), recent_size.get(uid))
+            if sells and entitlements.is_premium(u, now):
+                # A Premium reader's sell alert says what the watcher's own
+                # event on the share would; a free reader keeps that event
+                # (the sell alert is counted for them, not shown).
+                scov = sell_alerts.covered(sells)
+                built = [e for e in built if (e.get("code"), e.get("kind")) not in scov]
+            built = built + sells
+            counts["sells"] = counts.get("sells", 0) + len(sells)
         fresh = []
         for e in built + fired:
             res = _events().update_one(
@@ -634,7 +713,9 @@ def run_portfolio_daily(not_before_dhaka_hour: Optional[int] = None) -> dict:
             # Premium or the 7-day taste (taste.py). The after-close note: several things open the notifications list;
             # a lone result / grade change still opens its card on the stock page.
             campaign_id = f"pwatch-{uid}-{day}"
-            payload = after_close_payload(fresh, lang)
+            # Sell alerts are Premium: the 7-day taste opens the watcher, not them.
+            told = fresh if entitlements.is_premium(u, now) else [e for e in fresh if e.get("kind") != "sell"]
+            payload = after_close_payload(told, lang)
         else:
             # Free reader: a teaser — this week's free event in full, or the
             # count + kinds + codes — capped so the watcher never nags.
@@ -710,7 +791,7 @@ def _send_taste_recaps(now: datetime, day: str, push_ok: bool) -> int:
         if not (push_ok and u.get("push_enabled")):
             continue
         events = list(_events().find({"user_id": uid, "created_at": {"$gte": started},
-                                      "kind": {"$nin": list(watch.PREMIUM_ONLY_KINDS)}}, {"_id": 0, "kind": 1}))
+                                      "kind": {"$nin": list(watch.NEVER_FREE_KINDS)}}, {"_id": 0, "kind": 1}))
         lang = prefs.get("language", "bn")
         kinds = watch.digest(events).get("kinds") or []
         payload = taste.recap_payload(watch.kinds_phrase(kinds, lang), len(events), lang)

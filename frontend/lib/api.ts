@@ -2423,7 +2423,7 @@ export async function apiGetPortfolioHistory(pid?: string | null): Promise<Portf
 
 export interface PortfolioWatchEvent {
   id: string;
-  kind: "record" | "results" | "grade" | "category" | "drop" | "low52" | "red_flag" | "answer" | "buylist" | "breakeven" | "price_view";
+  kind: "record" | "results" | "grade" | "category" | "drop" | "low52" | "red_flag" | "answer" | "buylist" | "breakeven" | "price_view" | "sell";
   code: string;
   level: "good" | "watch" | "bad";
   title_en: string;
@@ -2583,6 +2583,9 @@ export interface NotificationItem {
   rule?: string | null;
   /** The rule was past the reader's cap: the page says only that it fired. */
   paused?: boolean;
+  /** A sell alert (kind `sell`, 2026-12-05): the company got worse, the
+   *  price went high, or one share grew past a quarter of a portfolio. */
+  sell_kind?: "worse" | "price" | "size" | null;
   /** Came after the reader last opened the list. */
   new: boolean;
   /** A brief with several items. */

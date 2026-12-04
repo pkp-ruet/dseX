@@ -69,6 +69,9 @@ def event_row(e: dict) -> Optional[dict]:
     code = (e.get("code") or "").upper() or None
     anchor = RULE_ANCHOR.get(e.get("rule"), "") if kind == "rule" else STOCK_ANCHOR.get(kind, "")
     url = (f"/stock/{code}" + (f"#{anchor}" if anchor else "")) if code else "/portfolio"
+    if kind == "sell" and code:
+        # A sell alert opens the share on the reader's portfolio (2026-12-05).
+        url = f"/portfolio?share={code}"
     if kind == "plan" and e.get("url"):
         # The portfolio builder's plan watch (2026-11-23) carries its own link.
         url = e["url"]
@@ -90,6 +93,8 @@ def event_row(e: dict) -> Optional[dict]:
         # (then the page says only that it fired).
         "rule": e.get("rule") if kind == "rule" else None,
         "paused": bool(e.get("paused")),
+        # Which sell alert: worse | price | size.
+        "sell_kind": e.get("sell_kind") if kind == "sell" else None,
     }
 
 

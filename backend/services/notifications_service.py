@@ -41,7 +41,12 @@ def _events(uid: str) -> list[dict]:
     return list(get_db()["portfolio_watch_events"].find(
         {"user_id": uid, "created_at": {"$gte": _since()}},
         {"_id": 0, "id": 1, "kind": 1, "code": 1, "level": 1, "created_at": 1,
-         "title_en": 1, "title_bn": 1, "body_en": 1, "body_bn": 1},
+         "title_en": 1, "title_bn": 1, "body_en": 1, "body_bn": 1,
+         # What `notifications.event_row` reads beside the words: the week's
+         # free event, a watch rule and whether it was paused, a plan event's
+         # own link, which sell alert (these were left out until 2026-12-05,
+         # so the free event never showed open and paused rules showed whole).
+         "free": 1, "rule": 1, "paused": 1, "url": 1, "sell_kind": 1},
     ).sort("created_at", -1).limit(200))
 
 
