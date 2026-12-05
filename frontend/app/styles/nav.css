@@ -419,11 +419,11 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: var(--primary);
-  color: var(--on-fill);
-  font-size: var(--fs-base);
-  font-weight: 600;
   flex-shrink: 0;
+}
+.mobile-menu-account:hover .navbar-profile-face,
+.mobile-menu-account[aria-current="page"] .navbar-profile-face {
+  background: color-mix(in srgb, var(--primary) 26%, var(--surface));
 }
 .mobile-menu-account-text {
   display: flex;
@@ -683,7 +683,7 @@
   .mobile-menu-account,
   .mobile-menu-auth { grid-area: account; }
   .mobile-menu-account { min-height: 48px; padding: 4px var(--space-3) 4px 6px; }
-  .mobile-menu-account-avatar { width: 36px; height: 36px; font-size: var(--fs-sm); }
+  .mobile-menu-account-avatar { width: 36px; height: 36px; }
   .mobile-menu-account-name { font-size: var(--fs-sm); }
   .mobile-menu-section[data-group="companies"] { grid-area: companies; }
   .mobile-menu-section[data-group="market"] { grid-area: market; }

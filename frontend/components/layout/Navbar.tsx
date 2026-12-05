@@ -125,6 +125,20 @@ function planLine(user: ReturnType<typeof useAuth>["user"], premium: boolean): {
   return { en: "Free plan · profile and settings", bn: "ফ্রি প্ল্যান · প্রোফাইল ও সেটিংস" };
 }
 
+/** The profile picture: a head and shoulders on a light blue disc, clipped
+ *  round (2026-12-06; it was the name's first letter). The navbar button and
+ *  the menu's account card both use it; the crown sits outside the clip. */
+function ProfileFace() {
+  return (
+    <span className="navbar-profile-face" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="100%" height="100%" fill="currentColor">
+        <circle cx="16" cy="12.5" r="5.5" />
+        <path d="M5 31c0-6.1 4.9-10 11-10s11 3.9 11 10z" />
+      </svg>
+    </span>
+  );
+}
+
 /** The desktop row's tabs: Explore · Portfolio · Watchlist. The Buy List left
  *  the desktop row (user, 2026-12-06); it opens from the home's feature card and
  *  the top of Explore. The phone's bottom bar keeps all four. */
@@ -304,12 +318,7 @@ export default function Navbar() {
                   {/* A person's head and shoulders, the usual profile picture
                       (2026-12-06, user: "make it more look like a profile
                       icon"; it was the name's first letter). */}
-                  <span className="navbar-profile-face" aria-hidden="true">
-                    <svg viewBox="0 0 32 32" width="32" height="32" fill="currentColor">
-                      <circle cx="16" cy="12.5" r="5.5" />
-                      <path d="M5 31c0-6.1 4.9-10 11-10s11 3.9 11 10z" />
-                    </svg>
-                  </span>
+                  <ProfileFace />
                   {/* Members see their membership on every page. */}
                   {premium && (
                     <span className="navbar-premium-badge" aria-hidden="true">
@@ -419,7 +428,7 @@ export default function Navbar() {
                 onClick={closeMenu}
               >
                 <span className="mobile-menu-account-avatar" aria-hidden="true">
-                  {(user?.display_name?.trim() || "U")[0].toUpperCase()}
+                  <ProfileFace />
                   {premium && (
                     <span className="navbar-premium-badge">
                       <IconCrown size={12} />
