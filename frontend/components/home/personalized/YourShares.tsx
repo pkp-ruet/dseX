@@ -4,13 +4,14 @@ import { useMemo } from "react";
 import Link from "@/components/ui/Link";
 import type { Lang } from "@/context/LangContext";
 import type { NotificationItem, PortfolioHolding, ScoreItem } from "@/lib/api";
-import { changePct, changeTone, money } from "@/lib/formatters";
+import { changePct, money } from "@/lib/formatters";
 import { FEED_KIND, dhakaDay } from "@/lib/feed";
 import { daysFrom, whenWord, type Bi, type DateItem } from "@/lib/home-dates";
 import { shortName } from "@/lib/market-notices";
-import { IconChevronRight } from "@/components/ui/icons";
+import { IconBriefcase, IconChevronRight, IconStar } from "@/components/ui/icons";
+import { initialsOf } from "@/lib/initials";
 
-/** Shares shown before "All your shares". */
+/** Shares shown before "Full watchlist". */
 const ROWS = 5;
 /** A feed row counts as this share's news for this many days. */
 const NEWS_DAYS = 3;
@@ -18,6 +19,7 @@ const NEWS_DAYS = 3;
 interface Row {
   code: string;
   name: string;
+  initials: string;
   qty: number;
   value: number | null;
   price: number | null;
@@ -60,7 +62,7 @@ export default function YourShares({
   const bn = lang === "bn";
   const pick = (b: Bi) => (bn ? b.bn : b.en);
 
-  const { rows, total } = useMemo(() => {
+  const { rows, total, day } = useMemo(() => {
     const qty = new Map<string, number>();
     for (const h of holdings ?? []) {
       const c = h.trading_code.toUpperCase();
@@ -87,6 +89,7 @@ export default function YourShares({
       return {
         code,
         name: shortName(s?.company_name, code),
+        initials: initialsOf(s?.company_name, code),
         qty: q,
         value: q > 0 && price != null ? q * price : null,
         price,
@@ -96,32 +99,75 @@ export default function YourShares({
     };
     const owned = [...qty.keys()].map(make).sort((a, b) => (b.value ?? 0) - (a.value ?? 0) || a.code.localeCompare(b.code));
     const all = [...owned, ...watched.map(make)];
-    return { rows: all.slice(0, ROWS), total: all.length };
+    const day = { up: 0, flat: 0, down: 0 };
+    for (const r of all) {
+      if (r.change == null || isNaN(r.change)) continue;
+      if (r.change > 0) day.up += 1;
+      else if (r.change < 0) day.down += 1;
+      else day.flat += 1;
+    }
+    return { rows: all.slice(0, ROWS), total: all.length, day };
   }, [holdings, watchlist, priceMap, exMoves, shown, dates, todayIso]);
 
   if (total === 0) return null;
 
+  const moved = day.up + day.flat + day.down;
+  const hasOwn = (holdings ?? []).length > 0;
+  const hasWatch = watchlist.length > 0;
+  const how = hasOwn && hasWatch ? { en: "own or watch", bn: "আপনার আছে বা নজরে রাখছেন" } : hasOwn ? { en: "own", bn: "আপনার আছে" } : { en: "watch", bn: "নজরে রাখছেন" };
+  const tone = (c: number | null) => (c == null || isNaN(c) || c === 0 ? "flat" : c > 0 ? "up" : "down");
+
   return (
     <section className={`hm-shares ${bn ? "font-bn" : ""}`} lang={bn ? "bn" : undefined} data-card="your-shares">
       <div className="hm-head">
-        <h2 className="hm-head-h">{bn ? "আপনার শেয়ার" : "Your shares"}</h2>
+        <div className="hm-head-txt">
+          <h2 className="hm-head-h">{bn ? "আপনার শেয়ার" : "Your shares"}</h2>
+          <p className="hm-head-note">
+            {bn ? `${total}টি শেয়ার, ${how.bn}` : `${total} ${total === 1 ? "share" : "shares"} you ${how.en}`}
+          </p>
+        </div>
+        <Link href="/my" className="hm-sh-headlink">
+          {bn ? "পুরো ওয়াচলিস্ট" : "Full watchlist"}
+          <IconChevronRight size={16} />
+        </Link>
       </div>
       <div className="hm-tcard">
+        {moved > 0 && (
+          <div className="hm-sh-day">
+            <p className="hm-sh-day-txt">
+              <span className="hm-sh-day-k">{bn ? "আজ" : "Today"}</span>
+              <span className="text-positive">{bn ? `${day.up}টি বেড়েছে` : `${day.up} up`}</span>
+              {day.flat > 0 && <span className="text-text-muted">{bn ? `${day.flat}টি একই` : `${day.flat} same`}</span>}
+              <span className="text-negative">{bn ? `${day.down}টি কমেছে` : `${day.down} down`}</span>
+            </p>
+            <span className="hm-sh-bar" aria-hidden>
+              {day.up > 0 && <span className="hm-sh-bar-up" style={{ flexGrow: day.up }} />}
+              {day.flat > 0 && <span className="hm-sh-bar-flat" style={{ flexGrow: day.flat }} />}
+              {day.down > 0 && <span className="hm-sh-bar-down" style={{ flexGrow: day.down }} />}
+            </span>
+          </div>
+        )}
         <ul className="hm-slist">
           {rows.map((r) => (
             <li key={r.code}>
-              <Link href={`/stock/${encodeURIComponent(r.code)}`} className="hm-srow2">
+              <Link href={`/stock/${encodeURIComponent(r.code)}`} className="hm-srow2 hm-srow2--tile">
+                <span className={`hm-sh-tile hm-sh-tile--${tone(r.change)}`} aria-hidden>
+                  {r.initials}
+                </span>
                 <span className="hm-srow2-txt">
                   <span className="hm-srow2-name">{r.name}</span>
-                  <span className="hm-srow2-sub">
-                    {r.code} ·{" "}
-                    {r.qty > 0 ? (bn ? "আপনার আছে" : "You own it") : bn ? "নজরে রাখছেন" : "You watch it"}
+                  <span className="hm-srow2-sub hm-sh-sub">
+                    <span className="hm-sh-code">{r.code}</span>
+                    <span className="hm-sh-mark">
+                      {r.qty > 0 ? <IconBriefcase size={12} /> : <IconStar size={12} />}
+                      {r.qty > 0 ? (bn ? "আপনার আছে" : "You own it") : bn ? "নজরে রাখছেন" : "You watch it"}
+                    </span>
                   </span>
                   {r.status && <span className={`hm-st hm-st--${r.status.tone}`}>{pick(r.status.text)}</span>}
                 </span>
                 <span className="hm-srow2-num nums">
                   <span className="hm-srow2-val">{money(r.price)}</span>
-                  <span className={`hm-srow2-chg ${changeTone(r.change)}`}>{changePct(r.change)}</span>
+                  <span className={`hm-sh-mv hm-sh-mv--${tone(r.change)}`}>{changePct(r.change)}</span>
                 </span>
                 <span className="hm-chev" aria-hidden>
                   <IconChevronRight size={16} />
@@ -130,8 +176,13 @@ export default function YourShares({
             </li>
           ))}
         </ul>
-        <Link href="/my" className="hm-dmore hm-ours-all">
-          {bn ? `আপনার সব ${total}টি শেয়ার` : `All your ${total} ${total === 1 ? "share" : "shares"}`}
+        <Link href="/my" className="hm-dmore hm-ours-all hm-sh-foot">
+          <span>
+            {bn ? "পুরো ওয়াচলিস্ট দেখুন" : "See full watchlist"}
+            {total > rows.length && (
+              <span className="hm-sh-foot-n">{bn ? ` · আরও ${total - rows.length}টি শেয়ার` : ` · ${total - rows.length} more ${total - rows.length === 1 ? "share" : "shares"}`}</span>
+            )}
+          </span>
           <IconChevronRight size={16} />
         </Link>
       </div>

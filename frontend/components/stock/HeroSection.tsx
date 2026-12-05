@@ -1,3 +1,4 @@
+import { initialsOf } from "@/lib/initials";
 import Link from "@/components/ui/Link";
 import CoverActions from "@/components/stock/CoverActions";
 import CategoryChip from "@/components/stock/CategoryChip";
@@ -75,15 +76,6 @@ const num = (v: unknown): number | null => {
   const n = Number(v);
   return Number.isFinite(n) ? n : null;
 };
-
-const SKIP_WORDS = /^(ltd|limited|plc|the|of|and|bangladesh|company|co)$/i;
-
-/** Two letters for the initials tile: "Square Pharmaceuticals PLC." → "SP". */
-function initialsOf(name: string, code: string): string {
-  const words = name.replace(/[^A-Za-z ]/g, " ").trim().split(/\s+/).filter((w) => w.length > 1 && !SKIP_WORDS.test(w));
-  const two = words.slice(0, 2).map((w) => w[0]).join("");
-  return (two.length === 2 ? two : (words[0] ?? code).slice(0, 2)).toUpperCase();
-}
 
 /** The next date worth knowing, from the report's "What's next" (a dividend's
  *  last day to buy, a results meeting, a record date, an AGM). */

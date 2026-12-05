@@ -1,7 +1,8 @@
 import Link from "@/components/ui/Link";
 import { T } from "@/components/i18n/T";
 import { IconChevronRight } from "@/components/ui/icons";
-import { changePct, changeTone, takaGroup } from "@/lib/formatters";
+import { changePct, takaGroup } from "@/lib/formatters";
+import { initialsOf } from "@/lib/initials";
 import { EXAMPLE_TAG, type ExampleShare } from "@/lib/guest-home";
 
 /**
@@ -25,7 +26,10 @@ export default function GuestShares({ rows }: { rows: ExampleShare[] }) {
         <ul className="hm-slist">
           {rows.map((r) => (
             <li key={r.code}>
-              <Link href={`/stock/${encodeURIComponent(r.code)}`} className="hm-srow2">
+              <Link href={`/stock/${encodeURIComponent(r.code)}`} className="hm-srow2 hm-srow2--tile">
+                <span className={`hm-sh-tile hm-sh-tile--${r.change == null || r.change === 0 ? "flat" : r.change > 0 ? "up" : "down"}`} aria-hidden>
+                  {initialsOf(r.name, r.code)}
+                </span>
                 <span className="hm-srow2-txt">
                   <span className="hm-srow2-name">{r.name}</span>
                   <span className="hm-srow2-sub">
@@ -34,7 +38,7 @@ export default function GuestShares({ rows }: { rows: ExampleShare[] }) {
                 </span>
                 <span className="hm-srow2-num nums">
                   <span className="hm-srow2-val">{takaGroup(r.value)}</span>
-                  <span className={`hm-srow2-chg ${changeTone(r.change)}`}>{changePct(r.change)}</span>
+                  <span className={`hm-sh-mv hm-sh-mv--${r.change == null || r.change === 0 ? "flat" : r.change > 0 ? "up" : "down"}`}>{changePct(r.change)}</span>
                 </span>
                 <span className="hm-chev" aria-hidden>
                   <IconChevronRight size={16} />
