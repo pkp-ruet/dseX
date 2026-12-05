@@ -37,7 +37,7 @@ const link = (key: string): FootLink => {
   return { key: p.key, href: p.href, hrefBn: p.hrefBn, en: p.name.en, bn: p.name.bn };
 };
 
-// The tabs' own pages first (+ My shares, the Portfolio tab's second view).
+// The tabs' own pages first (+ Updates, the Watchlist tab's second view).
 const tabKeys = ["buylist", "lists", "portfolio", "shares", "updates"];
 
 const GROUPS: { id: string; title: { en: string; bn: string }; links: FootLink[] }[] = [

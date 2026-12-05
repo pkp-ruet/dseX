@@ -199,6 +199,9 @@ button.nt-row:active { background: var(--surface-2); }
 .nt-lock-line { margin: 0; font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }
 .nt-lock .btn-primary { justify-self: start; margin-top: var(--space-1); }
 @media (min-width: 640px) { .nt-lock { padding: 18px 20px; } }
+/* The dates ahead, locked (2026-12-06): a smaller head, room before the rows. */
+.nt-lock--dates .nt-lock-h { font-size: var(--fs-md); }
+.nt-lock--dates + .nt-list { margin-top: var(--space-3); }
 
 /* "Coming up" (components/notifications/ComingUp.tsx, 2026-11-25): a day-style
    head with a count and one note line, the feed's own rows, then "Show all". */

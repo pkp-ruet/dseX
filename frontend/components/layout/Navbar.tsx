@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { openGlobalSearch } from "@/components/layout/GlobalSearch";
-import WatchlistDot from "@/components/watchlist/WatchlistDot";
 import { UpdatesBadge, useUnreadUpdates } from "@/components/notifications/NotificationBell";
 import InstallAppButton from "@/components/pwa/InstallAppButton";
 import {
@@ -41,7 +40,7 @@ export function openMobileDrawer() {
  * account first (with the plan in one line), then search, then only what the
  * tabs don't hold — `MENU_GROUPS` in `lib/places.ts`: Companies · Market ·
  * Tools · Learn — then App (Premium, Install app, feedback) and the screen
- * setting. The tabs (Buy List · Find · Portfolio · Updates) are always on
+ * setting. The tabs (Buy List · Find · Portfolio · Watchlist) are always on
  * screen, so the menu doesn't repeat them. The footer, the bottom bar and
  * search read the same file, so a page has one name everywhere. A new page
  * goes into `lib/places.ts`, never here.
@@ -210,9 +209,9 @@ export default function Navbar() {
               you are on. Sign up is the one clay button. */}
           <nav className="navbar-nav">
             {/* The four tabs (lib/places.ts): Buy List · Find · Portfolio ·
-                Updates, each named for the page it opens. Updates carries the
-                unread count (it replaced the bell); Market opens from Home,
-                Learn from the menu. */}
+                Watchlist, each named for the page it opens. Watchlist carries
+                Updates' unread count (Updates is a view inside it); Market
+                opens from Home, Learn from the menu. */}
             {TAB_PLACES.map((place) => (
               <Link
                 key={place.key}
@@ -222,8 +221,7 @@ export default function Navbar() {
               >
                 <span className="navbar-link-icon">
                   <T en={place.name.en} bn={place.name.bn} />
-                  {place.key === "portfolio" && <WatchlistDot />}
-                  {place.key === "updates" && <UpdatesBadge n={unread} />}
+                  {place.key === "watchlist" && <UpdatesBadge n={unread} />}
                 </span>
               </Link>
             ))}

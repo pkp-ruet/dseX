@@ -12,7 +12,7 @@ const ANALYSES = n(freeN("analysis"), 10);
 const COMPARE = n(freeN("compare"), 10);
 
 /** The icon for each place: the page that best stands for it. */
-const PLACE_ICON: Record<string, string> = { buylist: "buylist", find: "lists", portfolio: "portfolio", updates: "updates", market: "today", learn: "guides" };
+const PLACE_ICON: Record<string, string> = { buylist: "buylist", find: "lists", portfolio: "portfolio", watchlist: "watchlist", market: "today", learn: "guides" };
 
 /** What a page shows for free when most of it is Premium (THE Premium line,
  *  `lib/premium-line.ts`). Pages not listed here are free. */
@@ -72,8 +72,8 @@ export default function NewHere() {
       </h2>
       <p className="hm-g-sub">
         <T
-          en="Buy List, Find, Portfolio and Updates are the tabs at the bottom of your phone. Pages marked Premium still show part of themselves for free."
-          bn="কেনার তালিকা, খুঁজুন, পোর্টফোলিও আর আপডেট আপনার ফোনের নিচের ট্যাব। প্রিমিয়াম চিহ্নিত পেজেরও একটি অংশ ফ্রি দেখা যায়।"
+          en="Buy List, Find, Portfolio and Watchlist are the tabs at the bottom of your phone. Pages marked Premium still show part of themselves for free."
+          bn="কেনার তালিকা, খুঁজুন, পোর্টফোলিও আর ওয়াচলিস্ট আপনার ফোনের নিচের ট্যাব। প্রিমিয়াম চিহ্নিত পেজেরও একটি অংশ ফ্রি দেখা যায়।"
         />
       </p>
 

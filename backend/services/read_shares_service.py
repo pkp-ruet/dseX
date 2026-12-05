@@ -234,7 +234,7 @@ def run_read_notes(now: datetime, day: str, push_ok: bool) -> int:
         if sends.find_one({"campaign_id": campaign_id, "user_id": uid}, {"_id": 1}):
             continue
         lang = prefs.get("language", "bn")
-        payload = watch.push_payload(fresh, lang, "/my?src=read-note#read")
+        payload = watch.push_payload(fresh, lang, "/notifications?src=read-note#read")
         if not payload:
             continue
         result = push_service.send_to_user(uid, payload)

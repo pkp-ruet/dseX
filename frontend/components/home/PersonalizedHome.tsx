@@ -84,7 +84,7 @@ function flatten(scores: ScoresResponse | null): Map<string, ScoreItem> {
 export default function PersonalizedHome() {
   const { user } = useAuth();
   const { lang } = useLang();
-  const { isPremium } = usePremium();
+  const { isPremium, sharesOpen } = usePremium();
   const bn = lang === "bn";
 
   // SWR hydrate from localStorage for an instant first paint. Background
@@ -243,7 +243,8 @@ export default function PersonalizedHome() {
             priceMap={priceMap}
             exMoves={bundle?.ex_moves}
             shown={shownFeed}
-            dates={dates}
+            // The dates ahead on their shares are Premium (2026-12-06).
+            dates={isPremium || sharesOpen ? dates : []}
             todayIso={isoToday}
           />
         )}

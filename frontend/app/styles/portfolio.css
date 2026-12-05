@@ -838,35 +838,9 @@ a.pf-fold-name:hover { color: var(--primary-ink); text-decoration: underline; }
    One strong button to the portfolio, then New · Coming up · Nothing new.
    =================================================================== */
 .my { display: grid; gap: var(--space-6); }
-.my-pf {
-  display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: var(--space-3);
-  min-height: 76px; padding: var(--space-4); border-radius: var(--radius-lg);
-  background: var(--primary); color: var(--on-fill); box-shadow: var(--shadow-soft); text-decoration: none;
-}
-.my-pf:hover { background: var(--primary-ink); }
-.my-pf:focus-visible { outline: none; box-shadow: var(--ring); }
-.my-pf-ic {
-  width: 48px; height: 48px; display: grid; place-items: center; border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--on-fill) 16%, transparent);
-}
-.my-pf-t { display: grid; gap: 2px; min-width: 0; }
-.my-pf-t b { font-size: var(--fs-lg); font-weight: 700; line-height: 1.25; }
-.my-pf-t span { font-size: var(--fs-sm); line-height: 1.4; }
-.my-pf-end { display: flex; align-items: center; gap: var(--space-2); }
-.my-pf-badge {
-  padding: 2px 8px; border-radius: 999px; white-space: nowrap;
-  background: color-mix(in srgb, var(--on-fill) 20%, transparent); font-size: var(--fs-2xs); font-weight: 600;
-}
 @media (max-width: 380px) { .my-pf-badge { display: none; } }
 
 /* A free reader's count of updates (never which share). */
-.my-lock {
-  display: grid; gap: var(--space-2); justify-items: start; padding: var(--space-4);
-  border: 1px solid var(--border); border-radius: var(--radius-lg); background: transparent;
-}
-.my-lock-h { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--fs-base); font-weight: 600; color: var(--text); }
-.my-lock-h svg { flex: none; color: var(--gold-ink); }
-.my-lock-p { margin: 0; font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }
 
 /* The three groups */
 .my-grp { display: grid; gap: var(--space-3); }
@@ -887,7 +861,6 @@ a.pf-fold-name:hover { color: var(--primary-ink); text-decoration: underline; }
 .my-row:hover { background: rgb(var(--surface-2-rgb) / 0.55); }
 .my-row:active { background: var(--surface-2); }
 .my-row:focus-visible { outline: none; box-shadow: inset var(--ring); }
-.my-row--quiet { padding-block: var(--space-3); }
 .my-who { display: grid; gap: 2px; min-width: 0; }
 .my-name { font-size: var(--fs-base); font-weight: 600; line-height: 1.3; color: var(--text); overflow-wrap: anywhere; }
 .my-sub { font-size: var(--fs-xs); color: var(--text-muted); }
@@ -896,19 +869,6 @@ a.pf-fold-name:hover { color: var(--primary-ink); text-decoration: underline; }
 .my-px b { display: block; font-size: var(--fs-sm); font-weight: 600; color: var(--text); }
 .my-px span { display: block; font-size: var(--fs-xs); }
 .my-go { align-self: center; display: flex; color: var(--text-muted); }
-.my-upd { grid-column: 1 / -1; display: grid; grid-template-columns: 10px minmax(0, 1fr); gap: var(--space-2); }
-.my-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: var(--fs-xs); color: var(--text-muted); }
-.my-say { display: block; margin-top: 2px; font-size: var(--fs-sm); line-height: 1.45; color: var(--text); }
-.my-when {
-  grid-column: 1 / -1; display: grid; grid-template-columns: 28px minmax(0, 1fr); align-items: center; gap: var(--space-2);
-  font-size: var(--fs-sm); line-height: 1.4; color: var(--text);
-}
-.my-when b { font-weight: 600; }
-.my-cal {
-  width: 28px; height: 28px; display: grid; place-items: center; border-radius: var(--radius-sm);
-  background: var(--surface-2); color: var(--text-muted);
-}
-.my-more { grid-column: 1 / -1; font-size: var(--fs-xs); color: var(--text-muted); }
 
 /* Under the list */
 .my-tools { display: grid; gap: var(--space-3); }
@@ -916,18 +876,6 @@ a.pf-fold-name:hover { color: var(--primary-ink); text-decoration: underline; }
 .my-links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
 
 /* A share's sheet on My shares (MyShareSheet) */
-.my-sh-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin: 0; font-variant-numeric: tabular-nums; }
-.my-sh-price b { font-size: var(--fs-xl); font-weight: 700; color: var(--text); }
-.my-sh-price span { font-size: var(--fs-sm); font-weight: 600; }
-.my-sh-range { margin-top: var(--space-2); }
-.my-rules { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 4px; padding: 0; list-style: none; }
-.my-rule {
-  display: inline-flex; align-items: center; min-height: 32px; padding: 4px 10px; border-radius: 999px;
-  border: 1px solid var(--border); background: var(--surface-2); font-size: var(--fs-xs); color: var(--text);
-}
-.my-rule[data-paused] { border-style: dashed; background: none; color: var(--text-muted); }
-.my-sh-own { margin: 0; color: var(--text-muted); }
-.my-sh-stop { color: var(--negative); }
 
 /* Shared with the old list: "Watch another share" (WatchSearch), a link with a chevron. */
 .ms-go {
@@ -1030,51 +978,103 @@ html:not([data-plan="premium"]) .pft > .premium-locked[data-locked="true"] { dis
 /* The Portfolio · My shares switch (2026-12-06, the menu plan): on top of
    both pages, where the back link sits elsewhere. A segmented pill, the page
    you are on in the card colour. */
-.pf-views {
-  display: inline-grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2px;
-  width: min(100%, 360px);
-  margin-bottom: var(--space-3);
-  padding: 3px;
-  border-radius: 999px;
-  background: var(--surface-2);
+/* The Watchlist · Updates switch (WatchViews, 2026-12-06): full width, 48px,
+   an icon on each side, the chosen side filled, a red count beside Updates. */
+.wv { display: grid; gap: var(--space-2); margin-bottom: var(--space-4); }
+.wv-tabs {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px;
+  width: 100%; max-width: 520px; padding: 4px;
+  border: 1px solid var(--border); border-radius: 999px; background: var(--surface);
 }
-.pf-view {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 40px;
-  padding: 0 var(--space-3);
-  border-radius: 999px;
-  color: var(--text-muted);
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
+.wv-tab {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 48px; padding: 0 var(--space-3); border-radius: 999px;
+  color: var(--text); font-size: var(--fs-base); font-weight: 600;
+  text-decoration: none; white-space: nowrap;
   transition: background 0.15s ease, color 0.15s ease;
 }
-.pf-view:hover { color: var(--text); }
-.pf-view[aria-current="page"] {
-  background: var(--surface);
-  color: var(--text);
-  box-shadow: inset 0 0 0 1px var(--border);
+.wv-tab svg { flex: none; color: var(--text-muted); }
+.wv-tab:hover { background: var(--surface-2); }
+.wv-tab[aria-current="page"] { background: var(--primary); color: var(--on-fill); }
+.wv-tab[aria-current="page"] svg { color: var(--on-fill); }
+.wv-tab:focus-visible { outline: none; box-shadow: var(--ring); }
+.wv-n {
+  min-width: 24px; height: 24px; padding: 0 7px; border-radius: 999px;
+  background: var(--negative); color: var(--on-fill);
+  font-size: var(--fs-2xs); font-weight: 600; line-height: 24px; text-align: center;
+  font-variant-numeric: tabular-nums;
 }
-.pf-view:focus-visible { outline: none; box-shadow: var(--ring); }
-.pf-view-in { position: relative; display: inline-flex; }
-/* My shares' line to confirm entries waiting on the portfolio. */
-.my-confirm {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  min-height: 48px;
-  padding: var(--space-2) var(--space-4);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  color: var(--text);
+.wv-new {
+  display: inline-flex; align-items: center; gap: 8px; justify-self: start;
+  min-height: 40px; color: var(--primary-ink); font-size: var(--fs-sm); font-weight: 600;
   text-decoration: none;
 }
-.my-confirm:hover { background: var(--surface-2); }
-.my-confirm svg { flex-shrink: 0; color: var(--text-muted); }
+.wv-new:hover { text-decoration: underline; }
+.wv-new-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--negative); }
+/* My shares' line to confirm entries waiting on the portfolio. */
+
+/* The watchlist (2026-12-06): a plain price list. One bar (the owned-shares
+   switch + the order), one line of counts, then a row per share: name and
+   code, today's price and move, a star to stop watching. */
+.wl { display: grid; gap: var(--space-3); }
+.wl-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.wl-switch {
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  min-height: 40px; padding: 0; border: 0; background: none;
+  color: var(--text); font-size: var(--fs-sm); text-align: left; cursor: pointer;
+}
+.wl-switch:focus-visible { outline: none; box-shadow: var(--ring); border-radius: var(--radius-sm); }
+.wl-switch-track {
+  position: relative; flex: none; width: 40px; height: 24px; border-radius: 999px;
+  background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--border);
+  transition: background 0.15s ease;
+}
+.wl-switch-dot {
+  position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 999px;
+  background: var(--surface); box-shadow: 0 0 0 1px var(--border);
+  transition: transform 0.15s ease;
+}
+.wl-switch[aria-checked="true"] .wl-switch-track { background: var(--primary); box-shadow: none; }
+.wl-switch[aria-checked="true"] .wl-switch-dot { transform: translateX(16px); box-shadow: none; }
+.wl-switch-text { display: inline-flex; align-items: center; gap: 6px; }
+.wl-switch-n {
+  min-width: 22px; padding: 0 6px; border-radius: 999px; background: var(--surface-2);
+  color: var(--text-muted); font-size: var(--fs-2xs); line-height: 20px; text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.wl-sort select { min-height: 40px; width: auto; padding-block: 0; }
+.wl-sum {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px var(--space-3);
+  margin: 0; font-size: var(--fs-sm); color: var(--text-muted); font-variant-numeric: tabular-nums;
+}
+.wl-time { font-size: var(--fs-xs); }
+.wl-none { margin: 0; font-size: var(--fs-sm); color: var(--text-muted); }
+.wl-list { margin: 0; padding: 0; list-style: none; overflow: hidden; }
+.wl-item { display: flex; align-items: center; }
+.wl-item + .wl-item { border-top: 1px solid var(--cell-rule); }
+.wl-row {
+  flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
+  gap: var(--space-3); padding: var(--space-3) var(--space-2) var(--space-3) var(--space-4);
+  color: inherit; text-decoration: none;
+}
+.wl-row:hover { background: rgb(var(--surface-2-rgb) / 0.55); }
+.wl-row:active { background: var(--surface-2); }
+.wl-row:focus-visible { outline: none; box-shadow: inset var(--ring); }
+.wl-who { display: grid; gap: 2px; min-width: 0; }
+.wl-name { font-size: var(--fs-base); font-weight: 600; line-height: 1.3; color: var(--text); overflow-wrap: anywhere; }
+.wl-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: var(--fs-xs); color: var(--text-muted); }
+.wl-code { font-weight: 600; }
+.wl-own { padding: 0 8px; border-radius: 999px; background: var(--surface-2); line-height: 20px; }
+.wl-px { display: grid; justify-items: end; gap: 1px; text-align: right; font-variant-numeric: tabular-nums; }
+.wl-px b { font-size: var(--fs-base); font-weight: 600; color: var(--text); }
+.wl-px > span { font-size: var(--fs-sm); font-weight: 600; }
+.wl-px .wl-since { font-size: var(--fs-2xs); font-weight: 400; color: var(--text-muted); }
+.wl-px .wl-since span { font-weight: 600; }
+.wl-star, .wl-star-gap { flex: none; width: 44px; height: 44px; margin-right: var(--space-1); }
+.wl-star {
+  display: grid; place-items: center; border: 0; border-radius: 999px; background: none;
+  color: var(--gold); cursor: pointer;
+}
+.wl-star svg { fill: currentColor; }
+.wl-star:hover { background: var(--surface-2); }
+.wl-star:focus-visible { outline: none; box-shadow: var(--ring); }

@@ -61,7 +61,7 @@ AREAS: list[tuple[str, str, str]] = [
     ("portfolio", "Portfolio", r"^/portfolio(/|$)"),
     # My shares (/my, 2026-11-25): the one list of owned + watched shares; the
     # watchlist page folded into it, so its old visits count here too.
-    ("watchlist", "My shares (and the old watchlist)", r"^/(my|watchlist)(/|$)"),
+    ("watchlist", "Watchlist (My shares until 2026-12-06)", r"^/(my|watchlist)(/|$)"),
     ("notifications", "Updates (notifications)", r"^/(notifications|desk)"),
     ("alerts", "Watch rules and price alerts", r"^/(watch-rules|alerts)"),
     ("ranking", "Company ranking", r"^/dsestockranking"),

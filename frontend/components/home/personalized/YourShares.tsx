@@ -30,7 +30,7 @@ interface Row {
  * the home's four blocks): the shares the reader owns (most money first),
  * then the ones they watch, five at most. Each row: the company, "You own
  * it" or "You watch it", today's price and move, and at most one plain status
- * — the next date on the share this week, else the newest open feed row from
+ * — the next date on the share this week (Premium since 2026-12-06), else the newest open feed row from
  * the last three days (the same row Updates shows; a free reader's hidden ones
  * never name the share here either). No money since 2026-11-25: the row reads
  * like My shares' row (the money is on the portfolio and the band's button).

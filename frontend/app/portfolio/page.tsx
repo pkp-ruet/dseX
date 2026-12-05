@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import PortfolioClient from "@/components/portfolio/PortfolioClient";
 import PageHeader from "@/components/ui/PageHeader";
 import { T } from "@/components/i18n/T";
-import ShareViews from "@/components/portfolio/ShareViews";
 
 export const metadata: Metadata = {
   title: "My Portfolio",
@@ -18,7 +17,6 @@ export default function PortfolioPage() {
           — "What to do" sits one card below the money. */}
       <PageHeader
         className="pf-page-head"
-        top={<ShareViews on="portfolio" />}
         title={<T en="My portfolio" bn="আমার পোর্টফোলিও" />}
         lead={
           <T

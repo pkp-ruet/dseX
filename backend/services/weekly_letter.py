@@ -251,7 +251,7 @@ def reads_part(rows: list[dict], names: dict[str, str]) -> Optional[dict]:
     more = len(rows) - READ_LINES
     if more > 0:
         lines.append(line(f"And {more} more {_plural(more, 'share', 'shares')} you read.",
-                          f"আর আপনার পড়া আরও {more}টি শেয়ার।", "/my#read"))
+                          f"আর আপনার পড়া আরও {more}টি শেয়ার।", "/notifications#read"))
     return {"key": "reads", "title_en": "Shares you read", "title_bn": "আপনার পড়া শেয়ার", "lines": lines}
 
 
@@ -261,7 +261,7 @@ def reads_count_line(rows: list[dict]) -> Optional[dict]:
     if not n:
         return None
     return line(f"Our analysis changed on {n} {_plural(n, 'share', 'shares')} you read this week.",
-                f"এ সপ্তাহে আপনার পড়া {n}টি শেয়ারে আমাদের বিশ্লেষণ বদলেছে।", "/my#read")
+                f"এ সপ্তাহে আপনার পড়া {n}টি শেয়ারে আমাদের বিশ্লেষণ বদলেছে।", "/notifications#read")
 
 
 def _lab(label_en: Optional[str]) -> str:

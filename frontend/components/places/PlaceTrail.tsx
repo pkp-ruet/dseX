@@ -10,12 +10,12 @@ const LAST_PLACE = "dsex.lastPlace";
 
 /**
  * The back link above every page inside a place (2026-11-20, the app map):
- * "‹ Market" on the results page, "‹ My shares" on the watchlist. It replaces
+ * "‹ Market" on the results page, "‹ Find" on the ranking. It replaces
  * a tab row (a 2026-10-26 tab row above the find pages was removed the same
  * day): you move between places with the bottom bar, and back to a place
  * from here. The stock page belongs to every place, so it points back to the
  * place the reader last came from in this tab, Find by default; so does
- * Compare since 2026-11-25 (it opens from a share, a list, My shares and
+ * Compare since 2026-11-25 (it opens from a share, a list, the watchlist and
  * search). Rendered once in the root layout, above each page.
  */
 export default function PlaceTrail() {
@@ -30,7 +30,7 @@ export default function PlaceTrail() {
       if (here && here.place.key !== "learn") sessionStorage.setItem(LAST_PLACE, here.place.key);
       if (isStock) {
         const k = sessionStorage.getItem(LAST_PLACE) as PlaceKey | null;
-        if (k === "buylist" || k === "find" || k === "portfolio" || k === "updates" || k === "market") setFrom(k);
+        if (k === "buylist" || k === "find" || k === "portfolio" || k === "watchlist" || k === "market") setFrom(k);
       }
     } catch {
       // Storage blocked: the stock page points back to Find.

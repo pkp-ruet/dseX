@@ -1,7 +1,6 @@
 "use client";
 import Link from "@/components/ui/Link";
 import { usePathname } from "next/navigation";
-import WatchlistDot from "@/components/watchlist/WatchlistDot";
 import { UpdatesBadge, useUnreadUpdates } from "@/components/notifications/NotificationBell";
 import { T } from "@/components/i18n/T";
 import { useLang } from "@/context/LangContext";
@@ -9,14 +8,15 @@ import { TAB_PLACES, placeOf, type PlaceKey } from "@/lib/places";
 
 /**
  * FIVE tabs (the menu plan, 2026-12-06, https://claude.ai/artifact/2j1gCBwsqsSC6qu8vTMZ3u):
- * Home · Buy List · Find · Portfolio · Updates. Each tab is named for the
+ * Home · Buy List · Find · Portfolio · Watchlist. Each tab is named for the
  * page it opens and stays lit on every page inside it (`lib/places.ts`):
  * Find on the ranking, all companies, sectors, results, For you and research;
- * Portfolio on My shares and the builder. Home stays lit on the market pages
+ * Portfolio on the builder; Watchlist on Updates (it was the Updates tab
+ * until later on 2026-12-06). Home stays lit on the market pages
  * (Market today, the calendar), which open from its shortcuts. Find opens
  * with a search field on top, so search is a thumb's reach away again
- * (menu A, 12-05, had moved it to a top-right icon). The Updates tab carries
- * the unread count. Never add a sixth tab.
+ * (menu A, 12-05, had moved it to a top-right icon). The Watchlist tab
+ * carries Updates' unread count. Never add a sixth tab.
  *
  * The Bengali Buy List label ("কেনার তালিকা") is wider than a 72px tab, so
  * it wraps to two lines (`--two`) instead of taking a shorter name.
@@ -51,10 +51,10 @@ const ICONS: Partial<Record<PlaceKey, React.ReactNode>> = {
       <path d="M9 4a2 2 0 0 0-2 2v1H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1h-3V6a2 2 0 0 0-2-2H9zm0 2h6v1H9V6z" />
     </svg>
   ),
-  updates: (
+  // A star, like the follow button on every share.
+  watchlist: (
     <svg {...S} {...LINE}>
-      <path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
-      <path d="M10.3 21a1.9 1.9 0 0 0 3.4 0" />
+      <path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z" />
     </svg>
   ),
 };
@@ -90,18 +90,17 @@ export default function MobileBottomBar() {
             className={`mobile-bottom-bar-item${on ? " active" : ""}${place.key === "buylist" ? " mobile-bottom-bar-item--two" : ""}`}
             aria-current={on ? "page" : undefined}
             aria-label={
-              place.key === "updates" && unread > 0
+              place.key === "watchlist" && unread > 0
                 ? bn
-                  ? `আপডেট, ${unread}টি নতুন`
-                  : `Updates, ${unread} new`
+                  ? `ওয়াচলিস্ট, ${unread}টি নতুন আপডেট`
+                  : `Watchlist, ${unread} new updates`
                 : undefined
             }
           >
             <span className="mobile-bottom-bar-icon">
               <span className="mobile-bottom-bar-glyph">
                 {ICONS[place.key]}
-                {place.key === "portfolio" && <WatchlistDot />}
-                {place.key === "updates" && <UpdatesBadge n={unread} />}
+                {place.key === "watchlist" && <UpdatesBadge n={unread} />}
               </span>
             </span>
             <span className="mobile-bottom-bar-label">

@@ -4,6 +4,8 @@ import Link from "@/components/ui/Link";
 import { IconChevronRight, IconEye } from "@/components/ui/icons";
 import PageHeader from "@/components/ui/PageHeader";
 import { T } from "@/components/i18n/T";
+import WatchViews from "@/components/my-shares/WatchViews";
+import SharesYouRead from "@/components/my-shares/SharesYouRead";
 
 // Personal: noindex, no sitemap entry (SEO rule 3 — only indexable URLs).
 export const metadata: Metadata = {
@@ -19,11 +21,17 @@ export const metadata: Metadata = {
  * each share's Watch sheet sets what we tell you (rules and price alerts,
  * 2026-11-25; /alerts and /watch-rules 301 there). Same URL as Notifications, so
  * every push and the navbar bell still land here.
+ *
+ * Since 2026-12-06 it is a view of the Watchlist tab (it was its own tab):
+ * the Watchlist · Updates switch sits on top. The watchlist became a plain
+ * price list the same day, so every update on the reader's shares lives
+ * here, and "Shares you read" moved here too (`#read`).
  */
 export default function UpdatesPage() {
   return (
     <div className="page-narrow">
       <PageHeader
+        top={<WatchViews on="updates" />}
         title={<T en="Updates" bn="আপডেট" />}
         lead={
           <T
@@ -33,6 +41,10 @@ export default function UpdatesPage() {
         }
       />
       <NotificationsClient />
+      {/* Shares they keep reading (moved here from the watchlist 2026-12-06). */}
+      <div className="mt-8">
+        <SharesYouRead />
+      </div>
       <Link href="/my" className="wrp-link">
         <span className="wrp-link-ic" aria-hidden="true">
           <IconEye size={24} />
@@ -42,8 +54,8 @@ export default function UpdatesPage() {
             <T en="Choose what we tell you" bn="কী জানাব, বেছে নিন" />
           </strong>
           <T
-            en="On your watchlist, tap Watching on any share: results, a dividend, its grade, a big fall, a price."
-            bn="ওয়াচলিস্টে যেকোনো শেয়ারের নজরে বোতামে চাপুন: আর্থিক ফল, ডিভিডেন্ড, গ্রেড, বড় দরপতন, একটি দাম।"
+            en="On any share's page, tap Watching: results, a dividend, its grade, a big fall, a price."
+            bn="যেকোনো শেয়ারের পেজে নজরে বোতামে চাপুন: আর্থিক ফল, ডিভিডেন্ড, গ্রেড, বড় দরপতন, একটি দাম।"
           />
         </span>
         <IconChevronRight size={20} />

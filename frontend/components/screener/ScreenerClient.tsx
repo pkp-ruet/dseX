@@ -754,9 +754,9 @@ function ScreenerInner({ data }: { data: ScreenerUniverse }) {
           {myCodes.length === 0 ? (
             <EmptyState
               title={tt("No shares to check yet", "যাচাই করার মতো শেয়ার এখনো নেই")}
-              message={tt("Add the shares you own or watch on My shares, and this shows which of our lists each one is on.",
-                          "আমার শেয়ারে আপনার কেনা বা নজরে রাখা শেয়ার যোগ করুন, তখন এখানে দেখবেন কোনটি আমাদের কোন তালিকায় আছে।")}
-              actions={[{ href: "/my", label: tt("Go to My shares", "আমার শেয়ারে যান") }]}
+              message={tt("Add the shares you own or watch to your watchlist, and this shows which of our lists each one is on.",
+                          "ওয়াচলিস্টে আপনার কেনা বা নজরে রাখা শেয়ার যোগ করুন, তখন এখানে দেখবেন কোনটি আমাদের কোন তালিকায় আছে।")}
+              actions={[{ href: "/my", label: tt("Go to your watchlist", "ওয়াচলিস্টে যান") }]}
             />
           ) : isPremium ? (
             <ul className="scm-list">

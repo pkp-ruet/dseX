@@ -3,9 +3,11 @@
  *
  * The menu plan (2026-12-06, https://claude.ai/artifact/2j1gCBwsqsSC6qu8vTMZ3u,
  * "Yes, build it"): every tab is named for the page it opens — Buy List ·
- * Find · Portfolio · Updates (+ Home). Find opens /lists ("Find your next
+ * Find · Portfolio · Watchlist (+ Home). Find opens /lists ("Find your next
  * share", search on top) and stays lit on every companies page; Portfolio
- * stays lit on My shares and the builder, which share one switch on top.
+ * stays lit on the builder. Watchlist (the Updates tab until later the same
+ * day) opens /my and stays lit on Updates: one switch, Watchlist · Updates,
+ * sits on top of both.
  * The menu no longer repeats the tabs: it is `MENU_GROUPS` (Companies ·
  * Market · Tools · Learn), after the account and search. The home's
  * shortcuts are only pages that are not tabs (`lib/home-today.ts`).
@@ -15,8 +17,9 @@
  *   Buy List   "What should I buy now?"          the Buy List (+ sell alerts on your shares)
  *   Find       "Which shares should I look at?"  Find (/lists) · Company ranking ♛ · All companies ·
  *                                                Sectors · Results · For you · Research
- *   Portfolio  "How are my shares?"              Portfolio · My shares · Portfolio builder
- *   Updates    "What happened on my shares?"     Updates (it replaced the bell)
+ *   Portfolio  "How is my money doing?"          Portfolio · Portfolio builder
+ *   Watchlist  "What is happening on my shares?" Watchlist (/my) · Updates (2026-12-06: the
+ *                                                Updates tab became Watchlist, Updates a view in it)
  *
  * and two that are not tabs (`tab: false`): Market (Market today · Calendar,
  * which open from Home — Home's tab stays lit on them) and Learn (Lessons ·
@@ -55,7 +58,7 @@
  */
 
 export type Bi = { en: string; bn: string };
-export type PlaceKey = "buylist" | "find" | "portfolio" | "updates" | "market" | "learn";
+export type PlaceKey = "buylist" | "find" | "portfolio" | "watchlist" | "market" | "learn";
 
 export interface PlacePage {
   key: string;
@@ -220,7 +223,7 @@ export const PLACES: Place[] = [
     tab: true,
     href: "/portfolio",
     name: { en: "Portfolio", bn: "পোর্টফোলিও" },
-    question: { en: "How are my shares, and what should I do?", bn: "আমার শেয়ারগুলো কেমন, কী করব?" },
+    question: { en: "How is my money doing, and what should I do?", bn: "আমার টাকা কেমন আছে, কী করব?" },
     go: { en: "Go to Portfolio", bn: "পোর্টফোলিওতে যান" },
     pages: [
       {
@@ -231,19 +234,6 @@ export const PLACES: Place[] = [
         ask: { en: "How is my money doing?", bn: "আমার টাকা কেমন আছে?" },
         icon: "portfolio",
         paths: ["/sample-portfolio"],
-      },
-      {
-        // My shares (2026-11-25): what is happening on every share the reader
-        // owns or watches (New · Coming up · Nothing new), the same row for
-        // both, no money; the watchlist page, Watch rules and the price alerts
-        // folded into it, the money is on Portfolio.
-        key: "shares",
-        href: "/my",
-        name: { en: "My shares", bn: "আমার শেয়ার" },
-        line: { en: "What's new and what's coming on the shares you own and watch", bn: "আপনার কেনা আর নজরে রাখা শেয়ারে নতুন কী, সামনে কী" },
-        ask: { en: "What is happening with my shares?", bn: "আমার শেয়ারগুলোতে কী হচ্ছে?" },
-        icon: "watchlist",
-        paths: ["/watchlist", "/watch-rules", "/alerts"],
       },
       {
         // The builder makes a portfolio, so it sits beside Portfolio
@@ -259,13 +249,33 @@ export const PLACES: Place[] = [
     ],
   },
   {
-    key: "updates",
+    // Watchlist (2026-12-06): the shares you own and watch, by share (/my) and
+    // by time (Updates, /notifications), one tab with a switch on top of both
+    // pages. It replaced the Updates tab (twice as many readers opened My
+    // shares as Updates, and both answer "what is happening on my shares");
+    // the tab carries Updates' unread count.
+    key: "watchlist",
     tab: true,
-    href: "/notifications",
-    name: { en: "Updates", bn: "আপডেট" },
-    question: { en: "What happened on my shares?", bn: "আমার শেয়ারে কী হলো?" },
-    go: { en: "Go to Updates", bn: "আপডেটে যান" },
+    href: "/my",
+    name: { en: "Watchlist", bn: "ওয়াচলিস্ট" },
+    question: { en: "What is happening on my shares?", bn: "আমার শেয়ারে কী হচ্ছে?" },
+    go: { en: "Go to your watchlist", bn: "ওয়াচলিস্টে যান" },
     pages: [
+      {
+        // My shares (2026-11-25), named "Watchlist" since 2026-12-06 (user: "my
+        // shares is only accessible from home page … watchlist is a very common
+        // feature in stock related site"): what is happening on every share the
+        // reader owns or watches (New · Coming up · Nothing new), the same row
+        // for both, no money. The watchlist page, Watch rules and the price
+        // alerts folded into it; the money is on Portfolio.
+        key: "shares",
+        href: "/my",
+        name: { en: "Watchlist", bn: "ওয়াচলিস্ট" },
+        line: { en: "What's new and what's coming on the shares you own and watch", bn: "আপনার কেনা আর নজরে রাখা শেয়ারে নতুন কী, সামনে কী" },
+        ask: { en: "What is happening with my shares?", bn: "আমার শেয়ারগুলোতে কী হচ্ছে?" },
+        icon: "watchlist",
+        paths: ["/watchlist", "/watch-rules", "/alerts"],
+      },
       {
         key: "updates",
         href: "/notifications",
@@ -336,7 +346,7 @@ export const PLACES: Place[] = [
   },
 ];
 
-/** The four bottom tabs after Home: Buy List · Find · Portfolio · Updates. */
+/** The four bottom tabs after Home: Buy List · Find · Portfolio · Watchlist. */
 export const TAB_PLACES = PLACES.filter((p) => p.tab);
 
 /**

@@ -17,9 +17,11 @@ import { trackEvent } from "@/lib/track";
  * their last look before today. Our group is free; the changes are counted
  * for a reader without Premium and listed with it (screen-only). A reason to
  * come back that isn't about their own money. `#read` (the read-share note
- * and the Friday letter open here).
+ * and the Friday letter open here). On Updates since 2026-12-06 (the
+ * watchlist became a plain price list); the backend already leaves out the
+ * shares they own or watch.
  */
-export default function SharesYouRead({ exclude }: { exclude: Set<string> }) {
+export default function SharesYouRead({ exclude }: { exclude?: Set<string> }) {
   // Our analysis is the judgement layer: the 7-day taste doesn't open it.
   const { isPremium: premium } = usePremium();
   const [items, setItems] = useState<ReadShare[] | null>(null);
@@ -37,10 +39,10 @@ export default function SharesYouRead({ exclude }: { exclude: Set<string> }) {
     };
   }, []);
 
-  const rows = (items ?? []).filter((r) => !exclude.has(r.code));
+  const rows = (items ?? []).filter((r) => !exclude?.has(r.code));
   const changed = rows.filter((r) => r.changes.length > 0).length;
   useEffect(() => {
-    if (!premium && changed > 0) trackEvent("premium_lock_view", { area: "my-shares", lock: "shares-you-read", n: changed });
+    if (!premium && changed > 0) trackEvent("premium_lock_view", { area: "notifications", lock: "shares-you-read", n: changed });
   }, [premium, changed]);
   if (rows.length === 0) return null;
 
@@ -124,7 +126,7 @@ export default function SharesYouRead({ exclude }: { exclude: Set<string> }) {
             href={`${PREMIUM_PATH}?src=shares-you-read#pay`}
             short
             size="sm"
-            onClick={() => trackEvent("premium_lock_tap", { area: "my-shares", lock: "shares-you-read", n: changed })}
+            onClick={() => trackEvent("premium_lock_tap", { area: "notifications", lock: "shares-you-read", n: changed })}
           >
             <T en="See what changed" bn="কী বদলেছে, দেখুন" />
           </PremiumGo>
