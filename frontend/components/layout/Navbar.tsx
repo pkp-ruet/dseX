@@ -309,9 +309,6 @@ export default function Navbar() {
                     </span>
                   )}
                 </span>
-                <span className="navbar-profile-name">
-                  {user?.display_name?.trim() || <T en="Profile" bn="প্রোফাইল" />}
-                </span>
               </Link>
             ) : (
               <>

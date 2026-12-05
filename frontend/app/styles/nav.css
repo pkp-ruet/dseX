@@ -178,15 +178,16 @@
   font-weight: 600;
   line-height: 1;
 }
-/* Profile: avatar + name inside the same ghost button. */
-.navbar-profile-btn { padding-left: 6px; }
+/* Profile: the avatar alone in a round 40px button (2026-12-06, user: the
+   name was cut to "p…"; the avatar's letter and the aria-label say whose). */
+.navbar-link.navbar-profile-btn { width: 40px; padding: 0; border-radius: 50%; }
 .navbar-profile-avatar {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   background: var(--primary);
   color: var(--on-fill);
@@ -208,11 +209,6 @@
   background: var(--gold);
   color: var(--gold-ink);
   box-shadow: 0 0 0 2px var(--surface);
-}
-.navbar-profile-name {
-  max-width: 96px;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 /* Signed out: the one filled button. */
 .navbar-signup-btn {
@@ -239,7 +235,6 @@
   .navbar-link { padding: 0 10px; }
   .navbar-tab { padding: 0 var(--space-3); }
   .navbar-tabs { margin-left: var(--space-4); }
-  .navbar-profile-btn { padding-left: 6px; }
   .navbar-signup-btn { padding: 0 var(--space-3); }
   .navbar-menu-label,
   .navbar-nav .kbd-hint { display: none; }
