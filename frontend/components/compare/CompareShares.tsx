@@ -270,7 +270,7 @@ export default function CompareShares({
                 </button>
                 {ready && s && lead && (
                   <span className="cmp-row-ahead">
-                    {s.score != null && <TierPill score={s.score} />}
+                    {isPremium && s.score != null && <TierPill score={s.score} />}
                     {lead.length ? (
                       <>
                         <span className="cmp-ahead-lab">

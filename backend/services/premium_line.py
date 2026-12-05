@@ -48,7 +48,7 @@ AREAS: dict[str, dict] = {
     # The market: free to look at.
     "market_today": _a("market", "open"),
     "results": _a("market", "open"),
-    "ranking": _a("market", "open"),
+    "company_list": _a("market", "open"),  # 2026-12-06: /stocks, public facts + warnings, no grade
     "sectors": _a("market", "open"),
     "dividend_calendar": _a("market", "week", 7),  # step 2, 2026-11-22 (was one example)
     "compare": _a("market", "limit", 10),  # step 5, 2026-11-22: figures for up to 10 (was 2)
@@ -76,6 +76,7 @@ AREAS: dict[str, dict] = {
     "buy_list": _a("judgement", "count_one", 1),
     "for_you": _a("judgement", "count"),
     "research": _a("judgement", "count"),
+    "ranking": _a("judgement", "count"),  # 2026-12-06: the order is Premium, the group counts free
     # 2026-11-23: one plan per account, open in full; building again is Premium.
     "portfolio_builder": _a("judgement", "limit", 1),
 }

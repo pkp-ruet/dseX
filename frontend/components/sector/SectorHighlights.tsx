@@ -1,6 +1,7 @@
 import Link from "@/components/ui/Link";
 import type { ReactNode } from "react";
 import { T } from "@/components/i18n/T";
+import PremiumOnly from "@/components/premium/PremiumOnly";
 import TierPill from "@/components/ui/TierPill";
 import { pct, taka } from "@/lib/formatters";
 import type { SectorStockRow } from "@/lib/api";
@@ -55,7 +56,7 @@ function List({ title, note, stocks, metric, accent }: {
                 >
                   {s.trading_code}
                 </Link>
-                {s.tier && <TierPill tier={s.tier} />}
+                {s.tier && <PremiumOnly><TierPill tier={s.tier} /></PremiumOnly>}
               </div>
               <div className="flex flex-shrink-0 items-baseline gap-2.5 tabular-nums">
                 <span className="text-xs text-text-muted">

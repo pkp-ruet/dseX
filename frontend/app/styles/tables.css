@@ -296,3 +296,17 @@ th[aria-sort="descending"] .dt-sort-icon { opacity: 1; }
 .star-btn[aria-pressed="true"] { color: var(--gold); }
 .star-btn--on:hover,
 .star-btn[aria-pressed="true"]:hover { color: var(--gold-ink); background: transparent; }
+
+/* --- The free company list (/stocks, 2026-12-06): warnings key + one tag a row --- */
+.sd-key { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin: 0 0 12px; }
+.sd-fold { flex: 1 1 22rem; }
+.sd-fold > summary { cursor: pointer; min-height: 40px; display: flex; align-items: center; font-size: var(--fs-sm); color: var(--text); }
+.sd-fold > summary:focus-visible { outline: none; box-shadow: var(--ring); border-radius: var(--radius-sm); }
+.sd-list { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 10px; }
+.sd-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.sd-list p { flex-basis: 100%; margin: 0; font-size: var(--fs-sm); color: var(--text); }
+.sd-n { font-size: var(--fs-xs); color: var(--text-muted); }
+.sd-note { margin: 10px 0 0; font-size: var(--fs-xs); color: var(--text-muted); }
+.sd-rank { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; font-size: var(--fs-sm); font-weight: 600; color: var(--gold-ink); }
+.sd-rank:hover { text-decoration: underline; }
+.sd-warn { display: block; margin-top: 4px; }

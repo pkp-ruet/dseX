@@ -4,6 +4,7 @@ import { Fragment, useEffect, useState, type ReactNode } from "react";
 import Link from "@/components/ui/Link";
 import Button from "@/components/ui/Button";
 import TierPill from "@/components/ui/TierPill";
+import PremiumOnly from "@/components/premium/PremiumOnly";
 import { IconCheck, IconChevronDown } from "@/components/ui/icons";
 import MaskedName from "@/components/premium/MaskedName";
 import { PersonalMark } from "@/components/market-analysis/PersonalCodes";
@@ -158,7 +159,8 @@ export default function ListRows<T>({
                 <span className="scl-meta">
                   {!masked && <span className="scl-code">{r.code}</span>}
                   {(!masked || maskKeepSector) && sector}
-                  {r.tier && <TierPill tier={r.tier} />}
+                  {/* Our group on a list is Premium (2026-12-06); open inside a Premium page's OpenScope. */}
+                  {r.tier && <PremiumOnly><TierPill tier={r.tier} /></PremiumOnly>}
                 </span>
                 {r.why && <span className="scl-why"><T en={r.why.en} bn={r.why.bn} /></span>}
                 {renderLines?.(r)}

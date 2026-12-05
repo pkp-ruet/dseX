@@ -39,7 +39,8 @@ def test_premium_sees_everything():
 
 
 def test_free_n_reads_the_shape():
-    assert pl.free_n("ranking") is None  # open: no cap
+    assert pl.free_n("company_list") is None  # open: no cap
+    assert pl.free_n("ranking") == 0  # 2026-12-06: the group counts only
     assert pl.free_n("brief") == 0  # locked
     assert pl.free_n("for_you") == 0  # only a count
     assert pl.free_n("analysis") == 3

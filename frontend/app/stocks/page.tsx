@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "@/components/ui/Link";
-import { flattenTiers, getMarketIndex, getScores } from "@/lib/api";
+import { getCompanyDirectory, getMarketIndex } from "@/lib/api";
 import { formatDate } from "@/lib/formatters";
 import StocksTable from "@/components/stocks/StocksTable";
+import DirectoryWarnings from "@/components/stocks/DirectoryWarnings";
 import { T } from "@/components/i18n/T";
 import PageGuide from "@/components/seo/PageGuide";
 import PageHeader from "@/components/ui/PageHeader";
@@ -16,7 +17,7 @@ const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "https://www.topstockbd.com
 // share price"), so the title, H1 and description say share, not stock.
 const TITLE = "DSE Latest Share Price Today — All Dhaka Stock Exchange Shares";
 const DESCRIPTION =
-  "Today's share price of every Dhaka Stock Exchange (DSE) listed company in one sortable table: official closing price, day change, EPS, dividend yield, sector and fundamental score. Updated after every trading day.";
+  "Today's share price of every Dhaka Stock Exchange (DSE) listed company in one sortable table: official closing price, day change, company size, P/E, dividend yield, sector and category, with a warning on companies with a known problem. Updated after every trading day.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -31,7 +32,7 @@ export const metadata: Metadata = {
   alternates: { canonical: `${BASE_URL}/stocks` },
   openGraph: {
     title: TITLE,
-    description: "Every DSE share's official closing price today, with EPS, dividend yield, sector and score. Sort any column.",
+    description: "Every DSE company's official closing price today, with size, P/E, dividend yield, sector, category and a warning on known problems. Sort any column.",
     url: `${BASE_URL}/stocks`,
     type: "website",
   },
@@ -40,14 +41,11 @@ export const metadata: Metadata = {
 export default async function StocksPage() {
   // No catch on the main fetch: a throw lets ISR keep serving the last good
   // page; a rendered error state was cached as the page until the next purge.
-  const [scores, marketIndex] = await Promise.all([
-    getScores(),
+  const [directory, marketIndex] = await Promise.all([
+    getCompanyDirectory(),
     getMarketIndex().catch(() => null),
   ]);
-
-  // Drop `signal` (reason text in two languages): StocksTable never reads it and
-  // every row is serialized into the page HTML.
-  const items = flattenTiers(scores).map(({ signal: _signal, ...i }) => i);
+  const items = directory.items;
   const dateLabel = marketIndex?.date ? formatDate(marketIndex.date) : null;
   const dateLabelBn = marketIndex?.date ? bnDate(marketIndex.date) : null;
   const sectorCount = new Set(items.map((i) => i.sector).filter(Boolean)).size;
@@ -83,15 +81,16 @@ export default async function StocksPage() {
       />
       <PageHeader
         eyebrow={<T en="Dhaka Stock Exchange" bn="ঢাকা স্টক এক্সচেঞ্জ" />}
-        title={<T en="DSE latest share prices: all shares" bn="ডিএসইর সব শেয়ারের সর্বশেষ দাম" />}
+        title={<T en="All DSE companies and their share prices" bn="ডিএসইর সব কোম্পানি আর তাদের শেয়ারদর" />}
         lead={
           <T
-            en={`${items.length} companies${dateLabel ? ` · official close of ${dateLabel}` : ""} · tap any column heading to sort`}
-            bn={`${items.length}টি কোম্পানি${dateLabelBn ? ` · ${dateLabelBn}-এর অফিশিয়াল সমাপনী দাম` : ""} · সাজাতে যেকোনো কলামের শিরোনামে চাপ দিন`}
+            en={`${items.length} companies${dateLabel ? ` · official close of ${dateLabel}` : ""}. Plain facts from DSE, biggest companies first. A warning marks a company with a known problem.`}
+            bn={`${items.length}টি কোম্পানি${dateLabelBn ? ` · ${dateLabelBn}-এর অফিশিয়াল সমাপনী দাম` : ""}। ডিএসইর মূল তথ্য, বড় কোম্পানি আগে। কোনো জানা সমস্যা থাকলে কোম্পানির পাশে সতর্কতা দেখানো হয়।`}
           />
         }
       />
-      <StocksTable items={items} />
+      <DirectoryWarnings warnings={directory.warnings} counts={directory.warn_counts} />
+      <StocksTable items={items} warnings={directory.warnings} />
 
       <PageGuide
         title="About this share price list"
@@ -107,14 +106,14 @@ export default async function StocksPage() {
           </>,
           <>
             Beside the price sit the figures people usually have to look up one by one: the day&apos;s change,
-            earnings per share (EPS) from the latest annual report, the dividend yield at today&apos;s price, the
-            DSE sector, and the company&apos;s fundamental score out of 100. Tap any column header to sort, so the
+            the company&apos;s size, the price against its yearly profit (P/E), the dividend yield at today&apos;s price,
+            the DSE sector and category, and a warning on any company with a known problem. Tap any column header to sort, so the
             same table answers &ldquo;which shares fell most today&rdquo;, &ldquo;which pay the highest dividend&rdquo; or
             &ldquo;which bank trades cheapest against its earnings&rdquo;.
           </>,
           <>
-            Each company code opens its own page with the price chart, our grade from four checks, dividend
-            history and news. For the market as a whole, see{" "}
+            Each company code opens its own page with the price chart, dividend history and news. How strong
+            each business is, in order, is on our <Link href="/dsestockranking">company ranking</Link> (Premium). For the market as a whole, see{" "}
             <Link href="/dse-today">Market today</Link>: the index, the mood, top gainers and losers, in plain words.
           </>,
         ]}
@@ -128,13 +127,13 @@ export default async function StocksPage() {
           </>,
           <>
             দামের পাশে আছে সেই সংখ্যাগুলো, যা সাধারণত একটি একটি করে খুঁজতে হয়: দিনের ওঠানামা, সর্বশেষ বার্ষিক
-            প্রতিবেদনের ইপিএস, আজকের দামে ডিভিডেন্ড ইল্ড, ডিএসইর সেক্টর, আর 100-এর মধ্যে কোম্পানির স্কোর। যেকোনো
+            কোম্পানির আকার, বছরের মুনাফার তুলনায় দাম (পিই), আজকের দামে ডিভিডেন্ড ইল্ড, ডিএসইর সেক্টর আর ক্যাটাগরি, আর কোনো জানা সমস্যা থাকলে একটি সতর্কতা। যেকোনো
             কলামের শিরোনামে চাপ দিয়ে সাজালে একই টেবিল উত্তর দেয় &ldquo;আজ কোন শেয়ারের দাম সবচেয়ে কমেছে&rdquo;,
             &ldquo;কোনটি সবচেয়ে বেশি ডিভিডেন্ড দেয়&rdquo; বা &ldquo;মুনাফার তুলনায় কোন ব্যাংকের দাম সবচেয়ে কম&rdquo;।
           </>,
           <>
-            প্রতিটি কোম্পানির কোডে চাপ দিলে খুলবে তার নিজের পেজ, সেখানে দামের চার্ট, চারটি যাচাই থেকে আমাদের গ্রেড, ডিভিডেন্ডের ইতিহাস
-            আর খবর। পুরো বাজারের জন্য দেখুন <Link href="/dse-today">আজকের শেয়ার বাজার</Link>: সূচক, বাজারের অবস্থা,
+            প্রতিটি কোম্পানির কোডে চাপ দিলে খুলবে তার নিজের পেজ, সেখানে দামের চার্ট, ডিভিডেন্ডের ইতিহাস আর খবর। কোন ব্যবসা কতটা
+            শক্তিশালী, ক্রম অনুযায়ী, তা আছে আমাদের <Link href="/dsestockranking">কোম্পানির র‍্যাঙ্কিংয়ে</Link> (প্রিমিয়াম)। পুরো বাজারের জন্য দেখুন <Link href="/dse-today">আজকের শেয়ার বাজার</Link>: সূচক, বাজারের অবস্থা,
             আর কোন শেয়ারের দাম সবচেয়ে বেড়েছে বা কমেছে, সহজ ভাষায়।
           </>,
         ]}
@@ -152,10 +151,16 @@ export default async function StocksPage() {
             aBn: "ব্রোকার অ্যাপ লেনদেন চলার সময় শেষ লেনদেনের দাম দেখায়। ডিএসইর অফিশিয়াল সমাপনী দাম হলো লেনদেনের শেষ 30 মিনিটের ভারিত গড়, আর এই পেজে সেটিই দেখানো হয়। সাধারণ দিনে প্রতি সাতটি শেয়ারের প্রায় একটিতে দুটি দাম আলাদা হয়, সাধারণত প্রায় 1%।",
           },
           {
-            q: "What does the score column mean?",
-            a: "It is TopStockBD's fundamental score out of 100, built from four checks on the company's published accounts: profit, finances, business strength and dividend record. The share price is judged separately, so a cheaper share never reads as a stronger company. It describes business strength, not whether to buy today.",
-            qBn: "স্কোরের কলাম কী বোঝায়?",
-            aBn: "এটি 100-এর মধ্যে TopStockBD-এর স্কোর, কোম্পানির প্রকাশিত হিসাবের চারটি যাচাই থেকে তৈরি: মুনাফা, আর্থিক অবস্থা, ব্যবসার শক্তি আর ডিভিডেন্ডের ধারা। শেয়ারের দাম আলাদাভাবে বিচার করা হয়, তাই দাম কমলে কোম্পানিকে বেশি শক্তিশালী মনে হয় না। এটি ব্যবসা কতটা শক্তিশালী তা বলে, আজ কেনা উচিত কি না তা নয়।",
+            q: "What do the warnings mean?",
+            a: "A warning is built only from public facts: DSE has put the company in the Z category, its auditor doubts the business can keep running, its latest results show a loss, or it paid no cash dividend in its last 3 years of accounts. A row shows the most serious one. No warning does not mean a company is strong; it only means none of these four applies.",
+            qBn: "সতর্কতাগুলোর মানে কী?",
+            aBn: "সতর্কতা তৈরি হয় শুধু প্রকাশিত তথ্য থেকে: ডিএসই কোম্পানিকে জেড ক্যাটাগরিতে রেখেছে, নিরীক্ষক সন্দেহ করছেন ব্যবসা চালু থাকবে কি না, সর্বশেষ ফলে লোকসান, অথবা শেষ 3 বছরের হিসাবে কোনো নগদ ডিভিডেন্ড নেই। একটি সারিতে সবচেয়ে গুরুতরটি দেখানো হয়। সতর্কতা না থাকা মানে কোম্পানি শক্তিশালী নয়, শুধু এই চারটির কোনোটি নেই।",
+          },
+          {
+            q: "Where can I see how strong each company is?",
+            a: "On our company ranking, which puts every company in order of how strong its business is, from four checks on its published accounts. The ranking is part of Premium. Each company's own page shows its group for free.",
+            qBn: "কোন কোম্পানি কতটা শক্তিশালী, তা কোথায় দেখব?",
+            aBn: "আমাদের কোম্পানির র‍্যাঙ্কিংয়ে। সেখানে প্রকাশিত হিসাবের চারটি যাচাই থেকে ব্যবসা কতটা শক্তিশালী, সেই ক্রমে সব কোম্পানি সাজানো। র‍্যাঙ্কিং প্রিমিয়ামের অংশ। প্রতিটি কোম্পানির নিজের পেজে তার গ্রুপ বিনা খরচে দেখা যায়।",
           },
           {
             q: "Why are some listed names missing from the list?",

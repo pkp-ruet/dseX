@@ -242,3 +242,17 @@
 
 .rk-also { margin-top: var(--space-8); }
 .rk-also-t { margin: 0 0 var(--space-3); font-size: var(--fs-base); font-weight: 600; color: var(--text); }
+
+/* The ranking's Premium card (2026-12-06): group counts free, rows locked. */
+.rkp-groups { list-style: none; margin: 0 0 var(--space-3); padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 8px 16px; }
+.rkp-group { display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: var(--fs-sm); }
+.rkp-gname { font-weight: 600; color: var(--text); }
+.rkp-group[data-tier="excellent"] .rkp-gname { color: var(--tier-excellent); }
+.rkp-group[data-tier="good"] .rkp-gname { color: var(--tier-good); }
+.rkp-gn { color: var(--text-muted); white-space: nowrap; }
+.rkp-rows { list-style: none; margin: 0 0 var(--space-4); padding: 0; }
+.rkp-row { display: flex; align-items: center; gap: 12px; min-height: 44px; border-top: 1px solid var(--border); }
+.rkp-rank { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: var(--radius-sm); background: var(--surface-2); font-size: var(--fs-xs); font-weight: 600; color: var(--text); }
+.rkp-bar { height: 12px; border-radius: 999px; background: var(--surface-2); }
+.rkp-lock { margin-left: auto; color: var(--gold-ink); display: inline-flex; }
+.rkp-free { margin: var(--space-3) 0 0; font-size: var(--fs-sm); color: var(--text); }

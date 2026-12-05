@@ -76,11 +76,10 @@ export default async function OgImage({ params }: { params: Promise<{ code: stri
               padding: "20px 32px",
             }}
           >
-            <div style={{ fontSize: 64, fontWeight: 800, color: tierColor }}>
-              {score != null ? score.toFixed(1) : "--"}
-            </div>
-            <div style={{ fontSize: 18, fontWeight: 700, color: tierColor }}>
-              {tierLabel}
+            {/* The group word only: the score number is Premium since 2026-12-06. */}
+            <div style={{ fontSize: 16, fontWeight: 600, color: "#435064" }}>Our grade</div>
+            <div style={{ fontSize: 34, fontWeight: 800, color: tierColor }}>
+              {score != null ? tierLabel : "Not graded"}
             </div>
           </div>
         </div>

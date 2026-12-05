@@ -22,6 +22,7 @@ const FREE_PART: Record<string, Bi> = {
   lists: { en: "How many each list has, free", bn: "প্রতিটি তালিকায় কয়টি, তা ফ্রি" },
   research: { en: "Key numbers free", bn: "মূল সংখ্যাগুলো ফ্রি" },
   foryou: { en: "How many, free", bn: "কয়টি, তা ফ্রি" },
+  ranking: { en: "How many in each group, free", bn: "প্রতিটি গ্রুপে কয়টি, তা ফ্রি" },
 };
 const FREE_WORD: Record<string, Bi> = {
   rules: { en: `${RULES} free`, bn: `${RULES}টি ফ্রি` },
@@ -29,8 +30,8 @@ const FREE_WORD: Record<string, Bi> = {
 };
 
 const FREE_LIST: Bi[] = [
-  { en: "Market today, results, sectors and every company ranked", bn: "আজকের বাজার, আর্থিক ফল, সেক্টর আর সব কোম্পানির র‍্যাঙ্কিং" },
-  { en: "Every company's price, chart, grade and figures", bn: "প্রতিটি কোম্পানির দাম, চার্ট, গ্রেড আর সব সংখ্যা" },
+  { en: "Market today, results, sectors and every DSE company with its price", bn: "আজকের বাজার, আর্থিক ফল, সেক্টর আর দামসহ ডিএসইর সব কোম্পানি" },
+  { en: "Every company's price, chart, group and key figures", bn: "প্রতিটি কোম্পানির দাম, চার্ট, গ্রুপ আর মূল সংখ্যা" },
   {
     en: `${ANALYSES} full analyses a month, and five big companies always open`,
     bn: `মাসে ${ANALYSES}টি পুরো বিশ্লেষণ, আর পাঁচটি বড় কোম্পানির বিশ্লেষণ সবসময় খোলা`,

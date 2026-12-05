@@ -93,7 +93,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (epsFmt) details.push(`EPS ৳${epsFmt}`);
   if (divFmt != null) details.push(`last dividend ${divFmt}%`);
   const detailStr = details.length ? ` ${details.join(", ")}.` : "";
-  const description = `${name} (${code}) share price today ৳${ltpFmt}${chgFmt ? ` (${chgFmt}%)` : ""} on the Dhaka Stock Exchange.${detailStr} Dividend history, fundamental score and financials — free on TopStockBD.`;
+  const description = `${name} (${code}) share price today ৳${ltpFmt}${chgFmt ? ` (${chgFmt}%)` : ""} on the Dhaka Stock Exchange.${detailStr} Dividend history, our grade and financials on TopStockBD.`;
 
   const ogDesc = `${name} · ৳${ltpFmt} today${epsFmt ? ` · EPS ৳${epsFmt}` : ""}${divFmt != null ? ` · Dividend ${divFmt}%` : ""}. Free DSE stock analysis on TopStockBD.`;
 
@@ -157,7 +157,7 @@ export default async function StockDetailPage({ params }: PageProps) {
     name,
     tickerSymbol: profile.trading_code,
     ...(profile.sector ? { industry: profile.sector } : {}),
-    description: `${name} (${profile.trading_code}) is listed on the Dhaka Stock Exchange${profile.sector ? ` in the ${profile.sector} sector` : ""}. TopStockBD fundamental score: ${score ?? "--"}/100 (${tierLabel}).`,
+    description: `${name} (${profile.trading_code}) is listed on the Dhaka Stock Exchange${profile.sector ? ` in the ${profile.sector} sector` : ""}. ${score != null ? ` TopStockBD grades it "${tierLabel}".` : ""}`,
     url: `${BASE}/stock/${code}`,
     sameAs: `https://www.dsebd.org/company/${encodeURIComponent(profile.trading_code)}`,
   };
@@ -210,7 +210,7 @@ export default async function StockDetailPage({ params }: PageProps) {
   if (score != null) {
     faqs.push({
       q: `Is ${name} (${code}) a good stock to buy?`,
-      a: `TopStockBD scores ${code} ${Math.round(score)} out of 100 on fundamentals, which we call "${tierLabel}". This is educational information, not investment advice.`,
+      a: `TopStockBD grades ${code} "${tierLabel}" from four checks on its published accounts. This is educational information, not investment advice.`,
     });
   }
   if (ltpNum != null) {

@@ -45,7 +45,7 @@ export const PROMISES: Bi[] = [
 
 export type FeatureKey =
   | "sell" | "analysis" | "portfolio" | "dividends" | "buylist" | "screener"
-  | "compare" | "alerts" | "news" | "foryou" | "research" | "portfolios";
+  | "compare" | "alerts" | "news" | "foryou" | "research" | "portfolios" | "ranking";
 
 /** One row of "What you get": the name and one short line. No "Free: …" tag
  *  since 2026-11-26 (the list says what Premium opens, nothing more). */
@@ -78,6 +78,15 @@ export const FEATURES: Feature[] = [
     line: {
       en: "Our full analysis of every DSE share, kept up to date: how strong the company is, what its price is worth, what could go wrong, and what changed since you last looked.",
       bn: "ডিএসইর প্রতিটি শেয়ারের পূর্ণ বিশ্লেষণ, সবসময় হালনাগাদ: কোম্পানি কতটা শক্তিশালী, দাম কত হওয়া উচিত, কী ঝুঁকি আছে, আর শেষ দেখার পর কী বদলেছে।",
+    },
+  },
+  {
+    // 2026-12-06, the Premium ranking plan: our grade in order is Premium.
+    key: "ranking",
+    name: { en: "Company ranking", bn: "কোম্পানির র‍্যাঙ্কিং" },
+    line: {
+      en: "Every DSE company in order of how strong its business is, with the four checks behind each, updated after every close.",
+      bn: "ব্যবসা কতটা শক্তিশালী, সেই ক্রমে ডিএসইর সব কোম্পানি, প্রতিটির পেছনের চারটি যাচাইসহ, প্রতিদিন বাজার বন্ধের পর হালনাগাদ।",
     },
   },
   {

@@ -75,8 +75,11 @@ export default function CoverVerdict({ rows, score }: { rows: VerdictRow[] | nul
           <T en="Our verdict" bn="আমাদের মূল্যায়ন" />
         </a>
       </p>
+      {/* The group word is free, one share at a time; the score ring and the
+          standing line ("No. 4 of 353") are Premium since 2026-12-06, so the
+          order can't be rebuilt by opening pages one by one. */}
       <ul className="cv-vrows">
-        <Row row={company} score={score} />
+        <Row row={open ? company : { ...company, line: null }} score={open ? score : null} />
       </ul>
       {rest.length > 0 && !open && !opening && (
         <ul className="cv-vrows pl-free">

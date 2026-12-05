@@ -1320,6 +1320,41 @@ export interface HomeToday {
   } | null;
 }
 
+// The free company list (/stocks): public facts + public-fact warnings, no
+// score (our grade is Premium on every list since 2026-12-06).
+export type DirectoryWarnKey = "z_category" | "going_concern" | "loss" | "no_dividend";
+export interface DirectoryItem {
+  code: string;
+  name: string;
+  sector: string | null;
+  cat: string | null;
+  ltp: number | null;
+  chg: number | null;
+  /** Market value, ৳ crore. */
+  mcap: number | null;
+  pe: number | null;
+  yld: number | null;
+  warn: DirectoryWarnKey | null;
+}
+export interface DirectoryWarning {
+  key: DirectoryWarnKey;
+  en: string;
+  bn: string;
+  line_en: string;
+  line_bn: string;
+}
+export interface CompanyDirectory {
+  as_of: string | null;
+  count: number;
+  warn_counts: Record<DirectoryWarnKey, number>;
+  warnings: DirectoryWarning[];
+  items: DirectoryItem[];
+}
+
+export async function getCompanyDirectory(): Promise<CompanyDirectory> {
+  return apiFetch("/api/companies/directory", 3600);
+}
+
 export async function getHomeToday(revalidate = 900): Promise<HomeToday> {
   return apiFetch("/api/home/today", revalidate);
 }

@@ -15,6 +15,7 @@ from backend.routers import compare
 from backend.routers import watch_rules
 from backend.routers import portfolio_builder
 from backend.routers import survey
+from backend.routers import company_list
 from backend.routers import home_today
 from backend.routers import stock_reads
 
@@ -98,6 +99,7 @@ app.include_router(portfolio_builder.router)
 app.include_router(survey.router)
 app.include_router(home_today.router)
 app.include_router(stock_reads.router)
+app.include_router(company_list.router)
 
 
 def _startup_step(name, fn) -> None:

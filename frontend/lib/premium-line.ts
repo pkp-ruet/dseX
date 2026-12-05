@@ -31,7 +31,7 @@ export const LAYER_WORDS: Record<Layer, { en: string; bn: string }> = {
 export const AREAS = {
   "market_today": { "layer": "market", "free": "open", "n": null, "per": null },
   "results": { "layer": "market", "free": "open", "n": null, "per": null },
-  "ranking": { "layer": "market", "free": "open", "n": null, "per": null },
+  "company_list": { "layer": "market", "free": "open", "n": null, "per": null },
   "sectors": { "layer": "market", "free": "open", "n": null, "per": null },
   "dividend_calendar": { "layer": "market", "free": "week", "n": 7, "per": null },
   "compare": { "layer": "market", "free": "limit", "n": 10, "per": null },
@@ -54,6 +54,7 @@ export const AREAS = {
   "buy_list": { "layer": "judgement", "free": "count_one", "n": 1, "per": null },
   "for_you": { "layer": "judgement", "free": "count", "n": null, "per": null },
   "research": { "layer": "judgement", "free": "count", "n": null, "per": null },
+  "ranking": { "layer": "judgement", "free": "count", "n": null, "per": null },
   "portfolio_builder": { "layer": "judgement", "free": "limit", "n": 1, "per": null }
 } satisfies Record<string, Area>;
 

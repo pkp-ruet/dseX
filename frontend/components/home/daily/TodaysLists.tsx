@@ -35,7 +35,7 @@ function namesLine(codes: string[], total: number): Bi {
  *
  * Free / Premium: the Buy List's names are Premium, so a reader without it
  * sees the count, who joined this week and today's free share by name; the
- * page sells the rest. No lock line here (the home keeps one Premium card).
+ * page sells the rest. Since 2026-12-06 the ranking's names are Premium too. No lock line here (the home keeps one Premium card).
  * No hooks: the guest home renders it on the server.
  */
 export default function TodaysLists({
@@ -96,14 +96,18 @@ export default function TodaysLists({
           bn: `${c.code} এ সপ্তাহে ${c.places} ধাপ উঠেছে`,
         }
       : null;
+    // The order is Premium since 2026-12-06 (the Premium ranking plan): a
+    // reader without it gets the count and what the ranking is, no names.
     rows.push({
-      key: "companies",
+      key: "ranking",
       href: "/dsestockranking",
       title: { en: "Strongest companies", bn: "সবচেয়ে শক্তিশালী কোম্পানি" },
-      line: climb ? { en: `${top}. ${climb.en}.`, bn: `${top}। ${climb.bn}।` } : { en: top, bn: top },
+      line: !premium
+        ? { en: "Every company in order of how strong its business is", bn: "ব্যবসা কতটা শক্তিশালী, সেই ক্রমে সব কোম্পানি" }
+        : climb ? { en: `${top}. ${climb.en}.`, bn: `${top}। ${climb.bn}।` } : { en: top, bn: top },
       big: rk.total,
       unit: { en: "ranked", bn: "কোম্পানি" },
-      crown: false,
+      crown: !premium,
     });
   }
 

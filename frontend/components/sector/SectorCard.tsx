@@ -6,6 +6,7 @@ import { crore, pct } from "@/lib/formatters";
 import type { SectorSummary } from "@/lib/api";
 import { T } from "@/components/i18n/T";
 import { croreBn, sectorBn } from "@/lib/bn";
+import PremiumOnly from "@/components/premium/PremiumOnly";
 
 const TIER_ORDER: TierKey[] = ["excellent", "good", "average", "weak"];
 
@@ -80,6 +81,7 @@ export default function SectorCard({ sector: s }: { sector: SectorSummary }) {
       </div>
 
       {s.top_ranked && (
+        <PremiumOnly>
         <p className="flex items-center gap-2 text-xs text-text-muted">
           <span className="min-w-0 truncate">
             <T en="Top ranked:" bn="শীর্ষে:" />{" "}
@@ -87,6 +89,7 @@ export default function SectorCard({ sector: s }: { sector: SectorSummary }) {
           </span>
           <ScoreBadge score={s.top_ranked.score} size="sm" />
         </p>
+        </PremiumOnly>
       )}
     </Link>
   );

@@ -150,7 +150,7 @@ export default async function ListsPage() {
         "@type": "BreadcrumbList",
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Home", item: BASE_URL },
-          { "@type": "ListItem", position: 2, name: "Companies", item: `${BASE_URL}/dsestockranking` },
+          { "@type": "ListItem", position: 2, name: "Companies", item: `${BASE_URL}/stocks` },
           { "@type": "ListItem", position: 3, name: "Lists", item: URL },
         ],
       },
@@ -201,7 +201,7 @@ export default async function ListsPage() {
         <PlaceSearch />
       </div>
 
-      {/* Start here: All companies, For you, Sectors. The Buy List left this
+      {/* Start here: the ranking (Premium since 2026-12-06), All companies (the free list), For you, Sectors. The Buy List left this
           page with menu A (2026-12-05): it is the Signals tab, and buy calls
           never sit beside lists for finding shares. */}
       <section className="ls-sec" id="start" aria-labelledby="ls-start-h">
@@ -210,11 +210,19 @@ export default async function ListsPage() {
           <ul className="ls-rows">
             <ListLink
               href="/dsestockranking"
+              card="lists-ranking"
+              icon={icon("ranking")}
+              name={page("ranking").name}
+              line={{ en: "Every company, ranked by how strong its business is", bn: "সব কোম্পানি, ব্যবসা কতটা শক্তিশালী সেই অনুযায়ী সাজানো" }}
+              count={graded ? { value: graded, unit: { en: " ranked", bn: "টি র‍্যাঙ্ক করা" } } : null}
+              premium
+            />
+            <ListLink
+              href="/stocks"
               card="lists-companies"
               icon={icon("companies")}
               name={page("companies").name}
-              line={{ en: "Every company, ranked by how strong its business is", bn: "সব কোম্পানি, ব্যবসা কতটা শক্তিশালী সেই অনুযায়ী সাজানো" }}
-              count={graded ? { value: graded, unit: { en: " ranked", bn: "টি র‍্যাঙ্ক করা" } } : null}
+              line={{ en: "Every DSE company, its price and plain facts", bn: "ডিএসইর সব কোম্পানি, দাম আর মূল তথ্য" }}
             />
             <ListLink
               href="/for-you"

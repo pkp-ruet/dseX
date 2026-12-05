@@ -7,6 +7,9 @@ import { getTier } from "@/lib/constants";
 import { T } from "@/components/i18n/T";
 import PageHeader from "@/components/ui/PageHeader";
 import CompaniesDoors from "@/components/places/CompaniesDoors";
+import PageGate from "@/components/premium/PageGate";
+import RankingPromo, { RANKING_ANCHOR } from "@/components/ranking/RankingPromo";
+import type { TierKey } from "@/lib/constants";
 import { bnDate } from "@/lib/bn";
 
 export const revalidate = 86400;
@@ -57,7 +60,13 @@ function dayLabel(iso: string, weekday = false): string {
   });
 }
 
-/** The company ranking. Since 2026-12-06 (user: "the ranking gives a basic
+/** The company ranking — Premium since 2026-12-06 (later the same day, the
+ *  Premium ranking plan https://claude.ai/artifact/2xXZ6AWgoPEX3hHTz4ooq2:
+ *  our grade across many companies is what every Premium list is built on).
+ *  A free reader gets the group counts, locked rows and one Premium card; the
+ *  list stays in the HTML under `.premium-locked`. Free company list: /stocks.
+ *
+ *  Since 2026-12-06 (user: "the ranking gives a basic
  *  idea which companies are worth watching and which are junk; the Buy List
  *  finds strong companies at a good price") it answers only "how strong is
  *  the business": rank, company, our group — no price, no weekly move, no
@@ -91,6 +100,10 @@ export default async function DseStockRankingPage() {
     buyList && passed > 0 ? <BuyListBridge passed={passed} now={buyList.labels?.now ?? null} /> : undefined;
 
   const asOf = scores.computed_at ?? null;
+  // Free: how many companies sit in each group. Which ones, and their order,
+  // is Premium (2026-12-06, the Premium ranking plan).
+  const counts: Record<TierKey, number> = { excellent: 0, good: 0, average: 0, weak: 0 };
+  for (const r of rows) counts[r.tier] += 1;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -103,6 +116,8 @@ export default async function DseStockRankingPage() {
         description: DESC,
         inLanguage: "en",
         isPartOf: { "@id": BASE_URL },
+        isAccessibleForFree: false,
+        hasPart: { "@type": "WebPageElement", isAccessibleForFree: false, cssSelector: ".premium-locked" },
       },
       {
         "@type": "ItemList",
@@ -135,14 +150,14 @@ export default async function DseStockRankingPage() {
           <T
             en={
               <>
-                Every listed company, sorted by how its business is doing. A first look, not a buy list: for what&apos;s
-                worth buying today, see our{" "}
+                Every listed company, in order of how strong its business is. Not a buy list: for what&apos;s worth
+                buying today, see our{" "}
                 <BuyListLink place="top" className="rk-link">Buy List</BuyListLink>.
               </>
             }
             bn={
               <>
-                তালিকাভুক্ত প্রতিটি কোম্পানি, ব্যবসা কেমন চলছে সেই অনুযায়ী সাজানো। এটি প্রথম নজর, কেনার তালিকা নয়: আজ কী কেনার মতো,
+                তালিকাভুক্ত প্রতিটি কোম্পানি, ব্যবসা কতটা শক্তিশালী সেই ক্রমে সাজানো। এটি কেনার তালিকা নয়: আজ কী কেনার মতো,
                 দেখুন আমাদের <BuyListLink place="top" className="rk-link">কেনার তালিকা</BuyListLink>।
               </>
             }
@@ -150,7 +165,9 @@ export default async function DseStockRankingPage() {
         }
       />
 
-      <RankList rows={rows} members={members} card={bridge} />
+      <PageGate promo={<RankingPromo counts={counts} total={rows.length} />} anchor={RANKING_ANCHOR}>
+        <RankList rows={rows} members={members} card={bridge} />
+      </PageGate>
 
       {/* Menu A (2026-12-05): the rest of the Companies tab. Under the list since 2026-12-06 (a calm top). */}
       <section className="rk-also" aria-labelledby="rk-also-t">

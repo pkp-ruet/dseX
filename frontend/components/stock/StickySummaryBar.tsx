@@ -133,12 +133,13 @@ export default function StickySummaryBar({
           {/* score ring + tier word: from sm up — on a 360px phone code + star + price + % fills the line */}
           {score != null && (
             <span className="hidden sm:inline-flex items-center gap-1.5 shrink-0">
-              <ScoreBadge score={score} size="sm" />
+              {/* Score ring Premium since 2026-12-06; the group word stays free. */}
+              {reportOpen && <ScoreBadge score={score} size="sm" />}
               <TierPill score={score} size="sm" />
             </span>
           )}
 
-          {rank != null && total != null && (
+          {reportOpen && rank != null && total != null && (
             <span className="hidden md:inline text-xs text-text-muted">
               <T
                 en={<>Rank <b className="text-text-main">#{rank}</b> of {total}</>}

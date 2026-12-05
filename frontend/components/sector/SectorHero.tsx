@@ -1,6 +1,7 @@
 import Link from "@/components/ui/Link";
 import type { ReactNode } from "react";
 import { T } from "@/components/i18n/T";
+import PremiumOnly from "@/components/premium/PremiumOnly";
 import { croreBn } from "@/lib/bn";
 import TierPill from "@/components/ui/TierPill";
 import ScoreBadge from "@/components/ui/ScoreBadge";
@@ -176,6 +177,7 @@ export default function SectorHero({ summary: s }: { summary: SectorSummary }) {
             <MoverLine label={<T en="Best today" bn="আজ সবচেয়ে বেড়েছে" />} brief={s.best_today} />
             <MoverLine label={<T en="Worst today" bn="আজ সবচেয়ে কমেছে" />} brief={s.worst_today} />
             {s.top_ranked && (
+              <PremiumOnly>
               <div className="flex items-center justify-between gap-2 text-sm font-semibold">
                 <span className="text-text-muted">
                   <T en="Top ranked" bn="শীর্ষ র‍্যাঙ্ক" />
@@ -193,6 +195,7 @@ export default function SectorHero({ summary: s }: { summary: SectorSummary }) {
                   <ScoreBadge score={s.top_ranked.score} size="sm" />
                 </span>
               </div>
+              </PremiumOnly>
             )}
           </div>
 

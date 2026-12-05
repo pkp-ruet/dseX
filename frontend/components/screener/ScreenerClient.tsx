@@ -375,7 +375,10 @@ function ScreenerInner({ data }: { data: ScreenerUniverse }) {
   const listRules = useCallback((id: string | null) => (id ? goalById.get(id)?.spec.filters ?? [] : []), [goalById]);
   /** The list's rules + sector / price, merged (no safety rules). */
   const shownFilters = useMemo(() => mergeFilters([...listRules(listId), ...own]), [listRules, listId, own]);
-  const sortNow: Order = order ?? (list ? { sort: list.spec.sort, dir: list.spec.dir } : { sort: DEFAULT_SORT, dir: "desc" });
+  const sortAsked: Order = order ?? (list ? { sort: list.spec.sort, dir: list.spec.dir } : { sort: DEFAULT_SORT, dir: "desc" });
+  // Our score in order is the ranking: Premium since 2026-12-06, so a free
+  // reader's ?sort=score (every share is open to them) falls back to size.
+  const sortNow: Order = !isPremium && sortAsked.sort === "score" ? { sort: DEFAULT_SORT, dir: "desc" } : sortAsked;
   const effective: ScreenerSpec = useMemo(
     () => ({ v: 2, filters: withSafety(shownFilters), sort: sortNow.sort, dir: sortNow.dir }),
     [shownFilters, sortNow.sort, sortNow.dir],

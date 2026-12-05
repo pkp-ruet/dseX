@@ -192,8 +192,11 @@ export default function CompareClient({ options }: { options: PickOption[] }) {
   }
 
   const shown = data && codes.length >= 2 && data.shares.length >= 2 ? data : null;
-  const ahead = shown ? aheadOn(shown.questions) : null;
-  const byKey = new Map((shown?.questions ?? []).map((q) => [q.key, q]));
+  // "Which is the strongest company?" is our grade across the shares: Premium
+  // since 2026-12-06 (the Premium ranking plan). Every other figure stays free.
+  const questions = (shown?.questions ?? []).filter((q) => isPremium || q.key !== "grade");
+  const ahead = shown ? aheadOn(questions) : null;
+  const byKey = new Map(questions.map((q) => [q.key, q]));
   // Dhaka's date, for "today" / "in 3 days" on the dates (the prices' day is the last close).
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka" }).format(new Date());
   const asOf = shown?.as_of ? dayShort(shown.as_of) : null;

@@ -4,7 +4,7 @@
  * four jobs readers come for, each a place answering one question:
  *
  *   Signals    "What should I buy or sell now?"  the Buy List (+ sell alerts on your shares)
- *   Companies  "Is this company any good?"       All companies (the ranking) · Lists ·
+ *   Companies  "Is this company any good?"       All companies (free list) · Company ranking ♛ · Lists ·
  *                                                Sectors · Results · For you · Research
  *   Portfolio  "How are my shares?"              Portfolio · My shares · Portfolio builder
  *   Updates    "What happened on my shares?"     Updates (it replaced the bell)
@@ -108,22 +108,33 @@ export const PLACES: Place[] = [
     ],
   },
   {
-    // The ranking first (41% of visits), then the ready lists, sectors, results.
+    // The free company list first, then the Premium ranking (2026-12-06: our
+    // grade across many companies is Premium), the ready lists, sectors, results.
     key: "companies",
     tab: true,
-    href: "/dsestockranking",
+    href: "/stocks",
     name: { en: "Companies", bn: "কোম্পানি" },
     question: { en: "Is this company any good?", bn: "কোম্পানিটা কি ভালো?" },
     go: { en: "Go to Companies", bn: "কোম্পানিতে যান" },
     pages: [
       {
+        // Free: every company with plain facts and junk warnings, no grade.
         key: "companies",
-        href: "/dsestockranking",
+        href: "/stocks",
         name: { en: "All companies", bn: "সব কোম্পানি" },
-        line: { en: "Every company, strongest first or A to Z", bn: "সব কোম্পানি, সবচেয়ে শক্তিশালী আগে বা A থেকে Z" },
+        line: { en: "Every DSE company, its price and plain facts", bn: "ডিএসইর সব কোম্পানি, দাম আর মূল তথ্য" },
+        ask: { en: "Which companies are on the DSE?", bn: "ডিএসইতে কোন কোম্পানিগুলো আছে?" },
+        icon: "browse",
+      },
+      {
+        // Premium since 2026-12-06: our grade, in order, across every company.
+        key: "ranking",
+        href: "/dsestockranking",
+        name: { en: "Company ranking", bn: "কোম্পানির র‍্যাঙ্কিং" },
+        line: { en: "Every company in order of how strong its business is", bn: "ব্যবসা কতটা শক্তিশালী, সেই অনুযায়ী সব কোম্পানি" },
         ask: { en: "Which companies are the strongest?", bn: "কোন কোম্পানিগুলো সবচেয়ে শক্তিশালী?" },
         icon: "rankings",
-        paths: ["/stocks"],
+        premium: true,
       },
       {
         key: "lists",

@@ -11,12 +11,15 @@ import SectionHeader from "@/components/ui/SectionHeader";
 import { T } from "@/components/i18n/T";
 import { useLang } from "@/context/LangContext";
 import { sectorBn } from "@/lib/bn";
+import { usePremiumOpen } from "@/components/premium/usePremiumOpen";
+import Link from "@/components/ui/Link";
 
-type SortCol = "score" | "trading_code" | "ltp" | "change_pct" | "return_7d_pct" | "pe" | "div_yield_pct";
+type SortCol = "score" | "mcap_mn" | "trading_code" | "ltp" | "change_pct" | "return_7d_pct" | "pe" | "div_yield_pct";
 
 /**
- * Every company in the sector, sortable. Score-descending by default, which is
- * the same order the rankings page uses.
+ * Every company in the sector, sortable, biggest first. The score column
+ * (our grade across the sector) is Premium since 2026-12-06 — a free reader
+ * gets no score column and can't sort by it (the Premium ranking plan).
  *
  * Rows with no score sort last whichever direction is picked — an unscored
  * company isn't "worst", it's unmeasured.
@@ -30,7 +33,9 @@ export default function SectorStockTable({
 }) {
   const { lang } = useLang();
   const L = (en: string, bn: string) => (lang === "bn" ? bn : en);
-  const [sort, setSort] = useState<SortCol>("score");
+  const open = usePremiumOpen();
+  const [sortPick, setSort] = useState<SortCol>("mcap_mn");
+  const sort: SortCol = !open && sortPick === "score" ? "mcap_mn" : sortPick;
   const [dir, setDir] = useState<"asc" | "desc">("desc");
 
   const sorted = useMemo(() => {
@@ -78,7 +83,7 @@ export default function SectorStockTable({
           <tr>
             <Th srLabel={L("Watchlist", "ওয়াচলিস্ট")} />
             <SortTh col="trading_code"  label={<T en="Share" bn="শেয়ার" />}  {...th} />
-            <SortTh col="score"         label={<T en="Score" bn="স্কোর" />}  {...th} align="right" />
+            {open && <SortTh col="score"         label={<T en="Score" bn="স্কোর" />}  {...th} align="right" />}
             <SortTh col="ltp"           label={<T en="Price" bn="দাম" />}  {...th} align="right" />
             <SortTh col="change_pct"    label={<T en="Today" bn="আজ" />}  {...th} align="right" />
             <SortTh col="return_7d_pct" label={<T en="7 days" bn="7 দিন" />} {...th} align="right" />
@@ -115,14 +120,16 @@ export default function SectorStockTable({
                 />
               </td>
 
-              <td data-cell="score" className="dt-num">
-                <span className="dt-score">
-                  {s.tier && (
-                    <span className="dt-tier"><TierPill tier={s.tier} /></span>
-                  )}
-                  <ScoreBadge score={s.score} tier={s.tier ?? undefined} size="sm" />
-                </span>
-              </td>
+              {open && (
+                <td data-cell="score" className="dt-num">
+                  <span className="dt-score">
+                    {s.tier && (
+                      <span className="dt-tier"><TierPill tier={s.tier} /></span>
+                    )}
+                    <ScoreBadge score={s.score} tier={s.tier ?? undefined} size="sm" />
+                  </span>
+                </td>
+              )}
 
               <td data-cell="price" className="dt-num">
                 <Price value={s.ltp} />
@@ -149,10 +156,22 @@ export default function SectorStockTable({
       </DataTable>
 
       <p className="mt-2.5 text-xs text-text-muted">
-        <T
-          en="The score is our rating out of 100. It measures how strong the company is, not whether the price is about to move. Tap any column heading to sort again."
-          bn="স্কোর হলো 100-এর মধ্যে আমাদের রেটিং। এটি কোম্পানি কতটা শক্তিশালী তা মাপে, দাম শিগগির বাড়বে কি না তা নয়। আবার সাজাতে যেকোনো কলামের শিরোনামে চাপ দিন।"
-        />
+        {open ? (
+          <T
+            en="The score is our rating out of 100. It measures how strong the company is, not whether the price is about to move. Tap any column heading to sort again."
+            bn="স্কোর হলো 100-এর মধ্যে আমাদের রেটিং। এটি কোম্পানি কতটা শক্তিশালী তা মাপে, দাম শিগগির বাড়বে কি না তা নয়। আবার সাজাতে যেকোনো কলামের শিরোনামে চাপ দিন।"
+          />
+        ) : (
+          <>
+            <T
+              en="Biggest companies first. Tap any column heading to sort again. How strong each one is: "
+              bn="বড় কোম্পানি আগে। আবার সাজাতে যেকোনো কলামের শিরোনামে চাপ দিন। কোনটি কতটা শক্তিশালী: "
+            />
+            <Link href="/dsestockranking?src=sector" className="font-semibold text-gold-ink">
+              <T en="Company ranking (Premium)" bn="কোম্পানির র‍্যাঙ্কিং (প্রিমিয়াম)" />
+            </Link>
+          </>
+        )}
       </p>
     </section>
   );
