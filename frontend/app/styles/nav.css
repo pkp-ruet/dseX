@@ -633,7 +633,7 @@
   }
 }
 
-/* Desktop: a panel under the navbar, groups in three columns. */
+/* Desktop: a panel under the navbar, on three columns. */
 @media (min-width: 900px) {
   .mobile-menu {
     align-items: flex-start;
@@ -668,12 +668,17 @@
   .mobile-menu-title { display: block; }
   .mobile-menu-body {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    /* Three columns (2026-12-06, user: the six-page Companies column ran
+       three times longer than the others and left blank space): Companies
+       spans the row as two rows of three, then Market · Tools · Learn under
+       it, two pages each, on the same three columns. */
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     grid-template-areas:
-      "account   search  search  search"
-      "companies market  tools   learn"
-      "quick     quick   quick   quick"
-      "theme     theme   theme   theme";
+      "account   search    search"
+      "companies companies companies"
+      "market    tools     learn"
+      "quick     quick     quick"
+      "theme     theme     theme";
     gap: var(--space-6) var(--space-8);
     align-items: start;
     padding: var(--space-6);
@@ -747,6 +752,12 @@
 
   /* One column of rows inside each group column. */
   .mobile-menu-list { grid-template-columns: minmax(0, 1fr); }
+  /* Companies: its six pages in the panel's three columns, lined up with
+     Market · Tools · Learn below. */
+  .mobile-menu-section[data-group="companies"] .mobile-menu-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--space-8);
+  }
 
 }
 
