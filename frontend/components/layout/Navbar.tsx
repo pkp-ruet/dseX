@@ -23,11 +23,9 @@ import { userIsPremium } from "@/lib/premium";
 import { T } from "@/components/i18n/T";
 import { useLang } from "@/context/LangContext";
 import LangSwitch from "@/components/layout/LangSwitch";
-import ThemeSwitch, { ThemeToggleButton } from "@/components/layout/ThemeSwitch";
-import { PLACES, TAB_PLACES, menuPages, pageByKey, placeOf, type PlacePage } from "@/lib/places";
-
-/** Compare sits with search in the menu (2026-11-25): every place leads to it. */
-const COMPARE_PAGE = pageByKey("compare");
+import ThemeSwitch from "@/components/layout/ThemeSwitch";
+import { MENU_GROUPS, TAB_PLACES, pageByKey, placeOf, type PlacePage } from "@/lib/places";
+import { dhakaDay, shortDayWords } from "@/lib/renewal";
 
 const OPEN_DRAWER_EVENT = "dsex:open-drawer";
 
@@ -38,11 +36,15 @@ export function openMobileDrawer() {
 }
 
 /**
- * The ONE menu (mobile drawer = desktop panel) is the map of the app
- * (2026-11-20, `lib/places.ts`): Market · Find · My shares · Learn, each
- * group headed by a link to its place page, then Premium and Install app.
- * The footer, the bottom bar and search read the same file, so a page has
- * one name everywhere. A new page goes into `lib/places.ts`, never here.
+ * The ONE menu (mobile drawer = desktop panel), since the menu plan
+ * (2026-12-06, https://claude.ai/artifact/2j1gCBwsqsSC6qu8vTMZ3u): the
+ * account first (with the plan in one line), then search, then only what the
+ * tabs don't hold — `MENU_GROUPS` in `lib/places.ts`: Companies · Market ·
+ * Tools · Learn — then App (Premium, Install app, feedback) and the screen
+ * setting. The tabs (Buy List · Find · Portfolio · Updates) are always on
+ * screen, so the menu doesn't repeat them. The footer, the bottom bar and
+ * search read the same file, so a page has one name everywhere. A new page
+ * goes into `lib/places.ts`, never here.
  */
 /**
  * Page icons for the menu rows — drawn on the ui/icons grid (24 units,
@@ -106,6 +108,17 @@ function MenuIcon({ name }: { name?: string }) {
     default:
       return <svg {...p}><circle cx="12" cy="12" r="9" /></svg>;
   }
+}
+
+/** The account card's one line: what plan the reader is on. */
+function planLine(user: ReturnType<typeof useAuth>["user"], premium: boolean): { en: string; bn: string } {
+  if (premium && user?.premium_until && !user.is_admin) {
+    const d = shortDayWords(dhakaDay(user.premium_until));
+    return { en: `Premium till ${d.en}`, bn: `প্রিমিয়াম ${d.bn} পর্যন্ত` };
+  }
+  if (premium) return { en: "Premium · profile and settings", bn: "প্রিমিয়াম · প্রোফাইল ও সেটিংস" };
+  if (user?.free_week?.available) return { en: "Free plan · Try Premium free for 7 days", bn: "ফ্রি প্ল্যান · 7 দিন প্রিমিয়াম ফ্রি দেখুন" };
+  return { en: "Free plan · profile and settings", bn: "ফ্রি প্ল্যান · প্রোফাইল ও সেটিংস" };
 }
 
 export default function Navbar() {
@@ -196,10 +209,10 @@ export default function Navbar() {
               radius, 16px icons from ui/icons, a fill only on hover / the page
               you are on. Sign up is the one clay button. */}
           <nav className="navbar-nav">
-            {/* Menu A, the four jobs (2026-12-05, lib/places.ts): Signals ·
-                Companies · Portfolio · Updates. Updates carries the unread
-                count (it replaced the bell); Market opens from Home, Learn
-                from the menu. */}
+            {/* The four tabs (lib/places.ts): Buy List · Find · Portfolio ·
+                Updates, each named for the page it opens. Updates carries the
+                unread count (it replaced the bell); Market opens from Home,
+                Learn from the menu. */}
             {TAB_PLACES.map((place) => (
               <Link
                 key={place.key}
@@ -217,16 +230,17 @@ export default function Navbar() {
 
             <span className="navbar-nav-divider" aria-hidden="true" />
 
+            {/* Search as a field you can see (2026-12-06, the menu plan): the
+                widest control in the row. It opens the site search. */}
             <button
               type="button"
               onClick={openGlobalSearch}
-              className="navbar-link"
-              aria-label={bn ? "শেয়ার খুঁজুন" : "Search stocks"}
-              title={bn ? "কোড বা কোম্পানির নাম দিয়ে খুঁজুন" : "Search by code or company name"}
+              className="navbar-search-field"
+              aria-label={bn ? "কোম্পানির নাম বা কোড দিয়ে খুঁজুন" : "Search by company name or code"}
             >
               <IconSearch size={16} />
               <span className="navbar-search-label">
-                <T en="Search" bn="খুঁজুন" />
+                <T en="Company name or code" bn="কোম্পানির নাম বা কোড" />
               </span>
               <kbd className="kbd-hint" aria-hidden="true">/</kbd>
             </button>
@@ -287,15 +301,15 @@ export default function Navbar() {
                 </Link>
               </>
             )}
-            <ThemeToggleButton className="ml-1" />
+            {/* The moon / sun button left the row (2026-12-06): the screen
+                setting is in the menu. */}
             <LangSwitch className="ml-2" />
           </nav>
 
           {/* Mobile right controls — hidden on desktop via CSS */}
           <div className="navbar-mobile-controls">
             <LangSwitch />
-            {/* Search (menu A, 2026-12-05): the bottom bar is the four jobs, so
-                search sits here, where the bell was (Updates is a tab now). */}
+            {/* Search sits here and on top of the Find tab's page. */}
             <button
               type="button"
               onClick={openGlobalSearch}
@@ -321,12 +335,12 @@ export default function Navbar() {
         </div>
       </header>
 
-      {/* The menu (2026-10-28) — phones: a full-screen white sheet · desktop: a
-          panel that drops under the navbar. No tiles in boxes: search first,
-          then your account, four shortcuts, then the three groups as plain
-          rows (icon · name · one line on what it is). The page you are on
-          wears the navbar's current-page fill. On desktop the groups sit in
-          three columns. Styles: app/styles/nav.css → "Menu". */}
+      {/* The menu — phones: a full-screen sheet · desktop: a panel that drops
+          under the navbar. Account first, then search, then the four groups
+          as plain rows (icon · name · one line on what it is), then App and
+          the screen setting. The page you are on wears the navbar's
+          current-page fill. On desktop the groups sit in four columns.
+          Styles: app/styles/nav.css → "Menu". */}
       <div
         id="mobile-menu"
         className={`mobile-menu${menuOpen ? " open" : ""}`}
@@ -365,47 +379,7 @@ export default function Navbar() {
           </div>
 
           <div className="mobile-menu-body">
-            {/* Search first — it finds stocks, companies and pages. */}
-            <button
-              ref={searchRef}
-              type="button"
-              className="mobile-menu-search"
-              onClick={() => {
-                closeMenu();
-                openGlobalSearch();
-              }}
-            >
-              <IconSearch size={20} />
-              <span className="mobile-menu-search-text">
-                <T en="Search a stock, company or page" bn="শেয়ার, কোম্পানি বা পেজ খুঁজুন" />
-              </span>
-              <kbd className="kbd-hint" aria-hidden="true">/</kbd>
-            </button>
-
-            {/* Compare, right under search (2026-11-25): it works on shares
-                wherever they are, so it belongs to no place's group. */}
-            <Link
-              href={COMPARE_PAGE.href}
-              className="mobile-menu-shortcut mobile-menu-tool"
-              aria-current={pathname === COMPARE_PAGE.href ? "page" : undefined}
-              data-card="menu-compare"
-              onClick={closeMenu}
-            >
-              <span className="mobile-menu-shortcut-icon">
-                <MenuIcon name={COMPARE_PAGE.icon} />
-              </span>
-              <span className="mobile-menu-shortcut-text">
-                <span className="mobile-menu-shortcut-label">
-                  <T en={COMPARE_PAGE.name.en} bn={COMPARE_PAGE.name.bn} />
-                </span>
-                <span className="mobile-menu-shortcut-sub">
-                  <T en={COMPARE_PAGE.line.en} bn={COMPARE_PAGE.line.bn} />
-                </span>
-              </span>
-              <IconChevron size={16} />
-            </Link>
-
-            {/* Account */}
+            {/* Account first, with the plan in one line. */}
             {isLoggedIn ? (
               <Link
                 href="/profile"
@@ -425,12 +399,11 @@ export default function Navbar() {
                   <span className="mobile-menu-account-name">
                     {user?.display_name?.trim() || <T en="My profile" bn="আমার প্রোফাইল" />}
                   </span>
-                  <span className="mobile-menu-account-sub">
-                    {premium ? (
-                      <T en="Premium · profile and settings" bn="প্রিমিয়াম · প্রোফাইল ও সেটিংস" />
-                    ) : (
-                      <T en="Your profile and settings" bn="আপনার প্রোফাইল ও সেটিংস" />
-                    )}
+                  <span className="mobile-menu-account-sub" data-premium={premium || undefined}>
+                    {(() => {
+                      const l = planLine(user, premium);
+                      return <T en={l.en} bn={l.bn} />;
+                    })()}
                   </span>
                 </span>
                 <IconChevron size={16} />
@@ -446,62 +419,81 @@ export default function Navbar() {
               </div>
             )}
 
-            {/* The four places = the map (2026-11-20, lib/places.ts). A place
-                with a place page heads its group with a link to it. */}
-            {PLACES.map((place) => (
+            {/* Search — it finds shares, companies and pages. */}
+            <button
+              ref={searchRef}
+              type="button"
+              className="mobile-menu-search"
+              onClick={() => {
+                closeMenu();
+                openGlobalSearch();
+              }}
+            >
+              <IconSearch size={20} />
+              <span className="mobile-menu-search-text">
+                <T en="Search a share or a page" bn="শেয়ার বা পেজের নাম লিখুন" />
+              </span>
+              <kbd className="kbd-hint" aria-hidden="true">/</kbd>
+            </button>
+
+            {/* What the tabs don't hold (lib/places.ts MENU_GROUPS). Market's
+                heading still opens its place page. */}
+            {MENU_GROUPS.map((group) => (
               <section
                 className="mobile-menu-section"
-                data-group={place.key}
-                key={place.key}
-                aria-labelledby={`mm-${place.key}`}
+                data-group={group.key}
+                key={group.key}
+                aria-labelledby={`mm-${group.key}`}
               >
-                <h2 id={`mm-${place.key}`} className="mobile-menu-section-label">
-                  {place.key === "learn" ? (
-                    <T en={place.name.en} bn={place.name.bn} />
-                  ) : (
-                    <Link href={place.href} className="mobile-menu-place" onClick={closeMenu}>
-                      <T en={place.name.en} bn={place.name.bn} />
+                <h2 id={`mm-${group.key}`} className="mobile-menu-section-label">
+                  {group.key === "market" ? (
+                    <Link href="/market" className="mobile-menu-place" onClick={closeMenu}>
+                      <T en={group.name.en} bn={group.name.bn} />
                       <IconChevron size={16} />
                     </Link>
+                  ) : (
+                    <T en={group.name.en} bn={group.name.bn} />
                   )}
                 </h2>
                 <ul className="mobile-menu-list">
-                  {menuPages(place).map((it) => (
-                    <li key={it.key}>
-                      {pageLink(
-                        it,
-                        "mobile-menu-item",
-                        <>
-                          <span className="mobile-menu-item-icon">
-                            <MenuIcon name={it.icon} />
-                            {it.key === "shares" && <WatchlistDot />}
-                          </span>
-                          <span className="mobile-menu-item-text">
-                            <span className="mobile-menu-item-label">
-                              <T en={it.name.en} bn={it.name.bn} />
-                              {it.premium && (
-                                <span className="menu-premium" title="Premium">
-                                  <IconCrown size={12} />
-                                  <span className="sr-only">Premium</span>
-                                </span>
-                              )}
+                  {group.pages.map((key) => {
+                    const it = pageByKey(key);
+                    return (
+                      <li key={it.key}>
+                        {pageLink(
+                          it,
+                          "mobile-menu-item",
+                          <>
+                            <span className="mobile-menu-item-icon">
+                              <MenuIcon name={it.icon} />
                             </span>
-                            <span className="mobile-menu-item-sub">
-                              <T en={it.line.en} bn={it.line.bn} />
+                            <span className="mobile-menu-item-text">
+                              <span className="mobile-menu-item-label">
+                                <T en={it.name.en} bn={it.name.bn} />
+                                {it.premium && (
+                                  <span className="menu-premium" title="Premium">
+                                    <IconCrown size={12} />
+                                    <span className="sr-only">Premium</span>
+                                  </span>
+                                )}
+                              </span>
+                              <span className="mobile-menu-item-sub">
+                                <T en={it.line.en} bn={it.line.bn} />
+                              </span>
                             </span>
-                          </span>
-                        </>,
-                      )}
-                    </li>
-                  ))}
+                          </>,
+                        )}
+                      </li>
+                    );
+                  })}
                 </ul>
               </section>
             ))}
 
-            {/* Premium and the app, after the map. */}
+            {/* Premium, the app and feedback, after the groups. */}
             <section className="mobile-menu-section" data-group="quick" aria-labelledby="mm-quick">
               <h2 id="mm-quick" className="mobile-menu-section-label">
-                <T en="More" bn="আরও" />
+                <T en="App" bn="অ্যাপ" />
               </h2>
               <div className="mobile-menu-quick">
                 <Link

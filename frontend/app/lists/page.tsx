@@ -150,8 +150,7 @@ export default async function ListsPage() {
         "@type": "BreadcrumbList",
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Home", item: BASE_URL },
-          { "@type": "ListItem", position: 2, name: "Companies", item: `${BASE_URL}/stocks` },
-          { "@type": "ListItem", position: 3, name: "Lists", item: URL },
+          { "@type": "ListItem", position: 2, name: "Find", item: URL },
         ],
       },
       {
@@ -202,7 +201,7 @@ export default async function ListsPage() {
       </div>
 
       {/* Start here: the ranking (Premium since 2026-12-06), All companies (the free list), For you, Sectors. The Buy List left this
-          page with menu A (2026-12-05): it is the Signals tab, and buy calls
+          page with menu A (2026-12-05): it is its own tab (Buy List), and buy calls
           never sit beside lists for finding shares. */}
       <section className="ls-sec" id="start" aria-labelledby="ls-start-h">
         <h2 id="ls-start-h" className="ls-h"><T en="Start here" bn="এখান থেকে শুরু করুন" /></h2>

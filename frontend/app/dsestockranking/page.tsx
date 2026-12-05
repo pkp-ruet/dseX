@@ -169,7 +169,7 @@ export default async function DseStockRankingPage() {
         <RankList rows={rows} members={members} card={bridge} />
       </PageGate>
 
-      {/* Menu A (2026-12-05): the rest of the Companies tab. Under the list since 2026-12-06 (a calm top). */}
+      {/* The other companies pages (Find tab since 2026-12-06). Under the list since 2026-12-06 (a calm top). */}
       <section className="rk-also" aria-labelledby="rk-also-t">
         <h2 id="rk-also-t" className="rk-also-t">
           <T en="More ways to look at companies" bn="কোম্পানি দেখার আরও উপায়" />

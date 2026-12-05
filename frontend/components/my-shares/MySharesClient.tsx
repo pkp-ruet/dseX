@@ -36,7 +36,7 @@ import { PREMIUM_PATH } from "@/lib/premium";
 import { toast } from "@/lib/toast";
 import { trackEvent } from "@/lib/track";
 import { stopWatching } from "@/components/watch-rules/store";
-import { IconCalendar, IconChevronRight, IconClose, IconLock, IconSearch, IconWallet } from "@/components/ui/icons";
+import { IconCalendar, IconChevronRight, IconClose, IconLock, IconSearch } from "@/components/ui/icons";
 import WatchSearch from "@/components/portfolio/WatchSearch";
 import SharesYouRead from "@/components/my-shares/SharesYouRead";
 import ShareWatchlistButton from "@/components/watchlist/ShareWatchlistButton";
@@ -274,44 +274,25 @@ export default function MySharesClient() {
     );
   }
 
-  const ownedN = held.size;
   const watchedSet = new Set(watched);
   const newShared = sharedCodes.filter((c) => !watchedSet.has(c) && !held.has(c));
 
   return (
     <div className="my">
-      {/* The one thing on top: a strong button to the portfolio, where the money lives. */}
-      <Link href="/portfolio" className="my-pf" data-card="my-portfolio">
-        <span className="my-pf-ic" aria-hidden>
-          <IconWallet size={24} />
-        </span>
-        <span className="my-pf-t">
-          <b>
-            <T en="My portfolio" bn="আমার পোর্টফোলিও" />
-          </b>
+      {/* The big "My portfolio" button left 2026-12-06: the Portfolio · My
+          shares switch on top of the page does its job. Only bonus /
+          dividend entries waiting on the portfolio still get a line here. */}
+      {waiting > 0 && (
+        <Link href="/portfolio#pf-corrections" className="my-confirm" data-card="my-confirm">
           <span>
-            {ownedN > 0 || holdings == null ? (
-              <T
-                en="Your money, profit and grade. Buy, sell or add a share."
-                bn="আপনার টাকা, লাভ আর গ্রেড। কিনুন, বেচুন বা শেয়ার যোগ করুন।"
-              />
-            ) : (
-              <T
-                en="Add the shares you own to see your money, profit and grade."
-                bn="আপনার কেনা শেয়ারগুলো যোগ করুন, টাকা, লাভ আর গ্রেড দেখুন।"
-              />
-            )}
+            <T
+              en={`${waiting} bonus or dividend ${waiting === 1 ? "entry is" : "entries are"} waiting for you to confirm on your portfolio`}
+              bn={`আপনার পোর্টফোলিওতে ${waiting}টি বোনাস বা ডিভিডেন্ডের হিসাব নিশ্চিত করার অপেক্ষায়`}
+            />
           </span>
-        </span>
-        <span className="my-pf-end">
-          {waiting > 0 && (
-            <span className="my-pf-badge">
-              <T en={`${waiting} to confirm`} bn={`${waiting}টি নিশ্চিত করুন`} />
-            </span>
-          )}
           <IconChevronRight size={20} />
-        </span>
-      </Link>
+        </Link>
+      )}
 
       {newShared.length > 0 && (
         <div className="soft-card pf-note">

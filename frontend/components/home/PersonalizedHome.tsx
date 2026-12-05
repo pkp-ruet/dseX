@@ -38,7 +38,6 @@ import RecentShares from "@/components/home/daily/RecentShares";
 import Shortcuts from "@/components/home/daily/Shortcuts";
 import WeekOnDse from "@/components/home/daily/WeekOnDse";
 import TodaysLists from "@/components/home/daily/TodaysLists";
-import ExploreSite from "@/components/home/daily/ExploreSite";
 
 function flatten(scores: ScoresResponse | null): Map<string, ScoreItem> {
   if (!scores) return new Map();
@@ -71,7 +70,9 @@ function flatten(scores: ScoresResponse | null): Map<string, ScoreItem> {
  *   — the four blocks and the card as above —
  *   C this week on the DSE: record dates and results meetings, five days
  *   D today's lists: Buy List, strongest companies, results this week
- *   E explore: the four tabs with every page, and today's read
+ *   E explore: the four tabs with every page, and today's read (removed
+ *     2026-12-06, the menu plan: the footer under it lists every page, the
+ *     menu holds what the tabs don't, and the shortcuts are only non-tabs)
  * C, D and the shortcut numbers read `/api/home/today` (the same for every
  * reader); the reader's own shares are marked here.
  *
@@ -270,8 +271,6 @@ export default function PersonalizedHome() {
         )}
 
         <TodaysLists lang={lang} data={todayFresh} mine={mine} premium={isPremium} />
-
-        <ExploreSite lang={lang} crowns={!isPremium} todayIso={isoToday} />
       </div>
     </PullToRefresh>
   );

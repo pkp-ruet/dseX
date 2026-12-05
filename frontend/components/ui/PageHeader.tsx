@@ -11,7 +11,8 @@ import PlaceTrail from "@/components/places/PlaceTrail";
  * (`.page-header`, `.page-h1`, `.page-lead`, `.page-eyebrow`).
  *
  * Every page inside a place gets the back link to that place (`PlaceTrail`,
- * 2026-11-20) above its eyebrow.
+ * 2026-11-20) above its eyebrow. `top` puts something else in that spot
+ * (Portfolio and My shares: their switch, 2026-12-06).
  *
  * `size="article"` is one type step smaller — for guides, blog posts and
  * other reading pages inside `.page-narrow`.
@@ -23,6 +24,8 @@ type Props = {
   actions?: ReactNode;
   size?: "page" | "article";
   className?: string;
+  /** Replaces the back link above the title (the Portfolio · My shares switch). */
+  top?: ReactNode;
 };
 
 export default function PageHeader({
@@ -32,12 +35,13 @@ export default function PageHeader({
   actions,
   size = "page",
   className = "",
+  top,
 }: Props) {
   return (
     <header className={`page-header page-header--${size} ${className}`.trim()}>
       <div className="page-header-main">
         {/* "‹ Market" back to the page's place (lib/places.ts); nothing elsewhere. */}
-        <PlaceTrail />
+        {top ?? <PlaceTrail />}
         {eyebrow ? <p className="page-eyebrow">{eyebrow}</p> : null}
         <h1 className="page-h1">{title}</h1>
         {lead ? <p className="page-lead">{lead}</p> : null}

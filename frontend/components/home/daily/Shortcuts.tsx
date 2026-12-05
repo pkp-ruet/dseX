@@ -13,7 +13,8 @@ import { IconCrown } from "@/components/ui/icons";
  * 4–25 Nov; the four-block home of the same morning had left them two taps
  * away through the Lists tab). Smaller than the icon grid removed that
  * morning: no "See more", no "What is each one?" — the bottom bar stays the
- * menu and "Explore TopStockBD" at the foot lists every page.
+ * menu. Since 2026-12-06 (the menu plan) the eight are only pages that are
+ * not tabs (`SHORTCUTS`), and "Explore TopStockBD" left the home.
  *
  * Names and icons come from `lib/places.ts`, so each page keeps its one name.
  * An icon may wear one number that changes daily (`shortcutBadges`); a gold

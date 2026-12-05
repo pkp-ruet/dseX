@@ -4,15 +4,16 @@ import { IconCrown } from "@/components/ui/icons";
 import { PAGE_ICON } from "@/components/places/pageIcons";
 import { pageByKey } from "@/lib/places";
 
-/** The rest of the Companies tab, after the ranking it opens on. */
-const DOORS = ["lists", "sectors", "results", "foryou", "compare"] as const;
+/** The other companies pages, under the ranking. */
+const DOORS = ["companies", "sectors", "results", "foryou", "compare"] as const;
 
 /**
  * Menu A (2026-12-05): the Companies tab opens on the ranking, the page most
  * readers come for. One wrapped row of doors under its header leads to the
  * rest of the tab — the lists by what you want, sectors, results, For you,
  * Compare — names and icons from `lib/places.ts`. Styles `pl-chips` in
- * app/styles/places.css.
+ * app/styles/places.css. Since the menu plan (2026-12-06) the tab is Find
+ * (/lists, the lists by what you want), so the first door is All companies.
  */
 export default function CompaniesDoors() {
   return (

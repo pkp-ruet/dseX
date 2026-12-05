@@ -23,8 +23,14 @@ export type Bi = { en: string; bn: string };
  *  Lists icon's place. Lists is a bottom tab on phones and a navbar link on
  *  desktop, so it was the one icon that repeated another door; the builder's
  *  home icon and slide had brought 29 of its first 57 opens and both left the
- *  home that morning. */
-export const SHORTCUTS = ["buylist", "companies", "today", "calendar", "results", "foryou", "compare", "builder"] as const;
+ *  home that morning.
+ *  2026-12-06 (the menu plan, https://claude.ai/artifact/2j1gCBwsqsSC6qu8vTMZ3u):
+ *  only pages that are NOT tabs, in the order readers went to them from the
+ *  home (page views 6 Nov – 6 Dec): the Buy List is a tab now and All
+ *  companies sits under Find, so the ranking and Sectors took their places.
+ *  The Buy List's "N new" badge went with it (Today's lists says who joined
+ *  this week). */
+export const SHORTCUTS = ["ranking", "today", "calendar", "results", "foryou", "sectors", "compare", "builder"] as const;
 export type ShortcutKey = (typeof SHORTCUTS)[number];
 
 export interface Badge {
@@ -37,13 +43,6 @@ export interface Badge {
 /** At most one number an icon, only when it changes today. */
 export function shortcutBadges(d: HomeToday | null | undefined): Partial<Record<ShortcutKey, Badge>> {
   const out: Partial<Record<ShortcutKey, Badge>> = {};
-  const joined = d?.buy_list?.week_joined ?? 0;
-  if (joined > 0) {
-    out.buylist = {
-      text: { en: `${joined} new`, bn: `${joined} নতুন` },
-      say: { en: `${joined} joined this week`, bn: `এ সপ্তাহে ${joined}টি যোগ হয়েছে` },
-    };
-  }
   const divs = (d?.days ?? []).reduce((n, day) => n + day.items.filter((i) => i.kind === "dividend").length, 0);
   if (divs > 0) {
     out.calendar = {
@@ -137,33 +136,4 @@ export function mineFirst(items: HomeTodayItem[], held: ReadonlySet<string>, wat
 export function firstDay(days: { items: HomeTodayItem[] }[]): number {
   const i = days.findIndex((d) => d.items.length > 0);
   return i < 0 ? 0 : i;
-}
-
-/** One short read a day in the Learn card: the guides and lessons that exist in
- *  both languages (`lib/i18n-pairs.ts`), titled plainly here so the home doesn't
- *  load the guide files. */
-export const DAILY_READS: { learn: string; blog: string; title: Bi }[] = [
-  { learn: "how-the-share-market-works", blog: "how-the-share-market-works", title: { en: "How the share market works", bn: "শেয়ার বাজার যেভাবে কাজ করে" } },
-  { learn: "trading-or-investing", blog: "why-long-term-investing-wins", title: { en: "Trading or investing: which is right for you?", bn: "ট্রেডিং নাকি বিনিয়োগ: আপনার জন্য কোনটি?" } },
-  { learn: "read-the-market-each-day", blog: "understand-market-momentum", title: { en: "How to read the market each day", bn: "প্রতিদিন বাজার বুঝবেন যেভাবে" } },
-  { learn: "fundamental-analysis", blog: "good-stock-key-numbers", title: { en: "How to tell a good company in 10 minutes", bn: "10 মিনিটে ভালো কোম্পানি চিনবেন যেভাবে" } },
-  { learn: "cheap-or-expensive", blog: "cheap-or-expensive", title: { en: "Cheap or expensive? How to judge a share's price", bn: "সস্তা নাকি দামি? শেয়ারের দাম যাচাই" } },
-  { learn: "how-many-shares-to-own", blog: "how-many-shares-to-own", title: { en: "How many shares should you own?", bn: "কয়টি শেয়ার রাখা উচিত?" } },
-  { learn: "investing-every-month", blog: "power-of-compounding", title: { en: "Buying in parts: how to invest every month", bn: "ভাগে ভাগে কেনা: প্রতি মাসে বিনিয়োগ" } },
-  { learn: "when-to-sell-shares", blog: "when-to-sell-shares", title: { en: "When to sell a share", bn: "কখন শেয়ার বিক্রি করবেন" } },
-  { learn: "when-the-market-falls", blog: "master-fear-and-greed", title: { en: "What to do when the market falls", bn: "বাজার পড়লে কী করবেন" } },
-  { learn: "rumour-shares", blog: "ignore-rumors-do-research", title: { en: "Rumour shares: how to stay safe", bn: "গুজবের শেয়ার: নিরাপদ থাকবেন যেভাবে" } },
-  { learn: "open-bo-account", blog: "open-bo-account", title: { en: "How to open a BO account", bn: "বিও অ্যাকাউন্ট খুলবেন যেভাবে" } },
-  { learn: "buy-sell-shares", blog: "buy-sell-shares", title: { en: "How to add money and buy your first share", bn: "টাকা জমা দিয়ে প্রথম শেয়ার কিনবেন যেভাবে" } },
-  { learn: "cash-vs-bonus-dividend", blog: "cash-vs-bonus-dividend", title: { en: "Cash dividend or bonus shares: what is the difference?", bn: "ক্যাশ ডিভিডেন্ড আর বোনাস শেয়ারের পার্থক্য" } },
-  { learn: "dividend-yield", blog: "dividend-yield", title: { en: "How to tell if a dividend is really good", bn: "একটি ডিভিডেন্ড আসলেই ভালো কিনা বুঝবেন যেভাবে" } },
-  { learn: "share-categories-explained", blog: "share-categories", title: { en: "What the A, B, N and Z categories mean", bn: "A, B, N আর Z ক্যাটাগরির মানে" } },
-  { learn: "read-financial-statements", blog: "three-financial-reports", title: { en: "The three money reports every company shares", bn: "প্রতিটি কোম্পানির তিনটি আর্থিক রিপোর্ট" } },
-];
-
-/** Today's read: a different guide each Dhaka day, the same for every reader. */
-export function dailyRead(todayIso: string) {
-  const day = Math.floor(Date.parse(`${todayIso.slice(0, 10)}T00:00:00Z`) / 86_400_000);
-  const n = DAILY_READS.length;
-  return DAILY_READS[(((Number.isFinite(day) ? day : 0) % n) + n) % n];
 }

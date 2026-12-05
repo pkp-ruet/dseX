@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import PageHeader from "@/components/ui/PageHeader";
 import MySharesClient from "@/components/my-shares/MySharesClient";
 import { T } from "@/components/i18n/T";
+import ShareViews from "@/components/portfolio/ShareViews";
 
 // Personal: noindex, no sitemap entry (SEO rule 3 — only indexable URLs).
 export const metadata: Metadata = {
@@ -18,11 +19,15 @@ export const metadata: Metadata = {
  * reader owns or watches in the same row, grouped as New · Coming up ·
  * Nothing new. The watchlist page folded in earlier the same day
  * (/watchlist, /watch-rules and /alerts 301 here).
+ *
+ * Since 2026-12-06 (the menu plan) the Portfolio · My shares switch sits on
+ * top of both pages and replaced the big "My portfolio" button.
  */
 export default function MySharesPage() {
   return (
     <>
       <PageHeader
+        top={<ShareViews on="shares" />}
         title={<T en="My shares" bn="আমার শেয়ার" />}
         lead={
           <T

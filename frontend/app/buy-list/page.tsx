@@ -126,7 +126,7 @@ export default async function BuyListPage() {
         </PageGate>
       </div>
 
-      {/* The selling half of Signals: sell alerts on the reader's own shares. */}
+      {/* Sell alerts on the reader's own shares. */}
       <SellAlertsLine />
 
       <HowWeChoose rules={data.rules} />

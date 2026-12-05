@@ -8,14 +8,18 @@ import { useLang } from "@/context/LangContext";
 import { TAB_PLACES, placeOf, type PlaceKey } from "@/lib/places";
 
 /**
- * FIVE tabs = menu A, the four jobs (2026-12-05, the four-jobs plan
- * https://claude.ai/artifact/UCs1a7pRcjRddjgh4Wy5jz): Home · Signals ·
- * Companies · Portfolio · Updates. Each job tab opens its page (the Buy List,
- * the ranking, the portfolio, Updates) and stays lit on every page inside it
- * (`lib/places.ts`). Home stays lit on the market pages (Market today, the
- * calendar), which open from it. Search moved to the navbar; Learn, Premium
- * and the account live in the menu. The Updates tab carries the unread count
- * (it replaced the phone's bell). Never add a sixth tab.
+ * FIVE tabs (the menu plan, 2026-12-06, https://claude.ai/artifact/2j1gCBwsqsSC6qu8vTMZ3u):
+ * Home · Buy List · Find · Portfolio · Updates. Each tab is named for the
+ * page it opens and stays lit on every page inside it (`lib/places.ts`):
+ * Find on the ranking, all companies, sectors, results, For you and research;
+ * Portfolio on My shares and the builder. Home stays lit on the market pages
+ * (Market today, the calendar), which open from its shortcuts. Find opens
+ * with a search field on top, so search is a thumb's reach away again
+ * (menu A, 12-05, had moved it to a top-right icon). The Updates tab carries
+ * the unread count. Never add a sixth tab.
+ *
+ * The Bengali Buy List label ("কেনার তালিকা") is wider than a 72px tab, so
+ * it wraps to two lines (`--two`) instead of taking a shorter name.
  */
 
 const S = { width: 21, height: 21, viewBox: "0 0 24 24", "aria-hidden": true } as const;
@@ -28,19 +32,18 @@ const HomeIcon = (
 );
 
 const ICONS: Partial<Record<PlaceKey, React.ReactNode>> = {
-  // A target: what to buy, what to sell.
-  signals: (
+  // A checklist: the Buy List.
+  buylist: (
     <svg {...S} {...LINE}>
-      <circle cx="12" cy="12" r="8" />
-      <circle cx="12" cy="12" r="3.5" />
-      <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+      <path d="M10 6h10M10 12h10M10 18h10" />
+      <path d="m3.5 6 1.5 1.5L8 4.5M3.5 12l1.5 1.5L8 10.5M3.5 18l1.5 1.5L8 16.5" />
     </svg>
   ),
-  // A building: the companies.
-  companies: (
+  // A magnifier: Find (search sits on top of the page).
+  find: (
     <svg {...S} {...LINE}>
-      <path d="M4 21V8l8-5 8 5v13" />
-      <path d="M9 21v-6h6v6M3 21h18" />
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.5-3.5" />
     </svg>
   ),
   portfolio: (
@@ -84,7 +87,7 @@ export default function MobileBottomBar() {
           <Link
             key={place.key}
             href={place.href}
-            className={`mobile-bottom-bar-item${on ? " active" : ""}`}
+            className={`mobile-bottom-bar-item${on ? " active" : ""}${place.key === "buylist" ? " mobile-bottom-bar-item--two" : ""}`}
             aria-current={on ? "page" : undefined}
             aria-label={
               place.key === "updates" && unread > 0

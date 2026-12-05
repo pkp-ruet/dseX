@@ -76,7 +76,37 @@
   position: relative;
   display: inline-flex;
 }
-/* Hairline between the Explore launcher and the rest of the row. */
+/* Search as a field (2026-12-06, the menu plan): the widest control in the
+   row, a soft grey field like the home's, opening the site search. */
+.navbar-search-field {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: clamp(180px, 22vw, 300px);
+  height: 40px;
+  padding: 0 var(--space-2) 0 var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  line-height: 1;
+  text-align: left;
+  cursor: text;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.navbar-search-field svg { flex-shrink: 0; }
+.navbar-search-field .navbar-search-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.navbar-search-field:hover { border-color: var(--border); background: var(--surface); }
+.navbar-search-field:focus-visible { outline: none; box-shadow: var(--ring); }
+/* Hairline between the tabs and the rest of the row. */
 .navbar-nav-divider {
   width: 1px;
   height: 20px;
@@ -154,16 +184,16 @@
 }
 .navbar-signup-btn:hover,
 .navbar-signup-btn:active { background: var(--primary-ink); }
-/* 900–1099px: the row is tight (Bengali labels, signed out), so Search
-   becomes its icon alone (it keeps its aria-label and tooltip) and the
-   buttons give up a little padding. */
+/* 900–1099px: the row is tight (Bengali labels, signed out), so the search
+   field narrows, Menu becomes its icon alone and the buttons give up a little
+   padding. */
 @media (min-width: 900px) and (max-width: 1099px) {
   .navbar-link { padding: 0 10px; }
   .navbar-profile-btn { padding-left: 6px; }
   .navbar-signup-btn { padding: 0 var(--space-3); }
-  .navbar-search-label,
   .navbar-menu-label,
   .navbar-nav .kbd-hint { display: none; }
+  .navbar-search-field { width: 170px; }
 }
 
 /* A menu group's heading is a link to its place page ("Market ›", 2026-11-20). */
@@ -468,17 +498,8 @@
 .mobile-menu-install:hover { background: rgb(var(--surface-2-rgb) / 0.7); }
 .mobile-menu-install:hover .mobile-menu-shortcut-icon { background: var(--surface); }
 
-/* Compare, right under the search field (2026-11-25): one row, close to
-   search, the chevron at its end. */
-.mobile-menu-tool {
-  margin-top: calc(-1 * var(--space-4));
-  box-shadow: inset 0 0 0 1px var(--border);
-  background: var(--surface);
-}
-.mobile-menu-tool .mobile-menu-shortcut-text { flex: 1; }
-.mobile-menu-tool > svg:last-child { flex-shrink: 0; color: var(--text-muted); }
-.mobile-menu-tool:hover { background: rgb(var(--surface-2-rgb) / 0.5); }
-.mobile-menu-tool[aria-current="page"] { background: var(--surface-2); }
+/* The account card's plan line reads in gold for a Premium reader. */
+.mobile-menu-account-sub[data-premium] { color: var(--gold-ink); }
 
 /* Group rows */
 .mobile-menu-list {
@@ -592,11 +613,10 @@
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     grid-template-areas:
-      "search   search     tool      account"
-      "signals  companies  portfolio updates"
-      "market   learn      .         ."
-      "quick    quick      quick     quick"
-      "theme    theme      theme     theme";
+      "account   search  search  search"
+      "companies market  tools   learn"
+      "quick     quick   quick   quick"
+      "theme     theme   theme   theme";
     gap: var(--space-6) var(--space-8);
     align-items: start;
     padding: var(--space-6);
@@ -608,11 +628,9 @@
   .mobile-menu-account { min-height: 48px; padding: 4px var(--space-3) 4px 6px; }
   .mobile-menu-account-avatar { width: 36px; height: 36px; font-size: var(--fs-sm); }
   .mobile-menu-account-name { font-size: var(--fs-sm); }
-  .mobile-menu-section[data-group="signals"] { grid-area: signals; }
   .mobile-menu-section[data-group="companies"] { grid-area: companies; }
-  .mobile-menu-section[data-group="portfolio"] { grid-area: portfolio; }
-  .mobile-menu-section[data-group="updates"] { grid-area: updates; }
   .mobile-menu-section[data-group="market"] { grid-area: market; }
+  .mobile-menu-section[data-group="tools"] { grid-area: tools; }
   .mobile-menu-section[data-group="learn"] { grid-area: learn; }
   .theme-switch {
     grid-area: theme;
@@ -673,14 +691,6 @@
   /* One column of rows inside each group column. */
   .mobile-menu-list { grid-template-columns: minmax(0, 1fr); }
 
-  /* Compare beside the search field, as tall as it. */
-  .mobile-menu-tool {
-    grid-area: tool;
-    margin-top: 0;
-    min-height: 48px;
-    padding: 0 var(--space-3) 0 6px;
-    border-radius: var(--radius-md);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

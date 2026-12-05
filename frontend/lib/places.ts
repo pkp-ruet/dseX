@@ -1,18 +1,30 @@
 /**
- * THE map of the app. Since menu A (2026-12-05, the four-jobs plan
- * https://claude.ai/artifact/UCs1a7pRcjRddjgh4Wy5jz) the bottom bar is the
- * four jobs readers come for, each a place answering one question:
+ * THE map of the app.
  *
- *   Signals    "What should I buy or sell now?"  the Buy List (+ sell alerts on your shares)
- *   Companies  "Is this company any good?"       All companies (free list) · Company ranking ♛ · Lists ·
+ * The menu plan (2026-12-06, https://claude.ai/artifact/2j1gCBwsqsSC6qu8vTMZ3u,
+ * "Yes, build it"): every tab is named for the page it opens — Buy List ·
+ * Find · Portfolio · Updates (+ Home). Find opens /lists ("Find your next
+ * share", search on top) and stays lit on every companies page; Portfolio
+ * stays lit on My shares and the builder, which share one switch on top.
+ * The menu no longer repeats the tabs: it is `MENU_GROUPS` (Companies ·
+ * Market · Tools · Learn), after the account and search. The home's
+ * shortcuts are only pages that are not tabs (`lib/home-today.ts`).
+ *
+ * The places, each answering one question:
+ *
+ *   Buy List   "What should I buy now?"          the Buy List (+ sell alerts on your shares)
+ *   Find       "Which shares should I look at?"  Find (/lists) · Company ranking ♛ · All companies ·
  *                                                Sectors · Results · For you · Research
  *   Portfolio  "How are my shares?"              Portfolio · My shares · Portfolio builder
  *   Updates    "What happened on my shares?"     Updates (it replaced the bell)
  *
- * and two groups that live in the menu only (`tab: false`): Market (Market
- * today · Calendar, which open from Home — Home's tab stays lit on them) and
- * Learn (Lessons · How we score). A tab opens its own page (the Buy List, the
- * ranking …), so `placeOf` gives no `page` there.
+ * and two that are not tabs (`tab: false`): Market (Market today · Calendar,
+ * which open from Home — Home's tab stays lit on them) and Learn (Lessons ·
+ * How we score). A tab opens its own page, so `placeOf` gives no `page` there.
+ *
+ * Menu A (2026-12-05, https://claude.ai/artifact/UCs1a7pRcjRddjgh4Wy5jz) had
+ * the same four jobs as "Signals" and "Companies" (opening /stocks), and the
+ * menu repeated them.
  *
  * Before menu A (2026-11-20 → 12-05) the places were Market · Lists ·
  * My shares · Learn, with Search as the bottom bar's middle tab.
@@ -43,7 +55,7 @@
  */
 
 export type Bi = { en: string; bn: string };
-export type PlaceKey = "signals" | "companies" | "portfolio" | "updates" | "market" | "learn";
+export type PlaceKey = "buylist" | "find" | "portfolio" | "updates" | "market" | "learn";
 
 export interface PlacePage {
   key: string;
@@ -89,12 +101,13 @@ export interface Place {
 export const PLACES: Place[] = [
   {
     // The Buy List, with the sell alerts on the reader's own shares under it.
-    key: "signals",
+    // The tab was "Signals" 2026-12-05 → 12-06; a tab is named for its page.
+    key: "buylist",
     tab: true,
     href: "/buy-list",
-    name: { en: "Signals", bn: "সংকেত" },
-    question: { en: "What should I buy or sell now?", bn: "এখন কী কিনব, কী বেচব?" },
-    go: { en: "Go to Signals", bn: "সংকেতে যান" },
+    name: { en: "Buy List", bn: "কেনার তালিকা" },
+    question: { en: "What should I buy now?", bn: "এখন কী কিনব?" },
+    go: { en: "Go to the Buy List", bn: "কেনার তালিকায় যান" },
     pages: [
       {
         key: "buylist",
@@ -108,14 +121,14 @@ export const PLACES: Place[] = [
     ],
   },
   {
-    // The free company list first, then the Premium ranking (2026-12-06: our
-    // grade across many companies is Premium), the ready lists, sectors, results.
-    key: "companies",
+    // Find (2026-12-06, the menu plan; "Companies" opening /stocks 12-05 → 12-06):
+    // the Lists page with search on top, and every companies page under it.
+    key: "find",
     tab: true,
-    href: "/stocks",
-    name: { en: "Companies", bn: "কোম্পানি" },
-    question: { en: "Is this company any good?", bn: "কোম্পানিটা কি ভালো?" },
-    go: { en: "Go to Companies", bn: "কোম্পানিতে যান" },
+    href: "/lists",
+    name: { en: "Find", bn: "খুঁজুন" },
+    question: { en: "Which shares should I look at?", bn: "কোন শেয়ারগুলো দেখব?" },
+    go: { en: "Go to Find", bn: "খুঁজুন-এ যান" },
     pages: [
       {
         // Free: every company with plain facts and junk warnings, no grade.
@@ -137,10 +150,11 @@ export const PLACES: Place[] = [
         premium: true,
       },
       {
+        // The Find tab's own page: one name with its tab.
         key: "lists",
         href: "/lists",
-        name: { en: "Lists", bn: "তালিকা" },
-        line: { en: "Shares by what you want from them", bn: "শেয়ারে আপনি যা চান, সেই অনুযায়ী তালিকা" },
+        name: { en: "Find", bn: "খুঁজুন" },
+        line: { en: "Search, and lists by what you want from a share", bn: "খোঁজা, আর শেয়ারে আপনি যা চান সেই অনুযায়ী তালিকা" },
         ask: { en: "Which shares should I look at?", bn: "কোন শেয়ারগুলো দেখব?" },
         icon: "lists",
         // The screener and the Find doors page folded into it (2026-11-25).
@@ -263,7 +277,8 @@ export const PLACES: Place[] = [
     ],
   },
   {
-    // Not a tab since menu A (2026-12-05): it opens from Home and the menu.
+    // Not a tab since menu A (2026-12-05): it opens from the home's
+    // shortcuts and the menu; Home's tab stays lit on it.
     key: "market",
     tab: false,
     href: "/market",
@@ -321,8 +336,28 @@ export const PLACES: Place[] = [
   },
 ];
 
-/** The four bottom tabs (menu A, 2026-12-05): Signals · Companies · Portfolio · Updates. */
+/** The four bottom tabs after Home: Buy List · Find · Portfolio · Updates. */
 export const TAB_PLACES = PLACES.filter((p) => p.tab);
+
+/**
+ * The menu's groups (2026-12-06, the menu plan): only what the tabs don't
+ * hold, by page key. The tabs themselves are always on screen (bottom bar on
+ * phones, navbar row on desktop), so the menu doesn't repeat them. A page may
+ * sit in a group of another place (the builder belongs to Portfolio — its
+ * tab lights — but the menu shows it under Tools beside Compare).
+ */
+export interface MenuGroup {
+  key: string;
+  name: Bi;
+  pages: string[];
+}
+
+export const MENU_GROUPS: MenuGroup[] = [
+  { key: "companies", name: { en: "Companies", bn: "কোম্পানি" }, pages: ["ranking", "companies", "sectors", "results", "foryou", "research"] },
+  { key: "market", name: { en: "Market", bn: "বাজার" }, pages: ["today", "calendar"] },
+  { key: "tools", name: { en: "Tools", bn: "টুলস" }, pages: ["compare", "builder"] },
+  { key: "learn", name: { en: "Learn", bn: "শিখুন" }, pages: ["guides", "about"] },
+];
 
 export function placeByKey(key: PlaceKey): Place {
   return PLACES.find((p) => p.key === key)!;

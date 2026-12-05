@@ -1290,6 +1290,19 @@ a:hover .ticker-tag,
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* The Bengali Buy List label ("কেনার তালিকা") wraps to two short lines; the
+   tab gives up a little padding so it still fits the 60px row. */
+html[data-lang="bn"] .mobile-bottom-bar-item--two {
+  gap: 1px;
+  padding: 3px 0;
+}
+html[data-lang="bn"] .mobile-bottom-bar-item--two .mobile-bottom-bar-icon { padding-block: 1px; }
+html[data-lang="bn"] .mobile-bottom-bar-item--two .mobile-bottom-bar-label {
+  white-space: normal;
+  text-align: center;
+  line-height: 1.05;
+  padding: 0 2px;
+}
 /* ---- accented primary action (Search) — filled clay circle, inline ---- */
 .mobile-bottom-bar-search-icon {
   display: inline-flex;

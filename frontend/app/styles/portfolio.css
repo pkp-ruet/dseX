@@ -1026,3 +1026,55 @@ a.pf-fold-name:hover { color: var(--primary-ink); text-decoration: underline; }
 /* A hidden Premium part takes no gap in the column (a free reader). */
 html:not([data-plan="premium"]) .pft-all-sec > .premium-locked[data-locked="true"],
 html:not([data-plan="premium"]) .pft > .premium-locked[data-locked="true"] { display: none; }
+
+/* The Portfolio · My shares switch (2026-12-06, the menu plan): on top of
+   both pages, where the back link sits elsewhere. A segmented pill, the page
+   you are on in the card colour. */
+.pf-views {
+  display: inline-grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px;
+  width: min(100%, 360px);
+  margin-bottom: var(--space-3);
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+.pf-view {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.pf-view:hover { color: var(--text); }
+.pf-view[aria-current="page"] {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.pf-view:focus-visible { outline: none; box-shadow: var(--ring); }
+.pf-view-in { position: relative; display: inline-flex; }
+/* My shares' line to confirm entries waiting on the portfolio. */
+.my-confirm {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 48px;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+}
+.my-confirm:hover { background: var(--surface-2); }
+.my-confirm svg { flex-shrink: 0; color: var(--text-muted); }

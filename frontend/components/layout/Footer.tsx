@@ -3,12 +3,14 @@ import Link from "@/components/ui/Link";
 import { T } from "@/components/i18n/T";
 import FooterFold from "@/components/layout/FooterFold";
 import { PREMIUM_RULE } from "@/lib/premium-jobs";
-import { PLACES } from "@/lib/places";
+import { MENU_GROUPS, pageByKey } from "@/lib/places";
 
 /**
- * The footer lists the map (2026-11-20, `lib/places.ts`): the same four
- * places and the same page names as the menu, plus Account. Learn's first
- * row opens the guides in English and the Bangla blog in Bengali.
+ * The footer lists the map (`lib/places.ts`) with the same page names as the
+ * menu: since the menu plan (2026-12-06) a first column with the tabs'
+ * pages, then the menu's groups (Companies · Market · Tools · Learn), plus
+ * Account. Learn's first row opens the guides in English and the Bangla blog
+ * in Bengali.
  *
  * Redone 2026-11-18: a light card like the rest of the site, and on phones
  * each group is one row that opens in place (`FooterFold`). The company links
@@ -30,13 +32,21 @@ const legalLinks: FootLink[] = [
   { key: "refund", href: "/refund-policy", en: "Refund policy", bn: "টাকা ফেরতের নীতি" },
 ];
 
+const link = (key: string): FootLink => {
+  const p = pageByKey(key);
+  return { key: p.key, href: p.href, hrefBn: p.hrefBn, en: p.name.en, bn: p.name.bn };
+};
+
+// The tabs' own pages first (+ My shares, the Portfolio tab's second view).
+const tabKeys = ["buylist", "lists", "portfolio", "shares", "updates"];
+
 const GROUPS: { id: string; title: { en: string; bn: string }; links: FootLink[] }[] = [
-  ...PLACES.map((pl) => ({
-    id: `ft-${pl.key}`,
-    title: pl.name,
-    // Every page with an address of its own: the lists that open from /lists
-    // stay here (a link from every page, for search), the research anchor does not.
-    links: pl.pages.filter((p) => !p.href.includes("#")).map((p) => ({ key: p.key, href: p.href, hrefBn: p.hrefBn, en: p.name.en, bn: p.name.bn })),
+  { id: "ft-main", title: { en: "Every day", bn: "প্রতিদিন" }, links: tabKeys.map(link) },
+  ...MENU_GROUPS.map((g) => ({
+    id: `ft-${g.key}`,
+    title: g.name,
+    // Every page with an address of its own; the research anchor gets its report hub instead.
+    links: g.pages.map(link).map((l) => (l.href.includes("#") ? { ...l, href: "/stock-insights" } : l)),
   })),
   { id: "ft-account", title: { en: "Account", bn: "অ্যাকাউন্ট" }, links: accountLinks },
 ];
