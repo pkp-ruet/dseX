@@ -146,9 +146,11 @@ def results_week(rows: Iterable[dict], today: date, days: int = RESULTS_DAYS) ->
 
 
 def ranking_part(rows: Iterable[dict], moves: Optional[dict]) -> dict:
-    """{total, top: [{rank, code, name}], climbers: [{rank, code, name, places}]}.
-    `rows` = score rows (trading_code, company_name, score); `moves` =
-    `rank_today.rank_moves` (None on a rule-change week: no climbers)."""
+    """{total, top: [{rank, code, name}], climbers: [{rank, code, name, places}],
+    climbed}. `rows` = score rows (trading_code, company_name, score); `moves` =
+    `rank_today.rank_moves` (None on a rule-change week: no climbers).
+    `climbed` = how many companies in the top 50 rose this week (the home's
+    Ranking shortcut shows it, 2026-12-06)."""
     ranked = sorted(
         ((r["trading_code"], r.get("company_name"), _num(r.get("score"))) for r in rows or ()
          if r.get("trading_code") and _num(r.get("score")) is not None),
@@ -163,7 +165,7 @@ def ranking_part(rows: Iterable[dict], moves: Optional[dict]) -> dict:
                  key=lambda t: (-t[1], rank[t[0]]))
     for c, p in ups[:CLIMBERS]:
         climbers.append({"rank": rank[c], "code": c, "name": names[c], "places": int(p)})
-    return {"total": len(ranked), "top": top, "climbers": climbers}
+    return {"total": len(ranked), "top": top, "climbers": climbers, "climbed": len(ups)}
 
 
 def buy_list_part(summary: Optional[dict]) -> Optional[dict]:

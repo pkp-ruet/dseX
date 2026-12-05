@@ -26,7 +26,7 @@ import { buildDates } from "@/lib/home-dates";
 import { marketSession, isTradingDay, bstDateStr } from "@/lib/market-hours";
 import { bnDate } from "@/lib/bn";
 import { trackHomeTap } from "@/lib/track";
-import { shortcutBadges } from "@/lib/home-today";
+import { shortcutLines } from "@/lib/home-today";
 
 import PullToRefresh from "@/components/home/personalized/PullToRefresh";
 import HomeHeader from "@/components/home/personalized/HomeHeader";
@@ -67,10 +67,11 @@ function flatten(scores: ScoresResponse | null): Map<string, ScoreItem> {
  * all five" on https://claude.ai/artifact/RX71QgzkFto62nrNpZWZjm). Five
  * blocks came back as doors, never as explanations:
  *   A recently opened shares under the search (this device)
- *   B eight shortcuts in fixed places, one daily number at most
+ *   B shortcuts in fixed places (five since 2026-12-06), one daily line each
  *   — the four blocks and the card as above —
  *   C this week on the DSE: record dates and results meetings, five days
- *   D today's lists: Buy List, strongest companies, results this week
+ *   D today's lists: Buy List, strongest companies, results this week (only
+ *     the Buy List since 2026-12-06: the shortcuts carry the other two numbers)
  *   E explore: the four tabs with every page, and today's read (removed
  *     2026-12-06, the menu plan: the footer under it lists every page, the
  *     menu holds what the tabs don't, and the shortcuts are only non-tabs)
@@ -198,13 +199,12 @@ export default function PersonalizedHome() {
   const ownDividends = bundle?.dividend_cash ?? [];
   const dates = useMemo(() => buildDates(isoToday, resultsSoon, ownDividends), [isoToday, resultsSoon, ownDividends]);
 
-  // The reader's own codes, for H / ★ in the week strip and "2 are your shares".
+  // The reader's own codes, for H / ★ in the week strip.
   const held = useMemo(() => [...new Set((holdings ?? []).map((h) => h.trading_code.toUpperCase()))], [holdings]);
   const watched = useMemo(() => codes.map((c) => c.toUpperCase()).filter((c) => !held.includes(c)), [codes, held]);
-  const mine = useMemo(() => new Set([...held, ...watched]), [held, watched]);
-  const badges = useMemo(() => shortcutBadges(today), [today]);
   // A day-old copy from the device would show yesterday's week as today's.
   const todayFresh = today && today.as_of === isoToday ? today : null;
+  const shortcutText = useMemo(() => shortcutLines(todayFresh, marketIndex), [todayFresh, marketIndex]);
 
   // One delegated listener: any link tapped inside a `[data-card]` wrapper
   // records which card it came from. No per-component wiring.
@@ -233,7 +233,7 @@ export default function PersonalizedHome() {
           <RecentShares lang={lang} priceMap={priceMap} />
         </div>
 
-        <Shortcuts lang={lang} badges={todayFresh ? badges : {}} crowns={!isPremium} />
+        <Shortcuts lang={lang} lines={shortcutText} crowns={!isPremium} />
 
 
         {!isBrandNew && (
@@ -275,7 +275,7 @@ export default function PersonalizedHome() {
           <WeekOnDse key={todayFresh.as_of} lang={lang} days={todayFresh.days} todayIso={isoToday} held={held} watched={watched} />
         )}
 
-        <TodaysLists lang={lang} data={todayFresh} mine={mine} premium={isPremium} />
+        <TodaysLists lang={lang} data={todayFresh} premium={isPremium} />
       </div>
     </PullToRefresh>
   );

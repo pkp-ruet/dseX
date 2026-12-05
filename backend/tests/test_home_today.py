@@ -81,7 +81,9 @@ def test_ranking_top_three_and_climbers_inside_the_top_fifty():
     assert [t["code"] for t in out["top"]] == ["AAA", "BBB", "CCC"]  # ties by code
     assert out["climbers"] == [{"rank": 4, "code": "DDD", "name": "Ddd", "places": 3},
                                {"rank": 3, "code": "CCC", "name": "Ccc", "places": 1}]
+    assert out["climbed"] == 2  # Z55 climbed 30 but sits outside the top 50
     assert ht.ranking_part(rows, None)["climbers"] == []
+    assert ht.ranking_part(rows, None)["climbed"] == 0
 
 
 def test_build_keeps_a_failed_part_empty():
@@ -90,6 +92,6 @@ def test_build_keeps_a_failed_part_empty():
                                                             "top": [{"code": "EBL", "name": "Eastern Bank"}],
                                                             "free_pick": {"code": "EBL", "name": "Eastern Bank"}})
     assert out["days"] is None and out["results"] is None
-    assert out["ranking"] == {"total": 0, "top": [], "climbers": []}
+    assert out["ranking"] == {"total": 0, "top": [], "climbers": [], "climbed": 0}
     assert out["buy_list"]["free_pick"] == {"code": "EBL", "name": "Eastern Bank"}
     assert out["buy_list"]["week_joined"] == 2

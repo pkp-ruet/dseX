@@ -1,7 +1,6 @@
 import Link from "@/components/ui/Link";
 import type { Lang } from "@/context/LangContext";
 import type { HomeToday } from "@/lib/api";
-import { RESULT_LEVEL, RESULT_LEVEL_ORDER } from "@/lib/results";
 import { PAGE_ICON } from "@/components/places/pageIcons";
 import { IconChevronRight, IconCrown } from "@/components/ui/icons";
 
@@ -37,17 +36,19 @@ function namesLine(codes: string[], total: number): Bi {
  * sees the count, who joined this week and today's free share by name; the
  * page sells the rest. Since 2026-12-06 the ranking's names are Premium too. No lock line here (the home keeps one Premium card).
  * No hooks: the guest home renders it on the server.
+ *
+ * 2026-12-06 (five shortcuts with today's number, user: "Yes, build it"): the
+ * strongest companies and results rows left — the Ranking and Results
+ * shortcuts carry their numbers, and a door shows once on the home. Only the
+ * Buy List row is left, under the heading "Today's Buy List".
  */
 export default function TodaysLists({
   lang,
   data,
-  mine,
   premium,
 }: {
   lang: Lang;
   data: HomeToday | null | undefined;
-  /** The reader's own codes (held ∪ watched), for "2 are your shares". */
-  mine?: ReadonlySet<string>;
   /** Sees the Buy List's names (Premium or admin). */
   premium: boolean;
 }) {
@@ -78,66 +79,11 @@ export default function TodaysLists({
     rows.push({
       key: "buylist",
       href: "/buy-list",
-      title: { en: "Buy List", bn: "কেনার তালিকা" },
+      title: { en: "On the list today", bn: "আজ তালিকায় আছে" },
       line,
       big: bl.count,
       unit: { en: bl.count === 1 ? "share" : "shares", bn: "শেয়ার" },
       crown: !premium,
-    });
-  }
-
-  const rk = data?.ranking;
-  if (rk && rk.top.length) {
-    const top = rk.top.map((t) => `${t.rank} ${t.code}`).join(" · ");
-    const c = rk.climbers[0];
-    const climb: Bi | null = c
-      ? {
-          en: `${c.code} climbed ${c.places} ${c.places === 1 ? "place" : "places"} this week`,
-          bn: `${c.code} এ সপ্তাহে ${c.places} ধাপ উঠেছে`,
-        }
-      : null;
-    // The order is Premium since 2026-12-06 (the Premium ranking plan): a
-    // reader without it gets the count and what the ranking is, no names.
-    rows.push({
-      key: "ranking",
-      href: "/dsestockranking",
-      title: { en: "Strongest companies", bn: "সবচেয়ে শক্তিশালী কোম্পানি" },
-      line: !premium
-        ? { en: "Every company in order of how strong its business is", bn: "ব্যবসা কতটা শক্তিশালী, সেই ক্রমে সব কোম্পানি" }
-        : climb ? { en: `${top}. ${climb.en}.`, bn: `${top}। ${climb.bn}।` } : { en: top, bn: top },
-      big: rk.total,
-      unit: { en: "ranked", bn: "কোম্পানি" },
-      crown: !premium,
-    });
-  }
-
-  const rs = data?.results;
-  if (rs) {
-    let line: Bi;
-    if (rs.total === 0) {
-      line = { en: "None posted in the last 7 days. See the latest reports.", bn: "গত 7 দিনে কোনো ফল আসেনি। সর্বশেষ রিপোর্টগুলো দেখুন।" };
-    } else {
-      const parts: Bi[] = RESULT_LEVEL_ORDER.filter((k) => (rs.levels[k] ?? 0) > 0).map((k) => ({
-        en: `${rs.levels[k]} ${RESULT_LEVEL[k].short.toLowerCase()}`,
-        bn: `${rs.levels[k]}টি ${RESULT_LEVEL[k].shortBn}`,
-      }));
-      const yours = mine ? rs.codes.filter((c) => mine.has(c.toUpperCase())).length : 0;
-      if (yours > 0) {
-        parts.push({
-          en: `${yours} ${yours === 1 ? "is your share" : "are your shares"}`,
-          bn: `${yours}টি আপনার শেয়ার`,
-        });
-      }
-      line = { en: parts.map((p) => p.en).join(" · "), bn: parts.map((p) => p.bn).join(" · ") };
-    }
-    rows.push({
-      key: "results",
-      href: "/results",
-      title: { en: "Results this week", bn: "এ সপ্তাহের আর্থিক ফল" },
-      line,
-      big: rs.total,
-      unit: { en: rs.total === 1 ? "report" : "reports", bn: "রিপোর্ট" },
-      crown: false,
     });
   }
 
@@ -146,7 +92,7 @@ export default function TodaysLists({
   return (
     <section className={`hm-lists ${bn ? "font-bn" : ""}`} lang={bn ? "bn" : undefined} data-card="lists">
       <div className="hm-head">
-        <h2 className="hm-head-h">{bn ? "আজকের তালিকা" : "Today's lists"}</h2>
+        <h2 className="hm-head-h">{bn ? "আজকের কেনার তালিকা" : "Today's Buy List"}</h2>
       </div>
       <ul className="hm-tcard hm-tl">
         {rows.map((r) => {

@@ -7,7 +7,7 @@ import Shortcuts from "@/components/home/daily/Shortcuts";
 import WeekOnDse from "@/components/home/daily/WeekOnDse";
 import TodaysLists from "@/components/home/daily/TodaysLists";
 import ExploreIntro from "@/components/home/daily/ExploreIntro";
-import { shortcutBadges } from "@/lib/home-today";
+import { shortcutLines } from "@/lib/home-today";
 import type { HomeToday, MarketIndexData, MarketStateData } from "@/lib/api";
 import type { ExampleShare, GuestMoney } from "@/lib/guest-home";
 
@@ -35,7 +35,7 @@ export interface GuestHomeData {
  *
  * The icon grid, the market stories, the slot and "Today on TopStockBD" left
  * the same day as on the signed-in home. The fuller home (later the same
- * day) brought back, as on the signed-in home: the eight shortcuts under the
+ * day) brought back, as on the signed-in home: the shortcuts under the
  * band, "This week on the DSE" and "Today's lists" after the market line —
  * real daily content on the page search sees. Recently opened and Explore
  * stay signed-in only (`NewHere` below does Explore's job for a visitor).
@@ -46,16 +46,16 @@ export interface GuestHomeData {
  * and the guides follow it on the page.
  */
 export default function GuestHome({ d }: { d: GuestHomeData }) {
-  const badges = d.today && d.today.as_of === d.todayIso ? shortcutBadges(d.today) : {};
   const today = d.today && d.today.as_of === d.todayIso ? d.today : null;
+  const lines = shortcutLines(today, d.marketIndex);
   return (
     <GuestTaps>
       <div className="hm-top">
         <GuestBand money={d.money} when={d.when} />
       </div>
       <TBlock
-        en={<Shortcuts lang="en" badges={badges} crowns />}
-        bn={<Shortcuts lang="bn" badges={badges} crowns />}
+        en={<Shortcuts lang="en" lines={lines} crowns />}
+        bn={<Shortcuts lang="bn" lines={lines} crowns />}
       />
       <GuestShares rows={d.shares} />
       <TBlock en={<ExploreIntro lang="en" today={today} />} bn={<ExploreIntro lang="bn" today={today} />} />

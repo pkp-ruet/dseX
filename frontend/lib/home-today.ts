@@ -14,49 +14,81 @@ import { daysFrom } from "@/lib/home-dates";
 
 export type Bi = { en: string; bn: string };
 
-/** The eight shortcuts, in fixed places, the same for every reader: the pages
- *  readers opened most from the home that have no other door on it
- *  (page-view data 4–25 Nov: Buy List 11 trips in 100, All companies 4,
- *  Lists 4, For you 3, Market today 3, Calendar 2, Compare 1, Results). Keys
- *  of `lib/places.ts`, so each name is the page's one name.
- *  2026-11-25 ("Compare and Builder Homes"): the Portfolio builder took the
- *  Lists icon's place. Lists is a bottom tab on phones and a navbar link on
- *  desktop, so it was the one icon that repeated another door; the builder's
- *  home icon and slide had brought 29 of its first 57 opens and both left the
- *  home that morning.
- *  2026-12-06 (the menu plan, https://claude.ai/artifact/2j1gCBwsqsSC6qu8vTMZ3u):
- *  only pages that are NOT tabs, in the order readers went to them from the
- *  home (page views 6 Nov – 6 Dec): the Buy List is a tab now and All
- *  companies sits under Explore, so the ranking and Sectors took their places.
- *  The Buy List's "N new" badge went with it (Today's lists says who joined
- *  this week). */
-export const SHORTCUTS = ["ranking", "today", "calendar", "results", "foryou", "sectors", "compare", "builder"] as const;
+/** The shortcuts: pages that are not tabs, in fixed places, the same for
+ *  every reader (keys of `lib/places.ts`, so each name is the page's one name).
+ *  2026-11-25 (the fuller home): eight icons. 2026-12-06 (the menu plan):
+ *  only pages that are not tabs.
+ *  2026-12-06, later (user: "Yes, build it" on five icons with today's
+ *  number): five, one row on a phone, in the order readers went to them from
+ *  the home (page views 26 Nov – 6 Dec, every route off the home: ranking 4.8%
+ *  of trips, Results 2.3, Calendar 2.3, Market today 1.5, For you 1.5; Compare
+ *  1.1, the builder 0.8 and Sectors 0.2 left — they live in the menu, on every
+ *  share's page and lists, and on the portfolio). Each icon shows one short
+ *  line under its name that changes daily (`shortcutLines`). */
+export const SHORTCUTS = ["today", "results", "calendar", "ranking", "foryou"] as const;
 export type ShortcutKey = (typeof SHORTCUTS)[number];
 
-export interface Badge {
-  /** What the icon wears: "3 new", "9". */
+/** Premium pages whose shortcut wears no crown: the calendar's next 7 days
+ *  are free, and that is what its number counts. */
+export const NO_CROWN: ReadonlySet<ShortcutKey> = new Set(["calendar"]);
+
+export type LineTone = "plain" | "up" | "down" | "muted";
+
+export interface ShortcutLine {
+  /** What the icon says under its name: "DSEX +0.8%", "11 new". */
   text: Bi;
   /** What a screen reader hears after the page's name. */
   say: Bi;
+  tone: LineTone;
 }
 
-/** At most one number an icon, only when it changes today. */
-export function shortcutBadges(d: HomeToday | null | undefined): Partial<Record<ShortcutKey, Badge>> {
-  const out: Partial<Record<ShortcutKey, Badge>> = {};
-  const divs = (d?.days ?? []).reduce((n, day) => n + day.items.filter((i) => i.kind === "dividend").length, 0);
-  if (divs > 0) {
-    out.calendar = {
-      text: { en: `${divs}`, bn: `${divs}` },
-      say: { en: `${divs} dividend record dates this week`, bn: `এ সপ্তাহে ${divs}টি ডিভিডেন্ডের রেকর্ড ডেট` },
+/** One line under each icon, only from what is known today. Market today
+ *  takes the DSEX move (the last trading day's before the open); the others
+ *  come from `/api/home/today`. For you has no count on the home (the
+ *  recommendation engine stays off the home load), so it says what it is. */
+export function shortcutLines(
+  d: HomeToday | null | undefined,
+  index?: { dsex_change_pct: number | null } | null,
+): Partial<Record<ShortcutKey, ShortcutLine>> {
+  const out: Partial<Record<ShortcutKey, ShortcutLine>> = {};
+  const pct = index?.dsex_change_pct;
+  if (pct != null && Number.isFinite(pct)) {
+    const v = `${pct > 0 ? "+" : pct < 0 ? "−" : ""}${Math.abs(pct).toFixed(1)}%`;
+    out.today = {
+      text: { en: `DSEX ${v}`, bn: `ডিএসইএক্স ${v}` },
+      say: { en: `DSEX ${v}`, bn: `ডিএসইএক্স ${v}` },
+      tone: pct > 0 ? "up" : pct < 0 ? "down" : "plain",
     };
   }
   const res = d?.results?.total ?? 0;
   if (res > 0) {
     out.results = {
-      text: { en: `${res}`, bn: `${res}` },
+      text: { en: `${res} new`, bn: `${res}টি নতুন` },
       say: { en: `${res} results posted in 7 days`, bn: `গত 7 দিনে ${res}টি আর্থিক ফল` },
+      tone: "plain",
     };
   }
+  const divs = (d?.days ?? []).reduce((n, day) => n + day.items.filter((i) => i.kind === "dividend").length, 0);
+  if (divs > 0) {
+    out.calendar = {
+      text: { en: `${divs} this week`, bn: `এ সপ্তাহে ${divs}টি` },
+      say: { en: `${divs} dividend record dates this week`, bn: `এ সপ্তাহে ${divs}টি ডিভিডেন্ডের রেকর্ড ডেট` },
+      tone: "plain",
+    };
+  }
+  const up = d?.ranking?.climbed ?? 0;
+  if (up > 0) {
+    out.ranking = {
+      text: { en: `${up} moved up`, bn: `${up}টি উপরে উঠেছে` },
+      say: { en: `${up} companies in the top 50 moved up this week`, bn: `এ সপ্তাহে শীর্ষ 50-এর ${up}টি কোম্পানি উপরে উঠেছে` },
+      tone: "plain",
+    };
+  }
+  out.foryou = {
+    text: { en: "Like your shares", bn: "আপনার শেয়ারের মতো" },
+    say: { en: "companies like your shares", bn: "আপনার শেয়ারের মতো কোম্পানি" },
+    tone: "muted",
+  };
   return out;
 }
 

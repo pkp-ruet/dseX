@@ -1,33 +1,31 @@
 import Link from "@/components/ui/Link";
 import type { Lang } from "@/context/LangContext";
 import { pageByKey } from "@/lib/places";
-import { SHORTCUTS, type Badge, type ShortcutKey } from "@/lib/home-today";
+import { NO_CROWN, SHORTCUTS, type ShortcutKey, type ShortcutLine } from "@/lib/home-today";
 import { PAGE_ICON } from "@/components/places/pageIcons";
 import { IconCrown } from "@/components/ui/icons";
 
 /**
- * The home's shortcuts (2026-11-25, the fuller home, addition B): eight icons
- * in fixed places, the same for every reader, so the thumb learns where each
- * one is. They are the pages readers opened most from the home that have no
- * other door on it (27 in 100 trips from the home went to them, page views
- * 4–25 Nov; the four-block home of the same morning had left them two taps
- * away through the Lists tab). Smaller than the icon grid removed that
- * morning: no "See more", no "What is each one?" — the bottom bar stays the
- * menu. Since 2026-12-06 (the menu plan) the eight are only pages that are
- * not tabs (`SHORTCUTS`), and "Explore TopStockBD" left the home.
+ * The home's shortcuts (2026-11-25, the fuller home, addition B; five since
+ * 2026-12-06): pages that are not tabs, in fixed places, the same for every
+ * reader, so the thumb learns where each one is. One row on a phone.
+ *
+ * Under each name, one short line that changes daily (`shortcutLines`):
+ * "DSEX +0.8%" in green or red, "11 new" results, "7 this week" record
+ * dates, "3 moved up" in the ranking; For you says what it is. A line that
+ * isn't known today is left out. A gold crown marks a Premium page for a
+ * reader without Premium (not the calendar: its first week is free).
  *
  * Names and icons come from `lib/places.ts`, so each page keeps its one name.
- * An icon may wear one number that changes daily (`shortcutBadges`); a gold
- * crown marks a Premium page for a reader without Premium. No hooks: the
- * guest home renders it on the server.
+ * No hooks: the guest home renders it on the server.
  */
 export default function Shortcuts({
   lang,
-  badges = {},
+  lines = {},
   crowns,
 }: {
   lang: Lang;
-  badges?: Partial<Record<ShortcutKey, Badge>>;
+  lines?: Partial<Record<ShortcutKey, ShortcutLine>>;
   /** Show the gold crown on Premium pages (readers without Premium, guests). */
   crowns: boolean;
 }) {
@@ -38,7 +36,7 @@ export default function Shortcuts({
         {SHORTCUTS.map((key) => {
           const p = pageByKey(key);
           const Icon = PAGE_ICON[key];
-          const b = badges[key];
+          const l = lines[key];
           const name = bn ? p.name.bn : p.name.en;
           const href = bn && p.hrefBn ? p.hrefBn : p.href;
           return (
@@ -47,18 +45,22 @@ export default function Shortcuts({
                 href={href}
                 className="hm-sc-a"
                 data-card={`shortcut-${key}`}
-                aria-label={b ? `${name}, ${bn ? b.say.bn : b.say.en}` : undefined}
+                aria-label={l ? `${name}, ${bn ? l.say.bn : l.say.en}` : undefined}
               >
                 <span className="hm-sc-ic" aria-hidden>
                   {Icon && <Icon size={24} />}
-                  {crowns && p.premium && (
+                  {crowns && p.premium && !NO_CROWN.has(key) && (
                     <span className="hm-sc-crown">
                       <IconCrown size={12} />
                     </span>
                   )}
-                  {b && <span className="hm-sc-badge nums">{bn ? b.text.bn : b.text.en}</span>}
                 </span>
                 <span className="hm-sc-name">{name}</span>
+                {l && (
+                  <span className={`hm-sc-sub hm-sc-sub--${l.tone} nums`} aria-hidden>
+                    {bn ? l.text.bn : l.text.en}
+                  </span>
+                )}
               </Link>
             </li>
           );

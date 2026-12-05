@@ -1310,6 +1310,9 @@ export interface HomeToday {
     top: { rank: number; code: string; name: string }[];
     /** Inside the top 50, climbed most this week. */
     climbers: { rank: number; code: string; name: string; places: number }[];
+    /** How many companies in the top 50 rose this week (2026-12-06; absent
+     *  from an older backend). */
+    climbed?: number;
   } | null;
   buy_list: {
     count: number;
