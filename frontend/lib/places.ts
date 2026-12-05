@@ -131,9 +131,9 @@ export const PLACES: Place[] = [
     key: "find",
     tab: true,
     href: "/lists",
-    name: { en: "Explore", bn: "ঘুরে দেখুন" },
+    name: { en: "Explore", bn: "এক্সপ্লোর" },
     question: { en: "Which shares should I look at?", bn: "কোন শেয়ারগুলো দেখব?" },
-    go: { en: "Go to Explore", bn: "ঘুরে দেখুন" },
+    go: { en: "Go to Explore", bn: "এক্সপ্লোরে যান" },
     pages: [
       {
         // Free: every company with plain facts and junk warnings, no grade.
@@ -158,7 +158,7 @@ export const PLACES: Place[] = [
         // The Explore tab's own page: one name with its tab.
         key: "lists",
         href: "/lists",
-        name: { en: "Explore", bn: "ঘুরে দেখুন" },
+        name: { en: "Explore", bn: "এক্সপ্লোর" },
         line: { en: "Search, and lists by what you want from a share", bn: "খোঁজা, আর শেয়ারে আপনি যা চান সেই অনুযায়ী তালিকা" },
         ask: { en: "Which shares should I look at?", bn: "কোন শেয়ারগুলো দেখব?" },
         icon: "lists",

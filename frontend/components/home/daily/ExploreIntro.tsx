@@ -95,13 +95,13 @@ export default function ExploreIntro({ lang, today }: { lang: Lang; today?: Home
           <IconCompass size={24} />
         </span>
         <div className="hm-xp-head">
-          <p className="hm-xp-eye">{bn ? "ঘুরে দেখুন ট্যাব" : "The Explore tab"}</p>
+          <p className="hm-xp-eye">{bn ? "এক্সপ্লোর ট্যাব" : "The Explore tab"}</p>
           <h2 id={`hm-xp-h-${lang}`} className="hm-xp-h">
             {bn ? "পরের শেয়ারটি খুঁজুন" : "Find your next share"}
           </h2>
           <p className="hm-xp-lead">
             {bn
-              ? "শেয়ার বেছে নিতে যা যা দরকার, সব এক পেজে। ‘ঘুরে দেখুন’ ট্যাবে সব সময় এক ট্যাপেই পাবেন।"
+              ? "শেয়ার বেছে নিতে যা যা দরকার, সব এক পেজে। ‘এক্সপ্লোর’ ট্যাবে সব সময় এক ট্যাপেই পাবেন।"
               : "Everything that helps you choose a share, on one page. It is always one tap away in the Explore tab."}
           </p>
         </div>
@@ -124,7 +124,7 @@ export default function ExploreIntro({ lang, today }: { lang: Lang; today?: Home
       <div className="hm-xp-foot">
         <Link href="/lists" className="btn-primary btn-lg btn-block hm-xp-btn" data-card="explore-open">
           <IconCompass size={20} />
-          <span>{bn ? "ঘুরে দেখুন খুলুন" : "Open Explore"}</span>
+          <span>{bn ? "এক্সপ্লোর খুলুন" : "Open Explore"}</span>
           <IconArrowRight size={20} />
         </Link>
       </div>

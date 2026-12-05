@@ -73,7 +73,7 @@ export default function NewHere() {
       <p className="hm-g-sub">
         <T
           en="Buy List, Explore, Portfolio and Watchlist are the tabs at the bottom of your phone. Pages marked Premium still show part of themselves for free."
-          bn="কেনার তালিকা, ঘুরে দেখুন, পোর্টফোলিও আর ওয়াচলিস্ট আপনার ফোনের নিচের ট্যাব। প্রিমিয়াম চিহ্নিত পেজেরও একটি অংশ ফ্রি দেখা যায়।"
+          bn="কেনার তালিকা, এক্সপ্লোর, পোর্টফোলিও আর ওয়াচলিস্ট আপনার ফোনের নিচের ট্যাব। প্রিমিয়াম চিহ্নিত পেজেরও একটি অংশ ফ্রি দেখা যায়।"
         />
       </p>
 
