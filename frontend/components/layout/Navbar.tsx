@@ -301,7 +301,15 @@ export default function Navbar() {
                 }
               >
                 <span className="navbar-profile-avatar">
-                  {(user?.display_name?.trim() || "U")[0].toUpperCase()}
+                  {/* A person's head and shoulders, the usual profile picture
+                      (2026-12-06, user: "make it more look like a profile
+                      icon"; it was the name's first letter). */}
+                  <span className="navbar-profile-face" aria-hidden="true">
+                    <svg viewBox="0 0 32 32" width="32" height="32" fill="currentColor">
+                      <circle cx="16" cy="12.5" r="5.5" />
+                      <path d="M5 31c0-6.1 4.9-10 11-10s11 3.9 11 10z" />
+                    </svg>
+                  </span>
                   {/* Members see their membership on every page. */}
                   {premium && (
                     <span className="navbar-premium-badge" aria-hidden="true">
