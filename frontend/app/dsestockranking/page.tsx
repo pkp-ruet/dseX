@@ -3,6 +3,7 @@ import { flattenTiers, getRankingsToday, getScores } from "@/lib/api";
 import RankList, { type RankRow } from "@/components/ranking/RankList";
 import { T } from "@/components/i18n/T";
 import PageHeader from "@/components/ui/PageHeader";
+import CompaniesDoors from "@/components/places/CompaniesDoors";
 import { IconArrowDown, IconArrowUp, IconCalendar, IconCheckCircle, IconChevron } from "@/components/ui/icons";
 import { bnDate } from "@/lib/bn";
 
@@ -150,6 +151,9 @@ export default async function DseStockRankingPage() {
           <T en="Updated after every close" bn="প্রতিদিন লেনদেন শেষে হালনাগাদ" />
         </li>
       </ul>
+
+      {/* Menu A (2026-12-05): this page is the Companies tab; the rest of the tab opens from here. */}
+      <CompaniesDoors />
 
       <div className="rk-note">
         <p className="rk-note-title">

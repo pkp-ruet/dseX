@@ -592,10 +592,11 @@
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     grid-template-areas:
-      "search  search  tool   account"
-      "market  lists   mine   learn"
-      "quick   quick   quick  quick"
-      "theme   theme   theme  theme";
+      "search   search     tool      account"
+      "signals  companies  portfolio updates"
+      "market   learn      .         ."
+      "quick    quick      quick     quick"
+      "theme    theme      theme     theme";
     gap: var(--space-6) var(--space-8);
     align-items: start;
     padding: var(--space-6);
@@ -607,9 +608,11 @@
   .mobile-menu-account { min-height: 48px; padding: 4px var(--space-3) 4px 6px; }
   .mobile-menu-account-avatar { width: 36px; height: 36px; font-size: var(--fs-sm); }
   .mobile-menu-account-name { font-size: var(--fs-sm); }
+  .mobile-menu-section[data-group="signals"] { grid-area: signals; }
+  .mobile-menu-section[data-group="companies"] { grid-area: companies; }
+  .mobile-menu-section[data-group="portfolio"] { grid-area: portfolio; }
+  .mobile-menu-section[data-group="updates"] { grid-area: updates; }
   .mobile-menu-section[data-group="market"] { grid-area: market; }
-  .mobile-menu-section[data-group="lists"] { grid-area: lists; }
-  .mobile-menu-section[data-group="mine"] { grid-area: mine; }
   .mobile-menu-section[data-group="learn"] { grid-area: learn; }
   .theme-switch {
     grid-area: theme;
@@ -787,7 +790,7 @@
 @media (min-width: 768px) {
   .ft { padding: var(--space-8); }
   .ft-top { grid-template-columns: minmax(0, 1.3fr) minmax(0, 4fr); gap: var(--space-8); }
-  .ft-groups { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-4); border-top: 0; }
+  .ft-groups { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-6) var(--space-4); border-top: 0; }
   .ft-group { border-bottom: 0; }
   .ft-hm { display: none; }
   .ft-h { display: block; margin: 0 0 var(--space-1); font-size: var(--fs-2xs); font-weight: 600; color: var(--text); }

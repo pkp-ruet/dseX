@@ -14,7 +14,7 @@ const LAST_PLACE = "dsex.lastPlace";
  * a tab row (a 2026-10-26 tab row above the find pages was removed the same
  * day): you move between places with the bottom bar, and back to a place
  * from here. The stock page belongs to every place, so it points back to the
- * place the reader last came from in this tab, Lists by default; so does
+ * place the reader last came from in this tab, Companies by default (menu A); so does
  * Compare since 2026-11-25 (it opens from a share, a list, My shares and
  * search). Rendered once in the root layout, above each page.
  */
@@ -23,17 +23,17 @@ export default function PlaceTrail() {
   const here = placeOf(pathname);
   // A share's page or Compare: every place leads to it.
   const isStock = inEveryPlace(pathname);
-  const [from, setFrom] = useState<PlaceKey>("lists");
+  const [from, setFrom] = useState<PlaceKey>("companies");
 
   useEffect(() => {
     try {
       if (here && here.place.key !== "learn") sessionStorage.setItem(LAST_PLACE, here.place.key);
       if (isStock) {
         const k = sessionStorage.getItem(LAST_PLACE) as PlaceKey | null;
-        if (k === "market" || k === "lists" || k === "mine") setFrom(k);
+        if (k === "signals" || k === "companies" || k === "portfolio" || k === "updates" || k === "market") setFrom(k);
       }
     } catch {
-      // Storage blocked: the stock page points back to Lists.
+      // Storage blocked: the stock page points back to Companies.
     }
   }, [pathname, here, isStock]);
 

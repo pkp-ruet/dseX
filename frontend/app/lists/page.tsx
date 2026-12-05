@@ -7,7 +7,7 @@ import ScreenerClient from "@/components/screener/ScreenerClient";
 import { PAGE_ICON } from "@/components/places/pageIcons";
 import { IconAlert, IconChevronRight, IconCrown } from "@/components/ui/icons";
 import { T } from "@/components/i18n/T";
-import { flattenTiers, getBuyList, getScores, getScreener } from "@/lib/api";
+import { flattenTiers, getScores, getScreener } from "@/lib/api";
 import { applyScreen, EMPTY_SPEC, unpackRows } from "@/lib/screener";
 import { REPORTS } from "@/lib/research-reports";
 import { pageByKey, type Bi } from "@/lib/places";
@@ -118,15 +118,12 @@ function ListLink({
 
 export default async function ListsPage() {
   // The ready lists are the page's main content: no catch (SEO rule 4).
-  const [data, buyList, scores] = await Promise.all([
+  const [data, scores] = await Promise.all([
     getScreener(),
-    getBuyList().catch(() => null),
     getScores().catch(() => null),
   ]);
   const biggest = applyScreen(unpackRows(data), EMPTY_SPEC).slice(0, 20);
   const graded = scores ? flattenTiers(scores).filter((r) => r.score != null).length : 0;
-  const buy = buyList?.count ?? null;
-  const joined = buyList?.changes.week_joined.length ?? 0;
 
   const page = (k: string) => pageByKey(k);
   const icon = (k: string) => {
@@ -153,7 +150,8 @@ export default async function ListsPage() {
         "@type": "BreadcrumbList",
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Home", item: BASE_URL },
-          { "@type": "ListItem", position: 2, name: "Lists", item: URL },
+          { "@type": "ListItem", position: 2, name: "Companies", item: `${BASE_URL}/dsestockranking` },
+          { "@type": "ListItem", position: 3, name: "Lists", item: URL },
         ],
       },
       {
@@ -195,42 +193,20 @@ export default async function ListsPage() {
           title={<T en="Find your next share" bn="পরের শেয়ারটি খুঁজুন" />}
           lead={
             <T
-              en={`Start with our picks, or with what you want from a share. We check all ${data.rows.length} shares after every close.`}
-              bn={`আমাদের বাছাই দিয়ে শুরু করুন, অথবা শেয়ারে আপনি যা চান সেখান থেকে। প্রতিদিন বাজার বন্ধের পর আমরা ${data.rows.length}টি শেয়ারই যাচাই করি।`}
+              en={`Start with the strongest companies, or with what you want from a share. We check all ${data.rows.length} shares after every close.`}
+              bn={`সবচেয়ে শক্তিশালী কোম্পানি দিয়ে শুরু করুন, অথবা শেয়ারে আপনি যা চান সেখান থেকে। প্রতিদিন বাজার বন্ধের পর আমরা ${data.rows.length}টি শেয়ারই যাচাই করি।`}
             />
           }
         />
         <PlaceSearch />
       </div>
 
-      {/* Start here: the Buy List (the only list that says buy), All companies, For you. */}
+      {/* Start here: All companies, For you, Sectors. The Buy List left this
+          page with menu A (2026-12-05): it is the Signals tab, and buy calls
+          never sit beside lists for finding shares. */}
       <section className="ls-sec" id="start" aria-labelledby="ls-start-h">
         <h2 id="ls-start-h" className="ls-h"><T en="Start here" bn="এখান থেকে শুরু করুন" /></h2>
         <div className="ls-start">
-          <Link href="/buy-list" className="ls-pick" data-card="lists-buylist">
-            <span className="ls-pick-k">
-              <span className="ls-crown"><IconCrown size={12} /><T en="Premium" bn="প্রিমিয়াম" /></span>
-              {" · "}
-              <T en="the only list that says buy" bn="একমাত্র তালিকা যা কেনার কথা বলে" />
-            </span>
-            <span className="ls-pick-t"><T en="Today's Buy List" bn="আজকের কেনার তালিকা" /></span>
-            <span className="ls-pick-l">
-              {buy != null ? (
-                <T
-                  en={`Strong companies with a long record, and how to buy each today.${joined ? ` ${joined} joined this week.` : ""}`}
-                  bn={`দীর্ঘ রেকর্ডের শক্তিশালী কোম্পানি, আর আজ প্রতিটি কীভাবে কিনবেন।${joined ? ` এ সপ্তাহে ${joined}টি যোগ হয়েছে।` : ""}`}
-                />
-              ) : (
-                <T en="The shares we would buy today, checked after every close." bn="আজ যে শেয়ারগুলো আমরা কিনতাম, প্রতিদিন বাজার বন্ধের পর যাচাই করা।" />
-              )}
-            </span>
-            {buy != null && (
-              <span className="ls-pick-n nums">
-                <b>{buy}</b>
-                <T en={n(buy, "share", "shares")} bn="টি শেয়ার" />
-              </span>
-            )}
-          </Link>
           <ul className="ls-rows">
             <ListLink
               href="/dsestockranking"
@@ -247,6 +223,13 @@ export default async function ListsPage() {
               name={page("foryou").name}
               line={{ en: "Companies like the ones you own or follow", bn: "আপনার কেনা বা নজরে রাখা শেয়ারের মতো কোম্পানি" }}
               premium
+            />
+            <ListLink
+              href="/sectors"
+              card="lists-sectors"
+              icon={icon("sectors")}
+              name={page("sectors").name}
+              line={{ en: "Whole industries side by side", bn: "পুরো সেক্টর পাশাপাশি" }}
             />
           </ul>
         </div>

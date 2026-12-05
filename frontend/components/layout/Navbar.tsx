@@ -7,7 +7,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { openGlobalSearch } from "@/components/layout/GlobalSearch";
 import WatchlistDot from "@/components/watchlist/WatchlistDot";
-import NotificationBell from "@/components/notifications/NotificationBell";
+import { UpdatesBadge, useUnreadUpdates } from "@/components/notifications/NotificationBell";
 import InstallAppButton from "@/components/pwa/InstallAppButton";
 import {
   IconChevron,
@@ -118,9 +118,11 @@ export default function Navbar() {
   const searchRef = useRef<HTMLButtonElement>(null);
 
   const here = placeOf(pathname);
-  const isItemActive = (page: PlacePage) => here?.page?.key === page.key;
+  // A tab's own page (the Buy List, the ranking …) is its place page, so
+  // `placeOf` gives no page there: match its address too.
+  const isItemActive = (page: PlacePage) => here?.page?.key === page.key || (!here?.page && page.href === pathname);
   const closeMenu = () => setMenuOpen(false);
-  const learn = PLACES.find((p) => p.key === "learn")!.pages[0];
+  const unread = useUnreadUpdates();
 
   /** One door, or two when the Bengali reader's door differs (Learn → the blog). */
   const pageLink = (page: PlacePage, className: string, children: ReactNode) => {
@@ -194,8 +196,10 @@ export default function Navbar() {
               radius, 16px icons from ui/icons, a fill only on hover / the page
               you are on. Sign up is the one clay button. */}
           <nav className="navbar-nav">
-            {/* The four places (2026-11-20, lib/places.ts). Learn opens the
-                guides in English and the Bangla blog in Bengali. */}
+            {/* Menu A, the four jobs (2026-12-05, lib/places.ts): Signals ·
+                Companies · Portfolio · Updates. Updates carries the unread
+                count (it replaced the bell); Market opens from Home, Learn
+                from the menu. */}
             {TAB_PLACES.map((place) => (
               <Link
                 key={place.key}
@@ -205,28 +209,11 @@ export default function Navbar() {
               >
                 <span className="navbar-link-icon">
                   <T en={place.name.en} bn={place.name.bn} />
-                  {place.key === "mine" && <WatchlistDot />}
+                  {place.key === "portfolio" && <WatchlistDot />}
+                  {place.key === "updates" && <UpdatesBadge n={unread} />}
                 </span>
               </Link>
             ))}
-            <Link
-              href={learn.href}
-              data-l="en"
-              lang="en"
-              className="navbar-link"
-              aria-current={here?.place.key === "learn" ? "page" : undefined}
-            >
-              Learn
-            </Link>
-            <Link
-              href={learn.hrefBn ?? learn.href}
-              data-l="bn"
-              lang="bn"
-              className="navbar-link"
-              aria-current={here?.place.key === "learn" ? "page" : undefined}
-            >
-              শিখুন
-            </Link>
 
             <span className="navbar-nav-divider" aria-hidden="true" />
 
@@ -258,7 +245,6 @@ export default function Navbar() {
                 <T en="Menu" bn="মেনু" />
               </span>
             </button>
-            <NotificationBell variant="desktop" />
             {isLoggedIn ? (
               <Link
                 href="/profile"
@@ -308,8 +294,16 @@ export default function Navbar() {
           {/* Mobile right controls — hidden on desktop via CSS */}
           <div className="navbar-mobile-controls">
             <LangSwitch />
-            <NotificationBell variant="mobile" />
-            {/* Search is the bottom bar's middle tab on phones. */}
+            {/* Search (menu A, 2026-12-05): the bottom bar is the four jobs, so
+                search sits here, where the bell was (Updates is a tab now). */}
+            <button
+              type="button"
+              onClick={openGlobalSearch}
+              className="navbar-search-mobile-btn"
+              aria-label={bn ? "শেয়ার খুঁজুন" : "Search stocks"}
+            >
+              <IconSearch size={20} />
+            </button>
             <button
               className="navbar-hamburger"
               aria-controls="mobile-menu"

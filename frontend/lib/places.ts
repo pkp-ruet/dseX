@@ -1,14 +1,21 @@
 /**
- * THE map of the app (2026-11-20, the app-map plan
- * https://claude.ai/artifact/MUgUUziXftVp1gmXDQoMUm). Every page belongs to
- * one of four places, each answering one reader question:
+ * THE map of the app. Since menu A (2026-12-05, the four-jobs plan
+ * https://claude.ai/artifact/UCs1a7pRcjRddjgh4Wy5jz) the bottom bar is the
+ * four jobs readers come for, each a place answering one question:
  *
- *   Market     "What happened?"         Market today · Calendar · Sectors
- *   Lists      "Which shares to look at?" Lists (/lists): the Buy List, All companies,
- *                                       Results, For you and the research reports open
- *                                       from it
- *   My shares  "How are my shares?"     My shares (/my) · Portfolio · Portfolio builder · Updates
- *   Learn                               Lessons · How we score
+ *   Signals    "What should I buy or sell now?"  the Buy List (+ sell alerts on your shares)
+ *   Companies  "Is this company any good?"       All companies (the ranking) · Lists ·
+ *                                                Sectors · Results · For you · Research
+ *   Portfolio  "How are my shares?"              Portfolio · My shares · Portfolio builder
+ *   Updates    "What happened on my shares?"     Updates (it replaced the bell)
+ *
+ * and two groups that live in the menu only (`tab: false`): Market (Market
+ * today · Calendar, which open from Home — Home's tab stays lit on them) and
+ * Learn (Lessons · How we score). A tab opens its own page (the Buy List, the
+ * ranking …), so `placeOf` gives no `page` there.
+ *
+ * Before menu A (2026-11-20 → 12-05) the places were Market · Lists ·
+ * My shares · Learn, with Search as the bottom bar's middle tab.
  *
  * The two tools (2026-11-25, "Compare and Builder Homes",
  * https://claude.ai/artifact/CJhx3MYvMxSpJSkiiHWzH4): they sat in the Lists
@@ -36,7 +43,7 @@
  */
 
 export type Bi = { en: string; bn: string };
-export type PlaceKey = "market" | "lists" | "mine" | "learn";
+export type PlaceKey = "signals" | "companies" | "portfolio" | "updates" | "market" | "learn";
 
 export interface PlacePage {
   key: string;
@@ -67,6 +74,9 @@ export interface PlacePage {
 
 export interface Place {
   key: PlaceKey;
+  /** A bottom-bar tab (menu A: the four jobs). Market and Learn are groups in
+   *  the menu only: Market opens from Home, Learn from the menu. */
+  tab: boolean;
   /** The place page the bottom tab opens (Learn has none: it opens its hub). */
   href: string;
   name: Bi;
@@ -78,29 +88,52 @@ export interface Place {
 
 export const PLACES: Place[] = [
   {
-    key: "market",
-    href: "/market",
-    name: { en: "Market", bn: "বাজার" },
-    question: { en: "What happened in the market?", bn: "বাজারে কী হলো?" },
-    go: { en: "Go to Market", bn: "বাজারে যান" },
+    // The Buy List, with the sell alerts on the reader's own shares under it.
+    key: "signals",
+    tab: true,
+    href: "/buy-list",
+    name: { en: "Signals", bn: "সংকেত" },
+    question: { en: "What should I buy or sell now?", bn: "এখন কী কিনব, কী বেচব?" },
+    go: { en: "Go to Signals", bn: "সংকেতে যান" },
     pages: [
       {
-        key: "today",
-        href: "/dse-today",
-        name: { en: "Market today", bn: "আজকের বাজার" },
-        line: { en: "Mood, index, movers and company notices", bn: "বাজারের মেজাজ, সূচক, দামের ওঠানামা আর কোম্পানির ঘোষণা" },
-        ask: { en: "How did the market do today?", bn: "আজ বাজার কেমন গেল?" },
-        icon: "today",
-        paths: ["/dse-trending-stocks", "/dse-popular-stocks", "/todays-news"],
+        key: "buylist",
+        href: "/buy-list",
+        name: { en: "Buy List", bn: "কেনার তালিকা" },
+        line: { en: "What we would buy today, the same for everyone", bn: "আজ আমরা যা কিনতাম, সবার জন্য একই" },
+        ask: { en: "What would we buy today?", bn: "আজ আমরা কী কিনতাম?" },
+        icon: "buylist",
+        premium: true,
+      },
+    ],
+  },
+  {
+    // The ranking first (41% of visits), then the ready lists, sectors, results.
+    key: "companies",
+    tab: true,
+    href: "/dsestockranking",
+    name: { en: "Companies", bn: "কোম্পানি" },
+    question: { en: "Is this company any good?", bn: "কোম্পানিটা কি ভালো?" },
+    go: { en: "Go to Companies", bn: "কোম্পানিতে যান" },
+    pages: [
+      {
+        key: "companies",
+        href: "/dsestockranking",
+        name: { en: "All companies", bn: "সব কোম্পানি" },
+        line: { en: "Every company, strongest first or A to Z", bn: "সব কোম্পানি, সবচেয়ে শক্তিশালী আগে বা A থেকে Z" },
+        ask: { en: "Which companies are the strongest?", bn: "কোন কোম্পানিগুলো সবচেয়ে শক্তিশালী?" },
+        icon: "rankings",
+        paths: ["/stocks"],
       },
       {
-        key: "calendar",
-        href: "/dividend-calendar",
-        name: { en: "Calendar", bn: "ক্যালেন্ডার" },
-        line: { en: "Dividends, results meetings and AGMs", bn: "ডিভিডেন্ড, আর্থিক ফলের সভা আর এজিএম" },
-        ask: { en: "What dates are coming?", bn: "সামনে কোন তারিখগুলো?" },
-        icon: "dividend",
-        premium: true,
+        key: "lists",
+        href: "/lists",
+        name: { en: "Lists", bn: "তালিকা" },
+        line: { en: "Shares by what you want from them", bn: "শেয়ারে আপনি যা চান, সেই অনুযায়ী তালিকা" },
+        ask: { en: "Which shares should I look at?", bn: "কোন শেয়ারগুলো দেখব?" },
+        icon: "lists",
+        // The screener and the Find doors page folded into it (2026-11-25).
+        paths: ["/find", "/screener", "/my-lists", "/stock-recommendation"],
       },
       {
         key: "sectors",
@@ -110,45 +143,6 @@ export const PLACES: Place[] = [
         ask: { en: "Which industries are doing well?", bn: "কোন সেক্টর ভালো করছে?" },
         icon: "sectors",
         paths: ["/sector"],
-      },
-    ],
-  },
-  {
-    key: "lists",
-    href: "/lists",
-    name: { en: "Lists", bn: "তালিকা" },
-    question: { en: "Which shares should I look at?", bn: "কোন শেয়ারগুলো দেখব?" },
-    go: { en: "Go to Lists", bn: "তালিকায় যান" },
-    pages: [
-      {
-        key: "lists",
-        href: "/lists",
-        name: { en: "Lists", bn: "তালিকা" },
-        line: { en: "Our picks, and lists by what you want from a share", bn: "আমাদের বাছাই, আর শেয়ারে আপনি যা চান সেই অনুযায়ী তালিকা" },
-        ask: { en: "Which shares should I look at?", bn: "কোন শেয়ারগুলো দেখব?" },
-        icon: "lists",
-        // The screener and the Find doors page folded into it (2026-11-25).
-        paths: ["/find", "/screener", "/my-lists", "/stock-recommendation"],
-      },
-      {
-        key: "buylist",
-        href: "/buy-list",
-        name: { en: "Buy List", bn: "কেনার তালিকা" },
-        line: { en: "What we would buy today, the same for everyone", bn: "আজ আমরা যা কিনতাম, সবার জন্য একই" },
-        ask: { en: "What would we buy today?", bn: "আজ আমরা কী কিনতাম?" },
-        icon: "buylist",
-        premium: true,
-        menu: false,
-      },
-      {
-        key: "companies",
-        href: "/dsestockranking",
-        name: { en: "All companies", bn: "সব কোম্পানি" },
-        line: { en: "Every company, strongest first or A to Z", bn: "সব কোম্পানি, সবচেয়ে শক্তিশালী আগে বা A থেকে Z" },
-        ask: { en: "Which companies are the strongest?", bn: "কোন কোম্পানিগুলো সবচেয়ে শক্তিশালী?" },
-        icon: "rankings",
-        paths: ["/stocks"],
-        menu: false,
       },
       {
         key: "results",
@@ -197,12 +191,22 @@ export const PLACES: Place[] = [
     ],
   },
   {
-    key: "mine",
-    href: "/my",
-    name: { en: "My shares", bn: "আমার শেয়ার" },
-    question: { en: "How are my shares?", bn: "আমার শেয়ারগুলো কেমন আছে?" },
-    go: { en: "Go to My shares", bn: "আমার শেয়ারে যান" },
+    key: "portfolio",
+    tab: true,
+    href: "/portfolio",
+    name: { en: "Portfolio", bn: "পোর্টফোলিও" },
+    question: { en: "How are my shares, and what should I do?", bn: "আমার শেয়ারগুলো কেমন, কী করব?" },
+    go: { en: "Go to Portfolio", bn: "পোর্টফোলিওতে যান" },
     pages: [
+      {
+        key: "portfolio",
+        href: "/portfolio",
+        name: { en: "Portfolio", bn: "পোর্টফোলিও" },
+        line: { en: "Your money, your check and what to do", bn: "আপনার টাকা, পোর্টফোলিও যাচাই আর কী করবেন" },
+        ask: { en: "How is my money doing?", bn: "আমার টাকা কেমন আছে?" },
+        icon: "portfolio",
+        paths: ["/sample-portfolio"],
+      },
       {
         // My shares (2026-11-25): what is happening on every share the reader
         // owns or watches (New · Coming up · Nothing new), the same row for
@@ -217,15 +221,6 @@ export const PLACES: Place[] = [
         paths: ["/watchlist", "/watch-rules", "/alerts"],
       },
       {
-        key: "portfolio",
-        href: "/portfolio",
-        name: { en: "Portfolio", bn: "পোর্টফোলিও" },
-        line: { en: "Your money, your check and what to do", bn: "আপনার টাকা, পোর্টফোলিও যাচাই আর কী করবেন" },
-        ask: { en: "How is my money doing?", bn: "আমার টাকা কেমন আছে?" },
-        icon: "portfolio",
-        paths: ["/sample-portfolio"],
-      },
-      {
         // The builder makes a portfolio, so it sits beside Portfolio
         // (2026-11-25; it was a "tool" in the Lists menu).
         key: "builder",
@@ -236,6 +231,16 @@ export const PLACES: Place[] = [
         icon: "builder",
         tool: true,
       },
+    ],
+  },
+  {
+    key: "updates",
+    tab: true,
+    href: "/notifications",
+    name: { en: "Updates", bn: "আপডেট" },
+    question: { en: "What happened on my shares?", bn: "আমার শেয়ারে কী হলো?" },
+    go: { en: "Go to Updates", bn: "আপডেটে যান" },
+    pages: [
       {
         key: "updates",
         href: "/notifications",
@@ -247,7 +252,37 @@ export const PLACES: Place[] = [
     ],
   },
   {
+    // Not a tab since menu A (2026-12-05): it opens from Home and the menu.
+    key: "market",
+    tab: false,
+    href: "/market",
+    name: { en: "Market", bn: "বাজার" },
+    question: { en: "What happened in the market?", bn: "বাজারে কী হলো?" },
+    go: { en: "Go to Market", bn: "বাজারে যান" },
+    pages: [
+      {
+        key: "today",
+        href: "/dse-today",
+        name: { en: "Market today", bn: "আজকের বাজার" },
+        line: { en: "Mood, index, movers and company notices", bn: "বাজারের মেজাজ, সূচক, দামের ওঠানামা আর কোম্পানির ঘোষণা" },
+        ask: { en: "How did the market do today?", bn: "আজ বাজার কেমন গেল?" },
+        icon: "today",
+        paths: ["/dse-trending-stocks", "/dse-popular-stocks", "/todays-news"],
+      },
+      {
+        key: "calendar",
+        href: "/dividend-calendar",
+        name: { en: "Calendar", bn: "ক্যালেন্ডার" },
+        line: { en: "Dividends, results meetings and AGMs", bn: "ডিভিডেন্ড, আর্থিক ফলের সভা আর এজিএম" },
+        ask: { en: "What dates are coming?", bn: "সামনে কোন তারিখগুলো?" },
+        icon: "dividend",
+        premium: true,
+      },
+    ],
+  },
+  {
     key: "learn",
+    tab: false,
     href: "/learn",
     name: { en: "Learn", bn: "শিখুন" },
     question: { en: "How does the market work?", bn: "শেয়ার বাজার কীভাবে চলে?" },
@@ -275,8 +310,8 @@ export const PLACES: Place[] = [
   },
 ];
 
-/** The three places with a bottom tab and a place page. */
-export const TAB_PLACES = PLACES.filter((p) => p.key !== "learn");
+/** The four bottom tabs (menu A, 2026-12-05): Signals · Companies · Portfolio · Updates. */
+export const TAB_PLACES = PLACES.filter((p) => p.tab);
 
 export function placeByKey(key: PlaceKey): Place {
   return PLACES.find((p) => p.key === key)!;

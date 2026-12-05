@@ -108,7 +108,9 @@ export default function PremiumPromoCard({ lang, hasPortfolio = false }: { lang:
         </span>
         <div className="min-w-0">
           <p className="hm-promo-k">
-            {bn ? "TopStockBD প্রিমিয়াম · ডিএসইর প্রতিটি শেয়ারে আমাদের বিশ্লেষণ" : "TopStockBD Premium · Our analysis of every DSE share"}
+            {bn
+              ? "TopStockBD প্রিমিয়াম · পুরো কেনার তালিকা, বিক্রির সতর্কতা, প্রতিটি বিশ্লেষণ"
+              : "TopStockBD Premium · The whole Buy List, sell alerts and every analysis"}
           </p>
           <h2 id="hm-promo-h" className="hm-promo-h">
             {bn ? "এক বছরের প্রিমিয়াম নিন" : "Get Premium for one year"}

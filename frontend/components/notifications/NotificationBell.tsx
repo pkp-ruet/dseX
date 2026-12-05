@@ -22,9 +22,13 @@ let cache: { at: number; n: number } | null = null;
  * `variant="desktop"` is a navbar-row ghost button, `"mobile"` the 40px
  * square beside search.
  */
-export default function NotificationBell({ variant }: { variant: "desktop" | "mobile" }) {
+/**
+ * The number of updates since the reader last opened `/notifications`
+ * (signed-in readers; 0 otherwise). Shared by the bell and, since menu A
+ * (2026-12-05), the Updates tab and the navbar's Updates link.
+ */
+export function useUnreadUpdates(): number {
   const { isLoggedIn } = useAuth();
-  const { bn } = useLang();
   const pathname = usePathname();
   const [n, setN] = useState(cache?.n ?? 0);
   const here = pathname === "/notifications";
@@ -65,6 +69,21 @@ export default function NotificationBell({ variant }: { variant: "desktop" | "mo
     return () => window.removeEventListener(NOTIFICATIONS_SEEN_EVENT, clear);
   }, []);
 
+  return isLoggedIn ? n : 0;
+}
+
+/** The small count beside an Updates link or tab. */
+export function UpdatesBadge({ n }: { n: number }) {
+  return n > 0 ? <span className="nt-badge" aria-hidden="true">{n > 9 ? "9+" : n}</span> : null;
+}
+
+export default function NotificationBell({ variant }: { variant: "desktop" | "mobile" }) {
+  const { isLoggedIn } = useAuth();
+  const { bn } = useLang();
+  const pathname = usePathname();
+  const n = useUnreadUpdates();
+  const here = pathname === "/notifications";
+
   if (!isLoggedIn) return null;
 
   const label = bn
@@ -74,7 +93,7 @@ export default function NotificationBell({ variant }: { variant: "desktop" | "mo
     : n > 0
       ? `Updates, ${n} new`
       : "Updates";
-  const badge = n > 0 ? <span className="nt-badge" aria-hidden="true">{n > 9 ? "9+" : n}</span> : null;
+  const badge = <UpdatesBadge n={n} />;
 
   if (variant === "mobile") {
     return (

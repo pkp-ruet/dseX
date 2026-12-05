@@ -22,7 +22,7 @@ export default function ExploreSite({ lang, crowns, todayIso }: { lang: Lang; cr
         <div className="hm-head-txt">
           <h2 className="hm-head-h">{bn ? "TopStockBD ঘুরে দেখুন" : "Explore TopStockBD"}</h2>
           <p className="hm-head-note">
-            {bn ? "সব পেজ চারটি ট্যাবে। প্রতিটি ট্যাব একটি প্রশ্নের উত্তর দেয়।" : "Every page sits in four tabs. Each tab answers one question."}
+            {bn ? "প্রতিটি অংশ একটি প্রশ্নের উত্তর দেয়।" : "Each part answers one question."}
           </p>
         </div>
       </div>

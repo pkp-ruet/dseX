@@ -31,8 +31,8 @@ export const HERO = {
   eyebrow: { en: "TopStockBD Premium", bn: "TopStockBD প্রিমিয়াম" },
   title: { en: "Choose your Premium plan", bn: "আপনার প্রিমিয়াম প্ল্যান বেছে নিন" },
   lead: {
-    en: "Our analysis of every DSE share, kept up to date. Your shares watched every day, and every list. Pay by bKash, Nagad or bank.",
-    bn: "ডিএসইর প্রতিটি শেয়ারে আমাদের বিশ্লেষণ, সবসময় হালনাগাদ। প্রতিদিন আপনার শেয়ারে নজর, আর সব তালিকা। পেমেন্ট বিকাশ, নগদ বা ব্যাংকে।",
+    en: "What to buy, when to think about selling, every company analysed, and your shares watched every day. Pay by bKash, Nagad or bank.",
+    bn: "কী কিনবেন, কখন বিক্রির কথা ভাববেন, প্রতিটি কোম্পানির বিশ্লেষণ, আর প্রতিদিন আপনার শেয়ারে নজর। পেমেন্ট বিকাশ, নগদ বা ব্যাংকে।",
   },
 } as const;
 
@@ -44,7 +44,7 @@ export const PROMISES: Bi[] = [
 ];
 
 export type FeatureKey =
-  | "analysis" | "portfolio" | "dividends" | "buylist" | "screener"
+  | "sell" | "analysis" | "portfolio" | "dividends" | "buylist" | "screener"
   | "compare" | "alerts" | "news" | "foryou" | "research" | "portfolios";
 
 /** One row of "What you get": the name and one short line. No "Free: …" tag
@@ -57,40 +57,27 @@ export interface Feature {
 
 export const FEATURES: Feature[] = [
   {
+    key: "buylist",
+    name: { en: "Buy List", bn: "কেনার তালিকা" },
+    line: {
+      en: "The whole list of companies we would own, and how to buy each today: now, in parts, or wait for a price.",
+      bn: "যে কোম্পানিগুলো আমরা রাখতাম তার পুরো তালিকা, আর আজ প্রতিটি কীভাবে কিনবেন: এখনই, ধাপে ধাপে, নাকি দামের অপেক্ষায়।",
+    },
+  },
+  {
+    key: "sell",
+    name: { en: "Sell alerts", bn: "বিক্রির সতর্কতা" },
+    line: {
+      en: "When a share you own gets weaker, its price runs high, or it grows past a quarter of your money, we tell you the same evening, with the ways investors handle it.",
+      bn: "আপনার কোনো শেয়ারের কোম্পানি দুর্বল হলে, দাম বেশি হয়ে গেলে, বা সেটি আপনার টাকার এক-চতুর্থাংশ ছাড়ালে সেদিন সন্ধ্যায়ই জানাই, সঙ্গে বিনিয়োগকারীরা কীভাবে সামলান।",
+    },
+  },
+  {
     key: "analysis",
     name: { en: "Stock analysis", bn: "শেয়ারের বিশ্লেষণ" },
     line: {
       en: "Our full analysis of every DSE share, kept up to date: how strong the company is, what its price is worth, what could go wrong, and what changed since you last looked.",
       bn: "ডিএসইর প্রতিটি শেয়ারের পূর্ণ বিশ্লেষণ, সবসময় হালনাগাদ: কোম্পানি কতটা শক্তিশালী, দাম কত হওয়া উচিত, কী ঝুঁকি আছে, আর শেষ দেখার পর কী বদলেছে।",
-    },
-  },
-  {
-    key: "portfolio",
-    name: { en: "Portfolio analysis", bn: "পোর্টফোলিও বিশ্লেষণ" },
-    line: {
-      en: "A full check of your shares every day, with a plan for what to do.",
-      bn: "প্রতিদিন আপনার শেয়ারের পূর্ণ যাচাই, সঙ্গে কী করবেন তার পরিকল্পনা।",
-    },
-  },
-  {
-    key: "dividends",
-    name: { en: "Dividend calendar", bn: "ডিভিডেন্ড ক্যালেন্ডার" },
-    line: {
-      en: "Every dividend coming up, what your own shares will get, and a reminder on the last day to buy.",
-      bn: "আসন্ন সব ডিভিডেন্ড, আপনার শেয়ারে কত টাকা আসছে, আর কেনার শেষ দিনে মনে করিয়ে দেওয়া।",
-    },
-  },
-  {
-    key: "buylist",
-    name: { en: "Buy List", bn: "কেনার তালিকা" },
-    line: { en: "Today's shares worth buying, with the reason for each.", bn: "আজ কেনার মতো শেয়ার, প্রতিটির কারণসহ।" },
-  },
-  {
-    key: "screener",
-    name: { en: "Lists by what you want", bn: "আপনি যা চান, সেই তালিকা" },
-    line: {
-      en: "16 ready lists, from good cash dividends to the 52-week low, with a daily alert on the ones you watch.",
-      bn: "16টি তৈরি তালিকা, ভালো নগদ ডিভিডেন্ড থেকে 52 সপ্তাহের সর্বনিম্ন দাম পর্যন্ত, আর যেগুলোতে নজর রাখেন সেগুলোর প্রতিদিনের অ্যালার্ট।",
     },
   },
   {
@@ -102,19 +89,11 @@ export const FEATURES: Feature[] = [
     },
   },
   {
-    key: "alerts",
-    name: { en: "Watch rules and price alerts", bn: "নজরের নিয়ম আর দামের অ্যালার্ট" },
+    key: "screener",
+    name: { en: "Lists by what you want", bn: "আপনি যা চান, সেই তালিকা" },
     line: {
-      en: "As many as you want: a grade drop, a 5% fall, a dividend cut, the last day to buy. We tell you the same evening.",
-      bn: "যত খুশি: গ্রেড নামা, 5% দরপতন, ডিভিডেন্ড কমা, কেনার শেষ দিন। আমরা সেদিন সন্ধ্যায়ই জানাই।",
-    },
-  },
-  {
-    key: "news",
-    name: { en: "Updates on your shares", bn: "আপনার শেয়ারের খবর" },
-    line: {
-      en: "Results, warnings and dates on your shares, what they mean, a push the same evening and a short brief at 9 AM.",
-      bn: "আপনার শেয়ারের আর্থিক ফল, সতর্কতা আর তারিখ, এর মানে, সেদিন সন্ধ্যায় ফোনে খবর আর সকাল 9টায় ছোট ব্রিফ।",
+      en: "16 ready lists, from good cash dividends to the 52-week low, with a daily alert on the ones you watch.",
+      bn: "16টি তৈরি তালিকা, ভালো নগদ ডিভিডেন্ড থেকে 52 সপ্তাহের সর্বনিম্ন দাম পর্যন্ত, আর যেগুলোতে নজর রাখেন সেগুলোর প্রতিদিনের অ্যালার্ট।",
     },
   },
   {
@@ -134,11 +113,43 @@ export const FEATURES: Feature[] = [
     },
   },
   {
+    key: "portfolio",
+    name: { en: "Portfolio analysis", bn: "পোর্টফোলিও বিশ্লেষণ" },
+    line: {
+      en: "A full check of your shares every day: which ones need a look, why, and the ways to handle them.",
+      bn: "প্রতিদিন আপনার শেয়ারের পূর্ণ যাচাই: কোনগুলো দেখা দরকার, কেন, আর কীভাবে সামলানো যায়।",
+    },
+  },
+  {
     key: "portfolios",
     name: { en: "More portfolios", bn: "আরও পোর্টফোলিও" },
     line: {
       en: `Up to ${MAX_PORTFOLIOS} portfolios, and a yearly statement of your trades and dividends.`,
       bn: `${MAX_PORTFOLIOS}টি পর্যন্ত পোর্টফোলিও, আর লেনদেন ও ডিভিডেন্ডের বার্ষিক হিসাব।`,
+    },
+  },
+  {
+    key: "news",
+    name: { en: "Updates on your shares", bn: "আপনার শেয়ারের খবর" },
+    line: {
+      en: "Results, warnings and dates on your shares, what they mean, a push the same evening and a short brief at 9 AM.",
+      bn: "আপনার শেয়ারের আর্থিক ফল, সতর্কতা আর তারিখ, এর মানে, সেদিন সন্ধ্যায় ফোনে খবর আর সকাল 9টায় ছোট ব্রিফ।",
+    },
+  },
+  {
+    key: "alerts",
+    name: { en: "Watch rules and price alerts", bn: "নজরের নিয়ম আর দামের অ্যালার্ট" },
+    line: {
+      en: "As many as you want: a grade drop, a 5% fall, a dividend cut, the last day to buy. We tell you the same evening.",
+      bn: "যত খুশি: গ্রেড নামা, 5% দরপতন, ডিভিডেন্ড কমা, কেনার শেষ দিন। আমরা সেদিন সন্ধ্যায়ই জানাই।",
+    },
+  },
+  {
+    key: "dividends",
+    name: { en: "Dividend calendar", bn: "ডিভিডেন্ড ক্যালেন্ডার" },
+    line: {
+      en: "Every dividend coming up, what your own shares will get, and a reminder on the last day to buy.",
+      bn: "আসন্ন সব ডিভিডেন্ড, আপনার শেয়ারে কত টাকা আসছে, আর কেনার শেষ দিনে মনে করিয়ে দেওয়া।",
     },
   },
 ];

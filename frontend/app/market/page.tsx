@@ -14,7 +14,8 @@ import { placeByKey } from "@/lib/places";
 
 /**
  * Market (2026-11-20, the app map): the place page the bottom bar's Market
- * tab opens. One screen: today's mood in one line, then the three pages of
+ * tab opened (since menu A, 2026-12-05, it opens from Home and the menu, not a tab).
+ * One screen: today's mood in one line, then the pages of
  * the place, each with today's number. Every figure is secondary
  * (`.catch(() => null)`): the doors are the page, so a slow backend only
  * drops a number.
@@ -94,7 +95,7 @@ export default async function MarketPlacePage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <PageHeader
         title={<T en={place.name.en} bn={place.name.bn} />}
-        lead={<T en="What happened on the DSE, in three pages." bn="ডিএসইতে কী হলো, তিনটি পেজে।" />}
+        lead={<T en="What happened on the DSE, and the dates coming up." bn="ডিএসইতে কী হলো, আর সামনের তারিখগুলো।" />}
       />
       {mood && (
         <p className="pl-line">

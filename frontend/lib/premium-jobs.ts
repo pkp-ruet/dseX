@@ -18,9 +18,11 @@ export type Bi = { en: string; bn: string };
 export type Job = "understand" | "find" | "watch";
 
 /** The one sentence: on every lock's page, the footer and /premium. */
+// "Look free, act Premium" (2026-12-05, the four-jobs plan): every fact can
+// be looked at for free; Premium tells you what to do and brings it to you.
 export const PREMIUM_RULE: Bi = {
-  en: "Facts are free. Our judgement is Premium.",
-  bn: "সব তথ্য ফ্রি। আমাদের মতামত ও বিশ্লেষণ প্রিমিয়ামে।",
+  en: "Look for free. Premium tells you what to do.",
+  bn: "দেখা ফ্রি। কী করবেন, তা জানায় প্রিমিয়াম।",
 };
 
 export const JOBS: Record<Job, { name: Bi; line: Bi }> = {

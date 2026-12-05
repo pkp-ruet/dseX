@@ -12,7 +12,7 @@ const ANALYSES = n(freeN("analysis"), 10);
 const COMPARE = n(freeN("compare"), 10);
 
 /** The icon for each place: the page that best stands for it. */
-const PLACE_ICON: Record<string, string> = { market: "today", lists: "lists", mine: "portfolio", learn: "guides" };
+const PLACE_ICON: Record<string, string> = { signals: "buylist", companies: "companies", portfolio: "portfolio", updates: "updates", market: "today", learn: "guides" };
 
 /** What a page shows for free when most of it is Premium (THE Premium line,
  *  `lib/premium-line.ts`). Pages not listed here are free. */
@@ -44,8 +44,10 @@ const FREE_LIST: Bi[] = [
 ];
 
 const PREMIUM_LIST: Bi[] = [
-  { en: "Our analysis of every share, and the Buy List", bn: "প্রতিটি শেয়ারের বিশ্লেষণ, আর কেনার তালিকা" },
-  { en: "The full check of your portfolio, with a plan", bn: "আপনার পোর্টফোলিওর পুরো যাচাই, একটি পরিকল্পনাসহ" },
+  { en: "The whole Buy List, and how to buy each share today", bn: "পুরো কেনার তালিকা, আর আজ প্রতিটি শেয়ার কীভাবে কিনবেন" },
+  { en: "Sell alerts on the shares you own, the same evening", bn: "আপনার কেনা শেয়ারে বিক্রির সতর্কতা, সেদিন সন্ধ্যায়ই" },
+  { en: "Our analysis of every share, kept up to date", bn: "প্রতিটি শেয়ারের বিশ্লেষণ, সবসময় হালনাগাদ" },
+  { en: "The full check of your portfolio", bn: "আপনার পোর্টফোলিওর পুরো যাচাই" },
   { en: "Every update on your shares the same evening, and a 9 AM brief", bn: "আপনার শেয়ারের সব আপডেট সেদিন সন্ধ্যাতেই, আর সকাল 9টার ব্রিফ" },
   { en: "The whole dividend calendar, with reminders", bn: "পুরো ডিভিডেন্ড ক্যালেন্ডার, রিমাইন্ডারসহ" },
   { en: "Our research reports, our lists of shares, and companies picked from your shares", bn: "আমাদের গবেষণা রিপোর্ট, শেয়ারের তালিকা, আর আপনার শেয়ার দেখে বাছাই করা কোম্পানি" },
@@ -65,12 +67,12 @@ export default function NewHere() {
         <T en="New here?" bn="নতুন এসেছেন?" />
       </p>
       <h2 className="hm-g-h2" id="guest-new-h">
-        <T en="Everything on TopStockBD sits in four tabs" bn="TopStockBD-এর সবকিছু চারটি ট্যাবে" />
+        <T en="Everything on TopStockBD, by what you came to do" bn="আপনি যে কাজে এসেছেন, সেই অনুযায়ী TopStockBD-এর সবকিছু" />
       </h2>
       <p className="hm-g-sub">
         <T
-          en="The same four tabs sit at the bottom of your phone. Pages marked Premium still show part of themselves for free."
-          bn="আপনার ফোনের নিচেও এই চারটি ট্যাব থাকে। প্রিমিয়াম চিহ্নিত পেজেরও একটি অংশ ফ্রি দেখা যায়।"
+          en="Signals, Companies, Portfolio and Updates are the tabs at the bottom of your phone. Pages marked Premium still show part of themselves for free."
+          bn="সংকেত, কোম্পানি, পোর্টফোলিও আর আপডেট আপনার ফোনের নিচের ট্যাব। প্রিমিয়াম চিহ্নিত পেজেরও একটি অংশ ফ্রি দেখা যায়।"
         />
       </p>
 
@@ -117,8 +119,8 @@ export default function NewHere() {
       </h2>
       <p className="hm-g-rule">
         <T
-          en="The market is free to look at. Your own shares and our judgement are Premium."
-          bn="বাজার দেখা ফ্রি। আপনার নিজের শেয়ার আর আমাদের বিচার প্রিমিয়াম।"
+          en="Look for free. Premium tells you what to do: what to buy, when to think about selling, and what changed on your shares."
+          bn="দেখা ফ্রি। কী করবেন, তা জানায় প্রিমিয়াম: কী কিনবেন, কখন বিক্রির কথা ভাববেন, আর আপনার শেয়ারে কী বদলাল।"
         />
       </p>
       <div className="hm-g-fp">

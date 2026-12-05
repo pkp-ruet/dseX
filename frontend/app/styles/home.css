@@ -348,7 +348,7 @@ html[data-signed-in="1"] .home-landing { display: none; }
 
 .hm-g-places { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); margin-top: var(--space-4); }
 @media (min-width: 700px) { .hm-g-places { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1100px) { .hm-g-places { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .hm-g-places { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .hm-g-place { align-self: start; }
 .hm-g-place-h {
   display: grid; grid-template-columns: 36px minmax(0, 1fr) 16px; gap: var(--space-3); align-items: center;
@@ -621,7 +621,7 @@ html[data-signed-in="1"] .home-landing { display: none; }
   .hm-week { grid-column: 1; }
   .hm-lists { grid-column: 2; }
   .hm:not(:has(.hm-lists)) .hm-week, .hm:not(:has(.hm-week)) .hm-lists { grid-column: 1 / -1; }
-  .hm-ex-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); }
+  .hm-ex-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
 }
 
 /* â”€â”€ Premium on the home page (2026-11-26) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
