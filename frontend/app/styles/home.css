@@ -686,3 +686,58 @@ html[data-signed-in="1"] .home-landing { display: none; }
   .hm-promo--fw { grid-template-columns: minmax(0, 1fr) auto minmax(200px, 240px); }
 }
 .hm-promo .btn-primary { padding-inline: var(--space-6); }
+
+/* ---------- Find your next share (2026-12-06) ----------
+   The Explore tab, introduced after Your shares: ONE card with a blue-tinted
+   band (the compass, what the page is for), the four things on the page as
+   rows, and one button. From 640px the rows sit two by two; from 1024px the
+   card spans the page with the band and button on the left, the rows on the
+   right. */
+.hm-xp {
+  display: grid; min-width: 0; overflow: hidden;
+  border: 1px solid rgb(var(--primary-rgb) / 0.35); border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.hm-xp-band {
+  display: flex; align-items: flex-start; gap: var(--space-4);
+  padding: var(--space-6) var(--space-4) calc(var(--space-4) + var(--space-1)) calc(var(--space-4) + var(--space-1));
+  background: rgb(var(--primary-rgb) / 0.08);
+}
+.hm-xp-mark {
+  flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 999px;
+  background: var(--primary); color: var(--on-fill);
+}
+.hm-xp-head { display: grid; gap: var(--space-1); min-width: 0; }
+.hm-xp-eye { font-size: var(--fs-2xs); font-weight: 600; color: var(--primary-ink); }
+.hm-xp-h { font-size: var(--fs-xl); font-weight: 700; line-height: 1.25; color: var(--text); text-wrap: balance; }
+.hm-xp-lead { margin-top: var(--space-1); font-size: var(--fs-sm); font-weight: 400; line-height: 1.5; color: var(--text); }
+.hm-xp-rows {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4);
+  margin: 0; padding: calc(var(--space-4) + var(--space-1)) var(--space-4) var(--space-2) calc(var(--space-4) + var(--space-1)); list-style: none;
+}
+.hm-xp-row { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: var(--space-3); align-items: start; }
+.hm-xp-ic {
+  display: grid; place-items: center; width: 40px; height: 40px;
+  border-radius: var(--radius); background: rgb(var(--primary-rgb) / 0.1); color: var(--primary);
+}
+.hm-xp-txt { display: grid; gap: 2px; min-width: 0; padding-top: 1px; }
+.hm-xp-t { font-size: var(--fs-base); font-weight: 600; color: var(--text); }
+.hm-xp-s { font-size: var(--fs-xs); font-weight: 400; line-height: 1.5; color: var(--text-muted); }
+.hm-xp-foot { padding: var(--space-4) var(--space-4) calc(var(--space-4) + var(--space-1)) calc(var(--space-4) + var(--space-1)); }
+.hm-xp-btn { gap: var(--space-2); }
+@media (min-width: 640px) {
+  .hm-xp-rows { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-6); row-gap: calc(var(--space-4) + var(--space-1)); }
+}
+@media (min-width: 1024px) {
+  .hm-xp {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-areas: "band rows" "foot rows";
+  }
+  .hm-xp-band { grid-area: band; padding: var(--space-8) var(--space-6) var(--space-4); background: none; }
+  .hm-xp-foot { grid-area: foot; align-self: end; padding: 0 var(--space-6) var(--space-8); }
+  .hm-xp-rows {
+    grid-area: rows; align-content: center; padding: var(--space-8) var(--space-8);
+    background: rgb(var(--primary-rgb) / 0.05); border-left: 1px solid rgb(var(--primary-rgb) / 0.2);
+  }
+}

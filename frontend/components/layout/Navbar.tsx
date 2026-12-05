@@ -40,7 +40,7 @@ export function openMobileDrawer() {
  * account first (with the plan in one line), then search, then only what the
  * tabs don't hold — `MENU_GROUPS` in `lib/places.ts`: Companies · Market ·
  * Tools · Learn — then App (Premium, Install app, feedback) and the screen
- * setting. The tabs (Buy List · Find · Portfolio · Watchlist) are always on
+ * setting. The tabs (Buy List · Explore · Portfolio · Watchlist) are always on
  * screen, so the menu doesn't repeat them. The footer, the bottom bar and
  * search read the same file, so a page has one name everywhere. A new page
  * goes into `lib/places.ts`, never here.
@@ -87,7 +87,7 @@ function MenuIcon({ name }: { name?: string }) {
     case "compare":
       return <svg {...p}><path d="M7 7h12l-3.5-3.5" /><path d="M17 17H5l3.5 3.5" /></svg>;
     case "lists":
-      return <svg {...p}><path d="M12 3 3 8l9 5 9-5-9-5Z" /><path d="m3 13 9 5 9-5M3 18l9 5 9-5" opacity="0.55" /></svg>;
+      return <svg {...p}><circle cx="12" cy="12" r="9" /><path d="m15.8 8.2-2 5.6-5.6 2 2-5.6z" /></svg>;
     case "browse":
       return <svg {...p}><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 9h18M9 9v11M3 14h18" /></svg>;
     case "blog":
@@ -208,7 +208,7 @@ export default function Navbar() {
               radius, 16px icons from ui/icons, a fill only on hover / the page
               you are on. Sign up is the one clay button. */}
           <nav className="navbar-nav">
-            {/* The four tabs (lib/places.ts): Buy List · Find · Portfolio ·
+            {/* The four tabs (lib/places.ts): Buy List · Explore · Portfolio ·
                 Watchlist, each named for the page it opens. Watchlist carries
                 Updates' unread count (Updates is a view inside it); Market
                 opens from Home, Learn from the menu. */}
@@ -307,7 +307,7 @@ export default function Navbar() {
           {/* Mobile right controls — hidden on desktop via CSS */}
           <div className="navbar-mobile-controls">
             <LangSwitch />
-            {/* Search sits here and on top of the Find tab's page. */}
+            {/* Search sits here and on top of the Explore tab's page. */}
             <button
               type="button"
               onClick={openGlobalSearch}

@@ -3,7 +3,7 @@
  *
  * The menu plan (2026-12-06, https://claude.ai/artifact/2j1gCBwsqsSC6qu8vTMZ3u,
  * "Yes, build it"): every tab is named for the page it opens — Buy List ·
- * Find · Portfolio · Watchlist (+ Home). Find opens /lists ("Find your next
+ * Explore · Portfolio · Watchlist (+ Home). Explore opens /lists ("Find your next
  * share", search on top) and stays lit on every companies page; Portfolio
  * stays lit on the builder. Watchlist (the Updates tab until later the same
  * day) opens /my and stays lit on Updates: one switch, Watchlist · Updates,
@@ -15,7 +15,7 @@
  * The places, each answering one question:
  *
  *   Buy List   "What should I buy now?"          the Buy List (+ sell alerts on your shares)
- *   Find       "Which shares should I look at?"  Find (/lists) · Company ranking ♛ · All companies ·
+ *   Explore    "Which shares should I look at?"  Explore (/lists) · Company ranking ♛ · All companies ·
  *                                                Sectors · Results · For you · Research
  *   Portfolio  "How is my money doing?"          Portfolio · Portfolio builder
  *   Watchlist  "What is happening on my shares?" Watchlist (/my) · Updates (2026-12-06: the
@@ -124,14 +124,16 @@ export const PLACES: Place[] = [
     ],
   },
   {
-    // Find (2026-12-06, the menu plan; "Companies" opening /stocks 12-05 → 12-06):
+    // Explore (2026-12-06; "Find" with a magnifier earlier the same day, which
+    // read as search; "Companies" opening /stocks 12-05 → 12-06). The key stays
+    // "find" so stored trails and analytics keep working.
     // the Lists page with search on top, and every companies page under it.
     key: "find",
     tab: true,
     href: "/lists",
-    name: { en: "Find", bn: "খুঁজুন" },
+    name: { en: "Explore", bn: "ঘুরে দেখুন" },
     question: { en: "Which shares should I look at?", bn: "কোন শেয়ারগুলো দেখব?" },
-    go: { en: "Go to Find", bn: "খুঁজুন-এ যান" },
+    go: { en: "Go to Explore", bn: "ঘুরে দেখুন" },
     pages: [
       {
         // Free: every company with plain facts and junk warnings, no grade.
@@ -153,10 +155,10 @@ export const PLACES: Place[] = [
         premium: true,
       },
       {
-        // The Find tab's own page: one name with its tab.
+        // The Explore tab's own page: one name with its tab.
         key: "lists",
         href: "/lists",
-        name: { en: "Find", bn: "খুঁজুন" },
+        name: { en: "Explore", bn: "ঘুরে দেখুন" },
         line: { en: "Search, and lists by what you want from a share", bn: "খোঁজা, আর শেয়ারে আপনি যা চান সেই অনুযায়ী তালিকা" },
         ask: { en: "Which shares should I look at?", bn: "কোন শেয়ারগুলো দেখব?" },
         icon: "lists",
@@ -346,7 +348,7 @@ export const PLACES: Place[] = [
   },
 ];
 
-/** The four bottom tabs after Home: Buy List · Find · Portfolio · Watchlist. */
+/** The four bottom tabs after Home: Buy List · Explore · Portfolio · Watchlist. */
 export const TAB_PLACES = PLACES.filter((p) => p.tab);
 
 /**

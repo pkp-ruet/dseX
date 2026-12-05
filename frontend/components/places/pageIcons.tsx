@@ -15,9 +15,9 @@ import {
   IconInfo,
   IconList,
   IconPie,
+  IconSparkle,
   IconStar,
   IconTrophy,
-  IconTune,
 } from "@/components/ui/icons";
 
 /** One icon per page of the map (lib/places.ts) — place pages and the home grid. */
@@ -30,14 +30,14 @@ export const PAGE_ICON: Record<string, ComponentType<{ size?: number }>> = {
   builder: IconBlocks,
   companies: IconList,
   ranking: IconTrophy,
-  lists: IconTune,
+  lists: IconCompass,
   compare: IconCompare,
   research: IconBook,
   portfolio: IconBriefcase,
   watchlist: IconStar,
   updates: IconBell,
   rules: IconEye,
-  foryou: IconCompass,
+  foryou: IconSparkle,
   guides: IconCap,
   about: IconInfo,
 };

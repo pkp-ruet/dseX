@@ -6,6 +6,7 @@ import GuestShares from "@/components/home/guest/GuestShares";
 import Shortcuts from "@/components/home/daily/Shortcuts";
 import WeekOnDse from "@/components/home/daily/WeekOnDse";
 import TodaysLists from "@/components/home/daily/TodaysLists";
+import ExploreIntro from "@/components/home/daily/ExploreIntro";
 import { shortcutBadges } from "@/lib/home-today";
 import type { HomeToday, MarketIndexData, MarketStateData } from "@/lib/api";
 import type { ExampleShare, GuestMoney } from "@/lib/guest-home";
@@ -57,6 +58,7 @@ export default function GuestHome({ d }: { d: GuestHomeData }) {
         bn={<Shortcuts lang="bn" badges={badges} crowns />}
       />
       <GuestShares rows={d.shares} />
+      <TBlock en={<ExploreIntro lang="en" today={today} />} bn={<ExploreIntro lang="bn" today={today} />} />
       <div className="hm-mline">
         <TBlock
           en={<MarketLine index={d.marketIndex} mood={d.market?.mood ?? null} history={d.market?.history ?? null} lang="en" />}

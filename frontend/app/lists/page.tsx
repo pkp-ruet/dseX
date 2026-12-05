@@ -7,7 +7,7 @@ import ScreenerClient from "@/components/screener/ScreenerClient";
 import { PAGE_ICON } from "@/components/places/pageIcons";
 import { IconAlert, IconChevronRight, IconCrown } from "@/components/ui/icons";
 import { T } from "@/components/i18n/T";
-import { flattenTiers, getScores, getScreener } from "@/lib/api";
+import { flattenTiers, getBuyList, getScores, getScreener } from "@/lib/api";
 import { applyScreen, EMPTY_SPEC, unpackRows } from "@/lib/screener";
 import { REPORTS } from "@/lib/research-reports";
 import { pageByKey, type Bi } from "@/lib/places";
@@ -118,10 +118,14 @@ function ListLink({
 
 export default async function ListsPage() {
   // The ready lists are the page's main content: no catch (SEO rule 4).
-  const [data, scores] = await Promise.all([
+  const [data, scores, buyList] = await Promise.all([
     getScreener(),
     getScores().catch(() => null),
+    getBuyList().catch(() => null),
   ]);
+  // The Buy List card's numbers (secondary: the card reads plainly without them).
+  const buy = buyList?.count ?? null;
+  const buyNow = buyList?.labels?.now ?? null;
   const biggest = applyScreen(unpackRows(data), EMPTY_SPEC).slice(0, 20);
   const graded = scores ? flattenTiers(scores).filter((r) => r.score != null).length : 0;
 
@@ -150,7 +154,7 @@ export default async function ListsPage() {
         "@type": "BreadcrumbList",
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Home", item: BASE_URL },
-          { "@type": "ListItem", position: 2, name: "Find", item: URL },
+          { "@type": "ListItem", position: 2, name: "Explore", item: URL },
         ],
       },
       {
@@ -192,20 +196,47 @@ export default async function ListsPage() {
           title={<T en="Find your next share" bn="পরের শেয়ারটি খুঁজুন" />}
           lead={
             <T
-              en={`Start with the strongest companies, or with what you want from a share. We check all ${data.rows.length} shares after every close.`}
-              bn={`সবচেয়ে শক্তিশালী কোম্পানি দিয়ে শুরু করুন, অথবা শেয়ারে আপনি যা চান সেখান থেকে। প্রতিদিন বাজার বন্ধের পর আমরা ${data.rows.length}টি শেয়ারই যাচাই করি।`}
+              en={`Start with our picks, or with what you want from a share. We check all ${data.rows.length} shares after every close.`}
+              bn={`আমাদের বাছাই দিয়ে শুরু করুন, অথবা শেয়ারে আপনি যা চান সেখান থেকে। প্রতিদিন বাজার বন্ধের পর আমরা ${data.rows.length}টি শেয়ারই যাচাই করি।`}
             />
           }
         />
         <PlaceSearch />
       </div>
 
-      {/* Start here: the ranking (Premium since 2026-12-06), All companies (the free list), For you, Sectors. The Buy List left this
-          page with menu A (2026-12-05): it is its own tab (Buy List), and buy calls
-          never sit beside lists for finding shares. */}
+      {/* Start here: the Buy List card (back 2026-12-06, user: "include buy list
+          in explore page"; it left with menu A 12-05), then the ranking (Premium
+          since 2026-12-06), All companies (the free list), For you, Sectors. */}
       <section className="ls-sec" id="start" aria-labelledby="ls-start-h">
         <h2 id="ls-start-h" className="ls-h"><T en="Start here" bn="এখান থেকে শুরু করুন" /></h2>
         <div className="ls-start">
+          <Link href="/buy-list" className="ls-pick" data-card="lists-buylist">
+            <span className="ls-pick-k">
+              <span className="ls-crown"><IconCrown size={12} /><T en="Premium" bn="প্রিমিয়াম" /></span>
+              {" · "}
+              <T en="the only list that says buy" bn="একমাত্র তালিকা যা কেনার কথা বলে" />
+            </span>
+            <span className="ls-pick-t"><T en="Buy List: best to buy now" bn="কেনার তালিকা: এখন কেনার মতো সেরা" /></span>
+            <span className="ls-pick-l">
+              {buyNow != null && buyNow > 0 ? (
+                <T
+                  en={`Strong companies with a long record, and how to buy each today. ${buyNow} ${n(buyNow, "is", "are")} at a good price now.`}
+                  bn={`দীর্ঘ রেকর্ডের শক্তিশালী কোম্পানি, আর আজ প্রতিটি কীভাবে কিনবেন। এখন ${buyNow}টি ভালো দামে আছে।`}
+                />
+              ) : (
+                <T
+                  en="Strong companies with a long record, and how to buy each today."
+                  bn="দীর্ঘ রেকর্ডের শক্তিশালী কোম্পানি, আর আজ প্রতিটি কীভাবে কিনবেন।"
+                />
+              )}
+            </span>
+            {buy != null && (
+              <span className="ls-pick-n nums">
+                <b>{buy}</b>
+                <T en={n(buy, "share", "shares")} bn="টি শেয়ার" />
+              </span>
+            )}
+          </Link>
           <ul className="ls-rows">
             <ListLink
               href="/dsestockranking"

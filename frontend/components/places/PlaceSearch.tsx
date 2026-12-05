@@ -11,8 +11,8 @@ import { readRecentStocks, RECENT_EVENT } from "@/lib/recent-stocks";
 const SHOW = 6;
 
 /**
- * The search field on top of the Find tab's page (/lists): it opens the site
- * search (shares and pages). Since the menu plan (2026-12-06) Find is the
+ * The search field on top of the Explore tab's page (/lists): it opens the site
+ * search (shares and pages). Since the menu plan (2026-12-06) Explore (then Find) is the
  * tab search lives in, so under the field sit the shares opened lately on
  * this device (`lib/recent-stocks.ts`, written by every stock page), one tap
  * back to each. Nothing shows until a share has been opened here.

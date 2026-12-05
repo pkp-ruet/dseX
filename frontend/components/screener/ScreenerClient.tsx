@@ -6,8 +6,7 @@ import Sheet from "@/components/ui/Sheet";
 import EmptyState from "@/components/ui/EmptyState";
 import Link from "@/components/ui/Link";
 import {
-  IconActivity, IconBell, IconBlocks, IconCheck, IconChevronRight, IconClose, IconCoin, IconCrown, IconList,
-  IconPie, IconTag, IconTrendUp,
+  IconBell, IconCheck, IconChevronRight, IconClose, IconCrown, IconList,
 } from "@/components/ui/icons";
 import { REPORT_ICON } from "@/components/research-reports/reportIcons";
 import { PAGE_ICON } from "@/components/places/pageIcons";
@@ -39,22 +38,13 @@ import {
   apiCreateCustomList, apiGetCustomLists, apiUpdateCustomList,
   type SavedCustomList, type ScreenerFilter, type ScreenerReady, type ScreenerSpec, type ScreenerUniverse,
 } from "@/lib/api";
-import { groupWants, wantOf, type Want, type WantIcon, type WantMore } from "@/lib/wants";
+import { groupWants, wantOf, type Want, type WantMore } from "@/lib/wants";
+import { WANT_ICON } from "@/components/lists/wantIcons";
 import { reportDef } from "@/lib/research-reports";
 import { pageByKey } from "@/lib/places";
 
 type Order = { sort: string; dir: "asc" | "desc" };
 
-/** One icon per want, so the cards can be told apart at a glance. */
-const WANT_ICON: Record<WantIcon, ComponentType<{ size?: number }>> = {
-  cash: IconCoin,
-  cheap: IconTag,
-  growing: IconTrendUp,
-  big: IconBlocks,
-  owners: IconPie,
-  range: IconActivity,
-  more: IconList,
-};
 
 /** A link under a want's list: the report (or page) on the same subject. */
 function moreLink(m: WantMore): { href: string; name: Bi; Icon: ComponentType<{ size?: number }>; premium: boolean } {

@@ -27,7 +27,7 @@ export type Bi = { en: string; bn: string };
  *  2026-12-06 (the menu plan, https://claude.ai/artifact/2j1gCBwsqsSC6qu8vTMZ3u):
  *  only pages that are NOT tabs, in the order readers went to them from the
  *  home (page views 6 Nov – 6 Dec): the Buy List is a tab now and All
- *  companies sits under Find, so the ranking and Sectors took their places.
+ *  companies sits under Explore, so the ranking and Sectors took their places.
  *  The Buy List's "N new" badge went with it (Today's lists says who joined
  *  this week). */
 export const SHORTCUTS = ["ranking", "today", "calendar", "results", "foryou", "sectors", "compare", "builder"] as const;

@@ -38,6 +38,7 @@ import RecentShares from "@/components/home/daily/RecentShares";
 import Shortcuts from "@/components/home/daily/Shortcuts";
 import WeekOnDse from "@/components/home/daily/WeekOnDse";
 import TodaysLists from "@/components/home/daily/TodaysLists";
+import ExploreIntro from "@/components/home/daily/ExploreIntro";
 
 function flatten(scores: ScoresResponse | null): Map<string, ScoreItem> {
   if (!scores) return new Map();
@@ -248,6 +249,9 @@ export default function PersonalizedHome() {
             todayIso={isoToday}
           />
         )}
+
+        {/* Introduces the Explore tab where readers already are (2026-12-06). */}
+        <ExploreIntro lang={lang} today={todayFresh} />
 
         <HomeCard
           lang={lang}

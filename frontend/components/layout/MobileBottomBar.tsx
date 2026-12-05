@@ -8,12 +8,12 @@ import { TAB_PLACES, placeOf, type PlaceKey } from "@/lib/places";
 
 /**
  * FIVE tabs (the menu plan, 2026-12-06, https://claude.ai/artifact/2j1gCBwsqsSC6qu8vTMZ3u):
- * Home · Buy List · Find · Portfolio · Watchlist. Each tab is named for the
+ * Home · Buy List · Explore · Portfolio · Watchlist. Each tab is named for the
  * page it opens and stays lit on every page inside it (`lib/places.ts`):
- * Find on the ranking, all companies, sectors, results, For you and research;
+ * Explore on the ranking, all companies, sectors, results, For you and research;
  * Portfolio on the builder; Watchlist on Updates (it was the Updates tab
  * until later on 2026-12-06). Home stays lit on the market pages
- * (Market today, the calendar), which open from its shortcuts. Find opens
+ * (Market today, the calendar), which open from its shortcuts. Explore opens
  * with a search field on top, so search is a thumb's reach away again
  * (menu A, 12-05, had moved it to a top-right icon). The Watchlist tab
  * carries Updates' unread count. Never add a sixth tab.
@@ -39,11 +39,11 @@ const ICONS: Partial<Record<PlaceKey, React.ReactNode>> = {
       <path d="m3.5 6 1.5 1.5L8 4.5M3.5 12l1.5 1.5L8 10.5M3.5 18l1.5 1.5L8 16.5" />
     </svg>
   ),
-  // A magnifier: Find (search sits on top of the page).
+  // A compass: Explore (a magnifier read as search, 2026-12-06).
   find: (
     <svg {...S} {...LINE}>
-      <circle cx="11" cy="11" r="7" />
-      <path d="m20 20-3.5-3.5" />
+      <circle cx="12" cy="12" r="9" />
+      <path d="m15.8 8.2-2 5.6-5.6 2 2-5.6z" />
     </svg>
   ),
   portfolio: (
