@@ -1318,6 +1318,8 @@ export interface HomeToday {
     count: number;
     universe: number;
     week_joined: number;
+    /** How many shares carry each label (2026-12-06; absent from an older backend). */
+    labels?: { now: number; parts: number; wait: number } | null;
     top: { code: string; name: string }[];
     free_pick: { code: string; name: string } | null;
   } | null;

@@ -168,17 +168,28 @@ def ranking_part(rows: Iterable[dict], moves: Optional[dict]) -> dict:
     return {"total": len(ranked), "top": top, "climbers": climbers, "climbed": len(ups)}
 
 
+def _bl_share(t: Optional[dict]) -> Optional[dict]:
+    """{code, name} of a share on the list (the home's card shows counts only
+    since 2026-12-06; the codes stay for other readers of this part)."""
+    if not t or not t.get("code"):
+        return None
+    return {"code": t["code"], "name": t.get("name") or t["code"]}
+
+
 def buy_list_part(summary: Optional[dict]) -> Optional[dict]:
-    """The Buy List row: count, joined this week, top three codes, the free share."""
+    """The Buy List card on the home (featured on top since 2026-12-06, counts
+    only): the count, how many carry each label, joined this week, the top
+    three and today's free share."""
     if not summary:
         return None
-    free = summary.get("free_pick") or None
+    labels = summary.get("labels") or {}
     return {
         "count": int(summary.get("count") or 0),
         "universe": int(summary.get("universe") or 0),
         "week_joined": int(summary.get("week_joined") or 0),
-        "top": [{"code": t["code"], "name": t.get("name") or t["code"]} for t in summary.get("top") or [] if t],
-        "free_pick": {"code": free["code"], "name": free.get("name") or free["code"]} if free and free.get("code") else None,
+        "labels": {k: int(labels.get(k) or 0) for k in ("now", "parts", "wait")} if labels else None,
+        "top": [x for x in (_bl_share(t) for t in summary.get("top") or []) if x],
+        "free_pick": _bl_share(summary.get("free_pick")),
     }
 
 

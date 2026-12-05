@@ -5,7 +5,7 @@ import GuestBand from "@/components/home/guest/GuestBand";
 import GuestShares from "@/components/home/guest/GuestShares";
 import Shortcuts from "@/components/home/daily/Shortcuts";
 import WeekOnDse from "@/components/home/daily/WeekOnDse";
-import TodaysLists from "@/components/home/daily/TodaysLists";
+import BuyListFeature from "@/components/home/daily/BuyListFeature";
 import ExploreIntro from "@/components/home/daily/ExploreIntro";
 import { shortcutLines } from "@/lib/home-today";
 import type { HomeToday, MarketIndexData, MarketStateData } from "@/lib/api";
@@ -57,6 +57,12 @@ export default function GuestHome({ d }: { d: GuestHomeData }) {
         en={<Shortcuts lang="en" lines={lines} crowns />}
         bn={<Shortcuts lang="bn" lines={lines} crowns />}
       />
+      {today?.buy_list && (
+        <TBlock
+          en={<BuyListFeature lang="en" data={today.buy_list} premium={false} />}
+          bn={<BuyListFeature lang="bn" data={today.buy_list} premium={false} />}
+        />
+      )}
       <GuestShares rows={d.shares} />
       <TBlock en={<ExploreIntro lang="en" today={today} />} bn={<ExploreIntro lang="bn" today={today} />} />
       <div className="hm-mline">
@@ -69,12 +75,6 @@ export default function GuestHome({ d }: { d: GuestHomeData }) {
         <TBlock
           en={<WeekOnDse lang="en" days={today.days} todayIso={d.todayIso} />}
           bn={<WeekOnDse lang="bn" days={today.days} todayIso={d.todayIso} />}
-        />
-      )}
-      {today && (
-        <TBlock
-          en={<TodaysLists lang="en" data={today} premium={false} />}
-          bn={<TodaysLists lang="bn" data={today} premium={false} />}
         />
       )}
     </GuestTaps>

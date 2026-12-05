@@ -37,7 +37,7 @@ import PremiumPromoCard from "@/components/home/personalized/PremiumPromoCard";
 import RecentShares from "@/components/home/daily/RecentShares";
 import Shortcuts from "@/components/home/daily/Shortcuts";
 import WeekOnDse from "@/components/home/daily/WeekOnDse";
-import TodaysLists from "@/components/home/daily/TodaysLists";
+import BuyListFeature from "@/components/home/daily/BuyListFeature";
 import ExploreIntro from "@/components/home/daily/ExploreIntro";
 
 function flatten(scores: ScoresResponse | null): Map<string, ScoreItem> {
@@ -70,8 +70,9 @@ function flatten(scores: ScoresResponse | null): Map<string, ScoreItem> {
  *   B shortcuts in fixed places (five since 2026-12-06), one daily line each
  *   — the four blocks and the card as above —
  *   C this week on the DSE: record dates and results meetings, five days
- *   D today's lists: Buy List, strongest companies, results this week (only
- *     the Buy List since 2026-12-06: the shortcuts carry the other two numbers)
+ *   D today's lists: Buy List, strongest companies, results this week (since
+ *     2026-12-06 the Buy List alone, featured right under the shortcuts:
+ *     BuyListFeature; the shortcuts carry the other two numbers)
  *   E explore: the four tabs with every page, and today's read (removed
  *     2026-12-06, the menu plan: the footer under it lists every page, the
  *     menu holds what the tabs don't, and the shortcuts are only non-tabs)
@@ -235,6 +236,9 @@ export default function PersonalizedHome() {
 
         <Shortcuts lang={lang} lines={shortcutText} crowns={!isPremium} />
 
+        {/* The Buy List, featured on top (2026-12-06). */}
+        <BuyListFeature lang={lang} data={todayFresh?.buy_list} premium={isPremium} />
+
 
         {!isBrandNew && (
           <YourShares
@@ -275,7 +279,6 @@ export default function PersonalizedHome() {
           <WeekOnDse key={todayFresh.as_of} lang={lang} days={todayFresh.days} todayIso={isoToday} held={held} watched={watched} />
         )}
 
-        <TodaysLists lang={lang} data={todayFresh} premium={isPremium} />
       </div>
     </PullToRefresh>
   );

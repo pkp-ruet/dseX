@@ -95,3 +95,15 @@ def test_build_keeps_a_failed_part_empty():
     assert out["ranking"] == {"total": 0, "top": [], "climbers": [], "climbed": 0}
     assert out["buy_list"]["free_pick"] == {"code": "EBL", "name": "Eastern Bank"}
     assert out["buy_list"]["week_joined"] == 2
+    assert out["buy_list"]["labels"] is None  # an older summary sends none
+
+
+def test_buy_list_card_counts_each_label():
+    out = ht.buy_list_part({
+        "count": 3, "universe": 353, "week_joined": 1, "labels": {"now": 1, "parts": 1, "wait": 1},
+        "top": [{"code": "GP", "name": "Grameenphone", "price": 300.5, "label": {"key": "now"}}, None],
+        "free_pick": None,
+    })
+    assert out["labels"] == {"now": 1, "parts": 1, "wait": 1}
+    assert out["top"] == [{"code": "GP", "name": "Grameenphone"}]
+    assert out["free_pick"] is None
