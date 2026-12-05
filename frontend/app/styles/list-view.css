@@ -287,6 +287,10 @@
 .scl-fig-v.is-words { display: inline-block; max-width: 9rem; font-size: var(--fs-sm); font-weight: 600; line-height: 1.3; }
 .lv-group { scroll-margin-top: 72px; }
 
+/* A block between a list's groups (the ranking's Buy List card, 2026-12-06). */
+.lv-insert { list-style: none; padding: var(--space-4) 0; border-top: 1px solid var(--border); }
+.lv-insert + .lv-group { border-top: 0; }
+
 /* A research row opened: the source's own words, then the links. */
 .rr-open { display: grid; gap: var(--space-3); }
 .rr-open-k { margin: 0; font-size: var(--fs-xs); color: var(--text-muted); }

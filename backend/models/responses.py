@@ -44,6 +44,13 @@ class ScoreItem(BaseModel):
     last_reported_year: Optional[int] = None
     data_age_years: Optional[int] = None
     stale_data: Optional[bool] = None
+    # The ranking's row (2026-12-06): each business check's word
+    # (p1_biz / p2_health / p3_moat / p5_div → strong / fair / weak; a check
+    # with no figures is left out), cash paid in how many of the last 5 years,
+    # and loans under 5% of the profit it has kept (never for lenders / insurers).
+    checks: Optional[dict[str, str]] = None
+    cash_years5: Optional[int] = None
+    few_loans: Optional[bool] = None
     signal: Optional[StockSignal] = None
 
 

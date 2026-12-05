@@ -75,6 +75,36 @@ _response_memo: dict = {"inputs": None, "resp": None}
 _response_lock = threading.Lock()
 
 
+_CHECK_KEYS = ("p1_biz", "p2_health", "p3_moat", "p5_div")
+_CHECK_WORDS = ("strong", "fair", "weak")
+
+
+def _checks(v) -> dict[str, str] | None:
+    """The grade's check words as stored on the row; None when absent."""
+    if not isinstance(v, dict):
+        return None
+    out = {k: v[k] for k in _CHECK_KEYS if v.get(k) in _CHECK_WORDS}
+    return out or None
+
+
+def _cash_years(consist) -> int | None:
+    """Paying years of the last 5, from the dividend-consistency part
+    (10 = 5 years, 7 = 4, 4 = 3; 0 = two or fewer)."""
+    c = _json_float(consist)
+    if c is None:
+        return None
+    return 5 if c >= 9.5 else 4 if c >= 6.5 else 3 if c >= 3.5 else 0
+
+
+def _few_loans(level, to_reserve) -> bool | None:
+    """Loans under 5% of the profit it has kept. Lenders and insurers have
+    no debt level (None), so they never get this line."""
+    r = _json_float(to_reserve)
+    if level != "ok" or r is None:
+        return None
+    return r <= 0.05
+
+
 @router.get("/api/scores", response_model=ScoresResponse)
 def get_scores(response: Response):
     # Browsers re-requested this ~250 KB payload on every client-side page.
@@ -124,6 +154,9 @@ def _build_scores_response(df, companies_list, signals, prices) -> ScoresRespons
                 last_reported_year=int(_lry) if _lry is not None and not (isinstance(_lry, float) and math.isnan(_lry)) else None,
                 data_age_years=int(_day) if _day is not None and not (isinstance(_day, float) and math.isnan(_day)) else None,
                 stale_data=bool(_stale) if _stale is not None and not (isinstance(_stale, float) and math.isnan(_stale)) else None,
+                checks=_checks(row.get("grade_checks")),
+                cash_years5=_cash_years(row.get("p5_consist")),
+                few_loans=_few_loans(row.get("debt_level"), row.get("loan_to_reserve")),
             )
             sig = wire_fields(signals.get(code))
             if sig:

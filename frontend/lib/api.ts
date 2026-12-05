@@ -87,6 +87,12 @@ export interface ScoreItem {
   last_reported_year?: number | null;
   data_age_years?: number | null;
   stale_data?: boolean | null;
+  /** The ranking's row (2026-12-06): each business check's word (a check with no figures is absent). */
+  checks?: Partial<Record<"p1_biz" | "p2_health" | "p3_moat" | "p5_div", "strong" | "fair" | "weak">> | null;
+  /** Cash paid in how many of the last 5 years (0 = two or fewer). */
+  cash_years5?: number | null;
+  /** Loans under 5% of the profit it has kept (never set for lenders / insurers). */
+  few_loans?: boolean | null;
   signal?: StockSignalInfo | null;
 }
 

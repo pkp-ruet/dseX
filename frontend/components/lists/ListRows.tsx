@@ -64,6 +64,8 @@ export default function ListRows<T>({
   masked = false,
   maskKeepSector = false,
   showPrice = true,
+  showFig = true,
+  renderBadge,
   renderLines,
   renderOpen,
   defaultOpen = null,
@@ -72,9 +74,11 @@ export default function ListRows<T>({
   groupOf,
   rowId,
   pick,
+  insert,
 }: {
   rows: ListRow<T>[];
-  figHead: Bi;
+  /** The key figure's plain name; not needed with `showFig={false}`. */
+  figHead?: Bi;
   /** The rank cell stays (it holds the grid) but shows no number. */
   unranked?: boolean;
   limit: number;
@@ -84,6 +88,10 @@ export default function ListRows<T>({
   masked?: boolean;
   maskKeepSector?: boolean;
   showPrice?: boolean;
+  /** false: no key-figure column (the ranking: rank and company only). */
+  showFig?: boolean;
+  /** A small mark beside the company name (the ranking's Buy List mark). */
+  renderBadge?: (row: ListRow<T>) => ReactNode;
   renderLines?: (row: ListRow<T>) => ReactNode;
   renderOpen?: (row: ListRow<T>) => ReactNode;
   defaultOpen?: string | null;
@@ -94,6 +102,8 @@ export default function ListRows<T>({
   rowId?: (row: ListRow<T>) => string;
   /** Compare mode: the ticked codes, and what a tap does. */
   pick?: { picked: string[]; onPick: (code: string) => void; full: boolean } | null;
+  /** A block drawn as its own item right after row `index` (a card between groups). */
+  insert?: { index: number; node: ReactNode } | null;
 }) {
   const picking = !!pick && !masked;
   const [openCode, setOpenCode] = useState<string | null>(defaultOpen);
@@ -111,12 +121,12 @@ export default function ListRows<T>({
 
   let lastGroup: string | null = null;
   return (
-    <div className={`scl${masked ? " scl--masked" : ""}`}>
+    <div className={`scl${masked ? " scl--masked" : ""}${!showFig && (!showPrice || masked) ? " scl--bare" : ""}`}>
       <div className="scl-head" aria-hidden="true">
         <span className="scl-h-rank">{picking || unranked ? "" : "#"}</span>
         <span className="scl-h-main"><T en="Company" bn="কোম্পানি" /></span>
         <span className="scl-h-px">{masked || !showPrice ? null : <T en="Price today" bn="আজকের দাম" />}</span>
-        <span className="scl-h-fig"><T en={figHead.en} bn={figHead.bn} /></span>
+        {showFig && figHead && <span className="scl-h-fig"><T en={figHead.en} bn={figHead.bn} /></span>}
       </div>
       <ol className="scl-list">
         {drawn.map((r, i) => {
@@ -142,6 +152,7 @@ export default function ListRows<T>({
                 <span className="scl-name">
                   {masked ? <MaskedName name={r.name} /> : <span className="scl-name-t">{r.name}</span>}
                   {!masked && <PersonalMark code={r.code} />}
+                  {!masked && renderBadge?.(r)}
                   {r.isNew && <span className="scr-new"><T en="New" bn="নতুন" /></span>}
                 </span>
                 <span className="scl-meta">
@@ -158,16 +169,16 @@ export default function ListRows<T>({
                   {r.change != null && <span className={`scl-px-c ${changeTone(r.change)}`}>{changePct(r.change)}</span>}
                 </span>
               )}
-              <span className="scl-fig">
-                <span className={`scl-fig-v nums ${TONE_CLASS[fig?.tone ?? ""]}${fig?.words ? " is-words" : ""}`}>
+              {(showFig || (renderOpen && !masked && !picking)) && <span className="scl-fig">
+                {showFig && <span className={`scl-fig-v nums ${TONE_CLASS[fig?.tone ?? ""]}${fig?.words ? " is-words" : ""}`}>
                   {fig ? (fig.en === fig.bn ? fig.en : <T en={fig.en} bn={fig.bn} />) : "—"}
-                </span>
+                </span>}
                 {renderOpen && !masked && !picking && (
                   <span className={`scl-chev${isOpen ? " is-open" : ""}`} aria-hidden="true">
                     <IconChevronDown size={16} />
                   </span>
                 )}
-              </span>
+              </span>}
             </>
           );
 
@@ -217,6 +228,7 @@ export default function ListRows<T>({
                   </div>
                 )}
               </li>
+              {insert && insert.index === i && !hide && <li className="lv-insert">{insert.node}</li>}
             </Fragment>
           );
         })}

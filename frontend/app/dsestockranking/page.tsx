@@ -1,19 +1,21 @@
 import type { Metadata } from "next";
-import { flattenTiers, getRankingsToday, getScores } from "@/lib/api";
+import { flattenTiers, getBuyList, getScores } from "@/lib/api";
 import RankList, { type RankRow } from "@/components/ranking/RankList";
+import { checkWords, standoutFact, STRONG_GROUPS } from "@/lib/rank-groups";
+import BuyListBridge, { BuyListLink } from "@/components/ranking/BuyListBridge";
+import { getTier } from "@/lib/constants";
 import { T } from "@/components/i18n/T";
 import PageHeader from "@/components/ui/PageHeader";
 import CompaniesDoors from "@/components/places/CompaniesDoors";
-import { IconArrowDown, IconArrowUp, IconCalendar, IconCheckCircle, IconChevron } from "@/components/ui/icons";
 import { bnDate } from "@/lib/bn";
 
 export const revalidate = 86400;
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "https://www.topstockbd.com";
 
-const TITLE = "Strongest Companies on the DSE: Company Ranking";
+const TITLE = "DSE Company Ranking: Every Listed Company, by How Its Business Is Doing";
 const DESC =
-  "Every Dhaka Stock Exchange (DSE) listed company ranked by TopStockBD's in-depth fundamental analysis, with how many places each one moved this week. Open any company for the full analysis.";
+  "Every Dhaka Stock Exchange (DSE) listed company ranked by how strong its business is, from TopStockBD's in-depth fundamental analysis: strong all round, mostly strong, mixed or mostly weak.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -30,14 +32,14 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: "/dsestockranking" },
   openGraph: {
-    title: "Strongest companies on the DSE",
+    title: "DSE company ranking",
     description: DESC,
     url: "/dsestockranking",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Strongest companies on the DSE",
+    title: "DSE company ranking",
     description: DESC,
   },
 };
@@ -55,18 +57,20 @@ function dayLabel(iso: string, weekday = false): string {
   });
 }
 
-/** The company ranking (simple leaderboard since 2026-11-01, user decision):
- *  rank, how far each company moved this week, the company, its latest
- *  price. No groups or scores — the analysis lives on each stock page.
- *  Since 2026-11-25 it opens like every list (THE list view: search, then
- *  Sector · Share price · Sort by), reached from the Lists page. */
+/** The company ranking. Since 2026-12-06 (user: "the ranking gives a basic
+ *  idea which companies are worth watching and which are junk; the Buy List
+ *  finds strong companies at a good price") it answers only "how strong is
+ *  the business": rank, company, our group — no price, no weekly move, no
+ *  price sort or filter. The four groups head the list, the two strong ones
+ *  open; one card after them sends readers to the Buy List with counts only. */
 export default async function DseStockRankingPage() {
   // No catch on the main fetch: a throw lets ISR keep serving the last good
-  // page. The week's moves are secondary: without them the arrows don't show.
-  const [scores, today] = await Promise.all([getScores(), getRankingsToday().catch(() => null)]);
+  // page. The Buy List counts are secondary: without them the card doesn't show.
+  const [scores, buyList] = await Promise.all([
+    getScores(),
+    getBuyList(3600).catch(() => null),
+  ]);
 
-  const moves = today?.moves ?? null;
-  const newCodes = new Set(moves?.new ?? []);
   // Same order as the rank history: highest score first, ties by code.
   const rows: RankRow[] = flattenTiers(scores)
     .filter((i) => i.score != null)
@@ -76,12 +80,17 @@ export default async function DseStockRankingPage() {
       code: i.trading_code,
       name: i.company_name ?? i.trading_code,
       sector: i.sector ?? null,
-      move: !moves ? null : newCodes.has(i.trading_code) ? "new" : moves.places[i.trading_code] ?? 0,
-      price: i.ltp ?? null,
-      change: i.change_pct ?? null,
+      tier: getTier(i.score),
+      checks: checkWords(i),
+      fact: STRONG_GROUPS.includes(getTier(i.score)) ? standoutFact(i) : null,
     }));
 
-  const asOf = moves?.to ?? scores.computed_at ?? null;
+  const members = buyList?.items.map((it) => it.code) ?? [];
+  const passed = buyList ? buyList.passed ?? buyList.items.length : 0;
+  const bridge =
+    buyList && passed > 0 ? <BuyListBridge passed={passed} now={buyList.labels?.now ?? null} /> : undefined;
+
+  const asOf = scores.computed_at ?? null;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -97,7 +106,7 @@ export default async function DseStockRankingPage() {
       },
       {
         "@type": "ItemList",
-        name: "Strongest companies on the DSE",
+        name: "DSE companies ranked by strength",
         numberOfItems: rows.length,
         itemListElement: rows.slice(0, 20).map((r) => ({
           "@type": "ListItem",
@@ -121,76 +130,56 @@ export default async function DseStockRankingPage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <PageHeader
-        eyebrow={
-          asOf ? (
-            <span className="rk-dateline">
-              <i aria-hidden="true" />
-              <T
-                en={`Ranked after the close, ${dayLabel(asOf.slice(0, 10), true)}`}
-                bn={`লেনদেন শেষে সাজানো, ${bnDate(asOf.slice(0, 10), true)}`}
-              />
-            </span>
-          ) : undefined
-        }
-        title={<T en="Strongest companies on the DSE" bn="ডিএসইর সবচেয়ে শক্তিশালী কোম্পানি" />}
+        title={<T en="DSE company ranking" bn="ডিএসই কোম্পানি র‍্যাঙ্কিং" />}
         lead={
           <T
-            en={`All ${rows.length} listed companies, ranked by our in-depth fundamental analysis of each business.`}
-            bn={`তালিকাভুক্ত ${rows.length}টি কোম্পানি, প্রতিটি ব্যবসার গভীর ফান্ডামেন্টাল বিশ্লেষণ দেখে সাজানো।`}
+            en={
+              <>
+                Every listed company, sorted by how its business is doing. A first look, not a buy list: for what&apos;s
+                worth buying today, see our{" "}
+                <BuyListLink place="top" className="rk-link">Buy List</BuyListLink>.
+              </>
+            }
+            bn={
+              <>
+                তালিকাভুক্ত প্রতিটি কোম্পানি, ব্যবসা কেমন চলছে সেই অনুযায়ী সাজানো। এটি প্রথম নজর, কেনার তালিকা নয়: আজ কী কেনার মতো,
+                দেখুন আমাদের <BuyListLink place="top" className="rk-link">কেনার তালিকা</BuyListLink>।
+              </>
+            }
           />
         }
       />
 
-      <ul className="rk-badges">
-        <li>
-          <IconCheckCircle size={16} />
-          <T en="In-depth fundamental analysis" bn="গভীর ফান্ডামেন্টাল বিশ্লেষণ" />
-        </li>
-        <li>
-          <IconCalendar size={16} />
-          <T en="Updated after every close" bn="প্রতিদিন লেনদেন শেষে হালনাগাদ" />
-        </li>
-      </ul>
+      <RankList rows={rows} members={members} card={bridge} />
 
-      {/* Menu A (2026-12-05): this page is the Companies tab; the rest of the tab opens from here. */}
-      <CompaniesDoors />
-
-      <div className="rk-note">
-        <p className="rk-note-title">
-          <T
-            en="Tap any company to read our full analysis of it."
-            bn="যেকোনো কোম্পানিতে চাপ দিন, তার পুরো বিশ্লেষণ পাবেন।"
-          />
-          <IconChevron size={16} />
-        </p>
-        <p className="rk-note-line">
-          <T
-            en="We check each company's profit, finances, business strength, price and dividends from its own reports. Its page shows what we found and why it ranks where it does."
-            bn="প্রতিটি কোম্পানির নিজের রিপোর্ট থেকে আমরা মুনাফা, আর্থিক অবস্থা, ব্যবসার শক্তি, দাম আর ডিভিডেন্ড যাচাই করি। কোম্পানির পেজে দেখবেন আমরা কী পেয়েছি, আর সেটি কেন এই জায়গায়।"
-          />
-        </p>
-        {moves && (
-          <p className="rk-legend">
-            <span className="rk-legend-key is-up" aria-hidden="true">
-              <IconArrowUp size={12} />
-            </span>
-            <span className="rk-legend-key is-down" aria-hidden="true">
-              <IconArrowDown size={12} />
-            </span>
-            <T
-              en={`Places moved up or down since ${dayLabel(moves.from, true)}.`}
-              bn={`${bnDate(moves.from, true)} থেকে কত ধাপ উঠেছে বা নেমেছে।`}
-            />
-          </p>
-        )}
-      </div>
-
-      <RankList rows={rows} />
+      {/* Menu A (2026-12-05): the rest of the Companies tab. Under the list since 2026-12-06 (a calm top). */}
+      <section className="rk-also" aria-labelledby="rk-also-t">
+        <h2 id="rk-also-t" className="rk-also-t">
+          <T en="More ways to look at companies" bn="কোম্পানি দেখার আরও উপায়" />
+        </h2>
+        <CompaniesDoors />
+      </section>
 
       <p className="rk-foot">
+        {asOf && (
+          <T
+            en={`Ranked after the close, ${dayLabel(asOf.slice(0, 10), true)}. `}
+            bn={`লেনদেন শেষে সাজানো, ${bnDate(asOf.slice(0, 10), true)}। `}
+          />
+        )}
         <T
-          en="A high rank means a strong business, not a cheap share. This is not investment advice."
-          bn="উঁচু র‍্যাঙ্ক মানে শক্তিশালী ব্যবসা, সস্তা শেয়ার নয়। এটি বিনিয়োগ পরামর্শ নয়।"
+          en={
+            <>
+              A high rank means a strong business, not a good price today. What&apos;s worth buying now:{" "}
+              <BuyListLink place="foot" className="rk-link">the Buy List</BuyListLink>. This is not investment advice.
+            </>
+          }
+          bn={
+            <>
+              উঁচু র‍্যাঙ্ক মানে শক্তিশালী ব্যবসা, আজ ভালো দাম নয়। এখন কী কেনার মতো:{" "}
+              <BuyListLink place="foot" className="rk-link">কেনার তালিকা</BuyListLink>। এটি বিনিয়োগ পরামর্শ নয়।
+            </>
+          }
         />
       </p>
     </>

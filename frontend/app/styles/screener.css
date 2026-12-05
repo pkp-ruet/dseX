@@ -346,3 +346,7 @@ button.scl-link { width: 100%; text-align: left; font: inherit; background: none
 .scm-chip:focus-visible { outline: none; box-shadow: var(--ring); }
 .scm-near { margin: 0; font-size: var(--fs-sm); line-height: 1.45; color: var(--text); }
 .scm-none { margin: 0; font-size: var(--fs-sm); color: var(--text-muted); }
+
+/* A list with no price and no key figure (the ranking, 2026-12-06): rank and company only. */
+.scl--bare .scl-head, .scl--bare .scl-link { grid-template-columns: 30px minmax(0, 1fr); grid-template-areas: "rank main"; }
+.scl--bare .scl-head { grid-template-areas: "rank main"; }

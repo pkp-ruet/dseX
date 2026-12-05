@@ -53,6 +53,9 @@ export default function ListView<T>({
   mineChip = false,
   search = false,
   priceFilter = true,
+  showPrice = true,
+  showFig = true,
+  renderBadge,
   sync = false,
   pageSize = LIST_PAGE,
   allInHtml = false,
@@ -63,6 +66,8 @@ export default function ListView<T>({
   defaultOpen,
   onToggle,
   groupOf,
+  foldTo,
+  insertAfter,
   rowId,
   empty,
   moreLabel,
@@ -74,7 +79,8 @@ export default function ListView<T>({
   /** Unique on the page: the bar's control ids. */
   id: string;
   rows: ListRow<T>[];
-  figHead: Bi;
+  /** The key figure's plain name; not needed with `showFig={false}`. */
+  figHead?: Bi;
   /** No place numbers on the rows (the Buy List: our order is not a forecast). */
   unranked?: boolean;
   sorts: ListSort[];
@@ -92,6 +98,12 @@ export default function ListView<T>({
   search?: boolean;
   /** false: no Share price box (rows without a price, a masked list). */
   priceFilter?: boolean;
+  /** false: no price column on the rows (the ranking: a company's strength, not its price). */
+  showPrice?: boolean;
+  /** false: no key-figure column. */
+  showFig?: boolean;
+  /** A small mark beside the company name. */
+  renderBadge?: (row: ListRow<T>) => ReactNode;
   sync?: boolean;
   pageSize?: number;
   allInHtml?: boolean;
@@ -102,9 +114,17 @@ export default function ListView<T>({
   defaultOpen?: string | null;
   onToggle?: (code: string, open: boolean) => void;
   groupOf?: (row: ListRow<T>) => ListGroup | null;
+  /** In the list's own order (not searching): how many of the shown rows to
+   *  open before "Show more" — the ranking opens its strong groups. null = the page size. */
+  foldTo?: (shown: ListRow<T>[]) => number | null;
+  /** In the list's own order (not searching): a block drawn after the
+   *  `after`-th row shown, or after the last row when fewer are shown (the
+   *  ranking's Buy List card: after the 10th company). */
+  insertAfter?: { after: number; node: ReactNode };
   rowId?: (row: ListRow<T>) => string;
   empty?: { title: Bi; message?: Bi };
-  moreLabel?: (left: number) => Bi;
+  /** `folded`: the rows past `foldTo` are still closed (the label can name them). */
+  moreLabel?: (left: number, folded: boolean) => Bi;
   /** Draw the list as its own card (off inside a card that already pads it). */
   card?: boolean;
   /** Something between the bar and the rows (a count line, a note). */
@@ -139,6 +159,7 @@ export default function ListView<T>({
   const [q, setQ] = useState("");
   const [sortId, setSortId] = useState(defaultSort);
   const [limit, setLimit] = useState(pageSize);
+  const [unfolded, setUnfolded] = useState(false);
 
   const params = useUrlParams();
   useEffect(() => {
@@ -146,14 +167,14 @@ export default function ListView<T>({
     const s = params.get("sector");
     if (s) setSector(s);
     const p = Number(params.get("price"));
-    if (params.get("price") && Number.isInteger(p) && p >= 0 && p < PRICE_PRESETS.length) setPrice(p);
+    if (priceFilter && params.get("price") && Number.isInteger(p) && p >= 0 && p < PRICE_PRESETS.length) setPrice(p);
     const c = params.get(chipParam);
     if (c && (chips?.some((x) => x.id === c) || (mineChip && c === "mine"))) setChip(c);
     const so = params.get("sort");
     if (so && sorts.some((x) => x.id === so)) setSortId(so);
     const query = params.get("q");
     if (query) setQ(query);
-  }, [sync, params, chipParam, chips, sorts, mineChip]);
+  }, [sync, params, chipParam, chips, sorts, mineChip, priceFilter]);
   useUrlSync(
     {
       sector: sector || null,
@@ -201,6 +222,7 @@ export default function ListView<T>({
 
   const narrow = (key: string, value: string) => {
     setLimit(pageSize);
+    setUnfolded(false);
     if (track) trackEvent("list_narrow", { list: track, key, value: value || "all" });
   };
 
@@ -235,6 +257,14 @@ export default function ListView<T>({
   );
 
   const searching = q.trim().length > 0;
+  const ownView = inOwnOrder && !searching;
+  const foldN = ownView && foldTo && !unfolded ? foldTo(shown) : null;
+  const folded = foldN != null && foldN > 0 && foldN < shown.length;
+  const rowLimit = searching && allInHtml ? shown.length : folded ? foldN! : limit;
+  let insertAt = -1;
+  if (ownView && insertAfter && shown.length > 0) {
+    insertAt = Math.min(insertAfter.after, shown.length) - 1;
+  }
   return (
     <div className={`lv${card ? " lv--card" : ""}`} id={`lv-${id}`}>
       {bar}
@@ -249,9 +279,16 @@ export default function ListView<T>({
           rows={shown}
           figHead={figHead}
           unranked={unranked}
-          limit={searching && allInHtml ? shown.length : limit}
-          onMore={() => setLimit((x) => (allInHtml ? shown.length : x + pageSize))}
-          moreLabel={moreLabel}
+          limit={rowLimit}
+          onMore={() => {
+            if (folded) setUnfolded(true);
+            setLimit((x) => (allInHtml ? shown.length : x + pageSize));
+          }}
+          moreLabel={moreLabel ? (left) => moreLabel(left, folded) : undefined}
+          showPrice={showPrice}
+          showFig={showFig}
+          renderBadge={renderBadge}
+          insert={insertAt >= 0 && insertAt < rowLimit ? { index: insertAt, node: insertAfter!.node } : null}
           allInHtml={allInHtml}
           masked={masked}
           maskKeepSector={maskKeepSector}
