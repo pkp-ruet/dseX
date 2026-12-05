@@ -22,12 +22,17 @@ import { TAB_PLACES, placeOf, type PlaceKey } from "@/lib/places";
  * it wraps to two lines (`--two`) instead of taking a shorter name.
  */
 
-const S = { width: 21, height: 21, viewBox: "0 0 24 24", "aria-hidden": true } as const;
-const LINE = { fill: "none", stroke: "currentColor", strokeWidth: 2.2, strokeLinecap: "round", strokeLinejoin: "round" } as const;
+// One icon language (2026-12-06, the bars' premium pass): every tab is a 2px
+// line icon in its own colour (`data-tab`, globals.css): Home blue, Buy List
+// green, Explore teal, Portfolio bronze, Watchlist amber. The lit tab is a
+// filled pill in that colour with a white icon.
+const S = { width: 22, height: 22, viewBox: "0 0 24 24", "aria-hidden": true } as const;
+const LINE = { fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
 const HomeIcon = (
-  <svg {...S} fill="currentColor">
-    <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />
+  <svg {...S} {...LINE}>
+    <path d="M3.5 10.5 12 3.5l8.5 7" />
+    <path d="M5.5 9v10.5a1 1 0 0 0 1 1H10v-6h4v6h3.5a1 1 0 0 0 1-1V9" />
   </svg>
 );
 
@@ -46,9 +51,11 @@ const ICONS: Partial<Record<PlaceKey, React.ReactNode>> = {
       <path d="m15.8 8.2-2 5.6-5.6 2 2-5.6z" />
     </svg>
   ),
+  // A briefcase: Portfolio.
   portfolio: (
-    <svg {...S} fill="currentColor">
-      <path d="M9 4a2 2 0 0 0-2 2v1H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1h-3V6a2 2 0 0 0-2-2H9zm0 2h6v1H9V6z" />
+    <svg {...S} {...LINE}>
+      <rect x="3" y="7" width="18" height="13" rx="2" />
+      <path d="M8 7V5.5A1.5 1.5 0 0 1 9.5 4h5A1.5 1.5 0 0 1 16 5.5V7M3 13h18" />
     </svg>
   ),
   // A star, like the follow button on every share.
@@ -71,6 +78,7 @@ export default function MobileBottomBar() {
       <Link
         href="/"
         className={`mobile-bottom-bar-item${homeLit ? " active" : ""}`}
+        data-tab="home"
         aria-current={pathname === "/" ? "page" : undefined}
       >
         <span className="mobile-bottom-bar-icon">
@@ -88,6 +96,7 @@ export default function MobileBottomBar() {
             key={place.key}
             href={place.href}
             className={`mobile-bottom-bar-item${on ? " active" : ""}${place.key === "buylist" ? " mobile-bottom-bar-item--two" : ""}`}
+            data-tab={place.key}
             aria-current={on ? "page" : undefined}
             aria-label={
               place.key === "watchlist" && unread > 0

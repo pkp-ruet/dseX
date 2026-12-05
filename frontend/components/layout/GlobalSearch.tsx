@@ -8,11 +8,17 @@ import { useLang } from "@/context/LangContext";
 import { ALL_PAGES } from "@/lib/places";
 import { COMPARE_PATH, MAX_COMPARE, compareHref, joinBn, joinEn, shortName } from "@/lib/compare";
 import { trackEvent } from "@/lib/track";
+import { readRecentStocks } from "@/lib/recent-stocks";
+import { changePct, changeTone } from "@/lib/formatters";
 
 interface Company {
   trading_code: string;
   company_name: string | null;
+  change_pct?: number | null;
 }
+
+/** Recently opened shares shown when the search opens empty (2026-12-06). */
+const RECENT_SHOWN = 6;
 
 /**
  * Page shortcuts — so typing "market" or "dividend" finds the page, not just
@@ -114,7 +120,7 @@ function pageMatches(q: string): PageShortcut[] {
 
 type Item =
   | { kind: "page"; href: string; label: string; labelBn: string; sub: string; subBn: string }
-  | { kind: "stock"; code: string; name: string | null }
+  | { kind: "stock"; code: string; name: string | null; chg?: number | null; recent?: boolean }
   | { kind: "compare"; codes: string[]; names: (string | null)[] };
 
 /**
@@ -152,6 +158,8 @@ export default function GlobalSearch() {
   const [loading, setLoading] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const [navLabel, setNavLabel] = useState<string | null>(null);
+  // The shares opened lately on this device, read each time the search opens.
+  const [recent, setRecent] = useState<string[]>([]);
   const { bn } = useLang();
   const [pending, startTransition] = useTransition();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -199,6 +207,7 @@ export default function GlobalSearch() {
           items.map((c) => ({
             trading_code: c.trading_code,
             company_name: c.company_name,
+            change_pct: c.change_pct,
           }))
         );
       })
@@ -207,6 +216,11 @@ export default function GlobalSearch() {
       })
       .finally(() => setLoading(false));
   }, [open, companies.length, loading]);
+
+  // The recently opened shares, read fresh on every open.
+  useEffect(() => {
+    if (open) setRecent(readRecentStocks().slice(0, RECENT_SHOWN));
+  }, [open]);
 
   // Auto-focus on open & lock body scroll
   useEffect(() => {
@@ -300,6 +314,13 @@ export default function GlobalSearch() {
   // Pages first, then stocks — one flat list so arrow keys walk both. A
   // comparison ("GP vs ROBI") lists only the comparisons it could mean.
   const items = useMemo<Item[]>(() => {
+    // Nothing typed yet: the shares opened lately, so arrow keys walk them too.
+    if (!query.trim()) {
+      return recent.map<Item>((code) => {
+        const c = byCode.get(code);
+        return { kind: "stock", code, name: c?.company_name ?? null, chg: c?.change_pct ?? null, recent: true };
+      });
+    }
     if (compareItems) return compareItems;
     const pages = pageMatches(query).map<Item>((p) => ({
       kind: "page",
@@ -311,13 +332,14 @@ export default function GlobalSearch() {
     }));
     const stocks = getSuggestions(query).map<Item>((c) => ({ kind: "stock", code: c.trading_code, name: c.company_name }));
     return [...pages, ...stocks];
-  }, [query, getSuggestions, compareItems]);
+  }, [query, getSuggestions, compareItems, recent, byCode]);
 
   const go = useCallback(
     (item: Item) => {
       const href =
         item.kind === "page" ? item.href : item.kind === "compare" ? compareHref(item.codes) : `/stock/${item.code.toUpperCase()}`;
       if (item.kind === "compare") trackEvent("search_compare", { n: item.codes.length });
+      if (item.kind === "stock" && item.recent) trackEvent("search_recent_tap");
       setNavLabel(
         item.kind === "page"
           ? bn ? item.labelBn : item.label
@@ -447,7 +469,7 @@ export default function GlobalSearch() {
           </button>
         </div>
 
-        {items.length > 0 ? (
+        {query.trim() !== "" && items.length > 0 ? (
           <ul
             id="global-search-listbox"
             className="search-suggestions global-search-suggestions"
@@ -519,6 +541,45 @@ export default function GlobalSearch() {
           </div>
         ) : (
           <div className="global-search-hint">
+            {items.length > 0 && (
+              <div className="global-search-recent">
+                <p className="global-search-recent-h" id="global-search-recent-h">
+                  <T en="Recently opened" bn="সম্প্রতি দেখেছেন" />
+                </p>
+                <ul id="global-search-listbox" role="listbox" aria-labelledby="global-search-recent-h">
+                  {items.map((it, i) =>
+                    it.kind === "stock" ? (
+                      <li
+                        key={it.code}
+                        id={`global-search-option-${i}`}
+                        role="option"
+                        aria-selected={i === activeIndex}
+                        className={`global-search-recent-row${i === activeIndex ? " search-suggestion-active" : ""}`}
+                        onMouseDown={(e) => {
+                          e.preventDefault();
+                          go(it);
+                        }}
+                        onMouseEnter={() => setActiveIndex(i)}
+                      >
+                        <span className="global-search-recent-ic" aria-hidden="true">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <circle cx="12" cy="12" r="9" />
+                            <path d="M12 7v5l3 2" />
+                          </svg>
+                        </span>
+                        <span className="global-search-recent-text">
+                          <span className="global-search-recent-code">{it.code}</span>
+                          {it.name && <span className="global-search-recent-name">{it.name}</span>}
+                        </span>
+                        {it.chg != null && (
+                          <span className={`global-search-recent-chg nums ${changeTone(it.chg)}`}>{changePct(it.chg)}</span>
+                        )}
+                      </li>
+                    ) : null,
+                  )}
+                </ul>
+              </div>
+            )}
             <T
               en={
                 <>

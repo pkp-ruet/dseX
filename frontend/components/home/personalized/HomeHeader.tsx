@@ -15,7 +15,7 @@ import { useMoneyShown } from "@/lib/home-money";
 import { usePriceTime } from "@/lib/use-price-time";
 import MarketStatusPill from "@/components/home/personalized/MarketStatusPill";
 import { openGlobalSearch } from "@/components/layout/GlobalSearch";
-import { IconChevronRight, IconEye, IconEyeOff, IconSearch } from "@/components/ui/icons";
+import { IconChevronRight, IconEye, IconEyeOff, IconSearch, IconWallet } from "@/components/ui/icons";
 import Money from "@/components/ui/Money";
 
 function greetingForHour(h: number, lang: Lang): string {
@@ -124,7 +124,12 @@ export default function HomeHeader({
     card = (
       <Link href="/portfolio" className="hm-money hm-money--tap">
         <span className="hm-money-top">
-          <span className="hm-money-lbl">{label}</span>
+          <span className="hm-money-lbl">
+            <span className="hm-money-ic" aria-hidden>
+              <IconWallet size={16} />
+            </span>
+            {label}
+          </span>
         </span>
         <span className="hm-money-row">
           <span className="hm-money-txt">
@@ -149,7 +154,12 @@ export default function HomeHeader({
         aria-label={bn ? "পোর্টফোলিওর মূল্য দেখুন" : "Show my portfolio value"}
       >
         <span className="hm-money-top">
-          <span className="hm-money-lbl">{label}</span>
+          <span className="hm-money-lbl">
+            <span className="hm-money-ic" aria-hidden>
+              <IconWallet size={16} />
+            </span>
+            {label}
+          </span>
           <span className="hm-money-eye" aria-hidden>
             <IconEye size={20} />
           </span>
@@ -208,7 +218,12 @@ export default function HomeHeader({
     card = (
       <div className="hm-money">
         <span className="hm-money-top">
-          <span className="hm-money-lbl">{label}</span>
+          <span className="hm-money-lbl">
+            <span className="hm-money-ic" aria-hidden>
+              <IconWallet size={16} />
+            </span>
+            {label}
+          </span>
           <button
             type="button"
             className="hm-money-eye hm-money-eye--btn"
@@ -252,7 +267,13 @@ export default function HomeHeader({
           </p>
           <h1 className="hm-hi">
             {greeting}
-            {name ? `, ${name}` : ""}
+            {name ? (
+              <>
+                , <span className="hm-hi-name">{name}</span>
+              </>
+            ) : (
+              ""
+            )}
           </h1>
           <RenewAlert lang={lang} />
         </div>
@@ -265,8 +286,16 @@ export default function HomeHeader({
             openGlobalSearch();
           }}
         >
-          <IconSearch size={20} />
-          <span>{bn ? "যেকোনো ডিএসই শেয়ার খুঁজুন" : "Search any DSE share"}</span>
+          <span className="hm-search-ic" aria-hidden>
+            <IconSearch size={20} />
+          </span>
+          <span className="hm-search-txt">
+            <span className="hm-search-t">{bn ? "যেকোনো ডিএসই শেয়ার খুঁজুন" : "Search any DSE share"}</span>
+            <span className="hm-search-d">{bn ? "কোম্পানির নাম বা কোড, যেমন GP" : "Company name or code, like GP"}</span>
+          </span>
+          <span className="hm-search-go" aria-hidden>
+            {bn ? "খুঁজুন" : "Search"}
+          </span>
         </button>
       </div>
     </div>

@@ -28,7 +28,10 @@
    (data-current) — the same fill the language switch gives the chosen
    language. Sign up is the one filled clay button.
    ===================================================================== */
-.navbar-nav { gap: var(--space-1); }
+.navbar-nav { gap: var(--space-1); flex: 1; min-width: 0; }
+/* Room between the brand and the tabs (the tabs sat right against the logo);
+   the tabs stay on the left and the search, menu and account go right. */
+.navbar-tabs { margin-left: var(--space-8); margin-right: auto; }
 .navbar-link {
   display: inline-flex;
   align-items: center;
@@ -71,6 +74,50 @@
   outline: none;
   box-shadow: var(--ring);
 }
+/* The four tabs (2026-12-06, the bars' premium pass): one soft track, each
+   tab in its own colour like the phone's bottom bar (`data-tab` → `--tab`:
+   Buy List green, Explore teal, Portfolio bronze, Watchlist amber). A resting
+   tab is full ink with its icon in its colour; hover washes it in its colour;
+   the page you are on is a filled pill in its colour with white text
+   (--on-fill). Icons show from 1200px (the row is tight below). */
+.navbar-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+.navbar-tab {
+  --tab: var(--primary);
+  border-radius: 999px;
+  color: var(--text);
+  padding: 0 var(--space-4);
+}
+.navbar-tab[data-tab="buylist"] { --tab: var(--positive); }
+.navbar-tab[data-tab="find"] { --tab: var(--info); }
+.navbar-tab[data-tab="portfolio"] { --tab: var(--warm); }
+.navbar-tab[data-tab="watchlist"] { --tab: var(--watch); }
+.navbar-tab > svg {
+  display: none;
+  color: var(--tab);
+  transition: color 0.15s ease;
+}
+@media (min-width: 1200px) {
+  .navbar-tab { padding: 0 var(--space-4) 0 var(--space-3); }
+  .navbar-tab > svg { display: block; }
+}
+.navbar-tab:hover {
+  background: color-mix(in srgb, var(--tab) 14%, var(--surface));
+  color: var(--text);
+}
+.navbar-tab:active { background: color-mix(in srgb, var(--tab) 22%, var(--surface)); }
+.navbar-tab[aria-current="page"] {
+  background: var(--tab);
+  color: var(--on-fill);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tab) 18%, transparent);
+}
+.navbar-tab[aria-current="page"] > svg { color: var(--on-fill); }
 /* Icon wrapper that carries a status dot (the watchlist's new-news dot). */
 .navbar-link-icon {
   position: relative;
@@ -85,9 +132,9 @@
   width: clamp(180px, 22vw, 300px);
   height: 40px;
   padding: 0 var(--space-2) 0 var(--space-3);
-  border: 1px solid transparent;
-  border-radius: var(--radius-md);
-  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
   color: var(--text-muted);
   font-family: inherit;
   font-size: var(--fs-sm);
@@ -104,7 +151,8 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.navbar-search-field:hover { border-color: var(--border); background: var(--surface); }
+.navbar-search-field:hover { border-color: var(--primary-soft); color: var(--text); }
+.navbar-search-field:hover svg { color: var(--primary); }
 .navbar-search-field:focus-visible { outline: none; box-shadow: var(--ring); }
 /* Hairline between the tabs and the rest of the row. */
 .navbar-nav-divider {
@@ -171,8 +219,8 @@
   display: inline-flex;
   align-items: center;
   height: 40px;
-  padding: 0 var(--space-4);
-  border-radius: var(--radius-md);
+  padding: 0 20px;
+  border-radius: 999px;
   background: var(--primary);
   color: var(--on-fill);
   font-size: var(--fs-sm);
@@ -189,6 +237,8 @@
    padding. */
 @media (min-width: 900px) and (max-width: 1099px) {
   .navbar-link { padding: 0 10px; }
+  .navbar-tab { padding: 0 var(--space-3); }
+  .navbar-tabs { margin-left: var(--space-4); }
   .navbar-profile-btn { padding-left: 6px; }
   .navbar-signup-btn { padding: 0 var(--space-3); }
   .navbar-menu-label,

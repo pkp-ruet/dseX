@@ -474,7 +474,7 @@ html[data-signed-in="1"] .home-landing { display: none; }
    https://claude.ai/artifact/RX71QgzkFto62nrNpZWZjm, "Build all five").
    Five blocks came back as doors to the rest of the site, in page order:
 
-     A recently opened shares, inside the band             (.hm-recent)
+     A recently opened shares — moved to the search pop-up 2026-12-06
      B five shortcuts, today's line under each              (.hm-sc)
        (Your shares, the card, the market line)
      C this week on the DSE                                 (.hm-week)
@@ -487,25 +487,6 @@ html[data-signed-in="1"] .home-landing { display: none; }
 /* A heading with a note under it (the week). */
 .hm-head-txt { display: grid; gap: var(--space-1); min-width: 0; }
 .hm-head-note { font-size: var(--fs-xs); font-weight: 400; line-height: 1.45; color: var(--text-muted); }
-
-/* ---------- A Â· Recently opened ---------- */
-.hm-top > .hm-recent { margin-top: calc(-1 * var(--space-4)); }
-.hm-recent { display: grid; gap: var(--space-2); min-width: 0; }
-.hm-recent-h { font-size: var(--fs-2xs); font-weight: 400; color: var(--text-muted); }
-.hm-recent-list {
-  display: flex; gap: var(--space-2); margin: 0; padding: 0 0 2px; list-style: none;
-  overflow-x: auto; scrollbar-width: none;
-}
-.hm-recent-list::-webkit-scrollbar { display: none; }
-.hm-recent-list > li { flex: none; }
-.hm-rchip {
-  display: inline-flex; align-items: baseline; gap: var(--space-2); min-height: 40px;
-  padding: var(--space-2) var(--space-3); border: 1px solid rgb(var(--border-rgb) / 0.7);
-  border-radius: var(--radius); background: var(--surface); color: var(--text);
-}
-.hm-rchip:hover, .hm-rchip:active { background: var(--surface-2); }
-.hm-rchip-c { font-size: var(--fs-xs); font-weight: 600; }
-.hm-rchip-m { font-size: var(--fs-2xs); font-weight: 400; }
 
 /* ---------- B Â· Shortcuts ---------- */
 .hm-sc {
@@ -761,3 +742,115 @@ html[data-signed-in="1"] .home-landing { display: none; }
     background: rgb(var(--primary-rgb) / 0.05); border-left: 1px solid rgb(var(--primary-rgb) / 0.2);
   }
 }
+
+/* ===================================================================
+   The hero panel (2026-12-06, user: "this top part is looking so flat. make
+   it more attractive looking"). The signed-in home's top — date, greeting,
+   money card and search — sits on ONE soft blue panel with
+   two large faint circles in its corner, so the page opens on colour instead
+   of grey canvas. Inside it the money card and the search are
+   white, so they lift off the blue. The greeting's name is blue. Every
+   colour is a token mix, so dark mode follows.
+   =================================================================== */
+.hm-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  gap: var(--space-6);
+  padding: var(--space-6) var(--space-4) var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--primary) 18%, transparent);
+  border-radius: var(--radius-xl);
+  background: color-mix(in srgb, var(--primary) 9%, var(--surface));
+}
+.hm-hero::before,
+.hm-hero::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--primary) 9%, transparent);
+  pointer-events: none;
+}
+.hm-hero::before { width: 320px; height: 320px; top: -170px; right: -90px; }
+.hm-hero::after { width: 180px; height: 180px; top: 40px; right: 150px; background: color-mix(in srgb, var(--info) 7%, transparent); }
+.hm-hi-name { color: var(--primary-ink); }
+
+/* The money card on the panel: white, a blue-tinted edge, a wallet tile. */
+.hm-hero .hm-money { border-color: color-mix(in srgb, var(--primary) 22%, transparent); }
+.hm-hero .hm-money--wait { box-shadow: none; background: color-mix(in srgb, var(--primary) 6%, var(--surface)); }
+.hm-money-lbl { display: inline-flex; align-items: center; gap: var(--space-2); }
+.hm-money-ic {
+  display: inline-grid; place-items: center; width: 28px; height: 28px; flex: none;
+  border-radius: 50%; background: var(--primary); color: var(--on-fill);
+}
+.hm-money-top { min-height: 28px; }
+
+/* The search (2026-12-06, user: "make the search box looks more visible and
+   attractive"): a tall white pill with a blue edge and a soft blue halo, a
+   blue magnifier tile, two lines (what it is, an example) and a blue
+   "Search" button on the right. All of it is one button that opens the
+   site's search. */
+.hm-hero .hm-search {
+  min-height: 64px;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-2);
+  border: 1.5px solid color-mix(in srgb, var(--primary) 35%, transparent);
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 8%, transparent);
+  color: var(--text);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+.hm-hero .hm-search:hover {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--primary) 14%, transparent);
+}
+.hm-hero .hm-search:active { background: color-mix(in srgb, var(--primary) 4%, var(--surface)); }
+.hm-hero .hm-search:focus-visible { outline: none; box-shadow: var(--ring); }
+.hm-search-ic {
+  display: grid; place-items: center; flex: none; width: 44px; height: 44px;
+  border-radius: 50%; background: color-mix(in srgb, var(--primary) 12%, var(--surface)); color: var(--primary);
+}
+.hm-hero .hm-search .hm-search-ic svg { color: var(--primary); }
+.hm-search-txt { display: grid; flex: 1; min-width: 0; gap: 1px; }
+.hm-hero .hm-search span.hm-search-t,
+.hm-hero .hm-search span.hm-search-d { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hm-search-t { font-size: var(--fs-base); font-weight: 600; color: var(--text); line-height: 1.3; }
+.hm-search-d { font-size: var(--fs-2xs); font-weight: 400; color: var(--text-muted); line-height: 1.3; }
+.hm-search-go {
+  display: inline-flex; align-items: center; flex: none; height: 44px; padding: 0 var(--space-4);
+  border-radius: 999px; background: var(--primary); color: var(--on-fill);
+  font-size: var(--fs-sm); font-weight: 600;
+}
+.hm-hero .hm-search span.hm-search-go { overflow: visible; }
+@media (max-width: 379px) {
+  .hm-search-go { display: none; }
+}
+
+
+@media (min-width: 640px) {
+  .hm-hero { padding: var(--space-8) var(--space-6) var(--space-6); }
+}
+
+/* The shortcuts: each in its own colour, like the bottom bar (`data-card`
+   names the page): Market today blue, Results teal, Calendar green, Company
+   ranking bronze, For you amber. A tinted tile, the icon in the colour, a
+   deeper tint on hover. */
+.hm-sc-a { --sc: var(--primary); }
+.hm-sc-a[data-card="shortcut-results"] { --sc: var(--info); }
+.hm-sc-a[data-card="shortcut-calendar"] { --sc: var(--positive); }
+.hm-sc-a[data-card="shortcut-ranking"] { --sc: var(--warm); }
+.hm-sc-a[data-card="shortcut-foryou"] { --sc: var(--watch); }
+.hm-sc-ic {
+  background: color-mix(in srgb, var(--sc) 13%, var(--surface));
+  color: var(--sc);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sc) 18%, transparent);
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+.hm-sc-a:hover .hm-sc-ic,
+.hm-sc-a:active .hm-sc-ic {
+  background: var(--sc);
+  color: var(--on-fill);
+}
+.hm-sc-a:active .hm-sc-ic { transform: scale(0.95); }
+.hm-sc-ic { border-radius: 50%; }

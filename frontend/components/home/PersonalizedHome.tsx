@@ -34,7 +34,6 @@ import YourShares from "@/components/home/personalized/YourShares";
 import HomeCard from "@/components/home/personalized/HomeCard";
 import MarketLine from "@/components/home/personalized/MarketLine";
 import PremiumPromoCard from "@/components/home/personalized/PremiumPromoCard";
-import RecentShares from "@/components/home/daily/RecentShares";
 import Shortcuts from "@/components/home/daily/Shortcuts";
 import WeekOnDse from "@/components/home/daily/WeekOnDse";
 import BuyListFeature from "@/components/home/daily/BuyListFeature";
@@ -220,7 +219,11 @@ export default function PersonalizedHome() {
   return (
     <PullToRefresh onRefresh={() => runFetches()}>
       <div className="hm pb-4" onClickCapture={onTap}>
-        <div className="hm-top">
+        {/* The hero panel (2026-12-06, user: "this top part is looking so
+            flat"): greeting, money and search on one soft blue panel
+            (`.hm-hero`, home.css). Recently opened shares live in the search
+            pop-up only since the same day. */}
+        <div className="hm-top hm-hero">
           <HomeHeader
             name={user?.display_name}
             dateStr={dateStr}
@@ -231,7 +234,6 @@ export default function PersonalizedHome() {
             when={when}
             lang={lang}
           />
-          <RecentShares lang={lang} priceMap={priceMap} />
         </div>
 
         <Shortcuts lang={lang} lines={shortcutText} crowns={!isPremium} />

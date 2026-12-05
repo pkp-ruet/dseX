@@ -9,13 +9,18 @@ import { openGlobalSearch } from "@/components/layout/GlobalSearch";
 import { UpdatesBadge, useUnreadUpdates } from "@/components/notifications/NotificationBell";
 import InstallAppButton from "@/components/pwa/InstallAppButton";
 import {
+  IconBriefcase,
   IconChevron,
+  IconClipboardCheck,
   IconClose,
+  IconCompass,
   IconCrown,
   IconDownload,
   IconGrid,
   IconPen,
   IconSearch,
+  IconStar,
+  IconTrendUp,
 } from "@/components/ui/icons";
 import Button from "@/components/ui/Button";
 import { userIsPremium } from "@/lib/premium";
@@ -23,7 +28,7 @@ import { T } from "@/components/i18n/T";
 import { useLang } from "@/context/LangContext";
 import LangSwitch from "@/components/layout/LangSwitch";
 import ThemeSwitch from "@/components/layout/ThemeSwitch";
-import { MENU_GROUPS, TAB_PLACES, pageByKey, placeOf, type PlacePage } from "@/lib/places";
+import { MENU_GROUPS, TAB_PLACES, pageByKey, placeOf, type PlaceKey, type PlacePage } from "@/lib/places";
 import { dhakaDay, shortDayWords } from "@/lib/renewal";
 
 const OPEN_DRAWER_EVENT = "dsex:open-drawer";
@@ -40,7 +45,7 @@ export function openMobileDrawer() {
  * account first (with the plan in one line), then search, then only what the
  * tabs don't hold — `MENU_GROUPS` in `lib/places.ts`: Companies · Market ·
  * Tools · Learn — then App (Premium, Install app, feedback) and the screen
- * setting. The tabs (Buy List · Explore · Portfolio · Watchlist) are always on
+ * setting. The tabs (Buy List on phones only · Explore · Portfolio · Watchlist) are on
  * screen, so the menu doesn't repeat them. The footer, the bottom bar and
  * search read the same file, so a page has one name everywhere. A new page
  * goes into `lib/places.ts`, never here.
@@ -119,6 +124,19 @@ function planLine(user: ReturnType<typeof useAuth>["user"], premium: boolean): {
   if (user?.free_week?.available) return { en: "Free plan · Try Premium free for 7 days", bn: "ফ্রি প্ল্যান · 7 দিন প্রিমিয়াম ফ্রি দেখুন" };
   return { en: "Free plan · profile and settings", bn: "ফ্রি প্ল্যান · প্রোফাইল ও সেটিংস" };
 }
+
+/** The desktop row's tabs: Explore · Portfolio · Watchlist. The Buy List left
+ *  the desktop row (user, 2026-12-06); it opens from the home's feature card and
+ *  the top of Explore. The phone's bottom bar keeps all four. */
+const DESKTOP_TABS = TAB_PLACES.filter((p) => p.key !== "buylist");
+
+/** The desktop row's tab icons: the same pictures as the phone's bottom bar. */
+const TAB_ICONS: Partial<Record<PlaceKey, ReactNode>> = {
+  buylist: <IconClipboardCheck size={16} />,
+  find: <IconCompass size={16} />,
+  portfolio: <IconBriefcase size={16} />,
+  watchlist: <IconStar size={16} />,
+};
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -199,6 +217,9 @@ export default function Navbar() {
             aria-label={bn ? "TopStockBD — হোম" : "TopStockBD — Home"}
             title={bn ? "হোম" : "Home"}
           >
+            <span className="navbar-brand-mark" aria-hidden="true">
+              <IconTrendUp size={16} />
+            </span>
             <span className="navbar-brand-dse">TopStock</span>
             <span className="navbar-brand-score">BD</span>
           </Link>
@@ -208,23 +229,30 @@ export default function Navbar() {
               radius, 16px icons from ui/icons, a fill only on hover / the page
               you are on. Sign up is the one clay button. */}
           <nav className="navbar-nav">
-            {/* The four tabs (lib/places.ts): Buy List · Explore · Portfolio ·
+            {/* The desktop tabs (lib/places.ts): Explore · Portfolio ·
                 Watchlist, each named for the page it opens. Watchlist carries
                 Updates' unread count (Updates is a view inside it); Market
                 opens from Home, Learn from the menu. */}
-            {TAB_PLACES.map((place) => (
-              <Link
-                key={place.key}
-                href={place.href}
-                className="navbar-link"
-                aria-current={here?.place.key === place.key ? "page" : undefined}
-              >
-                <span className="navbar-link-icon">
-                  <T en={place.name.en} bn={place.name.bn} />
-                  {place.key === "watchlist" && <UpdatesBadge n={unread} />}
-                </span>
-              </Link>
-            ))}
+            {/* The tabs sit in one soft track, each in its own colour (the
+                bottom bar's); the page you are on is a filled pill in that
+                colour (`.navbar-tabs`, nav.css). */}
+            <span className="navbar-tabs">
+              {DESKTOP_TABS.map((place) => (
+                <Link
+                  key={place.key}
+                  href={place.href}
+                  className="navbar-link navbar-tab"
+                  data-tab={place.key}
+                  aria-current={here?.place.key === place.key ? "page" : undefined}
+                >
+                  {TAB_ICONS[place.key]}
+                  <span className="navbar-link-icon">
+                    <T en={place.name.en} bn={place.name.bn} />
+                    {place.key === "watchlist" && <UpdatesBadge n={unread} />}
+                  </span>
+                </Link>
+              ))}
+            </span>
 
             <span className="navbar-nav-divider" aria-hidden="true" />
 

@@ -576,7 +576,7 @@ a:hover .ticker-tag,
   transition: background 0.15s ease;
 }
 .navbar-brand:hover {
-  background: rgba(127, 127, 127, 0.08);
+  background: rgb(var(--surface-2-rgb) / 0.7);
 }
 .navbar-brand-dse,
 .navbar-brand-score {
@@ -586,7 +586,21 @@ a:hover .ticker-tag,
   letter-spacing: -0.02em;
   color: var(--text);
 }
-.navbar-brand-score { color: var(--text-muted); }
+/* The brand reads in two inks like the footer's: "TopStock" in ink, "BD" in
+   the primary blue, after a small blue mark (2026-12-06, the bars' pass). */
+.navbar-brand-score { color: var(--primary); }
+.navbar-brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  margin-right: var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--primary);
+  color: var(--on-fill);
+  flex-shrink: 0;
+}
 /* ---- Homepage (parity with views/home.py + styles.py) ---- */
 
 /* Sidebar variant — full width, no centering, card-style radius */
@@ -1082,6 +1096,34 @@ a:hover .ticker-tag,
 .global-search-tool-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .global-search-tool-t { font-size: var(--fs-sm); font-weight: 600; color: var(--text); }
 .global-search-tool-d { font-size: var(--fs-xs); color: var(--text-muted); }
+/* The shares opened lately on this device, when the search opens empty
+   (2026-12-06): a clock, the code, the company, today's move. */
+.global-search-recent { margin: -4px -8px 12px; text-align: left; }
+.global-search-recent-h {
+  padding: 0 8px 6px; font-size: var(--fs-2xs); font-weight: 600; color: var(--text);
+}
+.global-search-recent ul { margin: 0; padding: 0; list-style: none; }
+.global-search-recent-row {
+  display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 8px;
+  border-radius: var(--radius); cursor: pointer; transition: background 0.1s;
+}
+.global-search-recent-row:hover { background: var(--surface-2); }
+.global-search-recent-ic {
+  display: inline-grid; place-items: center; flex: none; width: 32px; height: 32px;
+  border-radius: 50%; background: var(--surface-2); color: var(--text-muted);
+}
+.global-search-recent-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.global-search-recent-code { font-size: var(--fs-sm); font-weight: 600; color: var(--text); }
+.global-search-recent-name {
+  font-size: var(--fs-2xs); color: var(--text-muted);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.global-search-recent-chg {
+  flex: none; padding: 2px 8px; border-radius: 999px; font-size: var(--fs-2xs); font-weight: 600;
+  background: var(--surface-2);
+}
+.global-search-recent-chg.text-positive { background: rgb(var(--positive-rgb) / 0.12); }
+.global-search-recent-chg.text-negative { background: rgb(var(--negative-rgb) / 0.12); }
 /* Instant feedback while the destination page's data is fetched, so a slow
    backend never leaves the user on a frozen screen. */
 
@@ -1201,7 +1243,12 @@ a:hover .ticker-tag,
 }
 /* The menu (#mobile-menu: phone sheet + desktop panel) lives in app/styles/nav.css → "Menu". */
 /* ======================================
-   MOBILE BOTTOM BAR
+   MOBILE BOTTOM BAR (components/layout/MobileBottomBar.tsx)
+   The premium pass (2026-12-06): a near-solid bar with a firm hairline, ink
+   icons you can see at a glance, and ONE clear lit tab — a blue bar on its top
+   edge, a blue pill behind its icon, its label in blue. The tap row stays 60px
+   (+ the iOS home-indicator inset): `.above-bottom-bar`, the footer clearance
+   and the toast offset all count on it.
    ====================================== */
 .mobile-bottom-bar {
   position: fixed;
@@ -1211,13 +1258,14 @@ a:hover .ticker-tag,
   /* border-box: fold the inset into min-height so the tap row stays a full 60px
      and the padding-bottom only adds clearance for the iOS home indicator */
   min-height: calc(60px + env(safe-area-inset-bottom, 0px));
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-  background: var(--surface);
+  padding: 0 var(--space-1) env(safe-area-inset-bottom, 0px);
+  background: color-mix(in srgb, var(--primary) 4%, rgb(var(--surface-rgb) / 0.97));
+  -webkit-backdrop-filter: saturate(160%) blur(16px);
+  backdrop-filter: saturate(160%) blur(16px);
   border-top: 1px solid var(--border);
   display: flex;
   align-items: stretch;
   z-index: 40;
-  box-shadow: var(--shadow-soft);
 }
 @media (min-width: 768px) {
 .mobile-bottom-bar {
@@ -1232,63 +1280,80 @@ a:hover .ticker-tag,
   align-items: center;
   justify-content: center;
   gap: 3px;
-  padding: 6px 0;
+  padding: 6px 0 5px;
   background: none;
   border: none;
   cursor: pointer;
   text-decoration: none;
-  color: var(--text-muted);
+  color: var(--text);
   font-family: inherit;
   font-size: var(--fs-2xs);
   font-weight: 600;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.01em;
   transition: color 0.15s, transform 0.12s ease;
   position: relative;
+  -webkit-tap-highlight-color: transparent;
 }
-.mobile-bottom-bar-item:hover,
-.mobile-bottom-bar-item.active {
-  color: var(--primary);
+/* Each tab has its own colour (user, 2026-12-06: "add some colors and make
+   it attractive"): its icon always wears it; the lit tab fills its pill with
+   it, turns the icon white (--on-fill) and colours its label and the bar on
+   its top edge. Every colour is a token, so dark mode follows. */
+.mobile-bottom-bar-item { --tab: var(--primary); }
+.mobile-bottom-bar-item[data-tab="buylist"] { --tab: var(--positive); }
+.mobile-bottom-bar-item[data-tab="find"] { --tab: var(--info); }
+.mobile-bottom-bar-item[data-tab="portfolio"] { --tab: var(--warm); }
+.mobile-bottom-bar-item[data-tab="watchlist"] { --tab: var(--watch); }
+/* The lit tab's bar on the top edge of the bar. */
+.mobile-bottom-bar-item::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 50%;
+  width: 36px;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: var(--tab);
+  transform: translateX(-50%) scaleX(0);
+  transition: transform 0.2s ease;
 }
-.mobile-bottom-bar-item:active {
-  transform: scale(0.94);
-}
-/* icon wrapper doubles as the active "pill" (Material-3 style) */
+.mobile-bottom-bar-item.active::before { transform: translateX(-50%) scaleX(1); }
+.mobile-bottom-bar-item:active { transform: scale(0.94); }
+.mobile-bottom-bar-item:focus-visible { outline: none; }
+.mobile-bottom-bar-item:focus-visible .mobile-bottom-bar-icon { box-shadow: var(--ring); }
+/* The icon wrapper is the lit tab's pill; a resting tab's icon sits on a faint
+   wash of its own colour. */
 .mobile-bottom-bar-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 3px 10px;
+  padding: 4px 18px;
   border-radius: 999px;
-  transition: background 0.18s;
-}
-.mobile-bottom-bar-item.active .mobile-bottom-bar-icon {
-  background: color-mix(in srgb, var(--primary) 14%, transparent);
-}
-.mobile-bottom-bar-glyph {
-  position: relative;
-  display: inline-flex;
-}
-.mobile-bottom-bar-badge {
-  position: absolute;
-  top: -5px;
-  right: -8px;
-  min-width: 15px;
-  height: 14px;
-  padding: 0 4px;
-  font-size: var(--fs-2xs);
-  font-weight: 600;
-  background: var(--gold);
-  color: #3A2E14;
-  border-radius: 999px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  color: var(--tab);
+  background: color-mix(in srgb, var(--tab) 9%, transparent);
+  transition: background 0.18s, color 0.18s, transform 0.18s;
 }
 .mobile-bottom-bar-label {
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  color: var(--text-muted);
+  transition: color 0.18s;
+}
+.mobile-bottom-bar-item.active .mobile-bottom-bar-icon {
+  background: var(--tab);
+  color: var(--on-fill);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tab) 18%, transparent);
+}
+.mobile-bottom-bar-item.active .mobile-bottom-bar-label { color: var(--tab); }
+@media (hover: hover) {
+.mobile-bottom-bar-item:not(.active):hover .mobile-bottom-bar-icon {
+    background: color-mix(in srgb, var(--tab) 16%, transparent);
+  }
+}
+.mobile-bottom-bar-glyph {
+  position: relative;
+  display: inline-flex;
 }
 /* The Bengali Buy List label ("কেনার তালিকা") wraps to two short lines; the
    tab gives up a little padding so it still fits the 60px row. */
@@ -1303,48 +1368,11 @@ html[data-lang="bn"] .mobile-bottom-bar-item--two .mobile-bottom-bar-label {
   line-height: 1.05;
   padding: 0 2px;
 }
-/* ---- accented primary action (Search) — filled clay circle, inline ---- */
-.mobile-bottom-bar-search-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: var(--primary);
-  color: var(--on-fill);
-}
 @media (max-width: 380px) {
-.mobile-bottom-bar-label {
-    font-size: var(--fs-2xs);
-    letter-spacing: 0.01em;
-  }
 .mobile-bottom-bar-icon {
-    padding: 3px 7px;
+    padding: 4px 12px;
   }
 }
-/* ======================================
-   COLORED MOBILE CHROME — match the indigo navbar
-   (bottom bar = indigo; drawer = indigo header + light body w/ indigo accents)
-   Placed last so it wins source-order over the base rules above.
-   ====================================== */
-/* ---- Bottom bar → light glass. Navy stays on the top bar only; a second navy
-   slab at the bottom boxed the cream page in. Translucent white + hairline,
-   active tab in clay. ---- */
-.mobile-bottom-bar {
-  background: color-mix(in srgb, var(--surface) 86%, transparent);
-  -webkit-backdrop-filter: saturate(160%) blur(14px);
-  backdrop-filter: saturate(160%) blur(14px);
-  border-top: 1px solid var(--border);
-  box-shadow: none;
-}
-.mobile-bottom-bar-item { color: var(--text-muted); }
-.mobile-bottom-bar-item:hover,
-.mobile-bottom-bar-item.active { color: var(--primary-ink); }
-.mobile-bottom-bar-item.active .mobile-bottom-bar-icon {
-  background: color-mix(in srgb, var(--primary) 12%, transparent);
-}
-.mobile-bottom-bar-badge { box-shadow: 0 0 0 2px var(--surface); }
 
 /* ---------- Card ---------- */
 /* =========================================================
