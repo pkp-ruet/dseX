@@ -76,6 +76,29 @@ def _week_members(start: str, before: str) -> set[str]:
     return out
 
 
+def _passed_since(codes: set[str], before: str) -> dict[str, str]:
+    """{code: the first day of its latest unbroken run in the stored
+    ``passed`` lists before ``before``}. Empty for no codes."""
+    if not codes:
+        return {}
+    try:
+        days = list(_col().find({"date": {"$lt": before}}, {"_id": 0, "date": 1, "passed": 1})
+                    .sort("date", -1).limit(120))
+    except Exception:  # noqa: BLE001 — they then count from today
+        logger.exception("buy list: passed history failed")
+        return {}
+    out: dict[str, str] = {}
+    for code in codes:
+        first = None
+        for d in days:
+            if code not in (d.get("passed") or ()):
+                break
+            first = d["date"]
+        if first:
+            out[code] = first
+    return out
+
+
 def _size_history(as_of: str, today: int) -> Optional[dict]:
     """``{since, min, max}``: the fewest and most shares on the list on the
     stored days of the last year, today included. None before a week of days."""
@@ -319,6 +342,10 @@ def _item(c: dict, rank: int, since: dict, was: set[str], fresh: bool,
         "trading_mn": round(trade, 1) if trade is not None else None,
         "why": bl.why_line(c),
         "why_short": bl.why_short(c),
+        # A "Buy now" share: what makes today's price good (2026-12-06).
+        "why_now": bl.why_now(c),
+        # Bank, finance company or insurer: the page's spread line counts them.
+        "financial": bl.is_financial(c),
         "profit": bl.profit_chip(c),
         "facts": rc.case_rows(c, explore=True),
         "watch": _watch(c),
@@ -395,7 +422,13 @@ def _compute() -> tuple[dict, dict]:
     res = bl.choose(cands, seat, prev_grace)
     members = res["members"]
     codes = [c["code"] for c in members]
-    since = bl.since_map(codes, was, (prev or {}).get("since"), as_of)
+    # The day the caps went (2026-12-06): the shares they held out passed our
+    # questions before and are not news. Count them as already there, since
+    # the first stored day they passed in a row.
+    carried = set((prev or {}).get("also") or []) if prev and not prev.get("uncapped") else set()
+    if carried:
+        was = was | carried
+    since = bl.since_map(codes, was, {**((prev or {}).get("since") or {}), **_passed_since(carried, as_of)}, as_of)
 
     # Close, not yet: strong companies in the pool that miss one question.
     on = set(codes) | set(res["passed"])
@@ -419,7 +452,7 @@ def _compute() -> tuple[dict, dict]:
     records = _record_dates(set(codes), today)
     items = [_item(c, i + 1, since, was, prev is not None, meetings, records, today)
              for i, c in enumerate(members)]
-    also = [{**_ident(c), "margin_pct": 0, "why": bl.also_line(c)} for c in res["also"]]
+    also: list[dict] = []  # nobody is held out since the caps went (2026-12-06)
 
     # What changed since the last close, and this week.
     by_code = {c["code"]: c for c in cands}
@@ -447,8 +480,8 @@ def _compute() -> tuple[dict, dict]:
         "as_of": as_of,
         "universe": (p.get("funnel") or {}).get("rated") or len(facts),
         "count": len(items),
-        # Passed every question today: the list plus those held out by a cap.
-        "passed": len(items) + len(also),
+        # Passed every question today (everyone who passed is on the list).
+        "passed": len(items),
         "labels": bl.counts(members),
         "groups": {k: {"title": bl.LABEL_GROUPS[k], "line": bl.LABEL_GROUP_LINES[k]} for k in bl.LABELS},
         # Banks, finance companies and insurers on the list (they move together).
@@ -469,12 +502,12 @@ def _compute() -> tuple[dict, dict]:
             "group_weeks": 8, "profit_years": bl.PROFIT_YEARS_MIN, "profit_window": bl.PROFIT_YEARS_WINDOW,
             "cash_years": bl.CASH_YEARS, "cash_misses": bl.CASH_MISSES,
             "trade_lakh": round(bl.TRADE_JOIN_MN * 10),
-            "sector_cap": bl.SECTOR_CAP, "financial_cap": bl.FINANCIAL_CAP, "max_rows": bl.MAX_ROWS,
+            "show_per_business": bl.SHOW_PER_BUSINESS,
             "top_of_year": bl.TOP_OF_YEAR,
         },
     }
     state = {"date": as_of, "members": codes, "passed": res["passed"], "since": since,
-             "also": [c["code"] for c in res["also"]], "grace": res["grace"],
+             "also": [], "grace": res["grace"], "uncapped": True,
              "labels": {c["code"]: c["label"]["key"] for c in members}}
     return payload, state
 
@@ -550,6 +583,28 @@ def labels() -> dict[str, str]:
     except Exception:  # noqa: BLE001
         logger.exception("buy list: labels failed")
         return {}
+
+
+def buy_now_changes(codes) -> dict[str, dict]:
+    """{code: {"day", "word", "line"}} for the given codes that turned "Buy
+    now" on the stored list and held it two closes (`buy_list.settled_buy_now`).
+    The watcher tells the readers who watch the share (2026-12-05)."""
+    codes = {str(c).upper() for c in codes or () if c}
+    if not codes:
+        return {}
+    days = list(_col().find({}, {"_id": 0, "date": 1, "labels": 1, "uncapped": 1, "payload.items.code": 1,
+                                 "payload.items.label.word": 1, "payload.items.label.line": 1})
+                .sort("date", -1).limit(3))
+    turned = [c for c in bl.settled_buy_now(days) if c in codes]
+    if not turned:
+        return {}
+    items = {i.get("code"): i for i in ((days[0].get("payload") or {}).get("items") or [])}
+    out = {}
+    for c in turned:
+        label = (items.get(c) or {}).get("label") or {}
+        out[c] = {"day": days[0]["date"], "word": label.get("word") or bl.LABEL_WORDS["now"],
+                  "line": label.get("line")}
+    return out
 
 
 _HOME_FIELDS = ("rank", "code", "name", "sector", "sector_bn", "price", "change_pct", "margin_pct",

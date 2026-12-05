@@ -89,6 +89,11 @@ export interface BuyListItem extends BuyListIdent {
   /** The row's one short reason: the figure that stands out ("Pays 6.2% a
    *  year in cash"). Absent from an older backend: the row then uses `why`. */
   why_short?: BiText | null;
+  /** A "Buy now" share: what makes today's price good, from the price
+   *  checks that say cheap (2026-12-06). Absent from an older backend. */
+  why_now?: BiText | null;
+  /** A bank, finance company or insurer (the spread line counts them). */
+  financial?: boolean;
   profit: BiText & { tone: "good" | "neutral" | "watch" };
   facts: ForYouFact[];
   /** The one thing to watch. `short` names it for the row's tag ("Auditor's
@@ -172,9 +177,12 @@ export interface BuyList {
     cash_years?: number;
     cash_misses?: number;
     trade_lakh?: number;
-    sector_cap: number;
-    financial_cap: number;
-    max_rows: number;
+    /** The page shows this many of a business first (2026-12-06). */
+    show_per_business?: number;
+    /** The caps, from a backend older than 2026-12-06. */
+    sector_cap?: number;
+    financial_cap?: number;
+    max_rows?: number;
     top_of_year?: number;
   };
   /** Served while DSE is trading: the list from the last close, today's prices. */
@@ -315,4 +323,69 @@ export function tradeWords(mn: number): { en: string; bn: string } {
   if (mn >= 10) return { en: `৳${(mn / 10).toFixed(1)} crore`, bn: `${(mn / 10).toFixed(1)} কোটি টাকা` };
   const lakh = Math.max(1, Math.round(mn * 10));
   return { en: `৳${lakh} lakh`, bn: `${lakh} লাখ টাকা` };
+}
+
+/** The page shows this many of one business first, the rest on a tap
+ *  (backend `buy_list.SHOW_PER_BUSINESS`). */
+export const SHOW_PER_BUSINESS = 3;
+
+export interface BuyBusiness {
+  /** DSE's sector name ("" when the share has none). */
+  key: string;
+  name: BiText;
+  items: BuyListItem[];
+}
+
+/**
+ * The shares of one label grouped by business (2026-12-06), in the list's
+ * own order: a business sits where its best share sits, and inside it the
+ * shares keep the backend's order (most price checks that say cheap, then
+ * the steadiest company). Pure.
+ */
+export function byBusiness(items: BuyListItem[], bnOf: (sector: string) => string): BuyBusiness[] {
+  const out: BuyBusiness[] = [];
+  const at = new Map<string, BuyBusiness>();
+  for (const it of items) {
+    const key = it.sector || "";
+    let g = at.get(key);
+    if (!g) {
+      g = {
+        key,
+        name: key ? { en: key, bn: it.sector_bn || bnOf(key) } : { en: "Other", bn: "অন্যান্য" },
+        items: [],
+      };
+      at.set(key, g);
+      out.push(g);
+    }
+    g.items.push(it);
+  }
+  return out;
+}
+
+/** How a share's three price checks voted: cheap, high and how many could
+ *  read it. */
+export function voteCounts(item: Pick<BuyListItem, "rulers">): { cheap: number; dear: number; read: number } {
+  const votes = (item.rulers ?? []).map((r) => r.vote).filter(Boolean);
+  return {
+    cheap: votes.filter((v) => v === "cheap").length,
+    dear: votes.filter((v) => v === "dear").length,
+    read: votes.length,
+  };
+}
+
+/** "6 of its last 6 years" style record sentence for an opened share. */
+export function recordLine(item: Pick<BuyListItem, "record" | "financial">): BiText | null {
+  const r = item.record;
+  if (!r) return null;
+  const [pos, tot] = r.profit_years;
+  const [paid, rec] = r.cash_years;
+  if (!tot) return null;
+  const pEn = pos === tot ? `a profit in each of its last ${tot} years` : `a profit in ${pos} of its last ${tot} years`;
+  const pBn = pos === tot ? `গত ${tot} বছরের প্রতি বছর মুনাফা` : `গত ${tot} বছরের ${pos} বছর মুনাফা`;
+  const cEn = rec ? (paid === rec ? `a cash dividend in each of the last ${rec}` : `a cash dividend in ${paid} of the last ${rec}`) : "";
+  const cBn = rec ? (paid === rec ? `গত ${rec} বছরের প্রতি বছর নগদ ডিভিডেন্ড` : `গত ${rec} বছরের ${paid} বছর নগদ ডিভিডেন্ড`) : "";
+  return {
+    en: `Its record: ${pEn}${cEn ? `, and ${cEn}` : ""}.`,
+    bn: `এর রেকর্ড: ${pBn}${cBn ? `, আর ${cBn}` : ""}।`,
+  };
 }

@@ -29,12 +29,17 @@ one day. Three questions, every one a yes (``quality_misses``):
    report (``BLOCK_RED``), in DSE category A, and at least ৳30 lakh traded on a
    normal day (a member stays to ৳20 lakh).
 
-Then at most ``SECTOR_CAP`` (3) from one DSE sector, ``FINANCIAL_CAP`` (5)
-banks + finance companies + insurers and ``MAX_ROWS`` (25) in all, the most
-durable first (``durability``); a member keeps its seat against a newcomer
-unless beaten by ``KEEP_SEAT`` points. Changes after every close. A member
-that only trades too little one day (``SOFT_MISSES``) stays one more close
-"on grace"; anything else takes it off at once.
+Every company that passes is on the list (2026-12-06, user: "this are also
+worth buying company but we are leaving this just because our own sector
+cap"; the caps held out 20 of 38 on 3 Dec, 6 of them at a good price, while
+three capped-in banks were "Wait" or "in parts"). No cap and no fixed size:
+the page groups the shares by business and shows the best
+``SHOW_PER_BUSINESS`` of each first, the rest one tap away, and says once
+that banks, finance companies and insurers together belong under half of a
+portfolio. Order: the label (now · parts · wait), then the most price
+checks that say cheap, then the most durable (``durability``). Changes after
+every close. A member that only trades too little one day (``SOFT_MISSES``)
+stays one more close "on grace"; anything else takes it off at once.
 
 **How to buy it today is about the price**, read three ways because any one
 of them can be wrong (``price_label``):
@@ -92,10 +97,7 @@ TRADE_JOIN_MN = 3.0        # ৳30 lakh on a normal day (the middle day of 30) t
 TRADE_LEAVE_MN = 2.0       # ... ৳20 lakh to stay
 BLOCK_RED = frozenset({"audit", "factory", "losses", "loans", "category", "stale", "late"})
 # ---- the list
-SECTOR_CAP = 3             # one DSE sector
-FINANCIAL_CAP = 5          # banks + finance companies + insurers together
-MAX_ROWS = 25
-KEEP_SEAT = 0.3            # durability points a newcomer must beat a member by
+SHOW_PER_BUSINESS = 3      # the page shows this many of a business, the rest on a tap
 NEXT_DAYS = 14             # results and dividend dates shown on a share's case
 ALMOST_ROWS = 8
 # ---- the price label
@@ -417,6 +419,37 @@ def price_label(c: dict) -> dict:
             "rulers": rs}
 
 
+# --------------------------------------------------------------------------- #
+# A watched share turned "Buy now" (2026-12-05, the four-jobs plan)
+# --------------------------------------------------------------------------- #
+
+# Many shares turning Buy now on the same day is our rules (or the whole
+# market) moving, not news about one share: this many, and at least this share
+# of today's Buy now rows, sends nothing.
+BUY_NOW_QUIET_MIN = 6
+BUY_NOW_QUIET_SHARE = 0.5
+
+
+def settled_buy_now(days: list[dict]) -> list[str]:
+    """Pure: `days` = the stored list's newest days first, each {"date",
+    "labels": {code: now | parts | wait}}. The codes labelled "now" on the
+    newest two days and not "now" on the day before them (another label, or
+    not on the list) — settled for two closes, so a price wobble across the
+    line is not news. Needs three days that carry labels (days stored before
+    the 29 Nov rules have none) and that hold every share that passed
+    (``uncapped``: before 6 Dec the caps left some out, so a capped share
+    showing up would read as "turned Buy now"); quiet when many turn at once."""
+    if len(days) < 3 or any(not isinstance(d.get("labels"), dict) or not d.get("uncapped")
+                            for d in days[:3]):
+        return []
+    a, b, c = (d["labels"] for d in days[:3])
+    out = sorted(k for k, v in a.items() if v == "now" and b.get(k) == "now" and c.get(k) != "now")
+    now_n = sum(1 for v in a.values() if v == "now")
+    if len(out) >= BUY_NOW_QUIET_MIN and len(out) >= BUY_NOW_QUIET_SHARE * max(now_n, 1):
+        return []
+    return out
+
+
 LABEL_WORDS = {
     "now": _bi("Buy now", "এখন কেনা যায়"),
     "parts": _bi("Buy in parts", "ধাপে ধাপে কিনুন"),
@@ -473,8 +506,9 @@ def choose(cands: list[dict], prev_members: Iterable[str], prev_grace: Iterable[
     """``cands`` = strong companies with their quality fields (the explore
     pool, plus yesterday's members that left it). Returns ``{members, also,
     passed, grace}``: the list (each member dict gets ``label`` = its price
-    label), those that passed but were left out by a cap (with ``cap``), every
-    code that passed, and the members kept one more close on grace."""
+    label), ``also`` (always empty since the caps went, 2026-12-06; kept so
+    stored readers don't break), every code that passed, and the members
+    kept one more close on grace."""
     was = {str(c).upper() for c in prev_members or ()}
     graced_before = {str(c).upper() for c in prev_grace or ()}
 
@@ -487,36 +521,19 @@ def choose(cands: list[dict], prev_members: Iterable[str], prev_grace: Iterable[
         elif member and c["code"] not in graced_before and all(k in SOFT_MISSES for k in keys):
             graced.append({**c, "grace": keys[0]})
 
-    def seat_key(c):
-        bonus = KEEP_SEAT if c["code"] in was else 0.0
-        return (-(durability(c) + bonus), -(_n(c.get("score")) or 0.0), c["code"])
-
-    chosen, also = [], []
-    per_sector: dict[str, int] = {}
-    fin = 0
-    for c in sorted(passed + graced, key=seat_key):
-        sector = c.get("sector") or ""
-        cap = None
-        if len(chosen) >= MAX_ROWS:
-            cap = "full"
-        elif sector and per_sector.get(sector, 0) >= SECTOR_CAP:
-            cap = "sector"
-        elif is_financial(c) and fin >= FINANCIAL_CAP:
-            cap = "financial"
-        if cap:
-            if c.get("grace") is None:
-                also.append({**c, "cap": cap})
-            continue
-        chosen.append(c)
-        if sector:
-            per_sector[sector] = per_sector.get(sector, 0) + 1
-        if is_financial(c):
-            fin += 1
-    members = [{**c, "label": price_label(c)} for c in chosen]
-    members.sort(key=lambda c: (LABELS.index(c["label"]["key"]),) + _order(c))
-    return {"members": members, "also": sorted(also, key=_order),
+    members = [{**c, "label": price_label(c)} for c in passed + graced]
+    members.sort(key=list_order)
+    return {"members": members, "also": [],
             "passed": [c["code"] for c in passed],
             "grace": [c["code"] for c in members if c.get("grace")]}
+
+
+def list_order(c: dict) -> tuple:
+    """The list's order: the label (now · parts · wait), then the most price
+    checks that say cheap, then the most durable company. ``c`` carries its
+    ``label``. Not a forecast of which will do best."""
+    lab = c["label"]
+    return (LABELS.index(lab["key"]), -(lab.get("cheap") or 0)) + _order(c)
 
 
 def since_map(members: list[str], prev_members: Iterable[str], prev_since: Optional[dict], today: str) -> dict:
@@ -714,6 +731,38 @@ def why_short(c: dict) -> Optional[dict]:
     return None
 
 
+def why_now(c: dict) -> Optional[dict]:
+    """A "Buy now" share's one line: what makes today's price good, from the
+    price checks that say cheap (the cash it pays, then its own usual price,
+    then our fair range), two at most. None for any other label."""
+    lab = c.get("label") or price_label(c)
+    if lab["key"] != "now":
+        return None
+    cheap = {r["key"] for r in lab["rulers"] if r["vote"] == "cheap"}
+    clauses: list[tuple[str, str, int]] = []  # (en, bn, numbers in it)
+    if "yield" in cheap:
+        net = (_n(c.get("div_yield_pct")) or 0) * (1 - DIV_TAX_PCT / 100)
+        clauses.append((f"pays {_r(net)}% a year in cash after tax",
+                        f"কর বাদে বছরে {_r(net)}% নগদ দেয়", 1))
+    if "own" in cheap:
+        pe, own = _n(c.get("current_pe")), _n(c.get("own_avg_pe"))
+        clauses.append((f"costs {_r(pe)} years of profit, where it usually costs {_r(own)}",
+                        f"দাম এখন {_r(pe)} বছরের মুনাফার সমান, সাধারণত {_r(own)}", 2))
+    if "fair" in cheap:
+        f = fair_price(c)
+        if f and len(clauses) == 0:
+            clauses.append((f"is priced under our fair range of {_money(f['low'])} to {_money(f['high'])}",
+                            f"দাম আমাদের ন্যায্য দাম {_money(f['low'])} থেকে {_money(f['high'])}-এর নিচে", 2))
+        else:
+            clauses.append(("is priced under our fair range", "দাম আমাদের ন্যায্য দামের নিচে", 0))
+    clauses = clauses[:2]
+    if not clauses:
+        return None
+    en = ", and ".join(e for e, _b, _k in clauses)
+    bn = ", আর ".join(b for _e, b, _k in clauses)
+    return _bi(f"It {en}.", f"{bn}।")
+
+
 def profit_chip(c: dict) -> dict:
     """The row's profit word: "Profit up 16%" / "Profit down 7%" / "Profit about the same"."""
     t = rl.profit_trend(c)[0]
@@ -724,18 +773,6 @@ def profit_chip(c: dict) -> dict:
     if t <= -3:
         return {**_bi(f"Profit down {_r(abs(t), 0)}%", f"মুনাফা {_r(abs(t), 0)}% কম"), "tone": "watch"}
     return {**_bi("Profit about the same", "মুনাফা প্রায় একই"), "tone": "neutral"}
-
-
-def also_line(c: dict) -> dict:
-    """Why a share that passed every question isn't on the list."""
-    cap = c.get("cap")
-    if cap == "financial":
-        return _bi(f"Left out because {FINANCIAL_CAP} banks, finance companies or insurers are already on the list.",
-                   f"তালিকায় এর মধ্যেই {FINANCIAL_CAP}টি ব্যাংক, আর্থিক প্রতিষ্ঠান বা বিমা কোম্পানি আছে, তাই বাদ।")
-    if cap == "full":
-        return _bi(f"Left out to keep the list to {MAX_ROWS}.", f"তালিকা {MAX_ROWS}টিতে রাখতে বাদ।")
-    return _bi(f"Left out because {SECTOR_CAP} companies from its sector are already on the list.",
-               f"তালিকায় এর সেক্টরের {SECTOR_CAP}টি কোম্পানি এর মধ্যেই আছে, তাই বাদ।")
 
 
 def almost_row(c: dict, key: str) -> Optional[dict]:

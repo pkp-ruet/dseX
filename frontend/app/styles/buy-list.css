@@ -41,6 +41,30 @@
 
 /* ---------- layout ---------- */
 .bl-main { min-width: 0; display: grid; gap: var(--space-4); }
+
+/* Sell alerts on the reader's shares, under the list's checks (2026-12-05). */
+.bl-sell {
+  margin: var(--space-4) 0; padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface);
+}
+.bl-sell--lock {
+  display: flex; align-items: center; gap: var(--space-3); color: var(--text);
+  font-size: var(--fs-sm); line-height: 1.45; text-decoration: none;
+}
+.bl-sell--lock > svg:first-child { flex: none; color: var(--gold-ink); }
+.bl-sell--lock > span { flex: 1 1 auto; min-width: 0; }
+.bl-sell--lock b { font-weight: 600; }
+.bl-sell-h { margin: 0 0 var(--space-2); font-size: var(--fs-base); font-weight: 600; color: var(--text); }
+.bl-sell-list { margin: 0; padding: 0; list-style: none; }
+.bl-sell-row {
+  display: flex; align-items: center; gap: var(--space-3); min-height: 44px;
+  color: var(--text); font-size: var(--fs-sm); text-decoration: none;
+}
+.bl-sell-row + .bl-sell-row, .bl-sell-list li + li { border-top: 1px solid var(--border); }
+.bl-sell-dot { flex: none; width: 8px; height: 8px; border-radius: 999px; background: var(--watch); }
+.bl-sell-row[data-tone="bad"] .bl-sell-dot { background: var(--negative); }
+.bl-sell-t { flex: 1 1 auto; min-width: 0; }
+.bl-sell-all { display: inline-block; margin-top: var(--space-2); font-size: var(--fs-sm); color: var(--primary-ink); }
 .bl-h2 { font-size: var(--fs-title); font-weight: 600; line-height: 1.25; color: var(--text); text-wrap: balance; }
 .bl-h2--lg { font-size: var(--fs-lg); }
 .bl-h3 { font-size: var(--fs-md); font-weight: 600; line-height: 1.3; color: var(--text); }
@@ -269,3 +293,159 @@
 .bl-lv-lines { display: flex; flex-wrap: wrap; align-items: center; gap: 6px var(--space-2); }
 
 /* Under the list (2026-11-27): the order, the mix, how big the list has been. */
+
+/* ===================================================================
+   Best to buy now (2026-12-06, mockup
+   https://claude.ai/artifact/SANDTxEFxn6xR9CySGKmND) - BuyListSections,
+   BuyRow, LabelCounts. Every company that passed, under its price label:
+   "Good price now" open and grouped by business (the best 3 first),
+   "Fair price, buy slowly", "Wait" and "Close, not yet" folded. Each row:
+   company and price, code and group, one line, the three price checks as
+   dots and a labelled "See why" button (2026-12-06, user: the chevron
+   alone was too small for a new reader to see that a row opens).
+   =================================================================== */
+
+/* A small coloured mark: green good price, grey ring fair, amber wait. */
+.blx-h2-mark { display: inline-block; width: 10px; height: 10px; border-radius: 999px; box-sizing: border-box; flex: none; }
+.blx-h2-mark--now { background: var(--positive); }
+.blx-h2-mark--fair { border: 2px solid var(--text-muted); }
+.blx-h2-mark--wait { background: var(--watch); }
+.blx-h2-mark--close { border: 2px dashed var(--text-muted); }
+
+/* The three counts under the header: each jumps to its section. */
+.blx-counts {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-md);
+  background: var(--surface); overflow: hidden;
+}
+.blx-count {
+  display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: var(--space-2); row-gap: 2px;
+  padding: var(--space-3) var(--space-3) var(--space-4); color: var(--text); min-height: 44px;
+}
+.blx-count + .blx-count { border-left: 1px solid var(--border); }
+.blx-count b { font-size: var(--fs-xl); font-weight: 700; line-height: 1.1; color: var(--text); letter-spacing: -0.01em; }
+.blx-count > span:last-child { grid-column: 1 / -1; font-size: var(--fs-2xs); line-height: 1.3; color: var(--text-muted); }
+.blx-count--now { box-shadow: inset 0 -3px 0 var(--positive); }
+.blx-count--now b { color: var(--positive); }
+.blx-count--now > span:last-child { color: var(--text); }
+.blx-count--wait b { color: var(--watch); }
+.blx-count:hover { background: var(--surface-2); }
+
+.blx { display: grid; gap: var(--space-8); margin-top: var(--space-2); }
+.blx-sec { display: grid; gap: var(--space-6); scroll-margin-top: 80px; }
+.blx-sec-head { display: grid; gap: var(--space-2); }
+.blx-h2 { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--fs-lg); font-weight: 700; line-height: 1.25; color: var(--text); }
+.blx-h2-n { font-weight: 400; color: var(--text-muted); }
+.blx-h2-n--now { color: var(--positive); font-weight: 600; }
+.blx-h2-n--wait { color: var(--watch); font-weight: 600; }
+.blx-lead { margin: 0; font-size: var(--fs-xs); line-height: 1.55; color: var(--text-muted); font-weight: 400; }
+.blx-legend { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: var(--space-1) 0 0; font-size: var(--fs-2xs); color: var(--text-muted); }
+.blx-legend > span { display: inline-flex; align-items: center; gap: 6px; }
+
+/* A business: heading, an optional note, then one card of rows. */
+.blx-biz { display: grid; gap: var(--space-2); }
+.blx-biz-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); padding: 0 2px; }
+.blx-biz-name { margin: 0; font-size: var(--fs-md); font-weight: 600; color: var(--text); }
+.blx-biz-n { font-size: var(--fs-2xs); color: var(--text-muted); white-space: nowrap; }
+.blx-biz-note { margin: 0; padding: 0 2px; font-size: var(--fs-2xs); line-height: 1.45; color: var(--text-muted); }
+.blx-card { margin: 0; padding: 0; list-style: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; }
+
+/* One share. */
+.blx-row { scroll-margin-top: 96px; }
+.blx-row + .blx-row { border-top: 1px solid var(--border); }
+.blx-row[data-open] { background: rgb(var(--primary-rgb) / 0.03); }
+.blx-head {
+  display: grid; gap: var(--space-3); width: 100%; box-sizing: border-box;
+  padding: var(--space-4) var(--space-4) var(--space-3);
+  background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+div.blx-head { cursor: default; padding-bottom: var(--space-4); }
+button.blx-head:hover .blx-why { background: rgb(var(--primary-rgb) / 0.14); }
+button.blx-head:active .blx-why { background: rgb(var(--primary-rgb) / 0.2); }
+button.blx-head:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.blx-top { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-3); }
+.blx-id { display: grid; gap: 4px; min-width: 0; }
+.blx-name { font-size: var(--fs-md); font-weight: 600; line-height: 1.3; color: var(--text); }
+.blx-sub { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px var(--space-2); font-size: var(--fs-2xs); color: var(--text-muted); }
+.blx-code { font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
+.blx-price { font-size: var(--fs-lg); font-weight: 600; color: var(--text); white-space: nowrap; line-height: 1.2; }
+.blx-line { font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }
+.blx-line--wait { color: var(--watch); }
+
+/* The row's foot: the dots on the left, "See why" on the right. */
+.blx-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-2) var(--space-3); }
+.blx-why {
+  display: inline-flex; align-items: center; gap: 6px; flex: none;
+  min-height: 36px; padding: 0 6px 0 var(--space-3); border-radius: 999px;
+  background: rgb(var(--primary-rgb) / 0.08); border: 1px solid rgb(var(--primary-rgb) / 0.3);
+  font-size: var(--fs-xs); font-weight: 600; color: var(--primary-ink);
+}
+.blx-why-ic {
+  display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 999px;
+  background: var(--primary); color: var(--on-fill); transition: transform 0.15s;
+}
+.blx-row[data-open] .blx-why-ic, .blx-why-ic[data-up] { transform: rotate(180deg); }
+
+/* The three price checks as dots. */
+.blx-dots { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--fs-2xs); color: var(--text-muted); }
+.blx-dots-row { display: inline-flex; gap: 4px; }
+.blx-dot { display: inline-block; width: 12px; height: 12px; border-radius: 999px; box-sizing: border-box; flex: none; }
+.blx-dot--cheap { background: var(--positive); }
+.blx-dot--fair { border: 2px solid var(--text-muted); }
+.blx-dot--dear { background: var(--watch); }
+.blx-dot--none { border: 2px dashed var(--border); }
+
+/* An opened share. */
+.blx-panel { display: grid; gap: var(--space-4); margin: 0 var(--space-4); padding: var(--space-4) 0; border-top: 1px dashed var(--border); }
+.blx-panel-k { margin: 0; font-size: var(--fs-2xs); font-weight: 600; color: var(--text-muted); }
+.blx-checks { display: grid; margin: 0; padding: 0; list-style: none; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.blx-checks li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 2px var(--space-3); align-items: center; padding: var(--space-3); }
+.blx-checks li + li { border-top: 1px solid var(--cell-rule); }
+.blx-check-name { font-size: var(--fs-xs); color: var(--text); }
+.blx-check-word { font-size: var(--fs-xs); font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+.blx-check-word--cheap { color: var(--positive); }
+.blx-check-word--dear { color: var(--watch); }
+.blx-check-val { grid-column: 2 / -1; font-size: var(--fs-2xs); color: var(--text-muted); }
+.blx-record { margin: 0; font-size: var(--fs-2xs); line-height: 1.5; color: var(--text-muted); }
+.blx-acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.blx-read { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; flex: 1 1 220px; }
+
+/* "Show 2 more: ..." under a business. */
+.blx-more {
+  display: flex; justify-content: space-between; align-items: center; gap: var(--space-3);
+  width: 100%; min-height: 52px; padding: 0 var(--space-3) 0 var(--space-4); box-sizing: border-box;
+  border: 0; border-top: 1px solid var(--border); background: rgb(var(--primary-rgb) / 0.05); font: inherit; text-align: left; cursor: pointer;
+  font-size: var(--fs-xs); font-weight: 600; color: var(--primary-ink);
+}
+.blx-more:hover { background: rgb(var(--primary-rgb) / 0.1); }
+
+/* The spread line under "Good price now". */
+.blx-spread {
+  display: flex; gap: var(--space-3); align-items: flex-start; margin: 0;
+  padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); border: 1px solid var(--border);
+  font-size: var(--fs-xs); line-height: 1.5; color: var(--text);
+}
+.blx-spread > svg { flex: none; margin-top: 1px; color: var(--text-muted); }
+
+/* A section that folds: one card, its head a button with "Show 13". */
+.blx-sec--fold { gap: 0; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); overflow: hidden; }
+.blx-fold {
+  display: flex; justify-content: space-between; align-items: center; gap: var(--space-3);
+  width: 100%; padding: var(--space-4); border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer;
+}
+.blx-fold:hover .blx-why { background: rgb(var(--primary-rgb) / 0.14); }
+.blx-fold:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.blx-fold-txt { display: grid; gap: var(--space-1); min-width: 0; }
+.blx-sec--fold > :not(.blx-fold) { margin: 0 var(--space-4) var(--space-4); }
+.blx-sec--fold .blx-card, .blx-sec--fold .bl-close { border-radius: var(--radius); }
+.blx-fold-body { display: grid; gap: var(--space-6); }
+
+/* A "Wait" share in one line. */
+.blx-wait { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4); scroll-margin-top: 96px; }
+.blx-wait + .blx-wait { border-top: 1px solid var(--cell-rule); }
+.blx-wait-id { display: grid; gap: 1px; min-width: 0; flex: 1; }
+.blx-link { color: var(--text); }
+.blx-link:hover { color: var(--primary-ink); }
+.blx-wait-at { display: grid; justify-items: end; gap: 1px; }
+.blx-wait-at small { font-size: var(--fs-2xs); color: var(--text-muted); white-space: nowrap; }
+.blx-wait-at b { font-size: var(--fs-md); font-weight: 600; color: var(--watch); white-space: nowrap; }

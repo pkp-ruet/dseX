@@ -21,6 +21,8 @@ Six things, each an *event* with English + Bengali copy:
     buylist   the share joined or left today's buy list, or came within 3% of
               the price where it stops being a Buy (2026-10-31, the buy list
               redesign), from ``signal_today_service.signals_today``
+    buy_now   a share they watch (not own) turned "Buy now" on the Buy List
+              and held it two closes (Premium, 2026-12-05)
     sell      a sell alert on a share they own (the company got worse, the
               price went high, or one share grew past a quarter of a
               portfolio), built by ``sell_alerts``, Premium (2026-12-05)
@@ -307,6 +309,22 @@ def _buylist_event(code: str, change: dict, day: str) -> Optional[dict]:
     return None
 
 
+def _buy_now_event(code: str, change: dict) -> Optional[dict]:
+    """A share the reader watches (and doesn't own) turned "Buy now" on the
+    Buy List and held it two closes (2026-12-05, the four-jobs plan). Premium."""
+    word, line = change.get("word") or {}, change.get("line") or {}
+    w_en, w_bn = word.get("en") or "Buy now", word.get("bn") or word.get("en") or "এখন কেনা যায়"
+    return {
+        "id": f"buy_now-{code}-{change.get('day') or ''}", "kind": "buy_now", "code": code, "level": "good",
+        "title_en": f"{code}, a share you watch, is now “{w_en}” on our Buy List",
+        "title_bn": f"আপনার নজরে রাখা {code} এখন আমাদের কেনার তালিকায় “{w_bn}”",
+        "body_en": " ".join(x for x in (line.get("en") or "",
+                                        "Read our analysis before you decide.") if x),
+        "body_bn": " ".join(x for x in (line.get("bn") or line.get("en") or "",
+                                        "সিদ্ধান্তের আগে আমাদের বিশ্লেষণ পড়ুন।") if x),
+    }
+
+
 def buylist_changes(today: dict, prices: dict, codes) -> dict[str, dict]:
     """{code: change} for the given codes from the page's bundle
     (`signal_today_service.signals_today()`): joined / left since the last
@@ -367,7 +385,8 @@ def build_events(held: dict[str, int], facts: dict, day: str,
     prices: {code: price row}, lows: {code: 52w low},
     red_flags: {code: stock_report_service.red_flag_changes() entry},
     answers: {code: stock_report_service.answer_changes() entry},
-    buylist: {code: buylist_changes() entry}}."""
+    buylist: {code: buylist_changes() entry},
+    buy_now: {code: buy_list_service.buy_now_changes() entry} — watched only}."""
     from backend.services.score_history import grade_event
 
     out: list[dict] = []
@@ -411,6 +430,11 @@ def build_events(held: dict[str, int], facts: dict, day: str,
             if e:
                 out.append(e)
         if not qty:
+            bn_ch = (facts.get("buy_now") or {}).get(code)
+            if bn_ch:
+                e = _buy_now_event(code, bn_ch)
+                if e:
+                    out.append(e)
             continue
         cat = (facts.get("category") or {}).get(code)
         if cat:
@@ -473,6 +497,8 @@ def push_payload(events: list[dict], lang: str = "bn", url: str = "/portfolio?sr
         if top.get("kind") == "sell" and top.get("code"):
             # A sell alert opens the share on the reader's own portfolio.
             url = f"/portfolio?share={top['code']}&src=sell"
+        elif top.get("kind") == "buy_now" and top.get("code"):
+            url = f"/buy-list?src=buy-now#bl-{top['code']}"
         elif anchor and top.get("code"):
             url = f"/stock/{top['code']}?src=watch#{anchor}"
     else:
@@ -511,7 +537,7 @@ def week_start(day: str) -> str:
 PREMIUM_ONLY_KINDS = {"answer", "buylist", "price_view"}
 # A sell alert (`sell_alerts`, 2026-12-05) is shown in Updates but is Premium
 # like the three above: never a free reader's open event (counted for them).
-NEVER_FREE_KINDS = PREMIUM_ONLY_KINDS | {"sell"}
+NEVER_FREE_KINDS = PREMIUM_ONLY_KINDS | {"sell", "buy_now"}
 
 
 def pick_free(events: list[dict]) -> Optional[dict]:
@@ -587,6 +613,7 @@ def trial_recap_payload(caught: int, days_left: int, lang: str = "bn") -> dict:
 # Plain words per kind: (English one, English many, Bengali).
 KIND_WORDS = {
     "sell": ("sell alert", "sell alerts", "বিক্রির সতর্কতা"),
+    "buy_now": ("watched share now at a good price", "watched shares now at a good price", "নজরের শেয়ার এখন ভালো দামে"),
     "red_flag": ("red flag", "red flags", "বড় সতর্কতা"),
     "answer": ("change in our answer", "changes in our answer", "আমাদের উত্তরে বদল"),
     "price_view": ("change in our view of the price", "changes in our view of the price", "দাম নিয়ে আমাদের মতে বদল"),

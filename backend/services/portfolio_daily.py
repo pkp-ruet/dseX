@@ -284,7 +284,14 @@ def _facts(held_codes: set[str], today, followed_codes: Optional[set[str]] = Non
     # is hidden, and Buy / Sell shows only in the stock report and the
     # portfolio's Premium parts. `watch.buylist_changes` stays for its return.
     buylist: dict = {}
-    return {"prices": prices, "trade_day": trade_day, "record": record, "results": results, "rows": rows,
+    # A watched share turned "Buy now" on the Buy List (2026-12-05).
+    try:
+        from backend.services.buy_list_service import buy_now_changes
+        buy_now = buy_now_changes(followed_codes)
+    except Exception:  # noqa: BLE001
+        log.warning("buy now read failed", exc_info=True)
+        buy_now = {}
+    return {"buy_now": buy_now, "prices": prices, "trade_day": trade_day, "record": record, "results": results, "rows": rows,
             "score_before": before, "sector_class": sector_class, "grades": grades,
             "category": category, "lows": lows, "red_flags": red_flags,
             "answers": answers, "price_views": price_views, "buylist": buylist, "prior": prior, "ex_moves": ex_moves,
@@ -714,7 +721,8 @@ def run_portfolio_daily(not_before_dhaka_hour: Optional[int] = None) -> dict:
             # a lone result / grade change still opens its card on the stock page.
             campaign_id = f"pwatch-{uid}-{day}"
             # Sell alerts are Premium: the 7-day taste opens the watcher, not them.
-            told = fresh if entitlements.is_premium(u, now) else [e for e in fresh if e.get("kind") != "sell"]
+            told = (fresh if entitlements.is_premium(u, now)
+                    else [e for e in fresh if e.get("kind") not in ("sell", "buy_now")])
             payload = after_close_payload(told, lang)
         else:
             # Free reader: a teaser — this week's free event in full, or the

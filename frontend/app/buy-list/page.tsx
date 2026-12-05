@@ -3,9 +3,10 @@ import PageHeader from "@/components/ui/PageHeader";
 import Link from "@/components/ui/Link";
 import EmptyState from "@/components/ui/EmptyState";
 import PageGate from "@/components/premium/PageGate";
-import BuyListView from "@/components/buy-list/BuyListView";
+import BuyListSections from "@/components/buy-list/BuyListSections";
 import BuyListPromo from "@/components/buy-list/BuyListPromo";
-import { AlsoPassed, ChecksLine, CloseNotYet, HowWeChoose } from "@/components/buy-list/BuyListParts";
+import SellAlertsLine from "@/components/buy-list/SellAlertsLine";
+import { ChecksLine, CloseNotYet, HowWeChoose, LabelCounts } from "@/components/buy-list/BuyListParts";
 import { PersonalCodesProvider } from "@/components/market-analysis/PersonalCodes";
 import { dayShort } from "@/components/dividend-calendar/dates";
 import { IconCrown } from "@/components/ui/icons";
@@ -19,9 +20,9 @@ export const revalidate = 900;
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "https://www.topstockbd.com";
 const URL = `${BASE_URL}${BUY_LIST_PATH}`;
-const TITLE = "Buy List: the best DSE shares to buy today";
+const TITLE = "Buy List: the best DSE shares to buy now";
 const DESCRIPTION =
-  "The Dhaka Stock Exchange companies we would own for years: strong for months, a long record of profit and cash dividends, nothing seriously wrong, and how to buy each at today's price. Checked after every close.";
+  "Every strong Dhaka Stock Exchange company that passes our three questions, grouped by business, with the ones at a good price today first and why. Checked after every close.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -60,8 +61,7 @@ export default async function BuyListPage() {
         "@type": "BreadcrumbList",
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Home", item: BASE_URL },
-          { "@type": "ListItem", position: 2, name: "Lists", item: `${BASE_URL}/lists` },
-          { "@type": "ListItem", position: 3, name: "Buy List", item: URL },
+          { "@type": "ListItem", position: 2, name: "Buy List", item: URL },
         ],
       },
     ],
@@ -87,12 +87,12 @@ export default async function BuyListPage() {
             )}
           </span>
         }
-        title={<T en="Today's Buy List" bn="আজকের কেনার তালিকা" />}
+        title={<T en="Best to buy now" bn="এখন কেনার মতো সেরা শেয়ার" />}
         lead={
           data.count > 0 ? (
             <T
-              en={`Companies we would own for years. ${data.count} of the ${data.universe} we check made today's list. Tap one, then read our analysis before you decide.`}
-              bn={`যে কোম্পানিগুলো আমরা বছরের পর বছর রাখার মতো মনে করি। আমরা যে ${data.universe}টি যাচাই করি, আজ তার ${data.count}টি তালিকায়। একটিতে চাপুন, তারপর সিদ্ধান্তের আগে আমাদের বিশ্লেষণ পড়ুন।`}
+              en={`${data.count} strong companies passed our three questions. ${data.labels?.now ?? 0} of them are at a good price today. Here they are by business, the strongest case first.`}
+              bn={`${data.count}টি শক্তিশালী কোম্পানি আমাদের তিনটি প্রশ্নে পাস করেছে। এর ${data.labels?.now ?? 0}টি আজ ভালো দামে আছে। নিচে ব্যবসা অনুযায়ী সাজানো, সবচেয়ে জোরালো কারণ যার সে আগে।`}
             />
           ) : (
             <T
@@ -103,18 +103,14 @@ export default async function BuyListPage() {
         }
       />
       <ChecksLine />
+      {data.count > 0 && <LabelCounts data={data} />}
 
       <div className="bl-main">
         <PageGate promo={<BuyListPromo data={data} />} anchor={BUY_LIST_ANCHOR}>
-          <section className="bl-list" aria-labelledby="bl-list-t">
-            <div className="bl-list-head">
-              <h2 id="bl-list-t" className="bl-h2 bl-h2--lg">
-                <T en={`Today's ${data.count} shares`} bn={`আজকের ${data.count}টি শেয়ার`} />
-              </h2>
-            </div>
-            {data.items.length > 0 ? (
-              <BuyListView data={data} />
-            ) : (
+          {data.items.length > 0 ? (
+            <BuyListSections data={data} close={<CloseNotYet data={data} />} />
+          ) : (
+            <section className="bl-list">
               <EmptyState
                 title={<T en="No share passes all three questions today" bn="আজ কোনো শেয়ার তিনটি প্রশ্নে পাস করেনি" />}
                 message={
@@ -124,12 +120,14 @@ export default async function BuyListPage() {
                   />
                 }
               />
-            )}
-            <AlsoPassed data={data} />
-            <CloseNotYet data={data} />
-          </section>
+              <CloseNotYet data={data} />
+            </section>
+          )}
         </PageGate>
       </div>
+
+      {/* The selling half of Signals: sell alerts on the reader's own shares. */}
+      <SellAlertsLine />
 
       <HowWeChoose rules={data.rules} />
 

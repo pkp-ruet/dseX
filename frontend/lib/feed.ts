@@ -13,6 +13,7 @@ export type Pair = { en: string; bn: string };
 /** What each row is, in two words. */
 export const FEED_KIND: Record<string, Pair> = {
   sell: { en: "Sell alert", bn: "বিক্রির সতর্কতা" },
+  buy_now: { en: "Good price today", bn: "আজ ভালো দাম" },
   results: { en: "Results", bn: "আর্থিক ফল" },
   grade: { en: "Grade change", bn: "গ্রেড বদল" },
   red_flag: { en: "Warning", bn: "সতর্কতা" },
@@ -33,12 +34,14 @@ export const FEED_KIND: Record<string, Pair> = {
 /** The watcher's kinds: the "your shares" layer of THE Premium line. A free
  *  reader sees the week's one marked `free`; the rest are counted. `plan` =
  *  the portfolio builder's plan watch (2026-11-23); `sell` = a sell alert on
- *  a share they own (2026-12-05), Premium like the rest. */
-export const WATCH_KINDS = new Set(["results", "grade", "red_flag", "record", "category", "drop", "low52", "breakeven", "plan", "price_view", "sell"]);
+ *  a share they own (2026-12-05), Premium like the rest; `buy_now` = a share
+ *  they watch turned "Buy now" on the Buy List (Premium, 2026-12-05). */
+export const WATCH_KINDS = new Set(["results", "grade", "red_flag", "record", "category", "drop", "low52", "breakeven", "plan", "price_view", "sell", "buy_now"]);
 
 /** Counted words: [one, many, Bengali]. */
 const COUNT_WORDS: Record<string, [string, string, string]> = {
   sell: ["sell alert", "sell alerts", "বিক্রির সতর্কতা"],
+  buy_now: ["watched share at a good price", "watched shares at a good price", "নজরের শেয়ার ভালো দামে"],
   results: ["results report", "results reports", "আর্থিক ফল"],
   grade: ["grade change", "grade changes", "গ্রেড বদল"],
   red_flag: ["warning", "warnings", "সতর্কতা"],

@@ -87,8 +87,8 @@ export function HowWeChoose({ rules }: { rules: BuyList["rules"] }) {
       <div className="bl-how-more">
         <p>
           <T
-            en={`At most ${rules.sector_cap} from one sector and ${rules.financial_cap} banks, finance companies and insurers together. We never fill the list to reach a number.`}
-            bn={`এক সেক্টর থেকে সর্বোচ্চ ${rules.sector_cap}টি, আর ব্যাংক, আর্থিক প্রতিষ্ঠান ও বিমা মিলিয়ে সর্বোচ্চ ${rules.financial_cap}টি। সংখ্যা পূরণ করতে আমরা কখনো তালিকা ভরাই না।`}
+            en={`Every company that passes is on the list. We never add or cut shares to reach a number. Each business shows its best ${rules.show_per_business ?? 3} first, and the rest are one tap away. Banks, finance companies and insurers move together, so a spread portfolio keeps them under half of the money.`}
+            bn={`যে কোম্পানি পাস করে, সে-ই তালিকায় থাকে। কোনো সংখ্যায় পৌঁছাতে আমরা শেয়ার যোগ বা বাদ দিই না। প্রতিটি ব্যবসার সেরা ${rules.show_per_business ?? 3}টি আগে দেখানো হয়, বাকিগুলো এক চাপে দেখা যায়। ব্যাংক, আর্থিক প্রতিষ্ঠান ও বিমা একসঙ্গে ওঠানামা করে, তাই ছড়ানো পোর্টফোলিওতে এগুলো মোট টাকার অর্ধেকের কম থাকে।`}
           />
         </p>
       </div>
@@ -96,29 +96,30 @@ export function HowWeChoose({ rules }: { rules: BuyList["rules"] }) {
   );
 }
 
-/** "Also passed today": shares that passed all three but were left out to keep
- *  the list spread. One line and their names, nothing more (2026-11-30). */
-export function AlsoPassed({ data }: { data: BuyList }) {
-  if (!data.also.length) return null;
+/**
+ * The three answers as three counts under the header (2026-12-06): good
+ * price now · fair, buy slowly · wait. Each jumps to its section. Counts
+ * only, so free for every reader.
+ */
+export function LabelCounts({ data }: { data: BuyList }) {
+  const n = data.labels ?? { now: 0, parts: 0, wait: 0 };
+  const cells: { key: "now" | "parts" | "wait"; label: { en: string; bn: string } }[] = [
+    { key: "now", label: { en: "Good price now", bn: "এখন ভালো দাম" } },
+    { key: "parts", label: { en: "Fair, buy slowly", bn: "ন্যায্য, ধীরে কিনুন" } },
+    { key: "wait", label: { en: "Wait for a better price", bn: "ভালো দামের অপেক্ষা" } },
+  ];
   return (
-    <section className="bl-also soft-card" aria-labelledby="bl-also-t">
-      <h2 id="bl-also-t" className="bl-h3">
-        <T en="Also passed today" bn="আজ আরও যারা পাস করেছে" />
-      </h2>
-      <p className="bl-note">
-        <T
-          en="Left out only to keep the list spread across businesses."
-          bn="শুধু তালিকা নানা ব্যবসায় ছড়িয়ে রাখতে বাদ রাখা হয়েছে।"
-        />
-      </p>
-      <p className="bl-also-links">
-        {data.also.map((a) => (
-          <Link key={a.code} prefetch={false} href={`/stock/${a.code}#ch-analysis`} className="bl-al-link">
-            {companyShort(a.name) || a.code} ›
-          </Link>
-        ))}
-      </p>
-    </section>
+    <nav className="blx-counts" aria-label="The three answers">
+      {cells.map((c) => (
+        <a key={c.key} href={`#bl-${c.key}`} className={`blx-count blx-count--${c.key}`}>
+          <span className={`blx-h2-mark blx-h2-mark--${c.key === "parts" ? "fair" : c.key}`} aria-hidden="true" />
+          <b className="nums">{n[c.key] ?? 0}</b>
+          <span>
+            <T en={c.label.en} bn={c.label.bn} />
+          </span>
+        </a>
+      ))}
+    </nav>
   );
 }
 
@@ -129,19 +130,9 @@ export function AlsoPassed({ data }: { data: BuyList }) {
  */
 export function CloseNotYet({ data }: { data: BuyList }) {
   if (!data.almost.length) return null;
+  // Its heading and line are the fold's (BuyListSections, 2026-12-06).
   return (
-    <section className="bl-close soft-card" aria-labelledby="bl-close-t">
-      <div className="bl-close-head">
-        <h2 id="bl-close-t" className="bl-h3">
-          <T en="Close, not yet" bn="কাছাকাছি, এখনো নয়" />
-        </h2>
-        <p className="bl-note">
-          <T
-            en="Strong companies one step away, and what would bring them in."
-            bn="এক ধাপ দূরের শক্তিশালী কোম্পানি, আর কী হলে তালিকায় আসবে।"
-          />
-        </p>
-      </div>
+    <div className="bl-close soft-card">
       <ul className="bl-close-list">
         {data.almost.map((a) => {
           const d = a.fix.date ? dayShort(a.fix.date) : null;
@@ -188,6 +179,6 @@ export function CloseNotYet({ data }: { data: BuyList }) {
           );
         })}
       </ul>
-    </section>
+    </div>
   );
 }

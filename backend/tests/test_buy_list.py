@@ -132,17 +132,38 @@ def test_unsure_fair_range_is_not_counted():
 
 # --- the list ----------------------------------------------------------------
 
-def test_caps_by_sector_financials_and_size():
-    cands = [C(f"P{i}", p1_biz=9 - i * 0.1) for i in range(4)]                   # 4 pharma
+def test_everyone_who_passes_is_on_the_list():
+    # No caps since 2026-12-06: four pharma, three banks, three insurers, 30 more.
+    cands = [C(f"P{i}", p1_biz=9 - i * 0.1) for i in range(4)]
     cands += [C(f"B{i}", sector=BANK, sector_class="BANK", p1_biz=9.5) for i in range(3)]
     cands += [C(f"I{i}", sector=INSURANCE, sector_class="INSURANCE", p1_biz=9.4) for i in range(3)]
+    cands += [C(f"S{i:02d}", sector=f"Sector {i}") for i in range(30)]
     res = bl.choose(cands, [])
-    got = set(codes(res["members"]))
-    assert sum(1 for c in got if c.startswith("P")) == bl.SECTOR_CAP
-    assert sum(1 for c in got if c[0] in "BI") == bl.FINANCIAL_CAP
-    assert {a["cap"] for a in res["also"]} == {"sector", "financial"}
-    many = [C(f"S{i:02d}", sector=f"Sector {i}") for i in range(30)]
-    assert len(bl.choose(many, [])["members"]) == bl.MAX_ROWS
+    assert len(res["members"]) == 40 and res["also"] == []
+    assert sorted(res["passed"]) == sorted(codes(cands))
+
+
+def test_more_cheap_checks_come_first_within_a_label():
+    one = C("ONE", current_pe=10.0, p1_biz=9.5)                  # now, 1 cheap, more durable
+    two = C("TWO", current_pe=10.0, ltp=75.0, p1_biz=7.0)        # now, 2 cheap
+    res = bl.choose([one, two], [])
+    assert [m["label"]["key"] for m in res["members"]] == ["now", "now"]
+    assert codes(res["members"]) == ["TWO", "ONE"]
+
+
+def test_why_now_names_the_cheap_checks():
+    c = C("A", current_pe=10.0)                                  # own usual price cheap
+    w = bl.why_now({**c, "label": bl.price_label(c)})
+    assert w["en"] == "It costs 10 years of profit, where it usually costs 12.5."
+    assert "10" in w["bn"] and w["bn"].endswith("।")
+    y = C("Y", div_yield_pct=8.0, current_pe=10.0)               # cash and own price
+    w = bl.why_now(y)
+    assert w["en"].startswith("It pays 7.2% a year in cash after tax, and costs 10 years")
+    f = C("F", ltp=75.0, current_pe=10.0)                        # own price and fair range: no range figures
+    assert bl.why_now(f)["en"].endswith("and is priced under our fair range.")
+    assert bl.why_now(C("P")) is None                            # parts
+    for c in (c, y, f):
+        assert len(re.findall(r"\d+(?:\.\d+)?", bl.why_now(c)["en"])) <= 3
 
 
 def test_list_is_grouped_by_label_then_durability():
@@ -153,17 +174,6 @@ def test_list_is_grouped_by_label_then_durability():
     res = bl.choose([a, b, c, d], [])
     assert codes(res["members"]) == ["C", "B", "A", "D"]
     assert bl.counts(res["members"]) == {"now": 1, "parts": 2, "wait": 1}
-
-
-def test_a_member_keeps_its_seat_unless_clearly_beaten():
-    old = C("OLD", p1_biz=8.0)
-    new = C("NEW", p1_biz=8.5)
-    third, fourth = C("T3", p1_biz=9.5), C("T4", p1_biz=9.4)
-    res = bl.choose([old, new, third, fourth], ["OLD"])
-    assert "OLD" in codes(res["members"]) and "NEW" not in codes(res["members"])
-    better = C("NEW", p1_biz=10.0, p2_health=10.0, p3_moat=10.0, p5_div=10.0)
-    res = bl.choose([old, better, third, fourth], ["OLD"])
-    assert "NEW" in codes(res["members"]) and "OLD" not in codes(res["members"])
 
 
 def test_one_more_close_for_a_member_that_trades_too_little():
@@ -280,3 +290,50 @@ def test_insurers_data_check_leaves_out_their_business_part():
     from backend.services.recommend import completeness
     ins = {"sector_class": "INSURANCE", "data_completeness": 0.486, "p1_coverage": 1.0, "p2_coverage": 0.2}
     assert completeness(ins) == 0.68
+
+
+# --------------------------------------------------------------------------- #
+# A watched share turned "Buy now" (2026-12-05)
+# --------------------------------------------------------------------------- #
+
+def _days(*labels):
+    return [{"date": f"2026-12-0{len(labels) - i}", "labels": lab, "uncapped": True}
+            for i, lab in enumerate(labels)]
+
+
+def test_buy_now_needs_two_closes():
+    days = _days({"GP": "now", "ACI": "now"}, {"GP": "now", "ACI": "parts"}, {"GP": "parts", "ACI": "parts"})
+    assert bl.settled_buy_now(days) == ["GP"]  # ACI is Buy now for one close only
+
+
+def test_joining_the_list_at_buy_now_counts():
+    days = _days({"NEW": "now"}, {"NEW": "now"}, {})
+    assert bl.settled_buy_now(days) == ["NEW"]
+
+
+def test_buy_now_quiet_without_labels_or_on_a_mass_turn():
+    assert bl.settled_buy_now(_days({"GP": "now"}, {"GP": "now"})) == []
+    old = _days({"GP": "now"}, {"GP": "now"}, {"GP": "wait"})
+    old[2].pop("labels")
+    assert bl.settled_buy_now(old) == []
+    # The day before the caps went held only some of the passers: quiet.
+    capped = _days({"GP": "now"}, {"GP": "now"}, {})
+    capped[2].pop("uncapped")
+    assert bl.settled_buy_now(capped) == []
+    n = bl.BUY_NOW_QUIET_MIN
+    many = {f"C{i}": "now" for i in range(n)}
+    assert bl.settled_buy_now(_days(many, many, {})) == []
+
+
+def test_buy_now_event_words():
+    from backend.services import portfolio_watch as watch
+
+    ch = {"day": "2026-12-04", "word": {"en": "Buy now", "bn": "এখন কেনা যায়"},
+          "line": {"en": "Its price looks good.", "bn": "দাম ভালো।"}}
+    evs = watch.build_events({"ACI": 10}, {"buy_now": {"GP": ch, "ACI": ch}}, "2026-12-04", watched={"GP"})
+    kinds = [(e["code"], e["kind"]) for e in evs]
+    assert ("GP", "buy_now") in kinds and ("ACI", "buy_now") not in kinds  # watched, not owned
+    e = next(e for e in evs if e["kind"] == "buy_now")
+    assert "a share you watch" in e["title_en"] and "Read our analysis" in e["body_en"]
+    assert watch.pick_free([e]) is None
+    assert watch.push_payload([e])["url"].endswith("#bl-GP")

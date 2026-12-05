@@ -72,6 +72,9 @@ def event_row(e: dict) -> Optional[dict]:
     if kind == "sell" and code:
         # A sell alert opens the share on the reader's portfolio (2026-12-05).
         url = f"/portfolio?share={code}"
+    if kind == "buy_now" and code:
+        # A watched share turned Buy now: its row on the Buy List.
+        url = f"/buy-list#bl-{code}"
     if kind == "plan" and e.get("url"):
         # The portfolio builder's plan watch (2026-11-23) carries its own link.
         url = e["url"]

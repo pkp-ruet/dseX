@@ -1,6 +1,6 @@
 "use client";
 
-import { BuyRowOpen } from "@/components/buy-list/BuyListRows";
+import BuyRow from "@/components/buy-list/BuyRow";
 import { IconLock } from "@/components/ui/icons";
 import { T } from "@/components/i18n/T";
 import PremiumCard, { PremiumTicks } from "@/components/premium/PremiumCard";
@@ -29,7 +29,7 @@ export default function BuyListPromo({ data }: { data: BuyList }) {
   const locked = data.items.filter((i) => i !== example);
   const shown = locked.slice(0, LOCKED_SHOWN);
   const rest = locked.length - shown.length;
-  const close = data.also.length + data.almost.length;
+  const close = data.almost.length;
 
   return (
     <PremiumCard
@@ -37,12 +37,15 @@ export default function BuyListPromo({ data }: { data: BuyList }) {
       area="buy-list"
       lock="buy-list"
       src="buy-list"
-      track={{ count: n, variant: "v5" }}
+      track={{ count: n, variant: "v6" }}
       className="bl-promo"
       tag={{ en: "Buy List", bn: "কেনার তালিকা" }}
       title={
         n > 1 ? (
-          <T en={`${n} shares made today's list`} bn={`আজকের তালিকায় ${n}টি শেয়ার`} />
+          <T
+            en={`${n} strong companies made today's list, ${data.labels?.now ?? 0} at a good price now`}
+            bn={`আজকের তালিকায় ${n}টি শক্তিশালী কোম্পানি, এখন ভালো দামে ${data.labels?.now ?? 0}টি`}
+          />
         ) : n === 1 ? (
           <T en="One share made today's list" bn="আজকের তালিকায় একটি শেয়ার" />
         ) : (
@@ -82,7 +85,7 @@ export default function BuyListPromo({ data }: { data: BuyList }) {
             />
           </p>
           <div className="bl-pr-free">
-            <BuyRowOpen item={example} />
+            <BuyRow item={example} open isStatic />
           </div>
         </>
       )}
