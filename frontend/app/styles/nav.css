@@ -29,9 +29,13 @@
    language. Sign up is the one filled clay button.
    ===================================================================== */
 .navbar-nav { gap: var(--space-1); flex: 1; min-width: 0; }
+/* Nothing in the row shrinks except the search field (2026-12-06: signed
+   out, the row was wider than the container and Menu / Sign in were squeezed
+   until their words ran together, "MenuSign in"). */
+.navbar-nav > * { flex-shrink: 0; }
 /* Room between the brand and the tabs (the tabs sat right against the logo);
    the tabs stay on the left and the search, menu and account go right. */
-.navbar-tabs { margin-left: var(--space-8); margin-right: auto; }
+.navbar-tabs { margin-left: var(--space-6); margin-right: auto; }
 .navbar-link {
   display: inline-flex;
   align-items: center;
@@ -129,9 +133,14 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  width: clamp(180px, 22vw, 300px);
+  /* Up to 300px, giving up width when the row is tight; at its narrowest it
+     is the magnifier alone in a 40px circle (the container queries below). */
+  flex: 0 1 300px;
+  width: auto;
+  min-width: 40px;
+  container-type: inline-size;
   height: 40px;
-  padding: 0 var(--space-2) 0 var(--space-3);
+  padding: 0 var(--space-2) 0 11px;
   border: 1px solid var(--border);
   border-radius: 999px;
   background: var(--surface);
@@ -154,11 +163,17 @@
 .navbar-search-field:hover { border-color: var(--primary-soft); color: var(--text); }
 .navbar-search-field:hover svg { color: var(--primary); }
 .navbar-search-field:focus-visible { outline: none; box-shadow: var(--ring); }
+@container (max-width: 150px) {
+  .navbar-search-field .kbd-hint { display: none; }
+}
+@container (max-width: 90px) {
+  .navbar-search-field .navbar-search-label { display: none; }
+}
 /* Hairline between the tabs and the rest of the row. */
 .navbar-nav-divider {
   width: 1px;
   height: 20px;
-  margin: 0 var(--space-1);
+  margin: 0 var(--space-2);
   background: var(--border);
 }
 /* "/" hint inside Search — a small key cap, not a second button. */
@@ -246,12 +261,18 @@
 @media (min-width: 900px) and (max-width: 1099px) {
   .navbar-link { padding: 0 10px; }
   .navbar-tab { padding: 0 var(--space-3); }
-  .navbar-tabs { margin-left: var(--space-4); }
+  .navbar-tabs { margin-left: var(--space-3); }
   .navbar-signup-btn { padding: 0 var(--space-3); }
   .navbar-menu-label,
   .navbar-nav .kbd-hint { display: none; }
-  .navbar-search-field { width: 170px; }
 }
+/* Below 1024px a signed-out reader signs in from the menu's account card;
+   the row keeps Sign up. */
+@media (min-width: 900px) and (max-width: 1023px) {
+  .navbar-signin { display: none; }
+}
+/* Bengali, signed out: the labels are longer, so Menu is its icon alone. */
+html[data-lang="bn"] .navbar-nav--guest .navbar-menu-label { display: none; }
 
 /* A menu group's heading is a link to its place page ("Market ›", 2026-11-20). */
 .mobile-menu-place {

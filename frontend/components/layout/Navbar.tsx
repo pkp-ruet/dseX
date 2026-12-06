@@ -242,7 +242,7 @@ export default function Navbar() {
               40px ghost button (`.navbar-link`, app/styles/nav.css): same
               radius, 16px icons from ui/icons, a fill only on hover / the page
               you are on. Sign up is the one clay button. */}
-          <nav className="navbar-nav">
+          <nav className={`navbar-nav${isLoggedIn ? "" : " navbar-nav--guest"}`}>
             {/* The desktop tabs (lib/places.ts): Explore · Portfolio ·
                 Watchlist, each named for the page it opens. Watchlist carries
                 Updates' unread count (Updates is a view inside it); Market
@@ -331,7 +331,7 @@ export default function Navbar() {
               <>
                 <Link
                   href={authHref("/login", pathname)}
-                  className="navbar-link"
+                  className="navbar-link navbar-signin"
                   aria-current={pathname === "/login" ? "page" : undefined}
                 >
                   <T en="Sign in" bn="সাইন ইন" />
