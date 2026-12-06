@@ -344,6 +344,11 @@ def _item(c: dict, rank: int, since: dict, was: set[str], fresh: bool,
         "why_short": bl.why_short(c),
         # A "Buy now" share: what makes today's price good (2026-12-06).
         "why_now": bl.why_now(c),
+        # About the company, not the price (2026-12-06): the four check words
+        # (the ranking's dots), the row's line and the opened share's facts.
+        "checks": bl.check_words(c),
+        "company_line": bl.company_line(c),
+        "company_facts": bl.company_facts(c),
         # Bank, finance company or insurer: the page's spread line counts them.
         "financial": bl.is_financial(c),
         "profit": bl.profit_chip(c),

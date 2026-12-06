@@ -4,12 +4,15 @@ import Link from "@/components/ui/Link";
 import BuyBelowAlert from "@/components/stock/report/BuyBelowAlert";
 import { T } from "@/components/i18n/T";
 import { PersonalMark } from "@/components/market-analysis/PersonalCodes";
-import { IconArrowRight, IconChevronDown } from "@/components/ui/icons";
+import { dayShort } from "@/components/dividend-calendar/dates";
+import { DateTile } from "@/components/dividend-calendar/DateGroup";
+import { IconArrowRight, IconCheck, IconChevronDown } from "@/components/ui/icons";
 import Money from "@/components/ui/Money";
 import TierPill from "@/components/ui/TierPill";
 import { companyShort, money } from "@/lib/formatters";
 import type { TierKey } from "@/lib/constants";
-import { recordLine, voteCounts, type BuyListItem, type BuyRuler } from "@/lib/buy-list";
+import { CHECKS, CHECK_WORD } from "@/lib/rank-groups";
+import { recordLine, voteCounts, type BuyListItem, type BuyListNext, type BuyRuler } from "@/lib/buy-list";
 import type { BiText } from "@/lib/api";
 
 const TIERS = new Set(["excellent", "good", "average", "weak"]);
@@ -21,13 +24,14 @@ const VOTE_WORD: Record<NonNullable<BuyRuler["vote"]>, BiText> = {
 };
 
 /** The three price checks as three dots: green cheap, grey ring fair,
- *  amber high, dashed when a check can't read this share. */
-export function PriceDots({ item }: { item: BuyListItem }) {
+ *  amber high, dashed when a check can't read this share. `bare` = the dots
+ *  alone (the opened share's price block says the rest). */
+export function PriceDots({ item, bare = false }: { item: BuyListItem; bare?: boolean }) {
   const rulers = item.rulers ?? [];
   if (!rulers.length) return null;
   const { cheap, dear, read } = voteCounts(item);
-  const en = `${cheap} of ${read} price checks say cheap${dear ? `, ${dear} high` : ""}`;
-  const bn = `${read}টি দাম যাচাইয়ের ${cheap}টিতে সস্তা${dear ? `, ${dear}টিতে বেশি` : ""}`;
+  const en = `Price: ${cheap} of ${read} checks say cheap${dear ? `, ${dear} high` : ""}`;
+  const bn = `দাম: ${read}টি যাচাইয়ের ${cheap}টিতে সস্তা${dear ? `, ${dear}টিতে বেশি` : ""}`;
   return (
     <span className="blx-dots">
       <span className="blx-dots-row" aria-hidden="true">
@@ -35,14 +39,44 @@ export function PriceDots({ item }: { item: BuyListItem }) {
           <span key={r.key} className={`blx-dot blx-dot--${r.vote ?? "none"}`} />
         ))}
       </span>
-      <T en={en} bn={bn} />
+      {bare ? (
+        <span className="sr-only">
+          <T en={en} bn={bn} />
+        </span>
+      ) : (
+        <T en={en} bn={bn} />
+      )}
     </span>
   );
 }
 
-/** The row's one line: why now for a "Buy now" share, the price to wait for
- *  on a "Wait" share, else what stands out about the company (the section's
- *  heading already says the price is about fair). */
+/** The four business checks as four small dots beside the group word: the
+ *  ranking's colours (green strong, open ring fair, red weak, dashed not
+ *  measured). The words are for screen readers and the tooltip. */
+function CheckMarks({ item }: { item: BuyListItem }) {
+  const checks = item.checks;
+  if (!checks || !Object.keys(checks).length) return null;
+  const words = CHECKS.map(({ key, label }) => {
+    const w = checks[key];
+    const word = w ? CHECK_WORD[w] : { en: "not measured", bn: "মাপা হয়নি" };
+    return { key, w, en: `${label.en} ${word.en}`, bn: `${label.bn} ${word.bn}` };
+  });
+  const title = words.map((x) => x.en).join(" · ");
+  return (
+    <span className="blx-chk" title={title}>
+      {words.map((x) => (
+        <i key={x.key} data-w={x.w ?? "none"} aria-hidden="true" />
+      ))}
+      <span className="sr-only">
+        <T en={words.map((x) => x.en).join(", ")} bn={words.map((x) => x.bn).join(", ")} />
+      </span>
+    </span>
+  );
+}
+
+/** The row's one line: the price to wait for on a "Wait" share, else what
+ *  stands out about the company (2026-12-06: the business, never the price;
+ *  the price is the dots under it). An older backend: the old reasons. */
 function rowLine(item: BuyListItem): BiText | null {
   const label = item.label;
   if (label?.key === "wait" && label.wait_for != null) {
@@ -51,29 +85,130 @@ function rowLine(item: BuyListItem): BiText | null {
       bn: `${money(label.wait_for)} বা কমে কেনা ভালো। আজ ${money(item.price)}।`,
     };
   }
+  if (item.company_line) return item.company_line;
   if (label?.key === "now") return item.why_now ?? item.why_short ?? item.why;
   return item.why_short ?? item.why;
 }
 
-/** An opened share: today's price on the three checks, its record, then
- *  our analysis (and for a "Wait" share an alert at the price that ends the
- *  wait). */
+/** One date ahead on the share: its results day, or the last day to buy for
+ *  a cash dividend. */
+function NextLine({ n }: { n: BuyListNext }) {
+  const d = dayShort(n.date);
+  if (n.kind === "results") {
+    const months = n.months ? `${n.months} months` : null;
+    return (
+      <li className="blx-next">
+        <DateTile iso={n.date} small />
+        <span>
+          <b>
+            <T
+              en={`Results on ${d.en}${months ? `, for ${months}` : ""}`}
+              bn={`আর্থিক ফল ${d.bn}${n.months ? `, ${n.months} মাসের` : ""}`}
+            />
+          </b>
+          {n.line && <T en={n.line.en} bn={n.line.bn} />}
+        </span>
+      </li>
+    );
+  }
+  const rd = n.record_date ? dayShort(n.record_date) : null;
+  const cash = n.cash_ps != null ? `৳${n.cash_ps.toFixed(2)}` : null;
+  return (
+    <li className="blx-next">
+      <DateTile iso={n.date} small />
+      <span>
+        <b>
+          <T
+            en={`Last day to buy${cash ? ` for its ${cash} dividend` : " for its dividend"}: ${d.en}`}
+            bn={`${cash ? `${cash} ডিভিডেন্ড পেতে ` : "ডিভিডেন্ড পেতে "}কেনার শেষ দিন: ${d.bn}`}
+          />
+        </b>
+        {rd && <T en={`Record date ${rd.en}.`} bn={`রেকর্ড ডেট ${rd.bn}।`} />}
+      </span>
+    </li>
+  );
+}
+
+/** An opened share (2026-12-06, user: the explanation "is mainly about fair
+ *  price. need to tell more about the company"): three short blocks in a fixed
+ *  order — the company (its four checks in words and its record), today's
+ *  price (one sentence and the three checks), what's coming up — then our
+ *  analysis (and for a "Wait" share an alert at the price that ends the wait). */
 export function BuyRowPanel({ item }: { item: BuyListItem }) {
-  const record = recordLine(item);
   const wait = item.label?.key === "wait" ? item.label.wait_for : null;
+  const checks = item.checks ?? {};
+  const hasChecks = Object.keys(checks).length > 0;
+  const facts = item.company_facts?.length ? item.company_facts : null;
+  const record = facts ? null : recordLine(item);
+  const tier = item.tier && TIERS.has(item.tier) ? (item.tier as TierKey) : null;
+  const priceLine = item.label?.key === "now" ? (item.why_now ?? item.label?.line) : item.label?.line;
+  const rulers = item.rulers ?? [];
   return (
     <div className="blx-panel">
-      {(item.rulers ?? []).length > 0 && (
-        <>
-          <p className="blx-panel-k">
-            <T en="Why we say this: today's price on our three checks" bn="কেন বলছি: আমাদের তিন যাচাইয়ে আজকের দাম" />
+      <section className="blx-blk" aria-label="The company">
+        <div className="blx-blk-h">
+          <h4>
+            <T en="The company" bn="কোম্পানি" />
+          </h4>
+          {tier && <TierPill tier={tier} />}
+        </div>
+        {hasChecks && (
+          <ul className="blx-chk-grid">
+            {CHECKS.map(({ key, label }) => {
+              const w = checks[key];
+              const word = w ? CHECK_WORD[w] : { en: "Not measured", bn: "মাপা হয়নি" };
+              return (
+                <li key={key} data-w={w ?? "none"}>
+                  <i aria-hidden="true" />
+                  <T en={label.en} bn={label.bn} />
+                  <em>
+                    <T en={word.en} bn={word.bn} />
+                  </em>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        {facts && (
+          <ul className="blx-facts">
+            {facts.map((f) => (
+              <li key={f.en}>
+                <IconCheck size={12} />
+                <T en={f.en} bn={f.bn} />
+              </li>
+            ))}
+          </ul>
+        )}
+        {record && (
+          <p className="blx-record">
+            <T en={record.en} bn={record.bn} />
           </p>
+        )}
+      </section>
+
+      {rulers.length > 0 && (
+        <section className="blx-blk" aria-label="Today's price">
+          <div className="blx-blk-h">
+            <h4>
+              <T en="Today's price" bn="আজকের দাম" />
+            </h4>
+            <PriceDots item={item} bare />
+          </div>
+          {priceLine && (
+            <p className="blx-blk-line">
+              <T en={priceLine.en} bn={priceLine.bn} />
+            </p>
+          )}
           <ul className="blx-checks">
-            {(item.rulers ?? []).map((r) => (
+            {rulers.map((r) => (
               <li key={r.key}>
                 <span className={`blx-dot blx-dot--${r.vote ?? "none"}`} aria-hidden="true" />
                 <span className="blx-check-name">
                   <T en={r.label.en} bn={r.label.bn} />
+                  <span className="blx-check-val nums">
+                    {" · "}
+                    <T en={r.value.en} bn={r.value.bn} />
+                  </span>
                 </span>
                 <span className={`blx-check-word blx-check-word--${r.vote ?? "none"}`}>
                   <T en={r.word.en} bn={r.word.bn} />
@@ -84,19 +219,27 @@ export function BuyRowPanel({ item }: { item: BuyListItem }) {
                     </span>
                   )}
                 </span>
-                <span className="blx-check-val nums">
-                  <T en={r.value.en} bn={r.value.bn} />
-                </span>
               </li>
             ))}
           </ul>
-        </>
+        </section>
       )}
-      {record && (
-        <p className="blx-record">
-          <T en={record.en} bn={record.bn} />
-        </p>
+
+      {item.next && item.next.length > 0 && (
+        <section className="blx-blk" aria-label="Coming up">
+          <div className="blx-blk-h">
+            <h4>
+              <T en="Coming up" bn="সামনে যা আছে" />
+            </h4>
+          </div>
+          <ul className="blx-nexts">
+            {item.next.map((n) => (
+              <NextLine key={`${n.kind}-${n.date}`} n={n} />
+            ))}
+          </ul>
+        </section>
       )}
+
       {item.grace && (
         <p className="blx-record">
           <T en={item.grace.en} bn={item.grace.bn} />
@@ -121,10 +264,11 @@ export function BuyRowPanel({ item }: { item: BuyListItem }) {
 }
 
 /**
- * One share on the Buy List (2026-12-06): company, code · our group, today's
- * price, the three price checks as dots, and one line on why now. A tap
- * opens the panel in place. `static` = always open, not a button (the free
- * share of the day in the Premium card).
+ * One share on the Buy List (2026-12-06): company and today's price; code,
+ * our group and its four business checks as dots; one line about the
+ * business; the three price checks as dots. A tap opens the panel in place.
+ * `static` = always open, not a button (the free share of the day in the
+ * Premium card).
  */
 export default function BuyRow({
   item,
@@ -148,6 +292,7 @@ export default function BuyRow({
           <span className="blx-sub">
             <span className="blx-code">{item.code}</span>
             {tier && <TierPill tier={tier} />}
+            <CheckMarks item={item} />
             <PersonalMark code={item.code} />
           </span>
         </span>

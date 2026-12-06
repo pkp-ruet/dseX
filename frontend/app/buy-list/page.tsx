@@ -1,15 +1,13 @@
 import type { Metadata } from "next";
-import PageHeader from "@/components/ui/PageHeader";
 import Link from "@/components/ui/Link";
 import EmptyState from "@/components/ui/EmptyState";
 import PageGate from "@/components/premium/PageGate";
 import BuyListSections from "@/components/buy-list/BuyListSections";
 import BuyListPromo from "@/components/buy-list/BuyListPromo";
 import SellAlertsLine from "@/components/buy-list/SellAlertsLine";
-import { ChecksLine, CloseNotYet, HowWeChoose, LabelCounts } from "@/components/buy-list/BuyListParts";
+import { CloseNotYet, HowWeChoose } from "@/components/buy-list/BuyListParts";
+import BuyListHero from "@/components/buy-list/BuyListHero";
 import { PersonalCodesProvider } from "@/components/market-analysis/PersonalCodes";
-import { dayShort } from "@/components/dividend-calendar/dates";
-import { IconCrown } from "@/components/ui/icons";
 import { T } from "@/components/i18n/T";
 import { getBuyList } from "@/lib/api";
 import { BUY_LIST_ANCHOR, BUY_LIST_PATH } from "@/lib/buy-list";
@@ -42,7 +40,6 @@ export const metadata: Metadata = {
 
 export default async function BuyListPage() {
   const data = await getBuyList();
-  const day = dayShort(data.as_of);
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -70,40 +67,7 @@ export default async function BuyListPage() {
   return (
     <PersonalCodesProvider>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <PageHeader
-        eyebrow={
-          <span className="bl-eyebrow">
-            <span className="bl-crown">
-              <IconCrown size={16} />
-              <T en="Premium" bn="প্রিমিয়াম" />
-            </span>
-            {data.live_prices ? (
-              <T
-                en={`List from the close on ${day.en} · Prices from today's trading`}
-                bn={`${day.bn} বাজার বন্ধের পরের তালিকা · দাম আজকের লেনদেনের`}
-              />
-            ) : (
-              <T en={`Checked after the close, ${day.en}`} bn={`বাজার বন্ধের পর যাচাই, ${day.bn}`} />
-            )}
-          </span>
-        }
-        title={<T en="Best to buy now" bn="এখন কেনার মতো সেরা শেয়ার" />}
-        lead={
-          data.count > 0 ? (
-            <T
-              en={`${data.count} strong companies passed our three questions. ${data.labels?.now ?? 0} of them are at a good price today. Here they are by business, the strongest case first.`}
-              bn={`${data.count}টি শক্তিশালী কোম্পানি আমাদের তিনটি প্রশ্নে পাস করেছে। এর ${data.labels?.now ?? 0}টি আজ ভালো দামে আছে। নিচে ব্যবসা অনুযায়ী সাজানো, সবচেয়ে জোরালো কারণ যার সে আগে।`}
-            />
-          ) : (
-            <T
-              en={`Companies we would own for years. None of the ${data.universe} we check passes all three of our questions today.`}
-              bn={`যে কোম্পানিগুলো আমরা বছরের পর বছর রাখার মতো মনে করি। আমরা যে ${data.universe}টি যাচাই করি, আজ তার কোনোটিই আমাদের তিনটি প্রশ্নে পাস করেনি।`}
-            />
-          )
-        }
-      />
-      <ChecksLine />
-      {data.count > 0 && <LabelCounts data={data} />}
+      <BuyListHero data={data} />
 
       <div className="bl-main">
         <PageGate promo={<BuyListPromo data={data} />} anchor={BUY_LIST_ANCHOR}>

@@ -763,6 +763,93 @@ def why_now(c: dict) -> Optional[dict]:
     return _bi(f"It {en}.", f"{bn}।")
 
 
+def check_words(c: dict) -> dict[str, str]:
+    """The four business checks' words, {p1_biz: "strong" | "fair" | "weak", …}
+    (the grade's own lines; a check with no figures is left out). The page
+    draws them as the ranking's dots (2026-12-06)."""
+    from backend.services import grade_rules as gr
+    return gr.check_words(gr.check_values(c))
+
+
+def _profit_record(c: dict) -> tuple[str, str, str, str]:
+    """(row words en, bn, fact en, bn) for its profit record."""
+    pos, tot = (c.get("profit_years") or (0, 0))
+    if tot and pos == tot:
+        return (f"A profit every year for {tot} years", f"টানা {tot} বছর মুনাফা",
+                f"A profit in each of its last {tot} years", f"গত {tot} বছরের প্রতি বছর মুনাফা")
+    return (f"A profit in {pos} of the last {tot} years", f"গত {tot} বছরের {pos} বছর মুনাফা",
+            f"A profit in {pos} of its last {tot} years", f"গত {tot} বছরের {pos} বছর মুনাফা")
+
+
+def company_line(c: dict) -> Optional[dict]:
+    """The row's line about the business (2026-12-06, user: the explanation
+    "is mainly about fair price. need to tell more about the company"): its
+    profit record, then what stands out — a steady cash yield of 4%+, profit up
+    15%+ in its latest results, cash every year, profit up 3%+. Never the price."""
+    pos, tot = (c.get("profit_years") or (0, 0))
+    parts: list[tuple[str, str]] = []
+    if tot:
+        r_en, r_bn, _f, _fb = _profit_record(c)
+        parts.append((r_en, r_bn))
+    y = _n(c.get("div_yield_pct"))
+    trend = rl.profit_trend(c)[0]
+    paid, rec = cash_record(c)
+    if y is not None and y >= 4 and _steady_dividend(c):
+        parts.append((f"Pays {_r(y)}% a year in cash", f"বছরে {_r(y)}% নগদ ডিভিডেন্ড দেয়"))
+    elif trend is not None and trend >= 15:
+        parts.append((f"Profit up {_r(trend, 0)}% in its latest results", f"সর্বশেষ ফলাফলে মুনাফা {_r(trend, 0)}% বেড়েছে"))
+    elif rec and paid == rec:
+        parts.append((f"Cash dividend every year for {rec} years", f"টানা {rec} বছর নগদ ডিভিডেন্ড"))
+    elif trend is not None and trend >= 3:
+        parts.append((f"Profit up {_r(trend, 0)}% in its latest results", f"সর্বশেষ ফলাফলে মুনাফা {_r(trend, 0)}% বেড়েছে"))
+    if not parts:
+        return None
+    return _bi(". ".join(e for e, _b in parts) + ".", "। ".join(b for _e, b in parts) + "।")
+
+
+def company_facts(c: dict) -> list[dict]:
+    """Up to three short facts for an opened share's "The company" block: its
+    profit record, its cash dividend record (with the cash on ৳10,000), and its
+    latest profit move with the months it covers. Plain words, at most three
+    numbers each."""
+    out: list[dict] = []
+    pos, tot = (c.get("profit_years") or (0, 0))
+    if tot:
+        _e, _b, f_en, f_bn = _profit_record(c)
+        out.append(_bi(f_en, f_bn))
+    paid, rec = cash_record(c)
+    if rec:
+        if paid == rec:
+            en, bn = f"A cash dividend in each of its last {rec} years", f"গত {rec} বছরের প্রতি বছর নগদ ডিভিডেন্ড"
+        else:
+            en, bn = f"A cash dividend in {paid} of its last {rec} years", f"গত {rec} বছরের {paid} বছর নগদ ডিভিডেন্ড"
+        per = c.get("cash_per_10k")
+        y = _n(c.get("div_yield_pct"))
+        if per and y and y > 0:
+            en += f", about ৳{per:,} a year on every ৳10,000 before tax"
+            bn += f", প্রতি ৳10,000-এ বছরে প্রায় ৳{per:,} (কর কাটার আগে)"
+        out.append(_bi(en, bn))
+    t = _n(c.get("interim_eps_yoy_pct"))
+    if t is not None and c.get("interim_label_en"):
+        when_en, when_bn = f"in the {c['interim_label_en']}", c.get("interim_label_bn") or "এ বছর এ পর্যন্ত"
+    elif t is not None:
+        when_en, when_bn = "so far this year", "এ বছর এ পর্যন্ত"
+    else:
+        t = _n(c.get("eps_yoy_pct"))
+        when_en, when_bn = "in its last full year", "গত পুরো বছরে"
+    if t is not None:
+        if t >= 3:
+            out.append(_bi(f"Profit up {_r(t, 0)}% {when_en}, against a year before",
+                           f"{when_bn} মুনাফা আগের বছরের চেয়ে {_r(t, 0)}% বেশি"))
+        elif t <= -3:
+            out.append(_bi(f"Profit down {_r(abs(t), 0)}% {when_en}, against a year before",
+                           f"{when_bn} মুনাফা আগের বছরের চেয়ে {_r(abs(t), 0)}% কম"))
+        else:
+            out.append(_bi(f"Profit about the same {when_en} as a year before",
+                           f"{when_bn} মুনাফা আগের বছরের প্রায় সমান"))
+    return out
+
+
 def profit_chip(c: dict) -> dict:
     """The row's profit word: "Profit up 16%" / "Profit down 7%" / "Profit about the same"."""
     t = rl.profit_trend(c)[0]

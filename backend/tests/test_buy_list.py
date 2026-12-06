@@ -337,3 +337,35 @@ def test_buy_now_event_words():
     assert "a share you watch" in e["title_en"] and "Read our analysis" in e["body_en"]
     assert watch.pick_free([e]) is None
     assert watch.push_payload([e])["url"].endswith("#bl-GP")
+
+
+# --- about the company (2026-12-06) ------------------------------------------
+
+def test_check_words_are_the_grades_own():
+    w = bl.check_words(C("A", p1_biz=8.0, p2_health=5.0, p3_moat=3.0, p5_div=7.0))
+    assert w == {"p1_biz": "strong", "p2_health": "fair", "p3_moat": "weak", "p5_div": "strong"}
+
+
+def test_company_line_is_about_the_business_never_the_price():
+    line = bl.company_line(C("A", profit_years=(6, 6), interim_eps_yoy_pct=40.0))
+    assert line["en"].startswith("A profit every year for 6 years.")
+    for c in (C("A"), C("B", profit_years=(9, 10)), C("C", interim_eps_yoy_pct=20.0, div_yield_pct=1.0)):
+        en = bl.company_line(c)["en"]
+        assert not re.search(r"price|cheap|fair range|years of profit", en, re.I)
+        assert bl.company_line(c)["bn"]
+
+
+def test_company_facts_read_plainly():
+    c = C("A", profit_years=(6, 6), cash_per_10k=611, interim_eps_yoy_pct=5.0,
+          interim_label_en="3 months to Sep 2026", interim_label_bn="সেপ্টেম্বর 2026 পর্যন্ত 3 মাসে")
+    facts = bl.company_facts(c)
+    assert [f["en"] for f in facts] == [
+        "A profit in each of its last 6 years",
+        "A cash dividend in each of its last 5 years, about ৳611 a year on every ৳10,000 before tax",
+        "Profit up 5% in the 3 months to Sep 2026, against a year before",
+    ]
+    for f in facts:
+        assert f["bn"] and not re.search(r"[০-৯]", f["bn"])
+        assert len(re.findall(r"\d[\d,]*(?:\.\d+)?", f["en"])) <= 3
+    # No new profit figure: two facts.
+    assert len(bl.company_facts(C("B"))) == 2

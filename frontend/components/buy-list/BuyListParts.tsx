@@ -2,38 +2,18 @@ import Link from "@/components/ui/Link";
 import BuyBelowAlert from "@/components/stock/report/BuyBelowAlert";
 import { T } from "@/components/i18n/T";
 import { dayShort } from "@/components/dividend-calendar/dates";
-import { IconCheck, IconChevronDown, IconChevronRight } from "@/components/ui/icons";
+import { IconChevronDown, IconChevronRight } from "@/components/ui/icons";
 import { companyShort, money } from "@/lib/formatters";
 import { LABEL_RULES, QUESTIONS, type BuyList } from "@/lib/buy-list";
 
 export const HOW_ANCHOR = "bl-how";
 
-function HowLink() {
+export function HowLink() {
   return (
     <a href={`#${HOW_ANCHOR}`} className="bl-howlink">
       <T en="How we check" bn="কীভাবে যাচাই করি" />
       <IconChevronRight size={16} />
     </a>
-  );
-}
-
-/** The three questions as one line of ticks under the header, no box.
- *  Free for every reader. */
-export function ChecksLine() {
-  return (
-    <div className="bl-checks-line">
-      <ol aria-label="The three questions every share on the list passed">
-        {QUESTIONS.map((q) => (
-          <li key={q.short.en}>
-            <span className="bl-tick" aria-hidden="true">
-              <IconCheck size={12} />
-            </span>
-            <T en={q.short.en} bn={q.short.bn} />
-          </li>
-        ))}
-      </ol>
-      <HowLink />
-    </div>
   );
 }
 
@@ -93,33 +73,6 @@ export function HowWeChoose({ rules }: { rules: BuyList["rules"] }) {
         </p>
       </div>
     </section>
-  );
-}
-
-/**
- * The three answers as three counts under the header (2026-12-06): good
- * price now · fair, buy slowly · wait. Each jumps to its section. Counts
- * only, so free for every reader.
- */
-export function LabelCounts({ data }: { data: BuyList }) {
-  const n = data.labels ?? { now: 0, parts: 0, wait: 0 };
-  const cells: { key: "now" | "parts" | "wait"; label: { en: string; bn: string } }[] = [
-    { key: "now", label: { en: "Good price now", bn: "এখন ভালো দাম" } },
-    { key: "parts", label: { en: "Fair, buy slowly", bn: "ন্যায্য, ধীরে কিনুন" } },
-    { key: "wait", label: { en: "Wait for a better price", bn: "ভালো দামের অপেক্ষা" } },
-  ];
-  return (
-    <nav className="blx-counts" aria-label="The three answers">
-      {cells.map((c) => (
-        <a key={c.key} href={`#bl-${c.key}`} className={`blx-count blx-count--${c.key}`}>
-          <span className={`blx-h2-mark blx-h2-mark--${c.key === "parts" ? "fair" : c.key}`} aria-hidden="true" />
-          <b className="nums">{n[c.key] ?? 0}</b>
-          <span>
-            <T en={c.label.en} bn={c.label.bn} />
-          </span>
-        </a>
-      ))}
-    </nav>
   );
 }
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "@/components/ui/Link";
 import BuyBelowAlert from "@/components/stock/report/BuyBelowAlert";
 import BuyRow from "@/components/buy-list/BuyRow";
@@ -208,12 +208,32 @@ export default function BuyListSections({ data, close }: { data: BuyList; close:
     );
   }, [items]);
 
-  const toggleRow = (code: string) =>
+  // Only one share is open at a time, so opening a share closes the one
+  // above it and everything under that one moves up by its panel's height:
+  // the reader landed on the bottom of the share they had just opened
+  // (2026-12-06). Remember where the tapped row sat on screen and put it back
+  // there once the panels have changed. `.blx` has `overflow-anchor: none`,
+  // so the browser's own scroll anchoring doesn't correct it a second time.
+  const pin = useRef<{ code: string; top: number } | null>(null);
+  useLayoutEffect(() => {
+    const p = pin.current;
+    pin.current = null;
+    if (!p) return;
+    const el = document.getElementById(`bl-${p.code}`);
+    if (!el) return;
+    const moved = el.getBoundingClientRect().top - p.top;
+    if (Math.abs(moved) > 1) window.scrollBy(0, moved);
+  }, [open]);
+
+  const toggleRow = (code: string) => {
+    const el = document.getElementById(`bl-${code}`);
+    if (el) pin.current = { code, top: el.getBoundingClientRect().top };
     setOpen((cur) => {
       const next = cur === code ? null : code;
       if (next) trackEvent("buy_list_open", { code });
       return next;
     });
+  };
   const toggleFold = (k: string) =>
     setFolds((f) => {
       if (!f[k]) trackEvent("buy_list_fold", { section: k });

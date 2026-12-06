@@ -6,6 +6,7 @@
  */
 import type { BiText, ForYouFact } from "@/lib/api";
 import type { PriceWordKey } from "@/lib/constants";
+import type { CheckKey, CheckWord } from "@/lib/rank-groups";
 
 export const BUY_LIST_PATH = "/buy-list";
 export const BUY_LIST_ANCHOR = "bl-premium";
@@ -92,6 +93,13 @@ export interface BuyListItem extends BuyListIdent {
   /** A "Buy now" share: what makes today's price good, from the price
    *  checks that say cheap (2026-12-06). Absent from an older backend. */
   why_now?: BiText | null;
+  /** The four business checks' words (2026-12-06; the ranking's dots). A
+   *  check with no figures is absent. Absent from an older backend. */
+  checks?: Partial<Record<CheckKey, CheckWord>>;
+  /** The row's line about the business, never the price (2026-12-06). */
+  company_line?: BiText | null;
+  /** Up to three facts for the opened share's "The company" block. */
+  company_facts?: BiText[];
   /** A bank, finance company or insurer (the spread line counts them). */
   financial?: boolean;
   profit: BiText & { tone: "good" | "neutral" | "watch" };
