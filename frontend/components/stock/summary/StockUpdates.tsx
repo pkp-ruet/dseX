@@ -1,7 +1,5 @@
 import { T } from "@/components/i18n/T";
 import { tx } from "@/components/stock/report/fmt";
-import PriceChart from "@/components/stock/PriceChart";
-import PriceMoves from "@/components/stock/summary/PriceMoves";
 import StockNews from "@/components/stock/news/StockNews";
 import { DateTile, type PlainNotice } from "@/components/stock/summary/shared";
 import type { CompanyDetail } from "@/lib/api";
@@ -51,8 +49,9 @@ export function ComingUp({ next, today }: { next: NextSection | undefined; today
  * The Updates tab (2026-12-07, user: "i think only 3 section is enough here.
  * numbers, analysis and updates", then "first numbers, then analysis then
  * updates"): everything that changes from day to day, free. The dates coming
- * up, the price chart, this share against the market, then every DSE notice
- * in plain words (`StockNews`). It replaced the Summary and News tabs; the
+ * up, then every DSE notice in plain words (`StockNews`). The price chart and
+ * "This share against the market" moved to Numbers the same day (user: they
+ * "should belong to numbers"). It replaced the Summary and News tabs; the
  * Summary's quick facts went (the Numbers tiles say them) and its "What's new"
  * is the top of the notice list.
  */
@@ -73,8 +72,6 @@ export default function StockUpdates({
   return (
     <div className="st-stack">
       <ComingUp next={report?.sections.next} today={day} />
-      <PriceChart code={code} events={report?.events} />
-      <PriceMoves moves={report?.moves} />
       <StockNews code={code} items={notices} changes={changes} today={day} />
     </div>
   );

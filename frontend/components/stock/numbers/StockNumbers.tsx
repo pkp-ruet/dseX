@@ -3,6 +3,7 @@ import type { CompanyDetail } from "@/lib/api";
 import type { StockReport } from "@/lib/stock-report";
 import { croreShares, formatDate, money } from "@/lib/formatters";
 import NumbersLock from "@/components/stock/report/NumbersLock";
+import PriceChart from "@/components/stock/PriceChart";
 import { T } from "@/components/i18n/T";
 import {
   IconActivity, IconAlert, IconBlocks, IconBriefcase, IconChartBars, IconCoin, IconGrid, IconPie,
@@ -489,6 +490,10 @@ export default function StockNumbers({ detail, report }: { detail: CompanyDetail
           ))}
         </ul>
       </section>
+
+      {/* How the price has moved (moved here from Updates 2026-12-07). "This
+          share against the market" was removed the same day (user decision). */}
+      <PriceChart code={profile.trading_code} />
 
       {/* 2 · over the years */}
       <section aria-labelledby="snk-h">
