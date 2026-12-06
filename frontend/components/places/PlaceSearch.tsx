@@ -17,7 +17,7 @@ const SHOW = 6;
  * this device (`lib/recent-stocks.ts`, written by every stock page), one tap
  * back to each. Nothing shows until a share has been opened here.
  */
-export default function PlaceSearch() {
+export default function PlaceSearch({ hero = false }: { hero?: boolean }) {
   const [codes, setCodes] = useState<string[]>([]);
 
   useEffect(() => {
@@ -33,10 +33,21 @@ export default function PlaceSearch() {
 
   return (
     <div className="pl-find">
-      <button type="button" className="pl-search" onClick={openGlobalSearch}>
-        <IconSearch size={20} />
-        <T en="Company name or code" bn="কোম্পানির নাম বা কোড" />
-      </button>
+      {hero ? (
+        // The Explore page's top panel (2026-12-06): a bigger field that says what it is for.
+        <button type="button" className="pl-search xp-search" onClick={openGlobalSearch} data-card="lists-search">
+          <span className="xp-search-ic" aria-hidden="true"><IconSearch size={20} /></span>
+          <span className="xp-search-txt">
+            <span className="xp-search-t"><T en="Have a share in mind?" bn="কোনো শেয়ার মাথায় আছে?" /></span>
+            <span className="xp-search-d"><T en="Search a company name or code, like GP" bn="কোম্পানির নাম বা কোড লিখুন, যেমন GP" /></span>
+          </span>
+        </button>
+      ) : (
+        <button type="button" className="pl-search" onClick={openGlobalSearch}>
+          <IconSearch size={20} />
+          <T en="Company name or code" bn="কোম্পানির নাম বা কোড" />
+        </button>
+      )}
       {codes.length > 0 && (
         <div className="pl-recent">
           <p className="pl-recent-h">

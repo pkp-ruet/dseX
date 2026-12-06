@@ -1,41 +1,70 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
 import Link from "@/components/ui/Link";
 import PageHeader from "@/components/ui/PageHeader";
 import PlaceSearch from "@/components/places/PlaceSearch";
 import ScreenerClient from "@/components/screener/ScreenerClient";
-import { PAGE_ICON } from "@/components/places/pageIcons";
-import { IconAlert, IconChevronRight, IconCrown } from "@/components/ui/icons";
+import ExploreRoute from "@/components/explore/ExploreRoute";
+import StopHead from "@/components/explore/StopHead";
+import { STOPS } from "@/components/explore/stops";
+import {
+  IconAlert,
+  IconArrowRight,
+  IconBook,
+  IconChevronRight,
+  IconClipboardCheck,
+  IconCoin,
+  IconCompare,
+  IconCompass,
+  IconCrown,
+  IconFileText,
+  IconList,
+  IconPie,
+  IconSparkle,
+  IconTrophy,
+} from "@/components/ui/icons";
 import { T } from "@/components/i18n/T";
-import { flattenTiers, getBuyList, getScores, getScreener } from "@/lib/api";
+import {
+  flattenTiers,
+  getBuyList,
+  getHomeToday,
+  getResearchSummary,
+  getScores,
+  getScreener,
+  getSectors,
+} from "@/lib/api";
 import { applyScreen, EMPTY_SPEC, unpackRows } from "@/lib/screener";
-import { REPORTS } from "@/lib/research-reports";
-import { pageByKey, type Bi } from "@/lib/places";
+import { REPORTS, reportStat } from "@/lib/research-reports";
+import { getTier, TIER_LABELS, TIER_LABELS_BN, type TierKey } from "@/lib/constants";
+import { MAX_COMPARE } from "@/lib/compare";
+import { LESSON_SLUGS } from "@/lib/learn/slugs";
 
 /**
- * Lists: find your next share (2026-11-25).
+ * Explore: find your next share, as a guided route (2026-12-06, user: "the
+ * explore page needs to be more organized, guided and stand out looking", then
+ * "Yes, build it" on https://claude.ai/artifact/2DdZTE5jC4gAyMfV5DsNuA).
  *
- * Step 4 of the simplify review (https://claude.ai/artifact/VG8A1sU8F5q9grFDCsrHnb)
- * put every way of finding shares here; the same day the page was simplified
- * (user: "this page's main goal is help user to find their next stock. how can
- * we simplify this page", then "Yes, build it" on
- * https://claude.ai/artifact/LDm2G5YPtfgsXey7wKVNVv). Two ways in:
+ * Before it the page was a stack of cards with no order and one easy-to-miss
+ * line about trouble. Now:
  *
- * - **Start here**: Today's Buy List (the one gold card, the only list that
- *   says buy), All companies and For you.
- * - **What do you want from a share?**: six wants (`lib/wants.ts`) holding the
- *   16 ready lists; a card opens its first list in the pop-up, the want's
- *   other lists are chips in the bar, and the report or page on the same
- *   subject (Results, four of the reports) sits under the list.
- *
- * Then one line, "Before you buy", for the two reports about trouble. The
- * research section, the tools (Compare, Portfolio builder: in the menu and
- * where they are used), "See every share" (All companies has the same boxes),
- * "How we pick each list" (each list has its own) and "Check my shares" (it
- * opens from My shares, `?mine=1`) left the page. 32 things to tap became 12.
+ * - **The top panel** (the home's and Buy List's soft blue panel): the title,
+ *   a bigger search ("Have a share in mind?") with the shares opened lately,
+ *   and one question, "Where do you want to start?", whose four answers jump
+ *   to the four stops.
+ * - **The route** (`ExploreRoute`): the four stops as numbered chips that stick
+ *   under the navbar on phones, a route down the left from 1024px, lit as the
+ *   reader scrolls.
+ * - **Stop 1 · Our picks** (`#start`): the Buy List with its three labels,
+ *   the ranking with its four groups as a bar, For you.
+ * - **Stop 2 · What you want** (`#wants`, drawn by `ScreenerClient`): the six
+ *   wants, each in its own colour, with its lists and their counts before a tap.
+ * - **Stop 3 · Look around** (`#around`, free): All companies, Sectors,
+ *   Results, Compare.
+ * - **Stop 4 · Check before you buy** (`#research`): Companies in trouble,
+ *   Auditor warnings, and a free lesson.
  *
  * The ready lists' figures are the primary fetch (a throw keeps the last good
- * page, SEO rule 4); every count beside a list is secondary.
+ * page, SEO rule 4); every count elsewhere is secondary and the page reads
+ * plainly without it.
  */
 export const revalidate = 900;
 
@@ -67,73 +96,43 @@ export const metadata: Metadata = {
 };
 
 const n = (v: number, one: string, many: string) => (v === 1 ? one : many);
+const GROUP_ORDER: TierKey[] = ["excellent", "good", "average", "weak"];
 
-/** A row in the Start here card: icon · name (+ crown) · line · count · chevron. */
-function ListLink({
-  href,
-  icon,
-  name,
-  line,
-  count,
-  premium,
-  card,
-}: {
-  href: string;
-  icon: ReactNode;
-  name: Bi;
-  line: Bi;
-  count?: { value: number | string; unit: Bi } | null;
-  premium?: boolean;
-  card: string;
-}) {
+function Crown() {
   return (
-    <li>
-      <Link href={href} className="ls-row" data-card={card}>
-        <span className="ls-row-ic" aria-hidden="true">{icon}</span>
-        <span className="ls-row-main">
-          <span className="ls-row-t">
-            <T en={name.en} bn={name.bn} />
-            {premium && (
-              <span className="ls-crown" title="Premium">
-                <IconCrown size={12} />
-                <span className="sr-only">Premium</span>
-              </span>
-            )}
-          </span>
-          <span className="ls-row-l"><T en={line.en} bn={line.bn} /></span>
-        </span>
-        <span className="ls-row-n nums">
-          {count ? (
-            <>
-              <b>{count.value}</b>
-              <T en={count.unit.en} bn={count.unit.bn} />
-            </>
-          ) : null}
-        </span>
-        <span className="ls-row-go" aria-hidden="true"><IconChevronRight size={16} /></span>
-      </Link>
-    </li>
+    <span className="xp-crown">
+      <IconCrown size={12} />
+      <T en="Premium" bn="প্রিমিয়াম" />
+    </span>
   );
 }
 
 export default async function ListsPage() {
   // The ready lists are the page's main content: no catch (SEO rule 4).
-  const [data, scores, buyList] = await Promise.all([
+  const [data, scores, buyList, sectors, today, research] = await Promise.all([
     getScreener(),
     getScores().catch(() => null),
     getBuyList().catch(() => null),
+    getSectors().catch(() => null),
+    getHomeToday(900).catch(() => null),
+    getResearchSummary().catch(() => null),
   ]);
-  // The Buy List card's numbers (secondary: the card reads plainly without them).
-  const buy = buyList?.count ?? null;
-  const buyNow = buyList?.labels?.now ?? null;
-  const biggest = applyScreen(unpackRows(data), EMPTY_SPEC).slice(0, 20);
-  const graded = scores ? flattenTiers(scores).filter((r) => r.score != null).length : 0;
 
-  const page = (k: string) => pageByKey(k);
-  const icon = (k: string) => {
-    const I = PAGE_ICON[k];
-    return I ? <I size={20} /> : null;
-  };
+  const total = data.rows.length;
+  const biggest = applyScreen(unpackRows(data), EMPTY_SPEC).slice(0, 20);
+
+  // Stop 1: the Buy List's labels and the ranking's four groups (counts are free).
+  const buy = buyList?.count ?? null;
+  const labels = buyList?.labels ?? null;
+  const graded = scores ? flattenTiers(scores).filter((r) => r.score != null) : [];
+  const groups = GROUP_ORDER.map((k) => ({ k, n: graded.filter((r) => getTier(r.score) === k).length }));
+
+  // Stop 3 and 4: secondary counts.
+  const sectorCount = sectors?.sectors.length ?? null;
+  const resultsWeek = today?.results?.total ?? null;
+  const risks = reportStat("risk-register", research);
+  const auditors = reportStat("auditor-warnings", research);
+  const lesson = LESSON_SLUGS["basics-4"];
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -162,11 +161,12 @@ export default async function ListsPage() {
         name: "Lists of DSE shares",
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Today's Buy List", url: `${BASE_URL}/buy-list` },
-          { "@type": "ListItem", position: 2, name: "Strongest companies on the DSE", url: `${BASE_URL}/dsestockranking` },
-          { "@type": "ListItem", position: 3, name: "Latest results", url: `${BASE_URL}/results` },
+          { "@type": "ListItem", position: 2, name: "DSE company ranking", url: `${BASE_URL}/dsestockranking` },
+          { "@type": "ListItem", position: 3, name: "All DSE companies", url: `${BASE_URL}/stocks` },
+          { "@type": "ListItem", position: 4, name: "Latest results", url: `${BASE_URL}/results` },
           ...REPORTS.map((r, i) => ({
             "@type": "ListItem",
-            position: 4 + i,
+            position: 5 + i,
             name: r.title.en,
             url: `${BASE_URL}/stock-insights/${r.slug}`,
           })),
@@ -188,121 +188,308 @@ export default async function ListsPage() {
     ],
   };
 
-  return (
-    <div className="ls-page">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <div className="space-y-4">
-        <PageHeader
-          title={<T en="Find your next share" bn="পরের শেয়ারটি খুঁজুন" />}
-          lead={
-            <T
-              en={`Start with our picks, or with what you want from a share. We check all ${data.rows.length} shares after every close.`}
-              bn={`আমাদের বাছাই দিয়ে শুরু করুন, অথবা শেয়ারে আপনি যা চান সেখান থেকে। প্রতিদিন বাজার বন্ধের পর আমরা ${data.rows.length}টি শেয়ারই যাচাই করি।`}
-            />
-          }
-        />
-        <PlaceSearch />
-      </div>
+  const CHOICE_ICON = { picks: IconClipboardCheck, wants: IconCoin, around: IconPie, check: IconAlert } as const;
 
-      {/* Start here: the Buy List card (back 2026-12-06, user: "include buy list
-          in explore page"; it left with menu A 12-05), then the ranking (Premium
-          since 2026-12-06), All companies (the free list), For you, Sectors. */}
-      <section className="ls-sec" id="start" aria-labelledby="ls-start-h">
-        <h2 id="ls-start-h" className="ls-h"><T en="Start here" bn="এখান থেকে শুরু করুন" /></h2>
-        <div className="ls-start">
-          <Link href="/buy-list" className="ls-pick" data-card="lists-buylist">
-            <span className="ls-pick-k">
-              <span className="ls-crown"><IconCrown size={12} /><T en="Premium" bn="প্রিমিয়াম" /></span>
-              {" · "}
-              <T en="the only list that says buy" bn="একমাত্র তালিকা যা কেনার কথা বলে" />
-            </span>
-            <span className="ls-pick-t"><T en="Buy List: best to buy now" bn="কেনার তালিকা: এখন কেনার মতো সেরা" /></span>
-            <span className="ls-pick-l">
-              {buyNow != null && buyNow > 0 ? (
-                <T
-                  en={`Strong companies with a long record, and how to buy each today. ${buyNow} ${n(buyNow, "is", "are")} at a good price now.`}
-                  bn={`দীর্ঘ রেকর্ডের শক্তিশালী কোম্পানি, আর আজ প্রতিটি কীভাবে কিনবেন। এখন ${buyNow}টি ভালো দামে আছে।`}
-                />
-              ) : (
-                <T
-                  en="Strong companies with a long record, and how to buy each today."
-                  bn="দীর্ঘ রেকর্ডের শক্তিশালী কোম্পানি, আর আজ প্রতিটি কীভাবে কিনবেন।"
-                />
-              )}
-            </span>
-            {buy != null && (
-              <span className="ls-pick-n nums">
-                <b>{buy}</b>
-                <T en={n(buy, "share", "shares")} bn="টি শেয়ার" />
+  return (
+    <div className="xp-page">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+
+      {/* The top panel: title, search, and "Where do you want to start?" */}
+      <section className="xp-hero">
+        <div className="xp-hero-main">
+          <PageHeader
+            className="xp-hero-header"
+            eyebrow={
+              <span className="xp-eyebrow">
+                <span className="xp-eyebrow-ic" aria-hidden="true"><IconCompass size={16} /></span>
+                <T en="Explore" bn="এক্সপ্লোর" />
               </span>
-            )}
-          </Link>
-          <ul className="ls-rows">
-            <ListLink
-              href="/dsestockranking"
-              card="lists-ranking"
-              icon={icon("ranking")}
-              name={page("ranking").name}
-              line={{ en: "Every company, ranked by how strong its business is", bn: "সব কোম্পানি, ব্যবসা কতটা শক্তিশালী সেই অনুযায়ী সাজানো" }}
-              count={graded ? { value: graded, unit: { en: " ranked", bn: "টি র‍্যাঙ্ক করা" } } : null}
-              premium
-            />
-            <ListLink
-              href="/stocks"
-              card="lists-companies"
-              icon={icon("companies")}
-              name={page("companies").name}
-              line={{ en: "Every DSE company, its price and plain facts", bn: "ডিএসইর সব কোম্পানি, দাম আর মূল তথ্য" }}
-            />
-            <ListLink
-              href="/for-you"
-              card="lists-foryou"
-              icon={icon("foryou")}
-              name={page("foryou").name}
-              line={{ en: "Companies like the ones you own or follow", bn: "আপনার কেনা বা নজরে রাখা শেয়ারের মতো কোম্পানি" }}
-              premium
-            />
-            <ListLink
-              href="/sectors"
-              card="lists-sectors"
-              icon={icon("sectors")}
-              name={page("sectors").name}
-              line={{ en: "Whole industries side by side", bn: "পুরো সেক্টর পাশাপাশি" }}
-            />
+            }
+            title={<T en="Find your next share" bn="পরের শেয়ারটি খুঁজুন" />}
+            lead={
+              <T
+                en={`We check all ${total} DSE companies after every close. Pick where you want to start, and we'll walk you through it.`}
+                bn={`প্রতিদিন বাজার বন্ধের পর আমরা ডিএসইর ${total}টি কোম্পানিই যাচাই করি। কোথা থেকে শুরু করবেন বেছে নিন, বাকি পথ আমরা দেখিয়ে দেব।`}
+              />
+            }
+          />
+          <PlaceSearch hero />
+        </div>
+        <div className="xp-ask">
+          <p className="xp-ask-h"><T en="Where do you want to start?" bn="কোথা থেকে শুরু করবেন?" /></p>
+          <ul className="xp-choices">
+            {STOPS.map((s, i) => {
+              const Icon = CHOICE_ICON[s.tone];
+              return (
+                <li key={s.id}>
+                  <a href={`#${s.id}`} className="xp-choice" data-tone={s.tone} data-card={`lists-choice-${s.id}`}>
+                    <span className="xp-choice-ic" aria-hidden="true"><Icon size={20} /></span>
+                    <span className="xp-choice-main">
+                      <span className="xp-choice-k nums"><T en={`Stop ${i + 1}`} bn={`ধাপ ${i + 1}`} /></span>
+                      <span className="xp-choice-t"><T en={s.choice.en} bn={s.choice.bn} /></span>
+                      <span className="xp-choice-l"><T en={s.choiceLine.en} bn={s.choiceLine.bn} /></span>
+                    </span>
+                    <span className="xp-choice-go" aria-hidden="true"><IconChevronRight size={20} /></span>
+                  </a>
+                </li>
+              );
+            })}
           </ul>
         </div>
       </section>
 
-      {/* What do you want from a share? The six wants holding the 16 ready lists. */}
-      <ScreenerClient data={data} />
+      <div className="xp-body">
+        <ExploreRoute />
 
-      {/* Before you buy: the two reports about trouble. `#research` is where a report's eyebrow lands. */}
-      <p className="ls-careful" id="research">
-        <span className="ls-careful-ic" aria-hidden="true"><IconAlert size={16} /></span>
-        <span>
-          <T
-            en={
-              <>
-                Before you buy, see which <Link href="/stock-insights/risk-register" data-card="lists-risks">companies are in trouble</Link> and
-                which got an <Link href="/stock-insights/auditor-warnings" data-card="lists-auditors">auditor&apos;s warning</Link>.
-              </>
-            }
-            bn={
-              <>
-                কেনার আগে দেখে নিন কোন <Link href="/stock-insights/risk-register" data-card="lists-risks">কোম্পানি সমস্যায় আছে</Link>,
-                আর কোনটি <Link href="/stock-insights/auditor-warnings" data-card="lists-auditors">নিরীক্ষকের সতর্কতা</Link> পেয়েছে।
-              </>
+        <div className="xp-stops">
+          {/* Stop 1: our picks */}
+          <section className="xp-step" id="start" data-stop="picks" aria-labelledby="xp-h-start">
+            <StopHead
+              id="start"
+              headingId="xp-h-start"
+              kicker={{ en: "Start with our picks", bn: "আমাদের বাছাই দিয়ে শুরু" }}
+              title={{ en: "Not sure where to begin? Start here.", bn: "কোথা থেকে শুরু করবেন বুঝছেন না? এখান থেকে।" }}
+              line={{
+                en: `Companies we've already checked, so you don't start from ${total}.`,
+                bn: `যে কোম্পানিগুলো আমরা যাচাই করে রেখেছি, যাতে ${total}টি থেকে শুরু করতে না হয়।`,
+              }}
+            />
+            <div className="xp-picks">
+              <Link href="/buy-list?src=explore" className="xp-buy" data-card="lists-buylist">
+                <span className="xp-buy-top">
+                  <span className="xp-buy-ic" aria-hidden="true"><IconClipboardCheck size={24} /></span>
+                  <span className="xp-buy-head">
+                    <span className="xp-buy-t"><T en="Buy List: best to buy now" bn="কেনার তালিকা: এখন কেনার মতো সেরা" /></span>
+                    <span className="xp-buy-k">
+                      <Crown />
+                      <span><T en=" · the only list that says buy" bn=" · একমাত্র তালিকা যা কেনার কথা বলে" /></span>
+                    </span>
+                  </span>
+                </span>
+                <span className="xp-buy-l">
+                  <T
+                    en="Strong companies with a long record, and how to buy each at today's price."
+                    bn="দীর্ঘ রেকর্ডের শক্তিশালী কোম্পানি, আর আজকের দামে প্রতিটি কীভাবে কিনবেন।"
+                  />
+                  {buy != null && (
+                    <b>
+                      {" "}
+                      <T
+                        en={`${buy} ${n(buy, "passes", "pass")} our checks today.`}
+                        bn={`আজ ${buy}টি আমাদের যাচাইয়ে পাস করেছে।`}
+                      />
+                    </b>
+                  )}
+                </span>
+                {labels && (
+                  <span className="xp-tiles nums">
+                    <span className="xp-tile" data-tone="good">
+                      <b>{labels.now}</b>
+                      <T en="Good price now" bn="এখন ভালো দাম" />
+                    </span>
+                    <span className="xp-tile" data-tone="info">
+                      <b>{labels.parts}</b>
+                      <T en="Buy slowly" bn="ধীরে ধীরে কিনুন" />
+                    </span>
+                    <span className="xp-tile" data-tone="watch">
+                      <b>{labels.wait}</b>
+                      <T en="Wait for a price" bn="দামের অপেক্ষা" />
+                    </span>
+                  </span>
+                )}
+                <span className="xp-buy-btn">
+                  <T en="See today's Buy List" bn="আজকের কেনার তালিকা দেখুন" />
+                  <IconArrowRight size={16} />
+                </span>
+              </Link>
+
+              <div className="xp-minis">
+                <Link href="/dsestockranking" className="xp-mini" data-tone="ranking" data-card="lists-ranking">
+                  <span className="xp-mini-top">
+                    <span className="xp-mini-ic" aria-hidden="true"><IconTrophy size={20} /></span>
+                    <span className="xp-mini-main">
+                      <span className="xp-mini-t"><T en="Company ranking" bn="কোম্পানি র‍্যাঙ্কিং" /> <Crown /></span>
+                      <span className="xp-mini-l">
+                        <T en="Every company, from the strongest business to the weakest" bn="সব কোম্পানি, সবচেয়ে শক্তিশালী ব্যবসা থেকে সবচেয়ে দুর্বল" />
+                      </span>
+                    </span>
+                    <span className="xp-mini-go" aria-hidden="true"><IconChevronRight size={20} /></span>
+                  </span>
+                  {graded.length > 0 && (
+                    <>
+                      <span className="xp-gbar" aria-hidden="true">
+                        {groups.map((g) => (
+                          <span key={g.k} data-tier={g.k} style={{ flexGrow: g.n }} />
+                        ))}
+                      </span>
+                      <span className="xp-gkey nums">
+                        {groups.map((g) => (
+                          <span key={g.k} data-tier={g.k}>
+                            <i aria-hidden="true" />
+                            <T en={`${g.n} ${TIER_LABELS[g.k].toLowerCase()}`} bn={`${g.n}টি ${TIER_LABELS_BN[g.k]}`} />
+                          </span>
+                        ))}
+                      </span>
+                    </>
+                  )}
+                </Link>
+                <Link href="/for-you" className="xp-mini" data-tone="foryou" data-card="lists-foryou">
+                  <span className="xp-mini-top">
+                    <span className="xp-mini-ic" aria-hidden="true"><IconSparkle size={20} /></span>
+                    <span className="xp-mini-main">
+                      <span className="xp-mini-t"><T en="For you" bn="আপনার জন্য" /> <Crown /></span>
+                      <span className="xp-mini-l">
+                        <T
+                          en="Companies like the shares you own, follow and read about"
+                          bn="আপনার কেনা, নজরে রাখা আর পড়া শেয়ারের মতো কোম্পানি"
+                        />
+                      </span>
+                    </span>
+                    <span className="xp-mini-go" aria-hidden="true"><IconChevronRight size={20} /></span>
+                  </span>
+                </Link>
+              </div>
+            </div>
+          </section>
+
+          {/* Stop 2: the six wants (the pop-up lives in ScreenerClient) */}
+          <ScreenerClient
+            data={data}
+            head={
+              <StopHead
+                id="wants"
+                headingId="ls-want-h"
+                kicker={{ en: "Start from what you want", bn: "আপনি যা চান, সেখান থেকে" }}
+                title={{ en: "What do you want from a share?", bn: "শেয়ারে আপনি কী চান?" }}
+                line={{
+                  en: "Each card holds a few ready lists. Tap one, then narrow it by sector or share price.",
+                  bn: "প্রতিটি কার্ডে কয়েকটি তৈরি তালিকা। একটিতে চাপুন, তারপর সেক্টর বা শেয়ারের দাম দিয়ে ছেঁকে নিন।",
+                }}
+              />
             }
           />
-        </span>
-      </p>
 
-      <p className="ls-foot">
-        <T
-          en="A list is a starting point for your own research, not advice to buy. Only the Buy List says what we would buy."
-          bn="তালিকা আপনার নিজের যাচাইয়ের শুরু মাত্র, কেনার পরামর্শ নয়। আমরা কী কিনতাম, তা শুধু কেনার তালিকা বলে।"
-        />
-      </p>
+          {/* Stop 3: look around (free) */}
+          <section className="xp-step" id="around" data-stop="around" aria-labelledby="xp-h-around">
+            <StopHead
+              id="around"
+              headingId="xp-h-around"
+              kicker={{ en: "Look around", bn: "ঘুরে দেখুন" }}
+              extra={<span className="xp-free"><T en=" · Free" bn=" · ফ্রি" /></span>}
+              title={{ en: "See the whole market", bn: "পুরো বাজার দেখুন" }}
+              line={{
+                en: "Every company, every sector and the newest results, for everyone.",
+                bn: "সব কোম্পানি, সব সেক্টর আর নতুন ফলাফল, সবার জন্য।",
+              }}
+            />
+            <ul className="xp-around nums">
+              <li>
+                <Link href="/stocks" className="xp-ar" data-card="lists-companies">
+                  <span className="xp-ar-ic" aria-hidden="true"><IconList size={20} /></span>
+                  <span className="xp-ar-t"><T en="All companies" bn="সব কোম্পানি" /></span>
+                  <span className="xp-ar-n">{total}</span>
+                  <span className="xp-ar-l"><T en="Price, size, P/E and dividend" bn="দাম, আকার, পিই আর ডিভিডেন্ড" /></span>
+                </Link>
+              </li>
+              <li>
+                <Link href="/sectors" className="xp-ar" data-card="lists-sectors">
+                  <span className="xp-ar-ic" aria-hidden="true"><IconPie size={20} /></span>
+                  <span className="xp-ar-t"><T en="Sectors" bn="সেক্টর" /></span>
+                  {sectorCount != null && <span className="xp-ar-n">{sectorCount}</span>}
+                  <span className="xp-ar-l"><T en="Whole industries side by side" bn="পুরো সেক্টর পাশাপাশি" /></span>
+                </Link>
+              </li>
+              <li>
+                <Link href="/results" className="xp-ar" data-card="lists-results">
+                  <span className="xp-ar-ic" aria-hidden="true"><IconFileText size={20} /></span>
+                  <span className="xp-ar-t"><T en="Results" bn="ফলাফল" /></span>
+                  {resultsWeek != null && <span className="xp-ar-n">{resultsWeek}</span>}
+                  <span className="xp-ar-l">
+                    {resultsWeek != null
+                      ? <T en="Reports posted this week" bn="এ সপ্তাহে প্রকাশিত রিপোর্ট" />
+                      : <T en="The newest reports, in plain words" bn="নতুন রিপোর্ট, সহজ ভাষায়" />}
+                  </span>
+                </Link>
+              </li>
+              <li>
+                <Link href="/compare-stocks" className="xp-ar" data-card="lists-compare">
+                  <span className="xp-ar-ic" aria-hidden="true"><IconCompare size={20} /></span>
+                  <span className="xp-ar-t"><T en="Compare" bn="তুলনা" /></span>
+                  <span className="xp-ar-n"><T en={`Up to ${MAX_COMPARE}`} bn={`${MAX_COMPARE}টি পর্যন্ত`} /></span>
+                  <span className="xp-ar-l"><T en="Shares side by side" bn="শেয়ার পাশাপাশি" /></span>
+                </Link>
+              </li>
+            </ul>
+          </section>
+
+          {/* Stop 4: check before you buy. `#research` is where a report's eyebrow lands. */}
+          <section className="xp-step" id="research" data-stop="check" aria-labelledby="xp-h-research">
+            <StopHead
+              id="research"
+              headingId="xp-h-research"
+              kicker={{ en: "Check before you buy", bn: "কেনার আগে যাচাই" }}
+              title={{ en: "Found one? Make sure it isn't in trouble.", bn: "পছন্দ হয়েছে? দেখে নিন সমস্যায় আছে কি না।" }}
+              line={{ en: "Whatever you picked above, look here first.", bn: "ওপরে যা-ই বেছে নিন, আগে এখানে দেখে নিন।" }}
+            />
+            <div className="xp-check">
+              <Link href="/stock-insights/risk-register" className="xp-cr" data-card="lists-risks">
+                <span className="xp-cr-ic" aria-hidden="true"><IconAlert size={20} /></span>
+                <span className="xp-cr-main">
+                  <span className="xp-cr-t"><T en="Companies in trouble" bn="সমস্যায় থাকা কোম্পানি" /> <Crown /></span>
+                  <span className="xp-cr-l">
+                    {risks ? (
+                      <T
+                        en={<><b>{risks.value.en}</b> {risks.label.en}. Is yours one?</>}
+                        bn={<><b>{risks.value.bn}</b>টি {risks.label.bn}। আপনারটি কি তার একটি?</>}
+                      />
+                    ) : (
+                      <T en="Every company with a serious problem today." bn="আজ গুরুতর সমস্যায় থাকা সব কোম্পানি।" />
+                    )}
+                  </span>
+                </span>
+              </Link>
+              <Link href="/stock-insights/auditor-warnings" className="xp-cr" data-card="lists-auditors">
+                <span className="xp-cr-ic" aria-hidden="true"><IconFileText size={20} /></span>
+                <span className="xp-cr-main">
+                  <span className="xp-cr-t"><T en="Auditor warnings" bn="নিরীক্ষকের সতর্কতা" /> <Crown /></span>
+                  <span className="xp-cr-l">
+                    {auditors ? (
+                      <T
+                        en={<><b>{auditors.value.en}</b> {auditors.label.en}.</>}
+                        bn={<><b>{auditors.value.bn}</b>টি {auditors.label.bn}।</>}
+                      />
+                    ) : (
+                      <T en="What the auditors found in each company's accounts." bn="প্রতিটি কোম্পানির হিসাবে নিরীক্ষক কী পেয়েছেন।" />
+                    )}
+                  </span>
+                </span>
+              </Link>
+              {/* The lesson's page differs by language, so each link carries its own half. */}
+              <Link href={`/learn/${lesson.en}`} className="xp-cr" data-card="lists-lesson" data-l="en" lang="en">
+                <span className="xp-cr-ic" aria-hidden="true"><IconBook size={20} /></span>
+                <span className="xp-cr-main">
+                  <span className="xp-cr-t">How to tell a good company <span className="xp-free">Free</span></span>
+                  <span className="xp-cr-l">A 10-minute check you can do on any share.</span>
+                </span>
+              </Link>
+              <Link href={`/blog/${lesson.bn}`} className="xp-cr" data-card="lists-lesson" data-l="bn" lang="bn">
+                <span className="xp-cr-ic" aria-hidden="true"><IconBook size={20} /></span>
+                <span className="xp-cr-main">
+                  <span className="xp-cr-t">ভালো কোম্পানি চেনার উপায় <span className="xp-free">ফ্রি</span></span>
+                  <span className="xp-cr-l">যেকোনো শেয়ারে 10 মিনিটে করা যায় এমন যাচাই।</span>
+                </span>
+              </Link>
+            </div>
+          </section>
+
+          <p className="xp-foot">
+            <T
+              en="A list is a starting point for your own research, not advice to buy. Only the Buy List says what we would buy."
+              bn="তালিকা আপনার নিজের যাচাইয়ের শুরু মাত্র, কেনার পরামর্শ নয়। আমরা কী কিনতাম, তা শুধু কেনার তালিকা বলে।"
+            />
+          </p>
+        </div>
+      </div>
     </div>
   );
 }

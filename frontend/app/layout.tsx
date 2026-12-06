@@ -34,6 +34,7 @@ import "./styles/places.css";
 import "./styles/watch-rules.css";
 import "./styles/survey.css";
 import "./styles/learn.css";
+import "./styles/explore.css";
 
 // One Latin family. Since the clean pass (2026-11-30) Inter is the variable
 // font with its optical-size axis: large titles and big numbers draw with the

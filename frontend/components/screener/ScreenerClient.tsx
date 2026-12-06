@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from "react";
 import Button from "@/components/ui/Button";
 import Sheet from "@/components/ui/Sheet";
 import EmptyState from "@/components/ui/EmptyState";
@@ -121,10 +121,14 @@ const tt = (en: string, bn: string) => <T en={en} bn={bn} />;
  * shares (`/lists?mine=1`); `?all=1` and a saved screen still open every
  * share.
  */
-export default function ScreenerClient({ data }: { data: ScreenerUniverse }) {
+/**
+ * `head` (2026-12-06, the guided Explore page): the want section's heading, the
+ * page's stop 2. Without it the section keeps its plain h2.
+ */
+export default function ScreenerClient({ data, head }: { data: ScreenerUniverse; head?: ReactNode }) {
   return (
     <PersonalCodesProvider>
-      <ScreenerInner data={data} />
+      <ScreenerInner data={data} head={head} />
     </PersonalCodesProvider>
   );
 }
@@ -132,7 +136,7 @@ export default function ScreenerClient({ data }: { data: ScreenerUniverse }) {
 /** How many masked rows a reader without Premium sees before the card. */
 const MASKED_ROWS = 5;
 
-function ScreenerInner({ data }: { data: ScreenerUniverse }) {
+function ScreenerInner({ data, head }: { data: ScreenerUniverse; head?: ReactNode }) {
   const { isLoggedIn, isLoading: authLoading } = useAuth();
   const { isPremium } = usePremium();
   const { bn } = useLang();
@@ -383,6 +387,8 @@ function ScreenerInner({ data }: { data: ScreenerUniverse }) {
       applyScreen(rows, { v: 2, filters: withSafety(mergeFilters([...listRules(id), ...ownFilters])), sort: "name", dir: "asc" }).length,
     [rows, listRules],
   );
+  /** Each list's share count on its own (the want cards show it before a tap). */
+  const listCounts = useMemo(() => new Map(cards.map((g) => [g.id, countOf(g.id, [])] as const)), [cards, countOf]);
   // --- What changed this week (2026-11-23) --------------------------------
   const changes = useMemo(() => data.changes ?? {}, [data.changes]);
   const rowByCode = useMemo(() => new Map(rows.map((r) => [r.code, r] as const)), [rows]);
@@ -690,15 +696,16 @@ function ScreenerInner({ data }: { data: ScreenerUniverse }) {
   return (
     <PageLockScope anchor={SCREENER_ANCHOR}>
       <>
-        {/* The six wants on /lists. A card opens its first list in the pop-up. */}
-        <section className="ls-sec" id="wants" aria-labelledby="ls-want-h">
-          <h2 id="ls-want-h" className="ls-h">
-            {tt("What do you want from a share?", "শেয়ারে আপনি কী চান?")}
-            {!isPremium && (
-              <span className="ls-crown"><IconCrown size={12} />{tt("Premium", "প্রিমিয়াম")}</span>
-            )}
-          </h2>
-          <ul className="ls-wants">
+        {/* The six wants on /lists (stop 2 of the Explore page). A card opens
+            its first list in the pop-up; it shows its lists and how many
+            shares each holds before the tap (2026-12-06). */}
+        <section className="ls-sec xp-step" id="wants" data-stop="wants" aria-labelledby="ls-want-h">
+          {head ?? (
+            <h2 id="ls-want-h" className="ls-h">
+              {tt("What do you want from a share?", "শেয়ারে আপনি কী চান?")}
+            </h2>
+          )}
+          <ul className="xp-wants">
             {wants.map((w) => {
               const Icon = WANT_ICON[w.icon];
               const fresh = wantNew.get(w.id) ?? 0;
@@ -706,23 +713,39 @@ function ScreenerInner({ data }: { data: ScreenerUniverse }) {
               const titles = w.lists.map((id) => goalById.get(id)).filter((g): g is ScreenerReady => !!g);
               return (
                 <li key={w.id}>
-                  <button type="button" className="ls-want" aria-haspopup="dialog" onClick={() => openWant(w)} data-card={`lists-want-${w.id}`}>
-                    <span className="ls-want-top">
-                      <span className="ls-want-ic" aria-hidden="true"><Icon size={20} /></span>
+                  <button
+                    type="button"
+                    className="xp-want"
+                    data-tone={w.icon}
+                    aria-haspopup="dialog"
+                    onClick={() => openWant(w)}
+                    data-card={`lists-want-${w.id}`}
+                  >
+                    <span className="xp-want-top">
+                      <span className="xp-want-ic" aria-hidden="true"><Icon size={20} /></span>
                       {watched && (
-                        <span className="ls-want-watch" title={t("You watch a list here", "এখানের একটি তালিকা আপনার নজরে")}>
+                        <span className="xp-want-watch" title={t("You watch a list here", "এখানের একটি তালিকা আপনার নজরে")}>
                           <IconBell size={16} />
                           <span className="sr-only">{t("You watch a list here", "এখানের একটি তালিকা আপনার নজরে")}</span>
                         </span>
                       )}
                     </span>
-                    <span className="ls-want-t">{tt(w.name.en, w.name.bn)}</span>
-                    <span className="ls-want-l">
-                      {tt(titles.map((g) => g.title_en).join(" · "), titles.map((g) => g.title_bn).join(" · "))}
+                    <span className="xp-want-ask">{tt(`“${w.ask.en}”`, `“${w.ask.bn}”`)}</span>
+                    <span className="xp-want-t">{tt(w.name.en, w.name.bn)}</span>
+                    <span className="xp-want-lists nums">
+                      {titles.map((g) => (
+                        <span key={g.id} className="xp-want-li">
+                          <span>{tt(g.title_en, g.title_bn)}</span>
+                          <span className="xp-want-n">{listCounts.get(g.id) ?? 0}</span>
+                        </span>
+                      ))}
                     </span>
-                    {fresh > 0 && (
-                      <span className="ls-want-new nums">{tt(`${fresh} new this week`, `এ সপ্তাহে ${fresh}টি নতুন`)}</span>
-                    )}
+                    <span className="xp-want-foot nums">
+                      <span>{tt(`${titles.length} ${titles.length === 1 ? "list" : "lists"}`, `${titles.length}টি তালিকা`)}</span>
+                      {fresh > 0 && (
+                        <span className="xp-want-new">{tt(`${fresh} new this week`, `এ সপ্তাহে ${fresh}টি নতুন`)}</span>
+                      )}
+                    </span>
                   </button>
                 </li>
               );
