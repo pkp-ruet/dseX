@@ -69,11 +69,14 @@ import { usePremiumOpen } from "@/components/premium/usePremiumOpen";
 import Chip from "@/components/ui/Chip";
 import PfCard from "./PfCard";
 import {
+  IconArrowUp,
+  IconChevronDown,
   IconChevronRight,
   IconClose,
   IconLock,
   IconPlus,
   IconSearch,
+  IconTune,
 } from "@/components/ui/icons";
 import { buildProInsights, buildPremiumStakes } from "@/lib/portfolio-pro";
 import { usePremium, isLimitError, MAX_HOLDINGS, PREMIUM_PATH } from "@/lib/premium";
@@ -89,7 +92,7 @@ import HistoryCard from "./HistoryCard";
 import WhatIfCard from "./WhatIfCard";
 import PortfolioSwitcher from "./PortfolioSwitcher";
 import PortfolioSettingsSheet from "./PortfolioSettingsSheet";
-import ContributionStrip from "./ContributionStrip";
+import PfTabs, { isTabHash, viewOfHash, type PfView } from "./PfTabs";
 import DividendIncomeCard from "./DividendIncomeCard";
 import PortfolioHero from "./PortfolioHero";
 import AddHoldingModal from "./AddHoldingModal";
@@ -97,9 +100,9 @@ import BuySellModal from "./BuySellModal";
 import PortfolioNews from "./PortfolioNews";
 import PortfolioPromo from "./report/PortfolioPromo";
 import { PfGlance, PfGlanceLocked, PfNextSection, PfTopic, PfWhyHead } from "./guide/PfGuide";
-import PfShareSheet, { type ShareSheetRow } from "./report/PfShareSheet";
+import { PfShareUpdates, PfShareViews, type ShareView } from "./report/PfShareViews";
+import WatchButton from "@/components/watch-rules/WatchButton";
 import PfFirstNote from "./report/PfFirstNote";
-import TierPill from "@/components/ui/TierPill";
 import { type TierKey } from "@/lib/constants";
 import { visibleFeed } from "@/lib/feed";
 import { getCachedWatchlist, loadWatchlist, subscribeWatchlist } from "@/lib/watchlist";
@@ -137,6 +140,8 @@ interface ComputedRow {
   current_value: number | null;
   pnl: number | null;
   pnl_pct: number | null;
+  /** Today's move, % (DSE's change on the official close). */
+  today_pct: number | null;
   signal: SignalInfo;
   w52_high: number | null;
   w52_low: number | null;
@@ -162,72 +167,45 @@ function compute(
     current_value,
     pnl,
     pnl_pct,
+    today_pct:
+      item?.change_pct != null && Number.isFinite(item.change_pct) && item.change_pct > -100 ? item.change_pct : null,
     signal: signalInfoFromApi(holding.signal),
     w52_high: range?.w52_high ?? null,
     w52_low: range?.w52_low ?? null,
   };
 }
 
-/** Where today's price sits in the 52-week range (0 = at low, 1 = at high). */
-function rangePosition(row: ComputedRow): number | null {
-  if (row.ltp == null || row.w52_high == null || row.w52_low == null) return null;
-  if (row.w52_high <= row.w52_low) return null;
-  return Math.max(0, Math.min(1, (row.ltp - row.w52_low) / (row.w52_high - row.w52_low)));
-}
+/** How the share list sorts (2026-12-06): four chips, and every column header from 900px. */
+type SortKey = "value" | "today" | "gain" | "az" | "price" | "qty" | "paid";
 
-type SortKey = "code" | "qty" | "avgcost" | "invested" | "ltp" | "curvalue" | "pnl" | "range";
-
-const COLUMNS: { key: SortKey; label: string }[] = [
-  { key: "code", label: "Code" },
-  { key: "qty", label: "Shares" },
-  { key: "avgcost", label: "Price you paid" },
-  { key: "invested", label: "Money put in" },
-  { key: "ltp", label: "Price now" },
-  { key: "curvalue", label: "Value" },
-  { key: "pnl", label: "Profit" },
-  { key: "range", label: "Place in yearly range" },
+/** The sort menu on phones and tablets (from 900px the table headers sort too). */
+const SORT_MENU: { key: SortKey; dir: "asc" | "desc"; en: string; bn: string }[] = [
+  { key: "value", dir: "desc", en: "Biggest value", bn: "বেশি মূল্য" },
+  { key: "today", dir: "desc", en: "Rose most today", bn: "আজ বেশি বেড়েছে" },
+  { key: "today", dir: "asc", en: "Fell most today", bn: "আজ বেশি কমেছে" },
+  { key: "gain", dir: "desc", en: "Most gain", bn: "বেশি লাভ" },
+  { key: "gain", dir: "asc", en: "Most loss", bn: "বেশি লোকসান" },
+  { key: "az", dir: "asc", en: "A to Z", bn: "নাম অনুযায়ী" },
 ];
 
-const SORT_LABEL_BN: Record<SortKey, string> = {
-  code: "কোড",
-  qty: "শেয়ারের সংখ্যা",
-  avgcost: "কেনার দাম",
-  invested: "বিনিয়োগ",
-  ltp: "এখনকার দাম",
-  curvalue: "মূল্য",
-  pnl: "লাভ-ক্ষতি",
-  range: "বছরের সীমায় অবস্থান",
-};
-
-/** The sort menu: the useful orders, each in the direction a reader means. */
-const SORT_OPTIONS: { key: SortKey; dir: "asc" | "desc" }[] = [
-  { key: "curvalue", dir: "desc" },
-  { key: "pnl", dir: "desc" },
-  { key: "pnl", dir: "asc" },
-  { key: "invested", dir: "desc" },
-  { key: "range", dir: "asc" },
-  { key: "code", dir: "asc" },
-];
+const SORT_KEY = "dsex.portfolio.sort";
 
 /** From this many stocks the list gets a search field and filter chips. */
 const FILTER_FROM = 8;
 
 // No Buy more / Sell chips here (2026-11-01): the holding's signal shows only
 // in the Premium chapters below.
-type HoldFilter = "all" | "loss" | "updates";
+type HoldFilter = "all" | "loss";
 
 const FILTERS: { key: HoldFilter; en: string; bn: string }[] = [
   { key: "all", en: "All", bn: "সব" },
   { key: "loss", en: "In loss", bn: "লোকসানে" },
-  { key: "updates", en: "Has updates", bn: "আপডেট আছে" },
 ];
 
-function matchesFilter(row: ComputedRow, f: HoldFilter, hasUpdates: boolean): boolean {
+function matchesFilter(row: ComputedRow, f: HoldFilter): boolean {
   switch (f) {
     case "loss":
       return row.pnl != null && row.pnl < 0;
-    case "updates":
-      return hasUpdates;
     default:
       return true;
   }
@@ -235,22 +213,20 @@ function matchesFilter(row: ComputedRow, f: HoldFilter, hasUpdates: boolean): bo
 
 function sortValue(row: ComputedRow, key: SortKey): string | number | null {
   switch (key) {
-    case "code":
-      return row.holding.trading_code;
+    case "az":
+      return row.company_name ?? row.holding.trading_code;
     case "qty":
       return row.holding.qty;
-    case "avgcost":
+    case "paid":
       return row.holding.buy_price;
-    case "invested":
-      return row.cost_basis;
-    case "ltp":
+    case "price":
       return row.ltp;
-    case "curvalue":
+    case "today":
+      return row.today_pct;
+    case "value":
       return row.current_value;
-    case "pnl":
+    case "gain":
       return row.pnl;
-    case "range":
-      return rangePosition(row);
   }
 }
 
@@ -297,18 +273,15 @@ function PortfolioSkeleton() {
   );
 }
 
-/** A feed row counts as new on a share's row for this many days. */
-const NEW_DAYS = 7;
-
 /**
- * The portfolio (`/portfolio`): the money, the check, what to do, every share
- * with its money (value, profit, the one status, and a sheet with Bought more
- * / Sold), then the details. Since 2026-11-25 (My shares rebuilt as the page of
- * what is happening on each share, owned or watched, with no money) the main
- * portfolio keeps its own share list here again, and My shares' sheet sends
- * buying and selling here (`?share=CODE` opens a share's sheet, `?add=CODE`
- * the add dialog on that share). Each share's updates are the Updates feed's
- * own rows: a row's "N new" and its sheet's list read the feed.
+ * The portfolio (`/portfolio`) in three tabs (2026-12-06): Holdings — the
+ * money card and a table of every share with its price, today's move, what
+ * was paid, where the price sits this year, value and gain, no tap needed;
+ * the dots on a row open its actions (Bought more / Sold / fix / remove /
+ * watch) — · Check — our analysis: the guide, each share's view and the
+ * updates on the shares — · Activity — entries to confirm, history, news.
+ * `?share=CODE` opens a share's actions (`&src=sell` its view in Check),
+ * `?add=CODE` the add dialog on that share.
  */
 export default function PortfolioClient() {
   const { isLoading, isLoggedIn } = useAuth();
@@ -372,7 +345,7 @@ export default function PortfolioClient() {
   const [watchCodes, setWatchCodes] = useState<string[]>(() => getCachedWatchlist());
   const [feed, setFeed] = useState<NotificationsFeed | null>(null);
   const [addInitial, setAddInitial] = useState<string | undefined>(undefined);
-  const pending = useRef<{ share: string | null; add: string | null }>({ share: null, add: null });
+  const pending = useRef<{ share: string | null; add: string | null; sell?: boolean }>({ share: null, add: null });
 
   useEffect(() => {
     if (!isLoggedIn) return;
@@ -383,6 +356,7 @@ export default function PortfolioClient() {
     pending.current = {
       share: qs.get("share")?.toUpperCase() ?? null,
       add: qs.get("add")?.toUpperCase() ?? null,
+      sell: qs.get("src") === "sell",
     };
     return subscribeWatchlist(sync);
   }, [isLoggedIn]);
@@ -438,6 +412,7 @@ export default function PortfolioClient() {
 
   // Add-stock sheet
   const [addOpen, setAddOpen] = useState(false);
+  const [addMode, setAddMode] = useState<"buy" | "add">("add");
 
   // Buy / Sell a specific holding — written to the history log.
   const [tx, setTx] = useState<{
@@ -631,10 +606,32 @@ export default function PortfolioClient() {
 
   const todayMove = useMemo(() => portfolioTodayMove(holdings, priceMap), [holdings, priceMap]);
 
-  const [sort, setSort] = useState<{ key: SortKey; dir: "asc" | "desc" } | null>(null);
+  // Biggest value first unless the reader picked another order (kept on this device).
+  const [sort, setSort] = useState<{ key: SortKey; dir: "asc" | "desc" }>({ key: "value", dir: "desc" });
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(SORT_KEY) ?? "null");
+      if (saved && typeof saved.key === "string" && (saved.dir === "asc" || saved.dir === "desc")) setSort(saved);
+    } catch {}
+  }, []);
+  /** Pick an order; the same one again turns it round. */
+  function setSortTo(next: { key: SortKey; dir: "asc" | "desc" }) {
+    setSort(next);
+    try {
+      localStorage.setItem(SORT_KEY, JSON.stringify(next));
+    } catch {}
+    trackEvent("pf_sort", { key: next.key, dir: next.dir });
+  }
+  /** A column header: its order; the same one again turns it round. */
+  function pickSort(key: SortKey) {
+    setSortTo(
+      sort.key === key
+        ? { key, dir: sort.dir === "asc" ? "desc" : "asc" }
+        : { key, dir: key === "az" ? "asc" : "desc" },
+    );
+  }
 
   const sortedRows = useMemo(() => {
-    if (!sort) return rows;
     const dir = sort.dir === "asc" ? 1 : -1;
     return [...rows].sort((a, b) => {
       const va = sortValue(a, sort.key);
@@ -727,15 +724,6 @@ export default function PortfolioClient() {
     }
     return by;
   }, [feed]);
-  const newOf = useMemo(() => {
-    const cut = Date.now() - NEW_DAYS * 86_400_000;
-    const by = new Map<string, number>();
-    for (const [code, items] of feedOf) {
-      const n = items.filter((i) => Date.parse(i.at) >= cut).length;
-      if (n > 0) by.set(code, n);
-    }
-    return by;
-  }, [feedOf]);
 
   // Search + filter chips, shown from FILTER_FROM stocks. A filter whose chip
   // has gone (its count fell to 0) falls back to "All".
@@ -743,27 +731,70 @@ export default function PortfolioClient() {
   const [filter, setFilter] = useState<HoldFilter>("all");
   const showFilters = holdings.length >= FILTER_FROM;
   const filterCounts = useMemo(() => {
-    const counts: Record<HoldFilter, number> = { all: rows.length, loss: 0, updates: 0 };
+    const counts: Record<HoldFilter, number> = { all: rows.length, loss: 0 };
     for (const r of rows) {
-      const hasUpdates = newOf.has(r.holding.trading_code.toUpperCase());
-      for (const f of FILTERS) if (f.key !== "all" && matchesFilter(r, f.key, hasUpdates)) counts[f.key]++;
+      for (const f of FILTERS) if (f.key !== "all" && matchesFilter(r, f.key)) counts[f.key]++;
     }
     return counts;
-  }, [rows, newOf]);
+  }, [rows]);
   const activeFilter: HoldFilter = showFilters && filterCounts[filter] > 0 ? filter : "all";
   const q = showFilters ? query.trim().toLowerCase() : "";
   const visibleRows = useMemo(() => {
     if (activeFilter === "all" && !q) return sortedRows;
     return sortedRows.filter((r) => {
       const code = r.holding.trading_code.toUpperCase();
-      if (!matchesFilter(r, activeFilter, newOf.has(code))) return false;
+      if (!matchesFilter(r, activeFilter)) return false;
       return !q || code.toLowerCase().includes(q) || (r.company_name ?? "").toLowerCase().includes(q);
     });
-  }, [sortedRows, activeFilter, q, newOf]);
+  }, [sortedRows, activeFilter, q]);
 
   // A tap on a share opens its whole story in a sheet (2026-11-23; it was a
   // drawer that opened in the list).
   const [sheetId, setSheetId] = useState<string | null>(null);
+  // Buy / Sell: which share to pick (the pick sheet further down).
+  const [tradeMode, setTradeMode] = useState<"buy" | "sell" | null>(null);
+
+  // Which tab is open (2026-12-06): Holdings · Check · Activity. The hash
+  // names it (#check, #activity), and an old #anchor (#pf-premium, #dividends,
+  // #pf-corrections …) opens the tab it lives in and scrolls to it.
+  const [view, setView] = useState<PfView>("holdings");
+  const [jump, setJump] = useState<{ id: string; n: number } | null>(null);
+  function pickView(v: PfView) {
+    setView(v);
+    setJump((j) => ({ id: "pf-tabs-top", n: (j?.n ?? 0) + 1 }));
+    trackEvent("pf_tab", { view: v });
+    try {
+      const url = new URL(window.location.href);
+      url.hash = v === "holdings" ? "" : v;
+      window.history.replaceState(null, "", url.toString());
+    } catch {}
+  }
+  useEffect(() => {
+    if (dataLoading || holdings.length === 0) return;
+    const follow = () => {
+      const h = window.location.hash;
+      if (!h) return;
+      setView(viewOfHash(h));
+      if (!isTabHash(h)) setJump((j) => ({ id: decodeURIComponent(h.slice(1)), n: (j?.n ?? 0) + 1 }));
+    };
+    follow();
+    window.addEventListener("hashchange", follow);
+    return () => window.removeEventListener("hashchange", follow);
+  }, [dataLoading, holdings.length > 0]);
+  useEffect(() => {
+    if (!jump) return;
+    // Two frames: the panel shows, then its contents lay out.
+    const raf = requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        const el = document.getElementById(jump.id);
+        if (!el) return;
+        // A tab switch only brings the bar back when the page sits below it.
+        if (jump.id === "pf-tabs-top" && el.getBoundingClientRect().top >= 0) return;
+        el.scrollIntoView({ block: "start" });
+      }),
+    );
+    return () => cancelAnimationFrame(raf);
+  }, [jump, view]);
 
   const lockedWatchCount = useMemo(() => myWatch.filter((e) => !e.free).length, [myWatch]);
 
@@ -905,35 +936,44 @@ export default function PortfolioClient() {
     () => new Map((report.wayBack?.groups ?? []).flatMap((g) => g.items).map((it) => [it.code.toUpperCase(), it])),
     [report.wayBack],
   );
+  // Each share's view for the Check tab: what we see, thinking about it,
+  // getting back what you paid, its newest sell alert.
+  const shareViews = useMemo<ShareView[]>(
+    () =>
+      sortedRows.map((r) => {
+        const code = r.holding.trading_code.toUpperCase();
+        return {
+          code,
+          name: companyShort(r.company_name) || code,
+          ltp: r.ltp,
+          status: guide.status[code] ?? null,
+          think: guide.shares[code] ?? null,
+          way: wayOf.get(code) ?? null,
+          sell: (feedOf.get(code) ?? []).find((i) => i.kind === "sell") ?? null,
+        };
+      }),
+    [sortedRows, guide, wayOf, feedOf],
+  );
+  // The Updates feed's rows on the shares in this portfolio, newest first.
+  const heldUpdates = useMemo(
+    () =>
+      [...feedOf.entries()]
+        .filter(([c]) => heldUpper.has(c))
+        .flatMap(([, items]) => items)
+        .sort((x, y) => Date.parse(y.at) - Date.parse(x.at)),
+    [feedOf, heldUpper],
+  );
   const sheetSrc = rows.find((r) => r.holding.id === sheetId) ?? null;
-  const sheetRow: ShareSheetRow | null = sheetSrc
-    ? {
-        code: sheetSrc.holding.trading_code,
-        name: companyShort(sheetSrc.company_name) || sheetSrc.holding.trading_code,
-        qty: sheetSrc.holding.qty,
-        buyPrice: sheetSrc.holding.buy_price,
-        ltp: sheetSrc.ltp,
-        costBasis: sheetSrc.cost_basis,
-        value: sheetSrc.current_value,
-        pnl: sheetSrc.pnl,
-        pnlPct: sheetSrc.pnl_pct,
-        w52High: sheetSrc.w52_high,
-        w52Low: sheetSrc.w52_low,
-        tier: (() => {
-          const k = insightOf.get(sheetSrc.holding.trading_code.toUpperCase())?.tierKey;
-          return k && k !== "unscored" ? (k as TierKey) : null;
-        })(),
-      }
-    : null;
   /** Close the share's sheet, then act on its row (the next dialog opens on its own). */
   function sheetFor(act: (r: ComputedRow) => void) {
     const r = sheetSrc;
     setSheetId(null);
     if (r) act(r);
   }
+  /** A share's view in the Check tab ("{CODE} details" in the guide's notes, a sell alert). */
   function openShareByCode(code: string) {
-    const r = rows.find((x) => x.holding.trading_code.toUpperCase() === code.toUpperCase());
-    if (r) setSheetId(r.holding.id);
+    setView("check");
+    setJump((j) => ({ id: `pf-s-${code.toUpperCase()}`, n: (j?.n ?? 0) + 1 }));
   }
 
   // ?share=CODE opens that share's sheet; ?add=CODE the add dialog on it
@@ -944,7 +984,9 @@ export default function PortfolioClient() {
     if ((!p.share && !p.add) || dataLoading || !isMain) return;
     if (p.share) {
       const r = rows.find((x) => x.holding.trading_code.toUpperCase() === p.share);
-      if (r) setSheetId(r.holding.id);
+      // A sell alert opens the share's view in Check; "Buy or sell" its actions.
+      if (r && p.sell) openShareByCode(p.share);
+      else if (r) setSheetId(r.holding.id);
     }
     if (p.add) {
       // `?add=new` (My shares' "Add my shares") opens the dialog empty.
@@ -973,7 +1015,7 @@ export default function PortfolioClient() {
 
   // No free cap on shares since 2026-11-02 (was 7): every account holds up to
   // MAX_HOLDINGS (100) shares a portfolio; buying more of one held always works.
-  function openAdd() {
+  function openAdd(mode: "buy" | "add" = "add") {
     if (holdings.length >= MAX_HOLDINGS) {
       toast({
         message: lang === "bn"
@@ -982,6 +1024,7 @@ export default function PortfolioClient() {
       });
       return;
     }
+    setAddMode(mode === "buy" ? "buy" : "add");
     setAddOpen(true);
   }
 
@@ -1156,93 +1199,300 @@ export default function PortfolioClient() {
 
   const bnCls = bn ? "font-bn" : "";
   const L = (en: string, b: string) => (bn ? b : en);
-  const sortLabel = (key: SortKey) => (bn ? SORT_LABEL_BN[key] : COLUMNS.find((c) => c.key === key)?.label ?? key);
+
+  // The share list (2026-12-06, the three tabs): each share's price, today's
+  // move, value and gain in taka and %, nothing from our analysis. Phones: two
+  // lines; from 900px a table whose headers sort.
+  const signedTk = (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${takaGroup(Math.abs(v))}`;
+  const signedPct = (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(1)}%`;
+  const toneOf = (v: number | null) => (v == null ? "pf-flat" : v > 0 ? "pf-up" : v < 0 ? "pf-down" : "pf-flat");
+
+  /** Where today's price sits in its year, as a small bar (from 900px). */
+  const yearBar = (row: ComputedRow) => {
+    if (row.ltp == null || row.w52_high == null || row.w52_low == null || row.w52_high <= row.w52_low) return "—";
+    const pos = Math.max(0, Math.min(1, (row.ltp - row.w52_low) / (row.w52_high - row.w52_low)));
+    return (
+      <span
+        className="pfr-year"
+        title={L(`Low ${money(row.w52_low)} · High ${money(row.w52_high)}`, `সর্বনিম্ন ${money(row.w52_low)} · সর্বোচ্চ ${money(row.w52_high)}`)}
+      >
+        <span className="pfr-year-bar" aria-hidden="true">
+          <i style={{ left: `${(pos * 100).toFixed(1)}%` }} />
+        </span>
+        <span className="sr-only">
+          {L(
+            `${Math.round(pos * 100)}% of the way from its yearly low to its high`,
+            `বছরের সর্বনিম্ন থেকে সর্বোচ্চের ${Math.round(pos * 100)}% পথে`,
+          )}
+        </span>
+      </span>
+    );
+  };
 
   const ownedRow = (row: ComputedRow) => {
     const code = row.holding.trading_code;
-    const name = row.company_name ?? code;
-    const fresh = newOf.get(code.toUpperCase()) ?? 0;
-    const ins = insightOf.get(code.toUpperCase());
-    const tierOf = ins && ins.tierKey !== "unscored" ? (ins.tierKey as TierKey) : null;
-    // While setting up, a share's status would mostly say "big part of your
-    // money" (true of every share in a one-share portfolio): show its group.
-    const st = settingUp ? null : guide.status[code.toUpperCase()] ?? null;
+    const name = companyShort(row.company_name) || code;
+    const qty = row.holding.qty.toLocaleString("en-IN");
+    const today = row.today_pct;
     return (
       <article key={row.holding.id} className="pf-hold">
-        <button
-          type="button"
-          className="pf-hold-row"
-          onClick={() => {
-            setSheetId(row.holding.id);
-            trackEvent("pf_open", { what: "share", key: st?.kind ?? "none" });
-          }}
-          aria-label={L(`${name}: open`, `${name}: খুলুন`)}
-        >
-          <span className="pf-hold-who">
-            <span className="pf-hold-name">{name}</span>
-            <span className={`pf-hold-sub ${bnCls}`}>
-              <span className="pf-hold-code">{code}</span>
-              {" · "}
-              <span className="pv">
-                {bn
-                  ? `${row.holding.qty.toLocaleString("en-IN")}টি শেয়ার`
-                  : `${row.holding.qty.toLocaleString("en-IN")} share${row.holding.qty === 1 ? "" : "s"}`}
+        <div className="pfr">
+          <span className="pfr-who">
+            <span className="pfr-name">
+              <Link href={`/stock/${code}`} className="pfr-name-t" title={name}>
+                {code}
+              </Link>
+            </span>
+            <span className={`pfr-sub ${bnCls}`}>
+              <span className="pfr-m">
+                <span className="pv">{bn ? `${qty}টি শেয়ার` : `${qty} shares`}</span>
+                {L(" · paid ", " · কেনা ")}
+                <span className="pv">{money(row.holding.buy_price)}</span>
+                {L(" · now ", " · এখন ")}
+                {row.ltp != null ? money(row.ltp) : "—"}
+                {today != null && (
+                  <>
+                    {" "}
+                    <span className={toneOf(today)}>{signedPct(today)}</span>
+                  </>
+                )}
               </span>
             </span>
           </span>
-          <span className="pf-hold-val">
+          <span className="pfr-d pv">{qty}</span>
+          <span className="pfr-d pv">{money(row.holding.buy_price)}</span>
+          <span className="pfr-d">{row.ltp != null ? money(row.ltp) : "—"}</span>
+          <span className={`pfr-d ${toneOf(today)}`}>{today != null ? signedPct(today) : "—"}</span>
+          <span className="pfr-d">{yearBar(row)}</span>
+          <span className="pfr-val">
             <b className="pv">{row.current_value != null ? takaGroup(row.current_value) : "—"}</b>
-            {row.pnl != null && (
-              <span className={`pv ${row.pnl > 0 ? "pf-up" : row.pnl < 0 ? "pf-down" : "pf-flat"}`}>
-                {row.pnl > 0 ? "+" : row.pnl < 0 ? "−" : ""}
-                {takaGroup(Math.abs(row.pnl))}
-              </span>
-            )}
+            <span className={`pfr-gain pv ${toneOf(row.pnl)}`}>
+              {row.pnl != null ? (
+                <>
+                  <span>{signedTk(row.pnl)}</span>
+                  {row.pnl_pct != null && <span> ({signedPct(row.pnl_pct)})</span>}
+                </>
+              ) : (
+                "—"
+              )}
+            </span>
           </span>
-          <span className={`pf-hold-st ${bnCls}`}>
-            {reportOpen && st ? (
-              <span className="pf-st" data-tone={st.tone}>
-                <i aria-hidden="true" />
-                {bn ? st.word.bn : st.word.en}
-              </span>
-            ) : tierOf ? (
-              <TierPill tier={tierOf} />
-            ) : null}
-            {fresh > 0 && (
-              <span className="pf-hold-new">{bn ? `${fresh}টি নতুন` : `${fresh} new`}</span>
-            )}
-          </span>
-          {/* What the row opens, in words (2026-11-23) */}
-          <span className="pf-hold-go" aria-hidden="true">
-            {L("Details", "বিস্তারিত")}
-            <IconChevronRight size={16} />
-          </span>
-          {/* A share that needs something shows why, open (2026-11-23) */}
-          {reportOpen && st?.why && st.kind !== "ok" && (
-            <span className={`pf-hold-why ${bnCls}`}>{bn ? st.why.bn : st.why.en}</span>
-          )}
-        </button>
+        </div>
       </article>
     );
   };
 
+  /** The list's last row: the whole portfolio. */
+  const totalRow = (
+    <div className="pfr pfr-total">
+      <span className="pfr-who">
+        <span className="pfr-name">
+          <span className="pfr-name-t">{L("Total", "মোট")}</span>
+        </span>
+        {todayMove && (
+          <span className={`pfr-sub pfr-m ${bnCls}`}>
+            {L("Today ", "আজ ")}
+            <span className={`pv ${toneOf(todayMove.delta)}`}>
+              {signedTk(todayMove.delta)} ({signedPct(todayMove.pct)})
+            </span>
+          </span>
+        )}
+      </span>
+      <span className="pfr-d" />
+      <span className="pfr-d pv">{takaGroup(summary.totalInvested)}</span>
+      <span className="pfr-d" />
+      <span className={`pfr-d ${toneOf(todayMove?.pct ?? null)}`}>{todayMove ? signedPct(todayMove.pct) : "—"}</span>
+      <span className="pfr-d" />
+      <span className="pfr-val">
+        <b className="pv">{summary.totalValue != null ? takaGroup(summary.totalValue) : "—"}</b>
+        <span className={`pfr-gain pv ${toneOf(summary.pnl)}`}>
+          {summary.pnl != null ? (
+            <>
+              <span>{signedTk(summary.pnl)}</span>
+              {summary.pnl_pct != null && <span> ({signedPct(summary.pnl_pct)})</span>}
+            </>
+          ) : (
+            "—"
+          )}
+        </span>
+      </span>
+    </div>
+  );
+
+  /** A column header that sorts (from 900px). */
+  const headCell = (key: SortKey | null, en: string, b: string) => {
+    if (!key) return <span className="pfr-h">{L(en, b)}</span>;
+    const on = sort.key === key;
+    return (
+      <button
+        type="button"
+        className="pfr-h pfr-h-btn"
+        data-on={on ? "1" : undefined}
+        aria-pressed={on}
+        onClick={() => pickSort(key)}
+      >
+        {L(en, b)}
+        {on && <span aria-hidden="true">{sort.dir === "asc" ? " ↑" : " ↓"}</span>}
+      </button>
+    );
+  };
+
+  /** Finish adding your shares: one card, the check waits (see settingUp). */
+  const setupCard = (where: string) => (
+      <section className={`soft-card pf-setup pf-block ${bnCls}`} lang={bn ? "bn" : undefined} aria-labelledby={`pf-setup-t-${where}`}>
+        <h2 id={`pf-setup-t-${where}`} className="pf-setup-t">
+          {holdings.length === 1
+            ? L("You've added 1 share. Add the rest.", "1টি শেয়ার যোগ হয়েছে। বাকিগুলো যোগ করুন।")
+            : L(`You've added ${holdings.length} shares. Add the rest.`, `${holdings.length}টি শেয়ার যোগ হয়েছে। বাকিগুলো যোগ করুন।`)}
+        </h2>
+        <p className="pf-setup-codes">
+          {holdings.map((h) => h.trading_code.toUpperCase()).join(" · ")}
+        </p>
+        <p className="pf-setup-text">
+          {L(
+            "Add every share you own, and we check the whole portfolio: how strong the companies are, how your money is spread and what to watch. On one or two shares, almost every answer would be a warning.",
+            "আপনার সব শেয়ার যোগ করুন, আমরা পুরো পোর্টফোলিও যাচাই করব: কোম্পানিগুলো কতটা শক্তিশালী, টাকা কীভাবে ছড়ানো, কী খেয়াল রাখবেন। মাত্র এক-দুটি শেয়ারে প্রায় সব উত্তরই সতর্কতা হতো।",
+          )}
+        </p>
+        <div className="pf-setup-actions">
+          <Button
+            type="button"
+            variant="primary"
+            size="lg"
+            onClick={() => {
+              trackEvent("pf_setup", { action: "add", n: holdings.length });
+              openAdd();
+            }}
+          >
+            <IconPlus size={20} />
+            <span>{L("Add another share", "আরেকটি শেয়ার যোগ করুন")}</span>
+          </Button>
+          <Button type="button" variant="link" size="md" onClick={finishSetup}>
+            {L("That's all my shares", "আমার শেয়ার এগুলোই")}
+          </Button>
+        </div>
+      </section>
+  );
+
+  // Buy / Sell (2026-12-06, user: "for buy/sell use separate button from
+  // table … add a share, buy, sell 3 options separately"): pick which share,
+  // then the usual buy / sale dialog. One share skips the pick.
+  function startTrade(mode: "buy" | "sell") {
+    trackEvent("pf_trade_start", { mode, n: rows.length });
+    if (rows.length === 1) return openTx(mode, rows[0]);
+    setTradeMode(mode);
+  }
+  const tradeSheet = (
+    <Sheet
+      open={tradeMode != null}
+      onClose={() => setTradeMode(null)}
+      title={
+        tradeMode === "sell"
+          ? L("Which share did you sell?", "কোন শেয়ার বিক্রি করেছেন?")
+          : L("Which share did you buy more of?", "কোন শেয়ার আরও কিনেছেন?")
+      }
+    >
+      <div className={`pft-pick ${bnCls}`}>
+        <ul className="pft-pick-list">
+          {sortedRows.map((r) => {
+            const code = r.holding.trading_code;
+            return (
+              <li key={r.holding.id}>
+                <button
+                  type="button"
+                  className="pft-pick-row"
+                  onClick={() => {
+                    const mode = tradeMode ?? "buy";
+                    setTradeMode(null);
+                    openTx(mode, r);
+                  }}
+                >
+                  <span className="min-w-0">
+                    <b>{companyShort(r.company_name) || code}</b>
+                    <span className="pv">
+                      {code}
+                      {" · "}
+                      {bn ? `${r.holding.qty.toLocaleString("en-IN")}টি শেয়ার` : `${r.holding.qty.toLocaleString("en-IN")} shares`}
+                    </span>
+                  </span>
+                  <span className="pft-pick-price">{r.ltp != null ? money(r.ltp) : "—"}</span>
+                  <IconChevronRight size={16} />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        {tradeMode === "buy" && (
+          <p className="pft-pick-note">
+            {L("Bought a share you don't have here yet? ", "নতুন কোনো শেয়ার কিনেছেন? ")}
+            <button
+              type="button"
+              className="pft-pick-link"
+              onClick={() => {
+                setTradeMode(null);
+                openAdd();
+              }}
+            >
+              {L("Add a share", "শেয়ার যোগ করুন")}
+            </button>
+          </p>
+        )}
+      </div>
+    </Sheet>
+  );
+
+  // A share's actions (2026-12-06): log a buy or a sale, fix it, remove it,
+  // watch it. Its numbers sit in the table and our view of it in Check.
+  const actRow = rows.find((r) => r.holding.id === sheetId) ?? null;
+  const actName = actRow ? companyShort(actRow.company_name) || actRow.holding.trading_code : "";
   const shareSheet = (
-    <PfShareSheet
-      open={sheetRow != null}
-      row={sheetRow}
-      status={sheetRow ? guide.status[sheetRow.code.toUpperCase()] ?? null : null}
-      think={sheetRow ? guide.shares[sheetRow.code.toUpperCase()] ?? null : null}
-      way={sheetRow ? wayOf.get(sheetRow.code.toUpperCase()) ?? null : null}
-      updates={sheetRow ? feedOf.get(sheetRow.code.toUpperCase()) ?? [] : []}
-      premium={reportOpen}
-      readOnly={readOnly}
-      premiumHref="#pf-premium"
-      onClose={() => setSheetId(null)}
-      onBuy={() => sheetFor((r) => openTx("buy", r))}
-      onSell={() => sheetFor((r) => openTx("sell", r))}
-      onEdit={() => sheetFor((r) => startEdit(r.holding))}
-      onRemove={() => sheetFor((r) => handleDelete(r.holding.id))}
-    />
+    <Sheet open={actRow != null} onClose={() => setSheetId(null)} title={actName}>
+      {actRow && (
+        <div className={`pfa ${bnCls}`}>
+          <p className="pfa-sub pv">
+            <b>{actRow.holding.trading_code}</b>
+            {" · "}
+            {bn
+              ? `${actRow.holding.qty.toLocaleString("en-IN")}টি শেয়ার`
+              : `${actRow.holding.qty.toLocaleString("en-IN")} shares`}
+            {L(" · paid ", " · কেনা ")}
+            {money(actRow.holding.buy_price)}
+          </p>
+          <div className="pfa-two">
+            <Button type="button" variant="primary" onClick={() => sheetFor((r) => openTx("buy", r))}>
+              {L("Bought more", "আরও কিনেছি")}
+            </Button>
+            <Button type="button" variant="quiet" onClick={() => sheetFor((r) => openTx("sell", r))}>
+              {L("Sold", "বিক্রি করেছি")}
+            </Button>
+          </div>
+          <div className="pfa-list">
+            <WatchButton code={actRow.holding.trading_code} name={actName} ltp={actRow.ltp} />
+            <Button type="button" variant="quiet" size="sm" onClick={() => sheetFor((r) => startEdit(r.holding))}>
+              {L("Fix a mistake", "ভুল ঠিক করুন")}
+            </Button>
+            <Button type="button" variant="danger" size="sm" onClick={() => sheetFor((r) => handleDelete(r.holding.id))}>
+              {L("Remove", "সরান")}
+            </Button>
+          </div>
+          <div className="pfa-links">
+            <Button
+              type="button"
+              variant="link"
+              size="sm"
+              onClick={() => sheetFor((r) => openShareByCode(r.holding.trading_code))}
+            >
+              {L("Our view of it, in Check", "এ নিয়ে আমাদের মত, যাচাই-এ")}
+              <IconChevronRight size={16} />
+            </Button>
+            <Button href={`/stock/${actRow.holding.trading_code}`} variant="link" size="sm">
+              {L(`Open the ${actRow.holding.trading_code} page`, `${actRow.holding.trading_code}-এর পেজ খুলুন`)}
+              <IconChevronRight size={16} />
+            </Button>
+          </div>
+        </div>
+      )}
+    </Sheet>
   );
 
   return (
@@ -1326,7 +1576,7 @@ export default function PortfolioClient() {
               ))}
             </ol>
             <div className="pf-empty-actions">
-              <Button type="button" variant="primary" size="lg" onClick={openAdd}>
+              <Button type="button" variant="primary" size="lg" onClick={() => openAdd()}>
                 {L("Add your first share", "প্রথম শেয়ার যোগ করুন")}
               </Button>
               <Button href="/sample-portfolio/diversified" variant="quiet" size="lg">
@@ -1355,345 +1605,354 @@ export default function PortfolioClient() {
           />
         </div>
       ) : (
-        // The simple portfolio page (2026-11-23, plan
-        // https://claude.ai/artifact/Gmoy9sYiEcvK4wZL5eqTXN — user: the page
-        // "feels little disorganized, complex presentation and hard to
-        // grasp"). Three answers on top, in the order a reader asks them —
-        // what is it worth, is everything okay, what to do — then each share
-        // once with one status (a tap opens its whole story in a sheet), then
-        // "More details" folded. Since 2026-11-30 the middle part is the
-        // portfolio guide (five questions, be careful about, could be better,
-        // choosing your next share), which describes and asks but never
-        // orders a trade. It stays Premium: a free reader sees the grade, the
-        // questions' names and the one Premium card. The Premium parts stay
-        // in the HTML, open, under `Locked`.
+        // Three tabs (2026-12-06, mockup
+        // https://claude.ai/artifact/WHEpvsV2E1HALHgP1eK1VX — user: the page
+        // "feels so complex, hard to find everything … basic things like all
+        // shares, price, gain/loss should be very easy to find. and our
+        // analysis part should be separate and clean"). Holdings = your money
+        // and your shares, free for everyone. Check = our analysis (the
+        // portfolio guide, Premium; a free reader gets the grade, the five
+        // questions locked and the one Premium card). Activity = entries to
+        // confirm, history and news. Every panel stays in the HTML; an old
+        // #anchor opens its tab (`viewOfHash`).
         <PageLockScope anchor="pf-premium">
-          {/* ── 1 · How much is my money worth? ── */}
-          <section id="pf-money" className="dash-section pf-chapter pf-chapter--first" aria-label={L("Your money", "আপনার টাকা")}>
-            <PortfolioHero
-              totalInvested={summary.totalInvested}
-              totalValue={summary.totalValue}
-              pnl={summary.pnl}
-              pnlPct={summary.pnl_pct}
-              todayMove={todayMove}
-              dsexPct={dsexPct}
-              holdingsCount={holdings.length}
-              privacy={privacy}
-              onTogglePrivacy={togglePrivacy}
-              lang={lang}
-              name={isMain ? undefined : portfolios.find((p) => p.id === pid)?.name}
-              foot={
-                portfolios.length <= 1 ? (
-                  <PortfolioSwitcher
-                    compact
-                    portfolios={portfolios.length ? portfolios : [{ id: MAIN_PORTFOLIO_ID, name: "My portfolio", count: holdings.length }]}
-                    active={pid}
-                    lang={lang}
-                    onSelect={selectPortfolio}
-                    onChanged={(list, select) => {
-                      setPortfolios(list);
-                      if (select) selectPortfolio(select);
-                    }}
-                  />
-                ) : undefined
-              }
-            />
-          </section>
+          <span id="pf-tabs-top" className="dash-section block" aria-hidden="true" />
+          <PfTabs view={view} onChange={pickView} waiting={suggestions.length} />
 
-          {/* Finish adding your shares: one card, the check waits (see settingUp). */}
-          {settingUp && (
-            <section className={`soft-card pf-setup pf-block ${bnCls}`} lang={bn ? "bn" : undefined} aria-labelledby="pf-setup-t">
-              <h2 id="pf-setup-t" className="pf-setup-t">
-                {holdings.length === 1
-                  ? L("You've added 1 share. Add the rest.", "1টি শেয়ার যোগ হয়েছে। বাকিগুলো যোগ করুন।")
-                  : L(`You've added ${holdings.length} shares. Add the rest.`, `${holdings.length}টি শেয়ার যোগ হয়েছে। বাকিগুলো যোগ করুন।`)}
-              </h2>
-              <p className="pf-setup-codes">
-                {holdings.map((h) => h.trading_code.toUpperCase()).join(" · ")}
-              </p>
-              <p className="pf-setup-text">
-                {L(
-                  "Add every share you own, and we check the whole portfolio: how strong the companies are, how your money is spread and what to watch. On one or two shares, almost every answer would be a warning.",
-                  "আপনার সব শেয়ার যোগ করুন, আমরা পুরো পোর্টফোলিও যাচাই করব: কোম্পানিগুলো কতটা শক্তিশালী, টাকা কীভাবে ছড়ানো, কী খেয়াল রাখবেন। মাত্র এক-দুটি শেয়ারে প্রায় সব উত্তরই সতর্কতা হতো।",
-                )}
-              </p>
-              <div className="pf-setup-actions">
-                <Button
-                  type="button"
-                  variant="primary"
-                  size="lg"
-                  onClick={() => {
-                    trackEvent("pf_setup", { action: "add", n: holdings.length });
-                    openAdd();
-                  }}
-                >
-                  <IconPlus size={20} />
-                  <span>{L("Add another share", "আরেকটি শেয়ার যোগ করুন")}</span>
-                </Button>
-                <Button type="button" variant="link" size="md" onClick={finishSetup}>
-                  {L("That's all my shares", "আমার শেয়ার এগুলোই")}
-                </Button>
-              </div>
-            </section>
-          )}
-
-          {/* The value over time, open under the money card (the Growth tab
-              until 2026-11-30). What moved it today sits under the shares. */}
-          <div className="pf-block">
-            <ValueHistoryCard history={history} lang={lang} />
-          </div>
-
-          {!settingUp && <PfFirstNote uid={userId} />}
-
-          {/* Bonus shares / dividends waiting to be confirmed stay in sight */}
-          {suggestions.length > 0 && (
-            <p className={`pf-pending pf-block ${bnCls}`}>
-              <a href="#pf-corrections">
-                {L(
-                  `${suggestions.length} bonus or dividend ${suggestions.length === 1 ? "entry is" : "entries are"} waiting for you to confirm.`,
-                  `${suggestions.length}টি বোনাস বা ডিভিডেন্ড আপনার নিশ্চিত করার অপেক্ষায়।`,
-                )}
-              </a>
-            </p>
-          )}
-
-          {/* ── 2 · At a glance (2026-11-30, the open page — plan
-              https://claude.ai/artifact/FxdreTXNUbQM7xYdJTcFJD): the grade and
-              the five answers, one line each; a tap jumps to its section below.
-              A free reader: the grade, the questions' names and the one Premium
-              card. A Premium reader keeps the #pf-premium anchor (the watcher's
-              teaser push lands there). ── */}
-          {settingUp || reportOpen ? (
-            <span id="pf-premium" className="dash-section block" aria-hidden="true" />
-          ) : (
-            <div className="pl-free pf-block pf-top2">
-              <PfGlanceLocked grade={analysis.grade} look={guide.look} />
-              <PortfolioPromo
-                findings={report.findings}
-                promo={report.promo}
-                guide={{ careful: guide.careful.length, better: guide.better.length, look: guide.look, n: holdings.length }}
-                sampleHref={`/sample-portfolio/${SAMPLE_PORTFOLIOS.diversified.slug}`}
+          {/* ── Holdings ── */}
+          <div
+            id="pf-panel-holdings"
+            role="tabpanel"
+            aria-labelledby="pf-tab-holdings"
+            className="pf-panel"
+            hidden={view !== "holdings"}
+          >
+            <section id="pf-money" className="dash-section" aria-label={L("Your money", "আপনার টাকা")}>
+              <PortfolioHero
+                totalInvested={summary.totalInvested}
+                totalValue={summary.totalValue}
+                pnl={summary.pnl}
+                pnlPct={summary.pnl_pct}
+                todayMove={todayMove}
+                dsexPct={dsexPct}
+                holdingsCount={holdings.length}
+                privacy={privacy}
+                onTogglePrivacy={togglePrivacy}
+                lang={lang}
+                name={isMain ? undefined : portfolios.find((p) => p.id === pid)?.name}
+                foot={
+                  portfolios.length <= 1 ? (
+                    <PortfolioSwitcher
+                      compact
+                      portfolios={portfolios.length ? portfolios : [{ id: MAIN_PORTFOLIO_ID, name: "My portfolio", count: holdings.length }]}
+                      active={pid}
+                      lang={lang}
+                      onSelect={selectPortfolio}
+                      onChanged={(list, select) => {
+                        setPortfolios(list);
+                        if (select) selectPortfolio(select);
+                      }}
+                    />
+                  ) : undefined
+                }
               />
-            </div>
-          )}
-          {!settingUp && (
-            <Locked>
-              <OpenScope>
-                <div className="pf-block">
-                  <PfGlance guide={guide} />
-                </div>
-              </OpenScope>
-            </Locked>
-          )}
+            </section>
 
-          {/* ── Your shares: every share with its money; a tap opens its sheet
-              (Bought more / Sold). My shares (/my) shows what is happening on them. ── */}
-          <section id="pf-shares" className="dash-section pf-block flex flex-col gap-3" aria-labelledby="pf-shares-h">
-            <div className="pf-hold-bar">
-              <h2 id="pf-shares-h" className={`pfh-title ${bnCls}`} lang={bn ? "bn" : undefined}>
-                {L("Your shares", "আপনার শেয়ারগুলো")}{" "}
-                <span className="pf-num font-semibold">{holdings.length}</span>
-              </h2>
-              <div className="pf-hold-tools">
+            {settingUp && setupCard("h")}
+            {!settingUp && <PfFirstNote uid={userId} />}
+
+            {/* Your shares: price, today, value, gain. Add a share · Buy · Sell over the table. */}
+            <section id="pf-shares" className="dash-section pf-block flex flex-col gap-3" aria-labelledby="pf-shares-h">
+              {/* Buy · Sell: one action bar of its own (Add a share and Buy merged the same day) (2026-12-06,
+                  user: the chips row "looking noisy … a separate good stand out
+                  design for add/buy/sell buttons"). */}
+              {!readOnly && (
+                <div className="pf-acts" role="group" aria-label={L("Your shares: buy, sell", "আপনার শেয়ার: কেনা, বিক্রি")}>
+                  <button type="button" className={`pf-act ${bnCls}`} data-kind="buy" onClick={() => openAdd("buy")}>
+                    <span className="pf-act-ic" aria-hidden="true"><IconPlus size={20} /></span>
+                    <span className="pf-act-t">{L("Buy", "কিনেছি")}</span>
+                    <span className="pf-act-d">{L("A new share, or more of one you own", "নতুন শেয়ার, বা আপনার শেয়ার আরও")}</span>
+                  </button>
+                  <button type="button" className={`pf-act ${bnCls}`} data-kind="sell" onClick={() => startTrade("sell")}>
+                    <span className="pf-act-ic" aria-hidden="true"><IconArrowUp size={20} /></span>
+                    <span className="pf-act-t">{L("Sell", "বিক্রি করেছি")}</span>
+                    <span className="pf-act-d">{L("Some or all of a share", "কিছু বা সব শেয়ার")}</span>
+                  </button>
+                </div>
+              )}
+
+              {/* The list's heading with one quiet sort menu (the table headers sort too) */}
+              <div className="pf-hold-bar">
+                <h2 id="pf-shares-h" className={`pfh-title ${bnCls}`} lang={bn ? "bn" : undefined}>
+                  {L("Your shares", "আপনার শেয়ারগুলো")}
+                  <span className="pf-count">{holdings.length}</span>
+                </h2>
                 {holdings.length > 1 && (
-                  <>
-                    <label htmlFor="pf-sort" className="sr-only">{L("Sort your shares", "শেয়ারগুলো সাজান")}</label>
+                  <label className={`pf-sortsel ${bnCls}`}>
+                    <IconTune size={16} />
+                    <span className="sr-only">{L("Sort your shares", "শেয়ারগুলো সাজান")}</span>
                     <select
                       id="pf-sort"
-                      value={sort ? `${sort.key}:${sort.dir}` : ""}
+                      value={`${sort.key}:${sort.dir}`}
                       onChange={(e) => {
-                        const v = e.target.value;
-                        if (!v) return setSort(null);
-                        const [key, dir] = v.split(":") as [SortKey, "asc" | "desc"];
-                        setSort({ key, dir });
+                        const [key, dir] = e.target.value.split(":") as [SortKey, "asc" | "desc"];
+                        setSortTo({ key, dir });
                       }}
-                      className={`pf-sort ${bnCls}`}
                     >
-                      <option value="">{L("Sort: as added", "সাজানো: যোগের ক্রমে")}</option>
-                      {SORT_OPTIONS.map((o) => (
+                      {SORT_MENU.some((o) => o.key === sort.key && o.dir === sort.dir) ? null : (
+                        <option value={`${sort.key}:${sort.dir}`}>{L("Your order", "আপনার ক্রমে")}</option>
+                      )}
+                      {SORT_MENU.map((o) => (
                         <option key={`${o.key}:${o.dir}`} value={`${o.key}:${o.dir}`}>
-                          {L("Sort: ", "সাজানো: ")}
-                          {sortLabel(o.key)}
-                          {o.key === "code" ? "" : o.dir === "desc" ? L(" (high first)", " (বেশি আগে)") : L(" (low first)", " (কম আগে)")}
+                          {bn ? o.bn : o.en}
                         </option>
                       ))}
                     </select>
-                  </>
-                )}
-                {!readOnly && (
-                  <Button type="button" onClick={openAdd} variant="primary" size="md" className="pf-add">
-                    <IconPlus size={16} />
-                    <span className={bnCls}>{L("Add a share", "শেয়ার যোগ করুন")}</span>
-                  </Button>
+                    <IconChevronDown size={16} />
+                  </label>
                 )}
               </div>
-            </div>
 
-            {/* Search + filter chips once the list is long (FILTER_FROM stocks) */}
-            {showFilters && (
-              <div className="pf-find">
-                <div className="pf-search">
-                  <label htmlFor="pf-search" className="sr-only">{L("Find a share", "শেয়ার খুঁজুন")}</label>
-                  <span className="pf-search-icon"><IconSearch size={16} /></span>
-                  <input
-                    id="pf-search"
-                    type="search"
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    placeholder={L("Find by name or code", "নাম বা কোড দিয়ে খুঁজুন")}
-                    autoComplete="off"
-                    enterKeyHint="search"
-                    className={`input-field ${bnCls}`}
+              {/* Search + filter chips once the list is long (FILTER_FROM stocks) */}
+              {showFilters && (
+                <div className="pf-find">
+                  <div className="pf-search">
+                    <label htmlFor="pf-search" className="sr-only">{L("Find a share", "শেয়ার খুঁজুন")}</label>
+                    <span className="pf-search-icon"><IconSearch size={16} /></span>
+                    <input
+                      id="pf-search"
+                      type="search"
+                      value={query}
+                      onChange={(e) => setQuery(e.target.value)}
+                      placeholder={L("Find by name or code", "নাম বা কোড দিয়ে খুঁজুন")}
+                      autoComplete="off"
+                      enterKeyHint="search"
+                      className={`input-field ${bnCls}`}
+                    />
+                    {query && (
+                      <button type="button" className="pf-search-clear" onClick={() => setQuery("")} aria-label={L("Clear search", "খোঁজা মুছুন")}>
+                        <IconClose size={16} />
+                      </button>
+                    )}
+                  </div>
+                  <div className="pf-filters" role="group" aria-label={L("Show", "দেখান")}>
+                    {FILTERS.filter((f) => f.key === "all" || filterCounts[f.key] > 0).map((f) => (
+                      <Chip key={f.key} active={activeFilter === f.key} onClick={() => setFilter(f.key)}>
+                        <span className={bnCls}>{bn ? f.bn : f.en}</span>
+                        <span className="pf-num">{filterCounts[f.key]}</span>
+                      </Chip>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div id="pf-holds" className={`dash-section soft-card pf-holds pf-rise ${bnCls}`}>
+                <div className="pfr pfr-head">
+                  {headCell("az", "Share", "শেয়ার")}
+                  {headCell("qty", "Shares", "সংখ্যা")}
+                  {headCell("paid", "You paid", "কেনার দাম")}
+                  {headCell("price", "Price today", "আজকের দাম")}
+                  {headCell("today", "Today", "আজ")}
+                  {headCell(null, "This year", "এ বছর")}
+                  {headCell("value", "Value", "মূল্য")}
+                  {headCell("gain", "Gain", "লাভ-ক্ষতি")}
+                </div>
+                {visibleRows.length === 0 && (
+                  <div className={`pf-holds-none ${bnCls}`}>
+                    <p>{L("No shares match.", "কোনো শেয়ার মেলেনি।")}</p>
+                    <Button
+                      type="button"
+                      variant="link"
+                      size="sm"
+                      onClick={() => {
+                        setQuery("");
+                        setFilter("all");
+                      }}
+                    >
+                      {L("Show all", "সব দেখুন")}
+                    </Button>
+                  </div>
+                )}
+                {visibleRows.map(ownedRow)}
+                {holdings.length > 1 && visibleRows.length === rows.length && totalRow}
+              </div>
+              {!readOnly && holdings.length > 1 && (
+                <div className="pf-hold-foot">
+                  <Button type="button" onClick={openEditPicker} variant="link" size="sm">
+                    {L("Edit portfolio", "পোর্টফোলিও বদলান")}
+                  </Button>
+                </div>
+              )}
+            </section>
+
+            {/* One line to the analysis: the grade, and what the Check tab found. */}
+            {!settingUp && (
+              <button
+                type="button"
+                className={`pf-checkline pf-block ${reportOpen ? "" : "pf-checkline--free"} ${bnCls}`}
+                onClick={() => pickView("check")}
+              >
+                <span className={`pf-checkline-g pf-g-${analysis.grade}`} aria-hidden="true">{analysis.grade}</span>
+                <span className="pf-checkline-t">
+                  <b>{L(`Your portfolio check: grade ${analysis.grade}`, `আপনার পোর্টফোলিও যাচাই: গ্রেড ${analysis.grade}`)}</b>
+                  <span>
+                    {!reportOpen
+                      ? L("See why, with Premium", "কেন, তা দেখুন প্রিমিয়ামে")
+                      : guide.careful.length > 0
+                        ? L(
+                            `${guide.careful.length} ${guide.careful.length === 1 ? "thing" : "things"} to be careful about`,
+                            `${guide.careful.length}টি বিষয়ে সতর্ক থাকুন`,
+                          )
+                        : guide.better.length > 0
+                          ? L(
+                              `${guide.better.length} ${guide.better.length === 1 ? "thing" : "things"} could be better`,
+                              `${guide.better.length}টি বিষয় আরও ভালো হতে পারে`,
+                            )
+                          : L("Nothing to be careful about", "সতর্ক হওয়ার মতো কিছু নেই")}
+                  </span>
+                </span>
+                <IconChevronRight size={20} />
+              </button>
+            )}
+
+            {/* Your money in numbers: facts, free (they sat inside the analysis until now). */}
+            <section className="pf-block pf-numbers" aria-labelledby="pf-numbers-t">
+              <h2 id="pf-numbers-t" className={`pft-why-t ${bnCls}`}>{L("Your money in numbers", "সংখ্যায় আপনার টাকা")}</h2>
+              <ValueHistoryCard history={history} lang={lang} />
+              <AllocationChart analysis={analysis} lang={lang} />
+              <SectorBreakdownChart analysis={analysis} lang={lang} />
+              <span id="dividends" className="dash-section" aria-hidden="true" />
+              <DividendIncomeCard rows={rows} priceMap={priceMap} dividends={dividends} calendar={calendar} lang={lang} />
+              <span id="made" className="dash-section" aria-hidden="true" />
+              <MoneyMadeCard made={made} settings={settings} lang={lang} onEditSettings={() => setSettingsOpen(true)} />
+            </section>
+          </div>
+
+          {/* ── Check: our analysis ── */}
+          <div
+            id="pf-panel-check"
+            role="tabpanel"
+            aria-labelledby="pf-tab-check"
+            className="pf-panel"
+            hidden={view !== "check"}
+          >
+            {settingUp ? (
+              <>
+                <span id="pf-premium" className="dash-section block" aria-hidden="true" />
+                {setupCard("c")}
+              </>
+            ) : (
+              <>
+                {/* A free reader: the grade, the questions' names and the one
+                    Premium card. A Premium reader keeps the #pf-premium anchor
+                    (the watcher's teaser push lands there). */}
+                {reportOpen ? (
+                  <span id="pf-premium" className="dash-section block" aria-hidden="true" />
+                ) : (
+                  <div className="pl-free pf-top2">
+                    <PfGlanceLocked grade={analysis.grade} look={guide.look} />
+                    <PortfolioPromo
+                      findings={report.findings}
+                      promo={report.promo}
+                      guide={{ careful: guide.careful.length, better: guide.better.length, look: guide.look, n: holdings.length }}
+                      sampleHref={`/sample-portfolio/${SAMPLE_PORTFOLIOS.diversified.slug}`}
+                    />
+                  </div>
+                )}
+                <Locked>
+                  <OpenScope>
+                    <PfGlance guide={guide} />
+                    <div className="pf-block">
+                      <PfShareViews shares={shareViews} />
+                    </div>
+                  </OpenScope>
+                </Locked>
+                <div className="pf-block">
+                  <PfShareUpdates items={heldUpdates} />
+                </div>
+                <Locked>
+                  <OpenScope>
+                    <div className="pf-block pft-all-sec">
+                      <PfWhyHead />
+                      {guide.questions.map((q) => (
+                        <PfTopic key={q.key} q={q} onOpenShare={openShareByCode} />
+                      ))}
+                    </div>
+                  </OpenScope>
+                </Locked>
+
+                {/* Planning: your next share and "Try a change" (Premium), the
+                    checklist (free), the builder's plan. */}
+                <div className="pf-block">
+                  <PfNextSection
+                    gated
+                    next={guide.next}
+                    tool={<WhatIfCard rows={rows} priceMap={priceMap} allCodes={allCodes} lang={lang} />}
                   />
-                  {query && (
-                    <button type="button" className="pf-search-clear" onClick={() => setQuery("")} aria-label={L("Clear search", "খোঁজা মুছুন")}>
-                      <IconClose size={16} />
-                    </button>
-                  )}
                 </div>
-                <div className="pf-filters" role="group" aria-label={L("Show", "দেখান")}>
-                  {FILTERS.filter((f) => f.key === "all" || filterCounts[f.key] > 0).map((f) => (
-                    <Chip key={f.key} active={activeFilter === f.key} onClick={() => setFilter(f.key)}>
-                      <span className={bnCls}>{bn ? f.bn : f.en}</span>
-                      <span className="pf-num">{filterCounts[f.key]}</span>
-                    </Chip>
-                  ))}
-                </div>
-              </div>
+                {isMain && !readOnly && (
+                  <div className="pf-block">
+                    <PlanCard heldCodes={new Set(holdings.map((h) => h.trading_code.toUpperCase()))} />
+                  </div>
+                )}
+              </>
             )}
-
-            <div id="pf-holds" className="dash-section soft-card pf-holds pf-rise">
-              {visibleRows.length === 0 && (
-                <div className={`pf-holds-none ${bnCls}`}>
-                  <p>{L("No shares match.", "কোনো শেয়ার মেলেনি।")}</p>
-                  <Button
-                    type="button"
-                    variant="link"
-                    size="sm"
-                    onClick={() => {
-                      setQuery("");
-                      setFilter("all");
-                    }}
-                  >
-                    {L("Show all", "সব দেখুন")}
-                  </Button>
-                </div>
-              )}
-              {visibleRows.map(ownedRow)}
-              {/* The last row of the list: where the eye is after reading the shares */}
-              {!readOnly && (
-                <button type="button" className={`pf-hold-addrow ${bnCls}`} onClick={openAdd}>
-                  <span className="pf-hold-addrow-dot" aria-hidden="true"><IconPlus size={16} /></span>
-                  {L("Add another share", "আরেকটি শেয়ার যোগ করুন")}
-                </button>
-              )}
-            </div>
-            {!readOnly && holdings.length > 1 && (
-              <div className="pf-hold-foot">
-                <Button type="button" onClick={openEditPicker} variant="link" size="sm">
-                  {L("Fix a mistake in your shares", "শেয়ারের ভুল ঠিক করুন")}
-                </Button>
-              </div>
-            )}
-            {/* The portfolio builder under your shares (2026-11-25; a line of
-                text until then): new money, or the plan you built and what changed. */}
-            {isMain && !readOnly && (
-              <PlanCard heldCodes={new Set(holdings.map((h) => h.trading_code.toUpperCase()))} />
-            )}
-          </section>
-
-          <div className="pf-block">
-            <ContributionStrip rows={rows} lang={lang} />
           </div>
 
-          {/* ── 3 · Why we say this: the five questions, each a section with its
-              answer, its checks, its notes and its numbers, all open. Our part
-              is Premium; the numbers (where the money sits, the dividends) are
-              free. ── */}
-          {!settingUp && (
-          <div className="pf-block pft-all-sec">
-            <PfWhyHead />
-            {guide.questions.map((q) => {
-              const numbers =
-                q.key === "spread" ? (
-                  <>
-                    <AllocationChart analysis={analysis} lang={lang} />
-                    <SectorBreakdownChart analysis={analysis} lang={lang} />
-                  </>
-                ) : q.key === "cash" ? (
-                  <>
-                    <span id="dividends" className="dash-section" aria-hidden="true" />
-                    <DividendIncomeCard rows={rows} priceMap={priceMap} dividends={dividends} calendar={calendar} lang={lang} />
-                    <span id="made" className="dash-section" aria-hidden="true" />
-                    <MoneyMadeCard made={made} settings={settings} lang={lang} onEditSettings={() => setSettingsOpen(true)} />
-                  </>
-                ) : undefined;
-              return (
-                <PfTopic key={q.key} q={q} gated numbersBelow={q.key === "spread"} onOpenShare={openShareByCode}>
-                  {numbers}
-                </PfTopic>
-              );
-            })}
-          </div>
-          )}
-
-          {/* ── 4 · Your next share: what it could bring, a size, where to look,
-              "Try a change yourself" open; the checklist free for everyone. ── */}
-          {!settingUp && (
-            <div className="pf-block">
-              <PfNextSection
-                gated
-                next={guide.next}
-                tool={<WhatIfCard rows={rows} priceMap={priceMap} allCodes={allCodes} lang={lang} />}
-              />
-            </div>
-          )}
-
-          {/* ── 5 · Records: entries to confirm, the history log, news (the
-              Activity tab until 2026-11-30). ── */}
-          <section className="pf-block pft dash-section" aria-labelledby="pf-rec-t">
-            <span id="ch-money" className="dash-section" aria-hidden="true" />
-            <h2 id="pf-rec-t" className="pft-why-t">{L("Your records", "আপনার হিসাব")}</h2>
-            <span id="pf-corrections" className="dash-section" aria-hidden="true" />
-            <CorrectionsCard
-              log={log}
-              suggestions={suggestions}
-              holdings={holdings}
-              lang={lang}
-              readOnly={readOnly}
-              onAction={runAction}
-            />
-            <HistoryCard
-              log={log}
-              lang={lang}
-              readOnly={readOnly}
-              statementHref={statementHref}
-              onRemove={removeLogEntry}
-            />
-            <PfCard
-              title={L("News on your shares", "আপনার শেয়ারের খবর")}
-              note={L("Announcements from the companies you own.", "আপনার কোম্পানিগুলোর ঘোষণা।")}
-              lang={lang}
-              dataCard="news"
-            >
-              <span id="pf-news" />
-              <span id="news" />
-              <PortfolioNews
-                news={news}
-                loading={newsLoading}
-                names={new Map(rows.map((r) => [r.holding.trading_code.toUpperCase(), r.company_name]))}
+          {/* ── Activity: your records ── */}
+          <div
+            id="pf-panel-activity"
+            role="tabpanel"
+            aria-labelledby="pf-tab-activity"
+            className="pf-panel"
+            hidden={view !== "activity"}
+          >
+            <section className="pft dash-section" aria-labelledby="pf-rec-t">
+              <span id="ch-money" className="dash-section" aria-hidden="true" />
+              <h2 id="pf-rec-t" className={`pft-why-t ${bnCls}`}>{L("Your records", "আপনার হিসাব")}</h2>
+              <span id="pf-corrections" className="dash-section" aria-hidden="true" />
+              <CorrectionsCard
+                log={log}
+                suggestions={suggestions}
+                holdings={holdings}
                 lang={lang}
+                readOnly={readOnly}
+                onAction={runAction}
               />
-            </PfCard>
-          </section>
+              <HistoryCard
+                log={log}
+                lang={lang}
+                readOnly={readOnly}
+                statementHref={statementHref}
+                onRemove={removeLogEntry}
+              />
+              <PfCard
+                title={L("News on your shares", "আপনার শেয়ারের খবর")}
+                note={L("Announcements from the companies you own.", "আপনার কোম্পানিগুলোর ঘোষণা।")}
+                lang={lang}
+                dataCard="news"
+              >
+                <span id="pf-news" />
+                <span id="news" />
+                <PortfolioNews
+                  news={news}
+                  loading={newsLoading}
+                  names={new Map(rows.map((r) => [r.holding.trading_code.toUpperCase(), r.company_name]))}
+                  lang={lang}
+                />
+              </PfCard>
+            </section>
+          </div>
 
           {shareSheet}
+          {tradeSheet}
         </PageLockScope>
       )}
 
       {/* Add stock — bottom-sheet on mobile, centered modal on desktop */}
       {addOpen && (
         <AddHoldingModal
+          mode={addMode}
           allCodes={allCodes}
           priceMap={priceMap}
           existingCodes={existingCodes}

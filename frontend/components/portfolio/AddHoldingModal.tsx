@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { apiAddHolding, type PortfolioHolding, type PortfolioLogEntry, type ScoreItem } from "@/lib/api";
-import { taka } from "@/lib/formatters";
+import { companyShort, taka } from "@/lib/formatters";
 import Button from "@/components/ui/Button";
 import Sheet from "@/components/ui/Sheet";
 import type { AnalysisLang } from "@/lib/portfolio-analysis";
@@ -10,10 +10,13 @@ import { toast } from "@/lib/toast";
 import { T } from "@/components/i18n/T";
 import { watchItAction } from "@/components/watch-rules/watchItAction";
 import { loadWatchRules } from "@/components/watch-rules/store";
-import { IconCheck, IconPlus } from "@/components/ui/icons";
+import { IconCheck, IconChevronDown } from "@/components/ui/icons";
 import { trackEvent } from "@/lib/track";
 
 interface Props {
+  /** "buy" (2026-12-06, the portfolio's one Buy button: a new share or more of
+   *  one owned, the owned ones as picks); "add" (recording the shares you have). */
+  mode?: "buy" | "add";
   allCodes: string[];
   priceMap: Map<string, ScoreItem>;
   existingCodes: Set<string>;
@@ -40,7 +43,6 @@ interface Added {
 }
 
 /** How many watched shares to offer as picks. */
-const WATCH_PICKS = 8;
 
 /**
  * "Add a stock" — on the shared `ui/Sheet` (2026-10-26 redesign): bottom
@@ -53,7 +55,7 @@ const WATCH_PICKS = 8;
  * puts the cursor back on the code; "Done" closes it with one toast. Shares
  * the reader watches sit over an empty code field as one-tap picks.
  */
-export default function AddHoldingModal({ allCodes, priceMap, existingCodes, onClose, onAdded, pid, lang = "en", initialCode, watchCodes = [] }: Props) {
+export default function AddHoldingModal({ mode = "add", allCodes, priceMap, existingCodes, onClose, onAdded, pid, lang = "en", initialCode, watchCodes = [] }: Props) {
   const bn = lang === "bn";
   const L = (en: string, b: string) => (bn ? b : en);
   const [form, setForm] = useState(() => {
@@ -110,9 +112,9 @@ export default function AddHoldingModal({ allCodes, priceMap, existingCodes, onC
   }
 
   /** A watched share tapped: fill it in, then go to the price they paid. */
-  function pickWatched(code: string) {
+  function pickWatched(code: string, from: "watchlist" | "owned" = "watchlist") {
     selectSuggestion(code);
-    trackEvent("pf_add_pick", { from: "watchlist" });
+    trackEvent("pf_add_pick", { from });
     setTimeout(() => {
       priceInputRef.current?.focus();
       priceInputRef.current?.select();
@@ -187,22 +189,29 @@ export default function AddHoldingModal({ allCodes, priceMap, existingCodes, onC
     }
   }
 
-  // Watched shares not in the portfolio yet, with a price, as one-tap picks.
-  const addedCodes = new Set(added.map((a) => a.code));
-  const watchPicks = watchCodes
-    .map((c) => c.toUpperCase())
-    .filter((c, i, all) => all.indexOf(c) === i && !existingCodes.has(c) && !addedCodes.has(c) && priceMap.has(c))
-    .slice(0, WATCH_PICKS);
-  const showPicks = !form.trading_code && watchPicks.length > 0;
+  // Buy: the shares already owned, in the "buy more" dropdown.
+  const ownedPicks = mode === "buy" ? [...existingCodes].map((c) => c.toUpperCase()) : [];
+
+  const buy = mode === "buy";
 
   return (
     <Sheet
       open
       onClose={finish}
       dismissible={!saving}
-      title={added.length ? L("Add your next share", "পরের শেয়ারটি যোগ করুন") : L("Add a share you own", "আপনার একটি শেয়ার যোগ করুন")}
+      title={
+        buy
+          ? added.length
+            ? L("Anything else you bought?", "আর কিছু কিনেছেন?")
+            : L("Which share did you buy?", "কোন শেয়ার কিনেছেন?")
+          : added.length
+            ? L("Add your next share", "পরের শেয়ারটি যোগ করুন")
+            : L("Add a share you own", "আপনার একটি শেয়ার যোগ করুন")
+      }
       subtitle={
-        added.length
+        buy && !added.length
+          ? L("A new share, or more of one you own.", "নতুন শেয়ার, বা আপনার কোনো শেয়ার আরও।")
+          : added.length
           ? L(
               `${added.length} added. Add every share you own, then tap Done.`,
               `${added.length}টি যোগ হয়েছে। আপনার সব শেয়ার যোগ করে "হয়ে গেছে" চাপুন।`,
@@ -229,26 +238,13 @@ export default function AddHoldingModal({ allCodes, priceMap, existingCodes, onC
         {/* Stock code */}
         <div className="flex flex-col gap-1.5">
           <label htmlFor="ah-1" className="text-sm font-semibold text-text-main">
-            {L("Stock code", "শেয়ারের কোড")}
+            {L("Share", "শেয়ার")}
           </label>
-          {showPicks && (
-            <div className="pf-picks">
-              <p className="pf-picks-t">{L("Shares you watch. Tap one you own:", "যে শেয়ারগুলো দেখছেন। যেটি আপনার আছে, চাপুন:")}</p>
-              <div className="pf-picks-row">
-                {watchPicks.map((c) => (
-                  <button key={c} type="button" className="pf-pick" onClick={() => pickWatched(c)}>
-                    <IconPlus size={12} />
-                    {c}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
           <input
             id="ah-1"
             ref={codeInputRef}
             type="text"
-            placeholder={L("Code or name, e.g. GP", "কোড বা নাম, যেমন GP")}
+            placeholder={L("Search by name or code", "নাম বা কোড দিয়ে খুঁজুন")}
             value={form.trading_code}
             onChange={(e) => handleCodeInput(e.target.value)}
             onKeyDown={handleCodeKeyDown}
@@ -293,6 +289,25 @@ export default function AddHoldingModal({ allCodes, priceMap, existingCodes, onC
                 </li>
               ))}
             </ul>
+          )}
+          {buy && ownedPicks.length > 0 && !form.trading_code && (
+            <div className="ah-more">
+              <label htmlFor="ah-own" className="sr-only">{L("Buy more of a share you own", "আপনার কোনো শেয়ার আরও কিনেছেন")}</label>
+              <select
+                id="ah-own"
+                className="ah-more-sel"
+                value=""
+                onChange={(e) => e.target.value && pickWatched(e.target.value, "owned")}
+              >
+                <option value="">{L("Or buy more of a share you own", "বা আপনার কোনো শেয়ার আরও কিনুন")}</option>
+                {ownedPicks.map((c) => (
+                  <option key={c} value={c}>
+                    {(companyShort(priceMap.get(c)?.company_name) || c) + " · " + c}
+                  </option>
+                ))}
+              </select>
+              <IconChevronDown size={16} />
+            </div>
           )}
           {picked?.company_name && (
             <p className="text-sm text-text-muted">

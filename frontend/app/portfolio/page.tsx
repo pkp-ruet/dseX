@@ -20,8 +20,8 @@ export default function PortfolioPage() {
         title={<T en="My portfolio" bn="আমার পোর্টফোলিও" />}
         lead={
           <T
-            en="Your money, how it is doing, and what to do next. Checked after every close."
-            bn="আপনার টাকা, কেমন চলছে, আর এরপর কী করবেন। প্রতিদিন বাজার বন্ধের পর যাচাই করা।"
+            en="Your shares and money, our check, and your records. Updated after every close."
+            bn="আপনার শেয়ার আর টাকা, আমাদের যাচাই, আর আপনার হিসাব। প্রতিদিন বাজার বন্ধের পর হালনাগাদ।"
           />
         }
       />

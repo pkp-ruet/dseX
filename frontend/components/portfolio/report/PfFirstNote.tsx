@@ -5,12 +5,12 @@ import { IconClose, IconInfo } from "@/components/ui/icons";
 import { T } from "@/components/i18n/T";
 import { useLang } from "@/context/LangContext";
 
-const KEY = (uid: string) => `dsex.pf.openNote.${uid}`;
+const KEY = (uid: string) => `dsex.pf.tabsNote.${uid}`;
 
 /**
- * A short note the first time a reader opens the portfolio page laid out
- * open (2026-11-30; the 2026-11-23 note had its own key): how the page
- * reads, in one sentence. Closed with ✕ and
+ * A short note the first time a reader opens the portfolio page in three
+ * tabs (2026-12-06; the 2026-11-23 and 11-30 notes had their own keys): what
+ * each tab holds, in one sentence. Closed with ✕ and
  * remembered on the device; nothing shows before the device is read.
  */
 export default function PfFirstNote({ uid }: { uid: string | null }) {
@@ -42,8 +42,8 @@ export default function PfFirstNote({ uid }: { uid: string | null }) {
       </span>
       <p>
         <T
-          en="Your page now reads top to bottom: your money, a short summary, your shares, then why we say each thing. Everything is open; tap a share only to log a buy or a sale."
-          bn="আপনার পেজ এখন ওপর থেকে নিচে পড়া যায়: আপনার টাকা, সংক্ষেপ, আপনার শেয়ার, তারপর প্রতিটি কথা কেন বলছি। সব খোলা আছে; শুধু কেনা বা বিক্রি লিখতে শেয়ারে চাপ দিন।"
+          en="Your portfolio now has three tabs: Holdings for your money and shares, Check for our analysis, Activity for your records. Tap a share to log a buy or a sale."
+          bn="আপনার পোর্টফোলিওতে এখন তিনটি ট্যাব: শেয়ার-এ আপনার টাকা আর শেয়ার, যাচাই-এ আমাদের বিশ্লেষণ, হিসাব-এ আপনার লেনদেন। কেনা বা বিক্রি লিখতে শেয়ারে চাপ দিন।"
         />
       </p>
       <button type="button" className="pf-first-x" onClick={close} aria-label={bn ? "বন্ধ করুন" : "Close"}>

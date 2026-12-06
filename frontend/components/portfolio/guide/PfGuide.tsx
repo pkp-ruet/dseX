@@ -8,7 +8,6 @@ import { IconAlert, IconCheck, IconChevronDown, IconChevronRight, IconLock } fro
 import { T } from "@/components/i18n/T";
 import { Locked } from "@/components/premium/AnswerLock";
 import { OpenScope } from "@/components/premium/LockScope";
-import { usePremiumOpen } from "@/components/premium/usePremiumOpen";
 import { takaGroup } from "@/lib/formatters";
 import { trackEvent } from "@/lib/track";
 import type { Grade } from "@/lib/portfolio-analysis";
@@ -205,7 +204,6 @@ export function PfGlanceLocked({ grade, look }: { grade: Grade; look: number }) 
  * "Why we say this"; a free reader sees only the numbers under it.
  */
 export function PfWhyHead() {
-  const open = usePremiumOpen();
   return (
     <div className="pft-why">
       {/* Old links: "Be careful about" and "Could be better" lived in cards. */}
@@ -213,17 +211,13 @@ export function PfWhyHead() {
       <span id="pf-path" className="dash-section" aria-hidden="true" />
       <span id="pf-better" className="dash-section" aria-hidden="true" />
       <h2 className="pft-why-t">
-        {open ? <T en="Why we say this" bn="কেন এমন বলছি" /> : <T en="Your money in numbers" bn="সংখ্যায় আপনার টাকা" />}
+        <T en="Why we say this" bn="কেন এমন বলছি" />
       </h2>
       <p className="pft-why-sub">
-        {open ? (
-          <T
-            en="The five questions, one by one: the answer, what we checked, and what to be careful about."
-            bn="পাঁচটি প্রশ্ন, একে একে: উত্তর, কী যাচাই করেছি, আর কোথায় সতর্ক থাকবেন।"
-          />
-        ) : (
-          <T en="Where your money sits and the cash it earns, free." bn="আপনার টাকা কোথায় আছে আর কত নগদ আয় করছে, ফ্রি।" />
-        )}
+        <T
+          en="The five questions, one by one: the answer, what we checked, and what to be careful about."
+          bn="পাঁচটি প্রশ্ন, একে একে: উত্তর, কী যাচাই করেছি, আর কোথায় সতর্ক থাকবেন।"
+        />
       </p>
     </div>
   );
