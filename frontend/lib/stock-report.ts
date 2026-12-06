@@ -531,7 +531,82 @@ export interface StockAnalysis {
   results_read?: ResultsRead | null;
   /** The four checks beside its closest companies in its DSE sector. */
   peers?: PeerChecks | null;
+  /** "Our view" in plain words (2026-12-07, backend `plain_view.py`). Older
+   *  backends send none; the page then falls back to the six parts. */
+  plain?: PlainView | null;
 }
+
+/** The plain view's tones: green, yellow, red, grey (we can't say). */
+export type PlainTone = "good" | "okay" | "bad" | "none";
+
+export type PlainPicture =
+  /** Its place among companies in the same business (No. 2 of 32). */
+  | { kind: "place"; rank: number; of: number; label: Bi }
+  /** A few years as bars; `unit` tk shows ৳ over each bar. */
+  | { kind: "years"; unit: "tk" | "none"; bars: { year: number; value: number; bad: boolean }[] }
+  /** Two bars side by side (profit vs cash, loans vs saved money). */
+  | { kind: "bars"; year?: number; rows: { label: Bi; share: number; text: Bi; tone: PlainTone | "neutral" }[] }
+  /** Its place on size / profit / growth among companies like it. */
+  | { kind: "ranks"; rows: { label: Bi; rank: number; of: number; tone: PlainTone }[] }
+  /** Cheap · okay · costly, with today's price on it. */
+  | { kind: "scale"; low: number; high: number; today: number | null }
+  /** The problems we found, worst first. */
+  | { kind: "list"; items: { tone: PlainTone; text: Bi }[]; fine: Bi | null };
+
+export interface PlainQuestion {
+  key: "profit" | "growth" | "cash" | "loans" | "rivals" | "dividend" | "price" | "danger";
+  q: Bi;
+  /** The big answer: Yes / No / Okay or one short word. */
+  answer: Bi;
+  tone: PlainTone;
+  say: Bi | null;
+  picture: PlainPicture | null;
+  /** What it means for the reader's own money. */
+  you: Bi | null;
+  /** What it was a year ago, where we know it. */
+  before: Bi | null;
+}
+
+export interface PlainView {
+  /** "A good, safe company. The price is okay now." */
+  line: Bi | null;
+  /** "Good for: a dividend every year" (none for weaker companies). */
+  good_for: Bi | null;
+  good: Bi[];
+  worries: Bi[];
+  /** "6 of 8 look good" (questions we could answer). */
+  count: { good: number; total: number };
+  questions: PlainQuestion[];
+  /** "Is this share for you?": yes if …, no if … */
+  suits: { yes: Bi | null; no: Bi | null };
+  /** When will our view change (up to three lines). */
+  change: Bi[];
+  /** The cover's four rows in the same words (tone in the plain scale). */
+  cover: (Omit<VerdictRow, "tone"> & { tone: PlainTone })[];
+}
+
+/** "Why did the price move?" (2026-12-07, backend `price_moves.py`). */
+export interface PriceMoves {
+  as_of: string;
+  periods: {
+    key: "d" | "w" | "m" | "y";
+    from: string;
+    /** The share's move in %, on today's footing. */
+    share: number;
+    /** DSEX over the same days (null when we have no index days). */
+    market: number | null;
+    line: Bi;
+  }[];
+}
+
+/** A plain tone as the report's tone (CSS speaks good / fair / bad / neutral). */
+export const PLAIN_TO_TONE: Record<PlainTone | "neutral", Tone> = {
+  good: "good",
+  okay: "fair",
+  bad: "bad",
+  none: "neutral",
+  neutral: "neutral",
+};
 
 /** One dated change in our analysis (backend `analysis_changes.py`). */
 export interface AnalysisChange {
@@ -663,6 +738,8 @@ export interface StockReport {
   scorecard: ScoreCheck[];
   warning: RallyWarning | null;
   events: ChartEvent[];
+  /** "Why did the price move?" (2026-12-07); older backends send none. */
+  moves?: PriceMoves | null;
   sections: {
     red_flags?: RedFlagsSection;
     price?: PriceSection;

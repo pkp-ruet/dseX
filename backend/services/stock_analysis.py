@@ -1026,16 +1026,23 @@ def build_analysis(inp: dict, sections: dict, answer: Optional[dict]) -> Optiona
     today = inp.get("today") or date.today()
     changes = _ac.build(inp.get("snapshot_days") or [], inp.get("score_history"), inp.get("notices"),
                         inp.get("ledger") or [], inp.get("face_value"), today)
+    peers = _peers(inp, row)
+    verdict = _verdict(grade, parts, sections.get("red_flags"))
+    # "Our view" in plain words (2026-12-07): the same analysis as eight
+    # questions answered Yes / Okay / No (plain_view.py).
+    from backend.services.plain_view import build_plain
+    plain = build_plain(inp, sections, parts, vals, sections.get("red_flags"), changes, peers, verdict)
     return {
         "grade": grade, "summary": summary, "parts": out_parts,
         "changes": changes,
         "results_read": _results_read(inp, changes, today),
-        "peers": _peers(inp, row),
+        "peers": peers,
         "lead": _lead(tier, rank, total, parts.get("price")),
-        "verdict": _verdict(grade, parts, sections.get("red_flags")),
+        "verdict": verdict,
         "good": _good(parts, vals, sections.get("red_flags")),
         "watch": _watch(parts, vals, sections.get("red_flags")),
         "tally": _tally(parts, vals, sections.get("red_flags")),
+        "plain": plain,
     }
 
 

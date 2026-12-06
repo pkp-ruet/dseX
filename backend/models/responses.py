@@ -272,6 +272,9 @@ class CompanyDetailResponse(BaseModel):
     score_history: Optional[dict[str, Any]] = None
     # Latest quarterly report in plain words (services/results_explainer.py)
     results_explained: Optional[dict[str, Any]] = None
+    # The Numbers tab's charts: {"quarters": [{fy, q, eps}], "owners": [{date, sponsor,
+    # govt, institute, foreign, public}]} (services/number_series.py)
+    series: Optional[dict[str, Any]] = None
     # The stock report: cover, scorecard, sections, offer (services/stock_report.py;
     # shape = frontend/lib/stock-report.ts)
     report: Optional[dict[str, Any]] = None

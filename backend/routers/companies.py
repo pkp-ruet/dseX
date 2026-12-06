@@ -304,6 +304,16 @@ def get_company_detail(code: str):
     except Exception:
         results_explained = None
 
+    # The Numbers tab's chart series (2026-12-07): quarters + owners by month.
+    series = None
+    try:
+        from backend.services.notices import load_company_notices
+        from backend.services.number_series import build as build_series
+        nt = load_company_notices(trading_code)
+        series = build_series(nt.get("interims") or [], nt.get("annual") or [], holdings)
+    except Exception:
+        series = None
+
     # The stock report (services/stock_report.py) — best-effort like the rest:
     # it reuses everything loaded above and never breaks the response.
     report = None
@@ -371,6 +381,7 @@ def get_company_detail(code: str):
         peer_note=peer_note_model,
         score_history=score_history,
         results_explained=results_explained,
+        series=series,
         report=report,
     )
 

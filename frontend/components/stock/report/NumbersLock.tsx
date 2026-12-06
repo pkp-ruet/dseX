@@ -29,10 +29,18 @@ export default function NumbersLock({
   what,
   tab,
   href = "#ch-premium",
+  line = false,
+  swap = false,
   children,
 }: {
   free?: ReactNode;
   what: Bi;
+  /** One slim gold line instead of the locked card (the single Numbers view,
+   *  2026-12-07: one lock a section, so it stays small). */
+  line?: boolean;
+  /** With `line`: show `free` only while locked (a short chart), the full
+   *  children once open, and a small lock under the short one. */
+  swap?: boolean;
   /** For GA: which tab. */
   tab: string;
   /** Where the button goes: the page's Premium card, else /premium. */
@@ -43,6 +51,66 @@ export default function NumbersLock({
   const opening = !!useLockScope()?.opening;
   const locked = !open && !opening;
   const to = href.startsWith("#") ? href : `${PREMIUM_PATH}?src=stock-numbers`;
+  const tap = () => trackEvent("premium_lock_tap", { area: "stock", lock: `numbers-${tab}` });
+  if (line) {
+    const inner = (
+      <>
+        <span className="snum-lock-ic" aria-hidden="true">
+          <IconLock size={16} />
+        </span>
+        <span className="snum-lock-t">
+          <b>
+            <T en="Premium: " bn="প্রিমিয়াম: " />
+          </b>
+          <T en={what.en} bn={what.bn} />
+        </span>
+        <span className="snum-lock-go">
+          <T en="Unlock" bn="খুলুন" />
+        </span>
+      </>
+    );
+    if (swap) {
+      return (
+        <>
+          {locked && (
+            <div className="pl-free">
+              {free}
+              {to.startsWith("#") ? (
+                <a href={to} className="snum-lock snum-lock--sm" onClick={tap}>
+                  {inner}
+                </a>
+              ) : (
+                <PremiumGo src="stock-numbers" href={to} short link className="snum-lock snum-lock--sm" onClick={tap}>
+                  {inner}
+                </PremiumGo>
+              )}
+            </div>
+          )}
+          <Locked>
+            <OpenScope>{children}</OpenScope>
+          </Locked>
+        </>
+      );
+    }
+    return (
+      <>
+        {free}
+        {locked &&
+          (to.startsWith("#") ? (
+            <a href={to} className="snum-lock pl-free" onClick={tap}>
+              {inner}
+            </a>
+          ) : (
+            <PremiumGo src="stock-numbers" href={to} short link className="snum-lock pl-free" onClick={tap}>
+              {inner}
+            </PremiumGo>
+          ))}
+        <Locked>
+          <OpenScope>{children}</OpenScope>
+        </Locked>
+      </>
+    );
+  }
   return (
     <>
       {locked && (

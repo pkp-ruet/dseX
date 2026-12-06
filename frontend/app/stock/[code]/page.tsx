@@ -1,24 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import {
-  ApiNotFoundError, getCompanyDetail, getInsightScores, getDividendHistory,
-  type DividendDeclarationRecord,
-} from "@/lib/api";
+import { ApiNotFoundError, getCompanyDetail, getInsightScores } from "@/lib/api";
 import { getTier, TIER_LABELS } from "@/lib/constants";
 import HeroSection from "@/components/stock/HeroSection";
 import PlaceTrail from "@/components/places/PlaceTrail";
-import PriceChart from "@/components/stock/PriceChart";
-import ValuationPanel from "@/components/stock/ValuationPanel";
-import CompanyFacts from "@/components/stock/CompanyFacts";
-import FinancialTrends from "@/components/stock/FinancialTrends";
-import DividendTimeline from "@/components/stock/DividendTimeline";
-import MomentumStrip from "@/components/stock/MomentumStrip";
-import PeerComparison from "@/components/stock/PeerComparison";
-import ProfitsAndDividends from "@/components/stock/ProfitsAndDividends";
-import ShareholdingPie from "@/components/stock/ShareholdingPie";
-import NewsSection from "@/components/stock/NewsSection";
-import StickySummaryBar from "@/components/stock/StickySummaryBar";
-import { type NavSection } from "@/components/stock/StockSectionNav";
+import StockTabs, { type StockTabPanel } from "@/components/stock/StockTabs";
+import StockUpdates from "@/components/stock/summary/StockUpdates";
+import { readNews } from "@/components/stock/summary/shared";
+import OurView, { OurViewLocked } from "@/components/stock/ourview/OurView";
 import StockVisitTracker from "@/components/analytics/StockVisitTracker";
 import StockLockScope from "@/components/premium/LockScope";
 import { isShowcase } from "@/lib/premium-line";
@@ -26,13 +15,9 @@ import ReportGate from "@/components/stock/report/ReportGate";
 import PremiumPromo from "@/components/stock/report/PremiumPromo";
 import InShort from "@/components/stock/analysis/InShort";
 import AnalysisBody from "@/components/stock/analysis/AnalysisBody";
-import { ANALYSIS_ID } from "@/lib/stock-report";
-import { StoryTable } from "@/components/stock/report/sections";
-import DataRoom, { type RoomPanel } from "@/components/stock/report/DataRoom";
-import LatestResults from "@/components/stock/report/LatestResults";
-import NumbersLock from "@/components/stock/report/NumbersLock";
-import PriceBasics from "@/components/stock/report/PriceBasics";
+import StockNumbers from "@/components/stock/numbers/StockNumbers";
 import { formatDate, money } from "@/lib/formatters";
+import { T } from "@/components/i18n/T";
 
 export const revalidate = 86400;
 export const dynamicParams = true;
@@ -122,10 +107,6 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function StockDetailPage({ params }: PageProps) {
   const { code } = await params;
-  // Start the dividend ledger with the detail rather than after it — it only
-  // needs the code, and waiting doubled the page's time on a slow backend. It
-  // carries its own .catch, so a 404 below leaves no unhandled rejection.
-  const ledgerFetch = getDividendHistory(code.toUpperCase()).catch(() => [] as DividendDeclarationRecord[]);
   let detail: Awaited<ReturnType<typeof getCompanyDetail>>;
   try {
     detail = await getCompanyDetail(code);
@@ -136,15 +117,10 @@ export default async function StockDetailPage({ params }: PageProps) {
     throw err;
   }
 
-  const { profile, score_row, financials, extended_financials,
-          shareholding, dividend_declaration, news, signal_flags,
-          related_stocks, momentum, valuation } = detail;
+  const { profile, score_row, financials, news } = detail;
 
   const score = score_row?.score as number | null;
 
-  // The full dividend ledger (cached, best-effort).
-  const ledger = await ledgerFetch;
-  const dividendRows: DividendDeclarationRecord[] = Array.isArray(ledger) ? ledger : [];
   const report = detail.report ?? null;
 
   const BASE = process.env.NEXT_PUBLIC_BASE_URL || "https://www.topstockbd.com";
@@ -247,197 +223,70 @@ export default async function StockDetailPage({ params }: PageProps) {
       }
     : null;
 
-  // --- Decide which sections render, then build the jump-nav from that ---------
-  // 2026-11-01 (user: "everything we say about the stock will be part of
-  // premium"): a free reader sees the price, the chart, the one Premium card
-  // and the data room's raw numbers. The whole report — the answer, the four
-  // chapters, Our view, the written analysis — sits behind `ReportGate`.
-  const hasValuation = financials.length > 0;
-  const latestResults = detail.results_explained ?? null;
-  const hasFinancials = financials.length > 0 || latestResults != null;
-  const hasFacts =
-    detail.latest_price.ltp != null || profile.total_shares != null ||
-    profile.reserve_surplus_mn != null || profile.paid_up_capital_mn != null || financials.length > 0;
-  const hasDividends = dividendRows.length > 0;
-  const hasMomentum = !!momentum && momentum.momentum_grade !== "unknown";
-  const hasPeers = (related_stocks?.length ?? 0) > 0;
-
-  // Our analysis (2026-11-24, analysis only: no Buy / Sell on this page). A
-  // reader with it gets "In short" and six small cards; a free reader the one
-  // Premium card. Without one (an ungraded share, or the report failed to
-  // build) the page is the cover, the chart and the numbers.
+  // Our analysis (2026-11-24, analysis only: no Buy / Sell on this page).
+  // Since 2026-12-07 it is the "Analysis" tab, in plain words (`plain`); an
+  // older backend without `plain` gets the six parts as before. Everything we
+  // say sits behind `ReportGate`; the numbers tab is free basics + Premium
+  // history (components/stock/numbers/StockNumbers.tsx).
   const analysis = report?.analysis ?? null;
-  // 2026-11-24 (analysis only): three chips — the cover, the analysis (or the
-  // Premium card) and the numbers.
-  const openSections: NavSection[] = [
-    { id: "ch-overview", label: "Overview", labelBn: "এক নজরে" },
-    ...(analysis ? [{ id: ANALYSIS_ID, label: "Analysis", labelBn: "বিশ্লেষণ" }] : []),
-    { id: "ch-data", label: "Numbers", labelBn: "সংখ্যা" },
-  ];
-  const sections: NavSection[] = [
-    { id: "ch-overview", label: "Overview", labelBn: "এক নজরে" },
-    ...(analysis ? [{ id: "ch-premium", label: "Premium", labelBn: "প্রিমিয়াম" }] : []),
-    { id: "ch-data", label: "Numbers", labelBn: "সংখ্যা" },
-  ];
+  const plain = analysis?.plain ?? null;
 
-  // Current stock as the highlighted first row of the peer comparison.
-  const currentPeerRow = {
-    trading_code: profile.trading_code,
-    company_name: profile.company_name,
-    score: num(score_row?.score),
-    ltp: num(detail.latest_price.ltp),
-    change_pct: num(detail.latest_price.change_pct),
-    pe: valuation?.current_pe ?? num(score_row?.current_pe),
-    div_yield_pct: num(score_row?.div_yield_pct),
-    roe_pct: num(score_row?.roe_pct),
-    isCurrent: true,
-  };
-
-  // The data room's tabs (2026-11-30, "basics free, history Premium"): a free
-  // reader gets the basics of each tab (the last three years, today's
-  // figures, who owns it now) and one gold line; the full history opens with
-  // the analysis. Company facts and news stay free in full.
-  const lockHref = report && analysis ? "#ch-premium" : "/premium";
-  const thisYear = new Date().getFullYear();
-  const recentDividendRows = dividendRows.filter((r) => {
-    const y = Number(String(r.declaration_date ?? "").slice(0, 4));
-    return Number.isFinite(y) && y >= thisYear - 2;
-  });
-  const roomPanels: RoomPanel[] = [
-    ...(hasFinancials
-      ? [{
-          key: "profit",
-          label: { en: "Profit", bn: "মুনাফা" },
-          anchors: ["financials", "latest-results"],
-          body: (
-            <div id="financials" className="stock-anchor">
-              {latestResults && <LatestResults r={latestResults} />}
-              <NumbersLock
-                tab="profit"
-                href={lockHref}
-                what={{ en: "Ten years of accounts, margins and cash from the business", bn: "দশ বছরের হিসাব, মুনাফার হার আর ব্যবসা থেকে আসা নগদ" }}
-                free={report?.sections.story ? <StoryTable s={report.sections.story} last={3} basic /> : null}
-              >
-                {report?.sections.story && <StoryTable s={report.sections.story} />}
-                <ProfitsAndDividends financials={financials} extFinancials={extended_financials} declaration={dividend_declaration} />
-                <FinancialTrends extFinancials={extended_financials} />
-              </NumbersLock>
-            </div>
-          ),
-        }]
-      : []),
-    ...(hasDividends
-      ? [{
-          key: "dividends",
-          label: { en: "Dividends", bn: "ডিভিডেন্ড" },
-          anchors: ["dividends"],
-          body: (
-            <div id="dividends" className="stock-anchor">
-              <NumbersLock
-                tab="dividends"
-                href={lockHref}
-                what={{ en: "Every dividend it has paid, year by year", bn: "বছর ধরে দেওয়া সব ডিভিডেন্ড" }}
-                free={
-                  recentDividendRows.length > 0 ? (
-                    <DividendTimeline
-                      code={profile.trading_code}
-                      rows={recentDividendRows}
-                      faceValue={num(profile.face_value)}
-                      ltp={num(detail.latest_price.ltp)}
-                      anchorId={null}
-                    />
-                  ) : null
-                }
-              >
-                <DividendTimeline
-                  code={profile.trading_code}
-                  rows={dividendRows}
-                  faceValue={num(profile.face_value)}
-                  ltp={num(detail.latest_price.ltp)}
-                  anchorId={null}
-                />
-              </NumbersLock>
-            </div>
-          ),
-        }]
-      : []),
-    ...(hasValuation || hasMomentum || hasPeers
-      ? [{
-          key: "price",
-          label: { en: "Price and peers", bn: "দাম ও তুলনা" },
-          anchors: ["valuation", "momentum", "peers"],
-          body: (
-            <>
-              <NumbersLock
-                tab="price"
-                href={lockHref}
-                what={{ en: "Its price against its own past, and similar companies side by side", bn: "নিজের অতীতের তুলনায় দাম, আর একই ধরনের কোম্পানির সঙ্গে তুলনা" }}
-                free={
-                  <PriceBasics
-                    pe={valuation?.current_pe ?? num(score_row?.current_pe)}
-                    pb={valuation?.current_pb ?? null}
-                    yieldPct={num(score_row?.div_yield_pct)}
-                  />
-                }
-              >
-                {hasValuation && (
-                  <ValuationPanel
-                    financials={financials}
-                    latestPrice={detail.latest_price}
-                    scoreRow={score_row}
-                    valuation={valuation}
-                    verdictHref={report?.sections.price ? "#rp-price" : undefined}
-                  />
-                )}
-                {hasPeers && (
-                  <PeerComparison current={currentPeerRow} peers={related_stocks} sector={profile.sector} note={detail.peer_note ?? null} />
-                )}
-              </NumbersLock>
-              {hasMomentum && <MomentumStrip momentum={momentum} />}
-            </>
-          ),
-        }]
-      : []),
+  // The four tabs (2026-12-07, https://claude.ai/artifact/3DsWF7nvRPXSge7H34vRDL).
+  const priceDay = String(detail.latest_price.market_date ?? detail.latest_price.date ?? "").slice(0, 10) || null;
+  const plainNews = readNews(news, profile.trading_code);
+  const weekAgo = priceDay ? new Date(Date.parse(priceDay) - 7 * 86_400_000).toISOString().slice(0, 10) : null;
+  const newThisWeek = weekAgo ? plainNews.filter((n) => n.date > weekAgo).length : 0;
+  const viewBody =
+    report && analysis ? (
+      <ReportGate
+        promo={
+          <>
+            {plain && <OurViewLocked plain={plain} />}
+            <PremiumPromo code={profile.trading_code} name={name} analysis={analysis} ltp={num(detail.latest_price.ltp)} />
+          </>
+        }
+      >
+        {plain ? (
+          <OurView
+            plain={plain}
+            analysis={analysis}
+            report={report}
+            code={profile.trading_code}
+            name={name}
+            ltp={num(detail.latest_price.ltp)}
+          />
+        ) : (
+          <>
+            <InShort analysis={analysis} report={report} code={profile.trading_code} name={name} />
+            <AnalysisBody detail={detail} report={report} analysis={analysis} />
+          </>
+        )}
+      </ReportGate>
+    ) : (
+      <section className="st-card">
+        <h2 className="st-h">
+          <T en="We haven't graded this company yet" bn="এই কোম্পানির গ্রেড এখনো দেওয়া হয়নি" />
+        </h2>
+        <p className="st-lead">
+          <T
+            en="We give our view once a company has enough audited accounts. Its prices, news and numbers are in the other tabs."
+            bn="যথেষ্ট নিরীক্ষিত হিসাব থাকলে তবেই আমরা মত দিই। দাম, খবর আর সংখ্যা অন্য ট্যাবগুলোতে আছে।"
+          />
+        </p>
+      </section>
+    );
+  // Numbers · Analysis · Updates (2026-12-07, user: "first numbers, then
+  // analysis then updates"). Numbers opens first.
+  const tabPanels: StockTabPanel[] = [
+    { key: "numbers", body: <StockNumbers detail={detail} report={report} /> },
+    { key: "view", body: viewBody },
     {
-      key: "ownership",
-      label: { en: "Ownership", bn: "মালিকানা" },
-      anchors: ["ownership"],
-      body: (
-        <div id="ownership" className="stock-anchor">
-          <NumbersLock
-            tab="ownership"
-            href={lockHref}
-            what={{ en: "How the owners' shares changed, and what it means", bn: "মালিকানা কীভাবে বদলেছে, আর তার মানে কী" }}
-            free={<ShareholdingPie shareholding={shareholding} />}
-          >
-            <ShareholdingPie shareholding={shareholding} previous={detail.shareholding_prev ?? null} ownership={detail.ownership ?? null} />
-          </NumbersLock>
-        </div>
-      ),
-    },
-    ...(hasFacts
-      ? [{
-          key: "company",
-          label: { en: "Company", bn: "কোম্পানি" },
-          anchors: ["numbers"],
-          body: (
-            <div id="numbers" className="stock-anchor">
-              <CompanyFacts detail={detail} />
-            </div>
-          ),
-        }]
-      : []),
-    {
-      key: "news",
-      label: { en: "News", bn: "খবর" },
-      anchors: ["news"],
-      body: (
-        <div id="news" className="stock-anchor">
-          <NewsSection news={news} />
-        </div>
-      ),
+      key: "updates",
+      badge: newThisWeek || null,
+      body: <StockUpdates detail={detail} report={report} notices={plainNews} changes={analysis?.changes ?? []} />,
     },
   ];
+
 
   return (
     <>
@@ -464,56 +313,19 @@ export default async function StockDetailPage({ params }: PageProps) {
       {/* Back to the place the reader came from (2026-11-20, the app map). */}
       <PlaceTrail />
 
-      {/* A signed-in free reader's first 10 shares a month open the whole
-          report by themselves (`auto`, 2026-11-08) — only when there is an
-          analysis. */}
+      {/* A signed-in free reader's first free analyses open by themselves
+          (`auto`, 2026-11-08) — only when there is an analysis. */}
       <StockLockScope
         code={profile.trading_code}
         anchor="ch-premium"
         auto={!!(report && analysis)}
         showcase={isShowcase(profile.trading_code)}
       >
-      {/* The cover (free): name, price, our grade, quick facts. Then OUR
-          ANALYSIS in one card for a reader with the report, or the one
-          Premium card for a reader without it (2026-11-05: above the chart). */}
-      <HeroSection detail={detail} />
-      {report && analysis && (
-        <ReportGate
-          promo={
-            <PremiumPromo
-              code={profile.trading_code}
-              name={name}
-              analysis={analysis}
-              ltp={num(detail.latest_price.ltp)}
-            />
-          }
-        >
-          <InShort analysis={analysis} report={report} code={profile.trading_code} name={name} />
-        </ReportGate>
-      )}
-      <PriceChart code={profile.trading_code} events={report?.events} />
-
-      <StickySummaryBar
-        code={profile.trading_code}
-        score={score}
-        rank={num(score_row?.overall_rank)}
-        total={num(score_row?.total_scored)}
-        ltp={num(detail.latest_price.ltp)}
-        changePct={num(detail.latest_price.change_pct)}
-        sections={sections}
-        openSections={openSections}
-      />
-
-      {/* Why we say this: six small cards and a short close. Hidden from a
-          reader without the analysis (the Premium card above stands in for it). */}
-      {report && analysis && (
-        <ReportGate>
-          <AnalysisBody detail={detail} report={report} analysis={analysis} />
-        </ReportGate>
-      )}
-
-      {/* The numbers: every raw figure, in tabs, all free. */}
-      <DataRoom panels={roomPanels} />
+        {/* The cover (free): name, price, the year's range and our verdict in
+            four plain words. Then the tabs (2026-12-07): Numbers ·
+            Analysis · Updates. */}
+        <HeroSection detail={detail} />
+        <StockTabs panels={tabPanels} />
       </StockLockScope>
     </>
   );

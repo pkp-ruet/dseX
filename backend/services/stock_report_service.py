@@ -66,6 +66,24 @@ _db_service.after_clear(clear_cache)
 # ---------------------------------------------------------------- shared loaders
 
 _ext_cache: dict[str, Any] = {"at": 0.0, "data": None}
+_dsex_cache: dict[str, Any] = {"at": 0.0, "data": None}
+
+
+def _dsex_history() -> list[dict]:
+    """DSEX by day for the last ~400 days (oldest first), cached 900s: the
+    stock page's "Why did the price move?" (2026-12-07)."""
+    now = time.time()
+    if _dsex_cache["data"] is not None and now - _dsex_cache["at"] < 900:
+        return _dsex_cache["data"]
+    try:
+        from backend.services.market_state_service import _index_history
+        rows = [{"date": r["date"], "dsex": r["dsex"]} for r in _index_history(_db_service.get_db(), 400)]
+    except Exception:  # noqa: BLE001
+        logging.getLogger(__name__).exception("dsex history failed")
+        rows = []
+    rows.sort(key=lambda r: r["date"])
+    _dsex_cache.update(at=now, data=rows)
+    return rows
 
 
 def _sector_ext() -> dict[str, dict]:
@@ -285,6 +303,12 @@ def gather(code: str, *, company: Optional[dict] = None, score_row: Optional[dic
         range52 = {}
     notices, notices_ok = _notices(code, news)
     snapshot_days = _snapshot_days(code)
+    # Prices on today's footing for "Why did the price move?" (a bonus or a
+    # dividend's record date is not a fall).
+    try:
+        prices_adj = db.adjust_price_rows(prices or [], db.load_settled_actions().get(code, []))
+    except Exception:  # noqa: BLE001
+        prices_adj = prices or []
     watch_items = [i for i in (flags or {}).get("items") or [] if i.get("tone") == "watch"]
     sector_rows = _sector_rows(sector)
     sector_codes = {r["trading_code"] for r in sector_rows}
@@ -311,6 +335,8 @@ def gather(code: str, *, company: Optional[dict] = None, score_row: Optional[dic
         "extended_financials": extended_financials or [],
         "holdings": holdings or [],
         "prices": prices or [],
+        "prices_adj": prices_adj,
+        "dsex_history": _dsex_history(),
         "news": news or [],
         "ledger": ledger or [],
         "calendar_row": _calendar_row(code),

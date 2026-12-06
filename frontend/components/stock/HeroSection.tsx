@@ -2,7 +2,6 @@ import { initialsOf } from "@/lib/initials";
 import Link from "@/components/ui/Link";
 import CoverActions from "@/components/stock/CoverActions";
 import CategoryChip from "@/components/stock/CategoryChip";
-import YourPosition from "@/components/stock/YourPosition";
 import CoverVerdict from "@/components/stock/analysis/CoverVerdict";
 import DaysLeft from "@/components/stock/DaysLeft";
 import { IconCalendar } from "@/components/ui/icons";
@@ -12,7 +11,7 @@ import { range52wInfo, type Bi } from "@/lib/plain-language";
 import { sectorSlug } from "@/lib/sector";
 import { sectorBn } from "@/lib/bn";
 import type { CompanyDetail } from "@/lib/api";
-import type { NextSection } from "@/lib/stock-report";
+import { PLAIN_TO_TONE, type NextSection } from "@/lib/stock-report";
 import Money from "@/components/ui/Money";
 
 interface Props {
@@ -237,7 +236,16 @@ export default function HeroSection({ detail }: Props) {
 
           {/* Our verdict (2026-11-24): the company (free), its dividend, today's
               price and problems (open with the analysis, else locked). */}
-          <CoverVerdict rows={report?.analysis?.verdict ?? null} score={score} />
+          {/* 2026-12-07: in the plain words of "Our view" when the backend
+              sends them (Company · Dividend · Price · Danger). */}
+          <CoverVerdict
+            rows={
+              report?.analysis?.plain?.cover?.length
+                ? report.analysis.plain.cover.map((r) => ({ ...r, tone: PLAIN_TO_TONE[r.tone] }))
+                : report?.analysis?.verdict ?? null
+            }
+            score={score}
+          />
         </div>
 
         {/* The next date and the page's address: what a reader types after
@@ -278,11 +286,8 @@ export default function HeroSection({ detail }: Props) {
         peers={(detail.related_stocks ?? []).slice(0, 6).map((r) => ({ code: r.trading_code, name: r.company_name }))}
       />
 
-      {/* The reader's own stake (signed-in holder / watcher) — their own
-          facts, free for every reader. */}
-      <div className="mt-4 empty:hidden">
-        <YourPosition code={code} ltp={ltp} />
-      </div>
+      {/* "You own this share" (YourPosition) left the page 2026-12-07 (user
+          decision); the reader's own money lives on their portfolio. */}
       <div className="mb-6" />
     </>
   );

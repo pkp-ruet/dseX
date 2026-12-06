@@ -4657,6 +4657,13 @@ def build_report(inp: dict) -> dict:
     offer = build_offer(work)
     events = build_events(inp)
     updated = build_updated(inp, red_flags)
+    # "Why did the price move?" (2026-12-07): the share against the market.
+    from backend.services.price_moves import build_moves
+    try:
+        moves = build_moves(inp.get("prices_adj") or inp.get("prices") or [], inp.get("dsex_history") or [],
+                            inp.get("news") or [])
+    except Exception:  # noqa: BLE001
+        moves = None
     sections = {k: _public(v) for k, v in work.items() if v}
 
     return {
@@ -4674,6 +4681,7 @@ def build_report(inp: dict) -> dict:
         "scorecard": scorecard,
         "warning": warning,
         "events": events,
+        "moves": moves,
         "sections": sections,
         "offer": offer,
     }

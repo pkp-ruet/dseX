@@ -374,6 +374,11 @@ export interface CompanyDetail {
   score_history?: ScoreHistory | null;
   /** The latest quarterly report in plain words (backend services/results_explainer.py). */
   results_explained?: ResultsExplained | null;
+  /** The Numbers tab's chart series (backend services/number_series.py, 2026-12-07). */
+  series?: {
+    quarters: { fy: number; label?: string; q: number; eps: number }[];
+    owners: { date: string; sponsor: number; govt: number; institute: number; foreign: number; public: number }[];
+  } | null;
   /** The stock report: cover, scorecard, sections, offer (backend services/stock_report.py;
    *  shape in lib/stock-report.ts). Absent on an older backend — the page falls back. */
   report?: StockReport | null;

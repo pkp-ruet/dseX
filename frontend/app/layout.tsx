@@ -11,6 +11,7 @@ import "./styles/stock.css";
 import "./styles/report.css";
 import "./styles/report-visuals.css";
 import "./styles/analysis.css";
+import "./styles/stock-tabs.css";
 import "./styles/nav.css";
 import "./styles/states.css";
 import "./styles/misc.css";
