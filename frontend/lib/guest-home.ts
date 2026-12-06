@@ -34,10 +34,9 @@ export interface GuestMoney {
   /** Taka move on the last trading day. */
   delta: number | null;
   shares: number;
-  grade: string | null;
 }
 
-export function sampleMoney(byCode: Map<string, ScoreItem>, grade: string | null): GuestMoney | null {
+export function sampleMoney(byCode: Map<string, ScoreItem>): GuestMoney | null {
   const holdings = SAMPLE_PORTFOLIOS.diversified.holdings;
   let value = 0;
   let delta = 0;
@@ -52,7 +51,7 @@ export function sampleMoney(byCode: Map<string, ScoreItem>, grade: string | null
       known += 1;
     }
   }
-  return { value, delta: known ? delta : null, shares: holdings.length, grade };
+  return { value, delta: known ? delta : null, shares: holdings.length };
 }
 
 // --------------------------------------------------- 6 · today on the site

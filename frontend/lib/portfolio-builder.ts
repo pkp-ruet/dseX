@@ -7,8 +7,9 @@
  * Signed in only. A free reader's first plan is open in full; Build again
  * (a new answer, "Not for me") is Premium; Premium builds as often as it likes.
  */
-import type { PortfolioHolding, ScoreItem } from "@/lib/api";
-import { analyzePortfolio, type ComputedRow } from "@/lib/portfolio-analysis";
+import type { GlanceRow, PortfolioHolding, ScoreItem } from "@/lib/api";
+import type { ComputedRow } from "@/lib/portfolio-analysis";
+import { checkSummary } from "@/lib/portfolio-checks";
 
 export type Bi = { en: string; bn: string };
 
@@ -237,8 +238,8 @@ export interface KeptPlans {
 
 type Line = { code: string; name: string; qty: number; buy: number; price: number | null };
 
-function gradeOf(lines: Line[], priceMap: Map<string, ScoreItem>) {
-  const rows: ComputedRow[] = lines
+function rowsOf(lines: Line[], priceMap: Map<string, ScoreItem>): ComputedRow[] {
+  return lines
     .filter((l) => l.qty > 0)
     .map((l, i) => {
       const item = priceMap.get(l.code);
@@ -263,14 +264,13 @@ function gradeOf(lines: Line[], priceMap: Map<string, ScoreItem>) {
         pnl_pct: value != null && cost > 0 ? ((value - cost) / cost) * 100 : null,
       };
     });
-  if (!rows.length) return null;
-  return analyzePortfolio(rows, priceMap, "en").grade;
 }
 
-/** The plan through the portfolio page's own check: the same grade a reader
- *  would see after adding these shares (waiting shares count at the price
- *  they wait for). "Start from my shares" gives the grade before and after. */
-export function planGrade(plan: BuilderPlan, priceMap: Map<string, ScoreItem>) {
+/** The plan through the portfolio page's own five checks (2026-12-06: the
+ *  count and the taka replaced the A–F letter): how many look fine and the
+ *  money that needs a look, after adding these shares (waiting shares count
+ *  at the price they wait for). "Start from my shares" gives before and after. */
+export function planChecks(plan: BuilderPlan, priceMap: Map<string, ScoreItem>, glance: Map<string, GlanceRow>) {
   const plan_lines: Line[] = plan.items.map((it) => ({
     code: it.code,
     name: it.name,
@@ -285,8 +285,14 @@ export function planGrade(plan: BuilderPlan, priceMap: Map<string, ScoreItem>) {
     buy: h.buy_price ?? h.price ?? 0,
     price: h.price,
   }));
-  if (!held.length) return { after: gradeOf(plan_lines, priceMap), before: null };
-  return { before: gradeOf(held, priceMap), after: gradeOf([...held, ...plan_lines], priceMap) };
+  const run = (lines: Line[]) => checkSummary(rowsOf(lines, priceMap), priceMap, glance);
+  if (!held.length) return { after: run(plan_lines), before: null };
+  return { before: run(held), after: run([...held, ...plan_lines]) };
+}
+
+/** Every code a plan touches (its shares and the reader's own). */
+export function planCodes(plan: BuilderPlan): string[] {
+  return [...new Set([...plan.items.map((i) => i.code), ...(plan.held ?? []).map((h) => h.code)].map((c) => c.toUpperCase()))];
 }
 
 /** "৳1,00,000" in the Bangladeshi grouping (lakh / crore), whole taka. */

@@ -59,8 +59,8 @@ export default function GuestBand({ money, when }: { money: GuestMoney | null; w
             </span>
             <span className="hm-pill-l2 nums">
               <T
-                en={`${money.shares} shares${money.grade ? ` · Grade ${money.grade}` : ""}`}
-                bn={`${money.shares}টি শেয়ার${money.grade ? ` · গ্রেড ${money.grade}` : ""}`}
+                en={`${money.shares} shares`}
+                bn={`${money.shares}টি শেয়ার`}
               />
             </span>
             <span className="hm-g-money-go">

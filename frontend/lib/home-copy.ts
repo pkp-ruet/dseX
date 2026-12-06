@@ -28,8 +28,8 @@ const COPY = {
   seeFullPortfolio: ["See the full portfolio analysis", "পোর্টফোলিওর পূর্ণ বিশ্লেষণ দেখুন"],
   seeYourMoneyHere: ["See your money here", "এখানে আপনার টাকার হিসাব দেখুন"],
   ghostBlurb: [
-    "Add the shares you own to follow your profit or loss each day and get your portfolio graded from A to F.",
-    "আপনার কেনা শেয়ারগুলো যোগ করুন। প্রতিদিনের মুনাফা বা লোকসান দেখতে পাবেন, আর পোর্টফোলিওর গ্রেড (A থেকে F) জানতে পারবেন।",
+    "Add the shares you own to follow your profit or loss each day and see how many of our 5 checks look fine.",
+    "আপনার কেনা শেয়ারগুলো যোগ করুন। প্রতিদিনের মুনাফা বা লোকসান দেখতে পাবেন, আর জানবেন আমাদের 5টি যাচাইয়ের কয়টি ঠিক আছে।",
   ],
   addHoldings: ["Add your shares", "আপনার শেয়ার যোগ করুন"],
   gradeExcellent: ["Excellent", "চমৎকার"],

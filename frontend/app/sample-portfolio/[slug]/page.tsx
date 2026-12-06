@@ -13,7 +13,7 @@ import {
 } from "@/lib/sample-portfolios";
 import { buildSampleReport } from "@/lib/sample-portfolio-report";
 import { OpenScope } from "@/components/premium/LockScope";
-import { PfGlance, PfNextSection, PfTopic, PfWhyHead } from "@/components/portfolio/guide/PfGuide";
+import { PfAttention, PfGlance, PfNextSection, PfTopic, PfWhyHead } from "@/components/portfolio/guide/PfGuide";
 import SampleHoldings from "@/components/sample-portfolio/SampleHoldings";
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "https://www.topstockbd.com";
@@ -164,11 +164,14 @@ export default async function SamplePortfolioPage({ params }: Props) {
       </p>
 
       {/* The portfolio guide, open, in the portfolio page's order
-          (2026-11-30, the open page): at a glance, the shares, then why we say
-          this (the five questions, each a section) and the next share. */}
+          (2026-12-06, the simpler check): your check, what needs attention,
+          the shares, then the five checks and the next step. */}
       <OpenScope>
         <div className="smp-report">
           <PfGlance guide={guide} />
+        </div>
+        <div className="smp-report">
+          <PfAttention guide={guide} />
         </div>
       </OpenScope>
 
@@ -178,7 +181,7 @@ export default async function SamplePortfolioPage({ params }: Props) {
         <div className="smp-report pft-all-sec">
           <PfWhyHead />
           {guide.questions.map((q) => (
-            <PfTopic key={q.key} q={q} />
+            <PfTopic key={q.key} q={q} guide={guide} />
           ))}
         </div>
         <div className="smp-report">
@@ -192,8 +195,8 @@ export default async function SamplePortfolioPage({ params }: Props) {
         </h2>
         <p className="text-base text-text-main">
           <T
-            en="Add your shares for free and see your money, your grade and what the check found. Premium opens every answer and checks your shares again after every close."
-            bn="ফ্রিতে আপনার শেয়ার যোগ করুন, দেখুন আপনার টাকা, গ্রেড আর যাচাইয়ে কী পাওয়া গেল। প্রিমিয়াম প্রতিটি উত্তর খুলে দেয়, আর প্রতিদিন বাজার বন্ধের পর আবার যাচাই করে।"
+            en="Add your shares for free and see your money, how many of our 5 checks look fine and what needs a look. Premium opens every answer and checks your shares again after every close."
+            bn="ফ্রিতে আপনার শেয়ার যোগ করুন, দেখুন আপনার টাকা, আমাদের 5টি যাচাইয়ের কয়টি ঠিক আছে আর কী দেখা দরকার। প্রিমিয়াম প্রতিটি উত্তর খুলে দেয়, আর প্রতিদিন বাজার বন্ধের পর আবার যাচাই করে।"
           />
         </p>
         <div className="smp-cta-actions">

@@ -631,10 +631,6 @@ a.pf-fold-name:hover { color: var(--primary-ink); text-decoration: underline; }
 .pfh { display: grid; gap: var(--space-4); padding: 18px 16px; }
 @media (min-width: 640px) { .pfh { padding: 22px 24px; } }
 .pfh-head { display: flex; align-items: center; gap: 14px; }
-.pfh-grade {
-  flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 999px;
-  border: 2.5px solid currentColor; font-size: var(--fs-xl); font-weight: 700; line-height: 1;
-}
 .pfh-word { margin: 0; font-size: var(--fs-md); font-weight: 600; line-height: 1.35; color: var(--text); }
 .pfh-line { margin: 2px 0 0; font-size: var(--fs-sm); line-height: 1.45; color: var(--text); }
 .pfh-checks { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--cell-rule); }
@@ -1172,8 +1168,10 @@ a.pfr-name-t:hover { color: var(--primary-ink); text-decoration: underline; }
 .pf-checkline > svg { flex: none; color: var(--text-muted); }
 .pf-checkline-g {
   flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px;
-  border: 3px solid currentColor; border-radius: 999px; font-size: var(--fs-lg); font-weight: 700;
+  border: 3px solid currentColor; border-radius: 999px; font-size: var(--fs-sm); font-weight: 600;
+  color: var(--watch); font-variant-numeric: tabular-nums;
 }
+.pf-checkline-g[data-all] { color: var(--positive); }
 .pf-checkline-t { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; }
 .pf-checkline-t b { font-size: var(--fs-base); font-weight: 600; }
 .pf-checkline-t span { font-size: var(--fs-sm); color: var(--text-muted); }
@@ -1307,3 +1305,74 @@ a.pfv-name:hover { color: var(--primary-ink); text-decoration: underline; }
 .ah-more-sel:hover { border-color: var(--text-muted); }
 .ah-more-sel:focus-visible { outline: none; border-style: solid; border-color: var(--primary); box-shadow: 0 0 0 3px rgb(var(--primary-rgb) / 0.15); }
 .ah-more > svg { position: absolute; right: 14px; pointer-events: none; }
+
+/* ── The simpler check (2026-12-06): your check, needs your attention, the
+   five checks, your next step. One fact said once. `PfGuide.tsx`. ── */
+.pft-sec { gap: 14px; }
+.pft-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
+.pft-sec .pft-checks { margin-top: 2px; }
+.pfn-jump {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 40px;
+  font-size: var(--fs-sm); font-weight: 600; color: var(--primary-ink); text-decoration: none;
+}
+.pfn-jump:hover { text-decoration: underline; }
+.pfn-list { display: flex; flex-direction: column; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.pfn-card { display: grid; gap: 10px; padding: 16px; border-left: 3px solid var(--border); }
+.pfn-card[data-tone="bad"] { border-left-color: var(--negative); }
+.pfn-card[data-tone="fair"] { border-left-color: var(--watch); }
+.pfn-head { display: flex; gap: 10px; align-items: flex-start; }
+.pfn-num {
+  flex: none; display: grid; place-items: center; width: 24px; height: 24px; margin-top: 1px;
+  border-radius: 999px; background: var(--text); color: var(--surface);
+  font-size: var(--fs-2xs); font-weight: 600; font-variant-numeric: tabular-nums;
+}
+.pfn-t { margin: 0; font-size: var(--fs-md); font-weight: 600; line-height: 1.35; color: var(--text); }
+.pfn-p { margin: 0; font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }
+.pfn-sell {
+  margin: 0; padding: 8px 10px; border-radius: var(--radius-sm);
+  font-size: var(--fs-sm); line-height: 1.5; color: var(--text); background: rgb(var(--watch-rgb) / 0.1);
+}
+.pfn-sell[data-tone="bad"] { background: rgb(var(--negative-rgb) / 0.08); }
+.pfn-sell b { font-weight: 600; }
+.pfn-ways { display: grid; gap: 8px; margin: 0; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--surface-2); list-style: none; }
+.pfn-ways li { display: grid; gap: 2px; font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }
+.pfn-ways b { font-weight: 600; }
+.pfn-ways span { color: var(--text-muted); }
+.pfn-small { display: grid; gap: 6px; padding: 14px 16px; }
+.pfn-lines { display: grid; gap: 6px; margin: 0 0 6px; padding: 0; list-style: none; }
+.pfn-lines li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; align-items: start; font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }
+.pfn-up { display: inline-flex; align-items: center; gap: 2px; font-weight: 600; color: var(--primary-ink); text-decoration: none; white-space: nowrap; }
+.pfn-up:hover { text-decoration: underline; }
+.pfn-checklist { display: grid; padding-top: var(--space-4); border-top: 1px solid var(--cell-rule); }
+.pfn-free-col { display: grid; gap: var(--space-6); align-content: start; }
+.pfn-locked { display: grid; gap: var(--space-3); padding: 18px 16px; }
+.pfn-lock-list { display: grid; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--cell-rule); }
+.pfn-lock-list > li + li { border-top: 1px solid var(--cell-rule); }
+.pfn-lock-row { display: flex; align-items: center; gap: 10px; min-height: 48px; color: var(--text); text-decoration: none; }
+.pfn-lock-row:hover .pfn-kind { text-decoration: underline; }
+.pfn-kind { flex: 1 1 auto; min-width: 0; font-weight: 600; }
+.pfn-kind[data-tone="bad"] { color: var(--negative); }
+.pfn-kind[data-tone="fair"] { color: var(--watch); }
+
+/* ── Your check without the letter (2026-12-06): "3 of 5 checks look fine"
+   and the taka the problems touch (mockup U9RG8dJk29gwwQtLjx7HQh). ───── */
+.pfh-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.pfh-count { margin: 0; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.pfh-count > b { font-size: var(--fs-2xl); font-weight: 700; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.pfh-count > span { font-size: var(--fs-base); font-weight: 600; }
+.pfh-money { display: grid; gap: 8px; }
+.pfh-money-t { margin: 0; font-size: var(--fs-sm); line-height: 1.45; }
+.pfh-money-t b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.pfh-bar { display: flex; height: 12px; border-radius: 999px; overflow: hidden; background: var(--surface-2); }
+.pfh-bar-look { background: var(--watch); }
+.pfh-bar-ok { background: var(--positive); }
+.pfh-key { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: var(--fs-xs); color: var(--text-muted); }
+.pfh-key > span { display: inline-flex; align-items: center; gap: 6px; }
+.pfh-key i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--positive); }
+.pfh-key i[data-k="look"] { background: var(--watch); }
+.pfh-clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pfh-free-w { display: inline-flex; align-items: center; gap: 6px; flex: none; font-size: var(--fs-xs); font-weight: 600; color: var(--positive); }
+.pfh-free-w[data-tone="fair"], .pfh-free-w[data-tone="bad"] { color: var(--watch); }
+.pfh-free-w[data-tone="neutral"] { color: var(--text-muted); }
+.pfh-free-w svg { color: var(--gold-ink); }
+.pfh-free-note { margin: 0; font-size: var(--fs-xs); color: var(--text-muted); }

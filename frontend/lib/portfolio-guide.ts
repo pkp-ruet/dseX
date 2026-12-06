@@ -96,6 +96,8 @@ export interface GuideItem {
   lesson: GuideLesson | null;
   /** The shares it is about (each opens its sheet). */
   codes: string[];
+  /** The money it is about, in taka (orders the attention list). */
+  money: number;
 }
 
 /** What the next share could bring, worked out from the portfolio's gaps. */
@@ -122,14 +124,27 @@ export interface PortfolioGuide {
   grade: PortfolioReport["health"]["grade"];
   word: Bi;
   tone: Tone;
-  /** "2 of the 5 answers need a look." */
+  /** "3 of 5 checks look fine." */
   line: Bi;
   /** How many questions are not good. */
   look: number;
+  /** How many of the five look fine (2026-12-06: the count replaced the
+   *  A–F letter on the page; "Hard to say" counts as fine). */
+  fine: number;
+  /** The money in every share behind a "be careful" note, each share counted
+   *  once ("৳52,400 of your ৳1,20,000 needs a look"). */
+  lookMoney: number;
+  /** The portfolio's value today (the bar's whole). */
+  value: number;
   questions: GuideQuestion[];
   /** Every note, worst first (also attached to their questions). */
   careful: GuideItem[];
   better: GuideItem[];
+  /** "Needs your attention" (2026-12-06, the simpler Check tab): the first
+   *  `ATTENTION_MAX` careful notes, worst first. The rest show as one line. */
+  attention: GuideItem[];
+  /** The money in the shares those notes are about, each share counted once. */
+  attentionMoney: number;
   /** One sentence when neither list has anything. */
   calm: Bi | null;
   next: GuideNext;
@@ -144,6 +159,8 @@ const B = (en: string, bn: string): Bi => ({ en, bn });
 const pct = (v: number) => `${Math.round(v)}%`;
 const lowerFirst = (s: string) => (s ? s[0].toLowerCase() + s.slice(1) : s);
 const MAX_ITEMS = 3;
+/** "Needs your attention" shows at most this many cards. */
+export const ATTENTION_MAX = 3;
 
 /** Which question's section each note sits in (2026-11-30, the open page:
  *  one topic, one place). */
@@ -237,7 +254,7 @@ export function buildPortfolioGuide(inp: ReportInput, report: PortfolioReport): 
   const look = questions.filter((q) => q.tone === "bad" || q.tone === "fair").length;
 
   // ── Be careful about ────────────────────────────────────────────────────
-  type Cand = Omit<GuideItem, "topic"> & { money: number };
+  type Cand = Omit<GuideItem, "topic">;
   const careful: Cand[] = [];
   const seriousCodes = new Set(f.serious.map((s) => s.h.code));
 
@@ -549,11 +566,11 @@ export function buildPortfolioGuide(inp: ReportInput, report: PortfolioReport): 
   careful.sort((a, b) => rank[a.tone] - rank[b.tone] || b.money - a.money);
   // Every note shows now, each in its own section (the open page, 2026-11-30);
   // the three-a-list cap made sense for a separate card.
-  const carefulOut: GuideItem[] = careful.map(({ money: _m, ...rest }) => ({ ...rest, topic: topicOf(rest.key) }));
+  const carefulOut: GuideItem[] = careful.map((c) => ({ ...c, topic: topicOf(c.key) }));
   const taken = new Set(carefulOut.map((c) => c.key));
 
   // ── Could be better ─────────────────────────────────────────────────────
-  const better: Omit<GuideItem, "topic">[] = [];
+  const better: Omit<GuideItem, "topic" | "money">[] = [];
   const businesses = inp.analysis.sectorSpread.length;
   if (f.n >= 3 && f.n < MIN_SHARES && !taken.has("few")) {
     better.push({
@@ -666,7 +683,19 @@ export function buildPortfolioGuide(inp: ReportInput, report: PortfolioReport): 
     });
   }
 
-  const betterOut: GuideItem[] = better.map((b) => ({ ...b, topic: topicOf(b.key) }));
+  const betterOut: GuideItem[] = better.map((b) => ({ ...b, money: 0, topic: topicOf(b.key) }));
+  const attention = carefulOut.slice(0, ATTENTION_MAX);
+  const valueByCode = new Map(f.hs.map((h) => [h.code.toUpperCase(), valueOf(h)]));
+  const attentionMoney = [...new Set(attention.flatMap((a) => a.codes.map((c) => c.toUpperCase())))].reduce(
+    (a, c) => a + (valueByCode.get(c) ?? 0),
+    0,
+  );
+  const lookMoney = [...new Set(carefulOut.flatMap((a) => a.codes.map((c) => c.toUpperCase())))].reduce(
+    (a, c) => a + (valueByCode.get(c) ?? 0),
+    0,
+  );
+  const value = f.hs.reduce((a, h) => a + valueOf(h), 0);
+  const fine = questions.length - look;
   const calm: Bi | null =
     carefulOut.length || betterOut.length
       ? null
@@ -681,9 +710,12 @@ export function buildPortfolioGuide(inp: ReportInput, report: PortfolioReport): 
     tone: report.health.tone,
     line:
       look === 0
-        ? B("All 5 answers look fine.", "5টি উত্তরই ঠিক আছে।")
-        : B(`${look} of the 5 answers need a look.`, `5টির মধ্যে ${look}টি উত্তর দেখা দরকার।`),
+        ? B("All 5 checks look fine.", "5টি যাচাইই ঠিক আছে।")
+        : B(`${fine} of 5 checks look fine.`, `5টির মধ্যে ${fine}টি যাচাই ঠিক আছে।`),
     look,
+    fine,
+    lookMoney,
+    value,
     questions: questions.map((q) => ({
       ...q,
       careful: carefulOut.filter((c) => c.topic === q.key),
@@ -691,6 +723,8 @@ export function buildPortfolioGuide(inp: ReportInput, report: PortfolioReport): 
     })),
     careful: carefulOut,
     better: betterOut,
+    attention,
+    attentionMoney,
     calm,
     next: buildNext(inp, f, payPct, payers.length),
     status: buildStatus(inp, f, profitOf, safetyOf),

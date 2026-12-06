@@ -1189,8 +1189,8 @@ function pricesChapter(inp: ReportInput, f: Facts, light: { word: Bi; tone: Tone
         "প্রতিটি শেয়ারের পেজের মতো একই যাচাই: কোম্পানির মুনাফা আর সম্পদের তুলনায় দাম, এর নিজের স্বাভাবিক দাম আর একই ধরনের কোম্পানির পাশে।",
       ),
       B(
-        "It is the third part of your grade, so two people holding the same shares get the same grade, whatever each of them paid.",
-        "এটি আপনার গ্রেডের তৃতীয় অংশ, তাই একই শেয়ার যার কাছেই থাকুক, কে কত দামে কিনেছেন তাতে গ্রেড বদলায় না।",
+        "It is one of your five checks, so two people holding the same shares get the same answer, whatever each of them paid.",
+        "এটি আপনার 5টি যাচাইয়ের একটি, তাই একই শেয়ার যার কাছেই থাকুক, কে কত দামে কিনেছেন তাতে উত্তর বদলায় না।",
       ),
     ],
     watch: dear.length
@@ -1270,8 +1270,8 @@ function pricesChapter(inp: ReportInput, f: Facts, light: { word: Bi; tone: Tone
         "যত কম বছরের মুনাফার সমান দাম দেবেন, দাম বাড়ার জায়গা তত বেশি, আর খারাপ বছরে ক্ষতি তত কম।",
       ),
       B(
-        "We measure it on each company's latest profit. It does not change your grade: the grade looks at today's price.",
-        "এটি প্রতিটি কোম্পানির সর্বশেষ মুনাফা ধরে মাপা। এতে আপনার গ্রেড বদলায় না: গ্রেড দেখে আজকের দাম।",
+        "We measure it on each company's latest profit. It does not change your check: the check looks at today's price.",
+        "এটি প্রতিটি কোম্পানির সর্বশেষ মুনাফা ধরে মাপা। এতে আপনার যাচাই বদলায় না: যাচাই দেখে আজকের দাম।",
       ),
     ],
     watch: null,

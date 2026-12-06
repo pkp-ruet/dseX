@@ -251,18 +251,10 @@
 .pb-stats > div:nth-child(odd) { border-right: 1px solid var(--border); }
 .pb-stats dt { font-size: var(--fs-xs); }
 .pb-stats dd { margin: 0; font-size: var(--fs-lg); font-weight: 700; font-variant-numeric: tabular-nums; }
-.pb-grade {
-  display: inline-grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 999px;
-  border: 2px solid currentColor;
-  font-size: var(--fs-base);
-}
-.pb-grade[data-g="A"], .pb-grade[data-g="B"] { color: var(--positive); }
-.pb-grade[data-g="C"] { color: var(--watch); }
-.pb-grade[data-g="D"], .pb-grade[data-g="F"] { color: var(--negative); }
+.pb-count { color: var(--watch); white-space: nowrap; }
+.pb-count[data-all] { color: var(--positive); }
+.pb-count[data-muted] { color: var(--text-muted); }
+.pb-grades-sub { flex-basis: 100%; font-size: var(--fs-xs); font-weight: 400; color: var(--text-muted); }
 .pb-jobs { display: grid; gap: var(--space-2); padding: var(--space-3); border-top: 1px solid var(--border); }
 .pb-k { font-size: var(--fs-sm); font-weight: 600; }
 .pb-split { display: flex; gap: 2px; height: 10px; border-radius: 4px; overflow: hidden; }
@@ -310,7 +302,7 @@
 .pb-tag[data-level="good"] { background: rgb(var(--positive-rgb) / 0.12); color: var(--positive); }
 .pb-tag[data-level="watch"] { background: rgb(var(--watch-rgb) / 0.12); color: var(--watch); }
 .pb-tag[data-level="bad"] { background: rgb(var(--negative-rgb) / 0.12); color: var(--negative); }
-.pb-grades { display: flex; align-items: center; gap: 6px; }
+.pb-grades { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
 .pb-changes {
   display: grid;
   gap: var(--space-2);

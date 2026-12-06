@@ -8,7 +8,6 @@ import {
   getHomeToday,
   type TrustStats,
 } from "@/lib/api";
-import { buildLandingPortfolios, type SampleView } from "@/lib/landing-portfolio";
 import { guestWhen, sampleMoney, sampleShares } from "@/lib/guest-home";
 import { bstDateStr } from "@/lib/market-hours";
 import HomePersonalizationGate from "@/components/home/HomePersonalizationGate";
@@ -90,19 +89,10 @@ async function guestData(p: {
   const items = scores ? flattenTiers(scores) : [];
   const byCode = new Map(items.map((s) => [s.trading_code.toUpperCase(), s]));
 
-  // The real portfolio check's grade on the well-spread sample; any failure
-  // just leaves the band's money without it.
-  let sample: SampleView | null = null;
-  try {
-    sample = scores ? buildLandingPortfolios(scores).find((x) => x.slug === "diversified") ?? null : null;
-  } catch {
-    sample = null;
-  }
-
   const todayIso = bstDateStr();
   return {
     when: guestWhen(market, todayIso),
-    money: sampleMoney(byCode, sample?.grade ?? null),
+    money: sampleMoney(byCode),
     marketIndex: index,
     market,
     shares: sampleShares(byCode),

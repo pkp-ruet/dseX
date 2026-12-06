@@ -5,7 +5,8 @@ import PfCard from "./PfCard";
 import AnswerLock, { BRIEF_CARD } from "@/components/premium/AnswerLock";
 import { takaGroup } from "@/lib/formatters";
 import { analyzePortfolio, type AnalysisLang, type ComputedRow, type PortfolioAnalysis } from "@/lib/portfolio-analysis";
-import type { ScoreItem } from "@/lib/api";
+import type { GlanceRow, ScoreItem } from "@/lib/api";
+import { checkSummary, type CheckSummary } from "@/lib/portfolio-checks";
 
 function rowFor(code: string, qty: number, price: number, ltp: number | null, name: string | null): ComputedRow {
   const cost = qty * price;
@@ -75,29 +76,21 @@ function Delta({ before, after, label, fmt = (v: number) => String(Math.round(v)
   );
 }
 
-const GRADE_CLASS: Record<PortfolioAnalysis["grade"], string> = {
-  A: "pf-g-A",
-  B: "pf-g-B",
-  C: "pf-g-C",
-  D: "pf-g-D",
-  F: "pf-g-F",
-};
-
-/** A grade letter in an outlined square, in its grade colour (or muted for "before"). */
-function GradeBox({ grade, muted = false }: { grade: PortfolioAnalysis["grade"]; muted?: boolean }) {
+/** "3 of 5" in the tone of its count (all fine = green, or muted for "before"). */
+function ChecksBox({ c, muted = false }: { c: CheckSummary; muted?: boolean }) {
+  const cls = muted ? "text-text-muted" : c.fine === c.total ? "text-positive" : "text-watch";
   return (
-    <span
-      className={`${muted ? "text-text-muted" : GRADE_CLASS[grade]} grid h-11 w-11 shrink-0 place-items-center rounded-lg border-2 border-current text-xl font-bold leading-none`}
-    >
-      {grade}
+    <span className={`${cls} grid h-11 min-w-11 shrink-0 place-items-center rounded-lg border-2 border-current px-1.5 text-sm font-semibold leading-none nums`}>
+      {c.fine}/{c.total}
     </span>
   );
 }
 
 /**
- * "What if I…" — try a sale and/or a buy and see the portfolio grade, its
- * three sub-scores, the spread and the biggest position before acting. Runs
- * the same `analyzePortfolio` engine as the grade above, on a copy of the
+ * "What if I…" — try a sale and/or a buy and see how many of the five checks
+ * look fine and the money that needs a look (2026-12-06: no more A–F
+ * letter), the sub-scores, the spread and the biggest position before acting.
+ * Runs the same check as the page above (`checkSummary`), on a copy of the
  * holdings priced at today's close. Nothing is saved. Premium: free readers can fill
  * the form; the result sits behind an `AnswerLock`.
  */
@@ -106,11 +99,14 @@ export default function WhatIfCard({
   priceMap,
   allCodes,
   lang,
+  glance,
 }: {
   rows: ComputedRow[];
   priceMap: Map<string, ScoreItem>;
   allCodes: string[];
   lang: AnalysisLang;
+  /** The portfolio's glance rows (warnings, price lines) for the five checks. */
+  glance: Map<string, GlanceRow>;
 }) {
   const bn = lang === "bn";
   const L = (en: string, b: string) => (bn ? b : en);
@@ -137,13 +133,26 @@ export default function WhatIfCard({
     () => (changed && afterRows.length ? analyzePortfolio(afterRows, priceMap, lang) : null),
     [changed, afterRows, priceMap, lang],
   );
+  const checksBefore = useMemo(() => checkSummary(rows, priceMap, glance, lang), [rows, priceMap, glance, lang]);
+  const checksAfter = useMemo(
+    () => (changed && afterRows.length ? checkSummary(afterRows, priceMap, glance, lang) : null),
+    [changed, afterRows, priceMap, glance, lang],
+  );
 
 
   if (rows.length === 0) return null;
 
-  const better = after ? after.subScores.overall - before.subScores.overall : 0;
+  // Better = more checks look fine; on a tie, less money needs a look.
+  const better =
+    checksBefore && checksAfter
+      ? checksAfter.fine !== checksBefore.fine
+        ? checksAfter.fine - checksBefore.fine
+        : Math.abs(checksAfter.lookMoney - checksBefore.lookMoney) < 1
+          ? 0
+          : checksBefore.lookMoney - checksAfter.lookMoney
+      : 0;
   const verdict =
-    Math.abs(better) < 0.05
+    better === 0
       ? { text: L("About the same", "প্রায় একই"), cls: "text-text-muted" }
       : better > 0
         ? { text: L("Better", "ভালো হবে"), cls: "text-positive" }
@@ -154,8 +163,8 @@ export default function WhatIfCard({
       title={L("What if I…", "যদি আমি…")}
 
       note={L(
-        "Try a sale or a buy and see your grade before you act.",
-        "একটি বিক্রি বা কেনা চেষ্টা করে দেখুন, কিছু করার আগেই গ্রেড জানুন।",
+        "Try a sale or a buy and see how your check changes before you act.",
+        "একটি বিক্রি বা কেনা চেষ্টা করে দেখুন, কিছু করার আগেই যাচাই কেমন বদলায় জানুন।",
       )}
       lang={lang}
       dataCard="what-if"
@@ -253,24 +262,37 @@ export default function WhatIfCard({
             job="watch" brief={BRIEF_CARD}
             lock="Portfolio: what-if"
             lines={[
-              { en: "Your grade after this change, and whether it goes up or down", bn: "এই পরিবর্তনের পর আপনার গ্রেড, আর তা বাড়ে না কমে" },
+              { en: "How many of the 5 checks look fine after this change", bn: "এই পরিবর্তনের পর 5টি যাচাইয়ের কয়টি ঠিক থাকে" },
               { en: "How your spread, company quality and price paid move", bn: "আপনার বণ্টন, কোম্পানির মান আর কেনার দাম কীভাবে বদলায়" },
             ]}
           >
           <div className="rounded-lg bg-surface-2 p-4" aria-live="polite">
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <h4 className="text-sm font-semibold text-text-main">{L("Your grade", "আপনার গ্রেড")}</h4>
+                <h4 className="text-sm font-semibold text-text-main">{L("Checks that look fine", "যে যাচাই ঠিক আছে")}</h4>
                 <p className={`text-sm font-semibold ${verdict.cls}`}>{verdict.text}</p>
+                {checksBefore && checksAfter && (checksBefore.lookMoney > 0 || checksAfter.lookMoney > 0) && (
+                  <p className="nums text-xs text-text-muted">
+                    {L(
+                      `Needs a look: ${takaGroup(checksBefore.lookMoney)} → ${takaGroup(checksAfter.lookMoney)}`,
+                      `দেখা দরকার: ${takaGroup(checksBefore.lookMoney)} → ${takaGroup(checksAfter.lookMoney)}`,
+                    )}
+                  </p>
+                )}
               </div>
-              <div className="flex shrink-0 items-center gap-2">
-                <GradeBox grade={before.grade} muted />
-                <span className="text-text-muted" aria-hidden>→</span>
-                <GradeBox grade={after.grade} />
-                <span className="sr-only">
-                  {L(`From ${before.grade} to ${after.grade}`, `${before.grade} থেকে ${after.grade}`)}
-                </span>
-              </div>
+              {checksBefore && checksAfter && (
+                <div className="flex shrink-0 items-center gap-2">
+                  <ChecksBox c={checksBefore} muted />
+                  <span className="text-text-muted" aria-hidden>→</span>
+                  <ChecksBox c={checksAfter} />
+                  <span className="sr-only">
+                    {L(
+                      `From ${checksBefore.fine} to ${checksAfter.fine} of ${checksAfter.total} checks looking fine`,
+                      `${checksAfter.total}টির মধ্যে ${checksBefore.fine}টি থেকে ${checksAfter.fine}টি যাচাই ঠিক`,
+                    )}
+                  </span>
+                </div>
+              )}
             </div>
             <ul className="pf-rows mt-3 border-t border-border">
               <Delta label={L("Spread", "বণ্টন")} before={before.subScores.spread} after={after.subScores.spread} />

@@ -71,8 +71,8 @@ export const JOB_EXPLAIN: Record<Job, { what: Bi; gets: Bi[] }> = {
   },
   watch: {
     what: {
-      en: "We look after your shares every trading day: we tell you when something changes, grade your portfolio, and show what needs your attention, so you don't have to search for it yourself.",
-      bn: "আমরা প্রতি লেনদেনের দিনে আপনার শেয়ারের খেয়াল রাখি: কিছু বদলালে জানাই, পোর্টফোলিওর গ্রেড দিই, আর কোথায় নজর দেওয়া দরকার তা দেখাই, যাতে আপনাকে নিজে খুঁজতে না হয়।",
+      en: "We look after your shares every trading day: we tell you when something changes, check your portfolio five ways, and show what needs your attention, so you don't have to search for it yourself.",
+      bn: "আমরা প্রতি লেনদেনের দিনে আপনার শেয়ারের খেয়াল রাখি: কিছু বদলালে জানাই, পাঁচভাবে পোর্টফোলিও যাচাই করি, আর কোথায় নজর দেওয়া দরকার তা দেখাই, যাতে আপনাকে নিজে খুঁজতে না হয়।",
     },
     gets: [
       { en: "Checked after every trading day", bn: "প্রতি লেনদেনের পরে যাচাই" },

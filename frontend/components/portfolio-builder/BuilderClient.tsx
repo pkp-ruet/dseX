@@ -21,12 +21,15 @@ import {
   apiGetBuilderPlans,
   flattenTiers,
   getScores,
+  getWatchlistGlance,
+  type GlanceRow,
   type PortfolioHolding,
   type ScoreItem,
 } from "@/lib/api";
 import {
   DEFAULT_ANSWERS,
-  planGrade,
+  planChecks,
+  planCodes,
   type BuilderAnswers,
   type BuilderPlan as Plan,
   type PlanChange,
@@ -117,7 +120,27 @@ export default function BuilderClient() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLoggedIn]);
 
-  const grade = useMemo(() => (shown && priceMap ? planGrade(shown.plan, priceMap) : null), [shown, priceMap]);
+  // The glance rows for every code the plan touches (warnings, price lines),
+  // so the five checks read the same as on the portfolio page.
+  const [glance, setGlance] = useState<Map<string, GlanceRow>>(new Map());
+  const codesKey = useMemo(() => (shown ? planCodes(shown.plan).sort().join(",") : ""), [shown]);
+  useEffect(() => {
+    const codes = codesKey ? codesKey.split(",") : [];
+    if (!codes.length) {
+      setGlance(new Map());
+      return;
+    }
+    let live = true;
+    const chunks: string[][] = [];
+    for (let i = 0; i < codes.length; i += 100) chunks.push(codes.slice(i, i + 100));
+    Promise.all(chunks.map((c) => getWatchlistGlance(c).catch(() => [] as GlanceRow[]))).then((parts) => {
+      if (live) setGlance(new Map(parts.flat().map((g) => [g.code.toUpperCase(), g])));
+    });
+    return () => {
+      live = false;
+    };
+  }, [codesKey]);
+  const checks = useMemo(() => (shown && priceMap ? planChecks(shown.plan, priceMap, glance) : null), [shown, priceMap, glance]);
 
   /** The main portfolio today, for "Add to my shares" (null without shares). */
   const held = useMemo(() => {
@@ -260,7 +283,7 @@ export default function BuilderClient() {
           changes={shown.changes}
           freePlan={!isPremium && plans.length <= 1}
           crown={freeUsed}
-          grade={grade}
+          checks={checks}
           plans={plans}
           currentId={shown.id}
           building={building}

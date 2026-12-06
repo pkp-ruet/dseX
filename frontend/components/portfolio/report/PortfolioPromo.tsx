@@ -15,7 +15,7 @@ import type { PfFinding, PfPromo, PfTaste } from "@/lib/portfolio-report";
 import { PfQuestion } from "./PfArea";
 
 /** Which version of the card a GA event came from (old card = no variant). */
-const VARIANT = "v7";
+const VARIANT = "v8";
 
 /** The free answer: one a month per reader, kept in this browser. */
 const TASTE_KEY = (uid: string) => `dsex.pf.taste.${uid}`;
@@ -29,12 +29,14 @@ const readTaste = (uid: string): TasteUse | null => {
   }
 };
 
-const s = (n: number) => (n === 1 ? "" : "s");
 
-const TICKS: { en: string; bn: string }[] = [
-  { en: "Your answers to the five questions, and why", bn: "পাঁচ প্রশ্নে আপনার উত্তর, আর কেন" },
-  { en: "What to be careful about, and how investors handle it", bn: "যেদিকে সতর্ক থাকবেন, আর বিনিয়োগকারীরা তা কীভাবে সামলান" },
-  { en: "What your next share could bring, and each share thought through", bn: "পরের শেয়ার কী আনতে পারে, আর প্রতিটি শেয়ার নিয়ে ভাবনা" },
+const ticks = (checks: number): { en: string; bn: string }[] => [
+  { en: "Each thing that needs your attention, with your own figures", bn: "মনোযোগ দরকার এমন প্রতিটি বিষয়, আপনার নিজের সংখ্যাসহ" },
+  {
+    en: checks > 0 ? `Which of your shares each of the ${checks} checks is about, and why` : "Which of your shares each check is about, and why",
+    bn: checks > 0 ? `${checks}টি যাচাইয়ের প্রতিটি আপনার কোন শেয়ার নিয়ে, আর কেন` : "প্রতিটি যাচাই আপনার কোন শেয়ার নিয়ে, আর কেন",
+  },
+  { en: "What your next share could bring, and a sensible size", bn: "পরের শেয়ার কী আনতে পারে, আর কত টাকা রাখা ঠিক" },
 ];
 
 /**
@@ -57,7 +59,7 @@ export default function PortfolioPromo({
   findings: PfFinding[];
   promo: PfPromo;
   /** What the guide found, counted. */
-  guide: { careful: number; better: number; look: number; n: number };
+  guide: { careful: number; better: number; look: number; n: number; checks?: number };
   /** A sample portfolio's page: the full check, free. */
   sampleHref: string;
 }) {
@@ -107,26 +109,13 @@ export default function PortfolioPromo({
         </span>
       </div>
       <p className="pfk-found">
-        {guide.careful > 0 ? (
-          <T
-            en={`We found ${guide.careful} thing${s(guide.careful)} to be careful about${guide.better ? ` and ${guide.better} that could be better` : ""} in your ${guide.n} shares.`}
-            bn={`আপনার ${guide.n}টি শেয়ারে সতর্ক থাকার মতো ${guide.careful}টি${guide.better ? ` আর আরও ভালো হতে পারে এমন ${guide.better}টি` : ""} বিষয় পেয়েছি।`}
-          />
-        ) : guide.better > 0 ? (
-          <T
-            en={`We found ${guide.better} thing${s(guide.better)} that could be better in your ${guide.n} shares.`}
-            bn={`আপনার ${guide.n}টি শেয়ারে আরও ভালো হতে পারে এমন ${guide.better}টি বিষয় পেয়েছি।`}
-          />
-        ) : (
-          <T en={`We went through all ${guide.n} of your shares.`} bn={`আপনার ${guide.n}টি শেয়ারই দেখেছি।`} />
-        )}{" "}
         <T
-          en="The guide explains what we see and why it matters. The decisions stay yours."
-          bn="গাইড দেখায় আমরা কী দেখছি আর কেন তা গুরুত্বপূর্ণ। সিদ্ধান্ত আপনার।"
+          en={`See which of your ${guide.n} shares each thing is about, why it matters, and the questions to ask before you decide. The decisions stay yours.`}
+          bn={`প্রতিটি বিষয় আপনার ${guide.n}টি শেয়ারের কোনটি নিয়ে, কেন তা গুরুত্বপূর্ণ, আর সিদ্ধান্তের আগে কোন প্রশ্নগুলো করবেন, দেখুন। সিদ্ধান্ত আপনার।`}
         />
       </p>
       <ul className="pfk-ticks">
-        {TICKS.map((t) => (
+        {ticks(guide.checks ?? 0).map((t) => (
           <li key={t.en}>
             <IconCheck size={16} />
             <T en={t.en} bn={t.bn} />

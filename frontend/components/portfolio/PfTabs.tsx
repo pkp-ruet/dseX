@@ -7,8 +7,8 @@ import { IconActivity, IconClipboardCheck, IconWallet } from "@/components/ui/ic
 export type PfView = "holdings" | "check" | "activity";
 
 /** Which tab an old link's #anchor belongs to (2026-12-06, the three tabs). */
-const CHECK_IDS = /^(check|ch-answer|ch-plan|pf-premium|pf-path|pf-better|pf-next|pf-next-t|pf-whatif|pf-checklist|pf-why|pf-t-.+|pf-q-.+)$/;
-const ACTIVITY_IDS = /^(activity|ch-money|pf-corrections|pf-news|news|pf-history)$/;
+const CHECK_IDS = /^(check|ch-answer|ch-plan|pf-premium|pf-path|pf-better|pf-next|pf-next-t|pf-whatif|pf-checklist|pf-why|pf-attn|pf-each|pf-s-.+|pf-t-.+|pf-q-.+)$/;
+const ACTIVITY_IDS = /^(activity|ch-money|pf-corrections|pf-news|news|pf-history|pf-updates)$/;
 
 export function viewOfHash(hash: string): PfView {
   const id = hash.replace(/^#/, "");

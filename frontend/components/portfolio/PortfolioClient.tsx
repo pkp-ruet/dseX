@@ -99,8 +99,8 @@ import AddHoldingModal from "./AddHoldingModal";
 import BuySellModal from "./BuySellModal";
 import PortfolioNews from "./PortfolioNews";
 import PortfolioPromo from "./report/PortfolioPromo";
-import { PfGlance, PfGlanceLocked, PfNextSection, PfTopic, PfWhyHead } from "./guide/PfGuide";
-import { PfShareUpdates, PfShareViews, type ShareView } from "./report/PfShareViews";
+import { PfAttention, PfAttentionLocked, PfGlance, PfGlanceLocked, PfNextSection, PfTopic, PfWhyHead, type PfSellAlert } from "./guide/PfGuide";
+import { PfShareUpdates } from "./report/PfShareViews";
 import WatchButton from "@/components/watch-rules/WatchButton";
 import PfFirstNote from "./report/PfFirstNote";
 import { type TierKey } from "@/lib/constants";
@@ -931,28 +931,18 @@ export default function PortfolioClient() {
   const guide = useMemo(() => buildPortfolioGuide(reportInput, report), [reportInput, report]);
   // Each share's group (free) and the plan's word for it (Premium), for the rows.
   const insightOf = useMemo(() => new Map(analysis.holdings.map((h) => [h.code.toUpperCase(), h])), [analysis]);
-  // Each share's "getting back what you paid" (the old way-back item), for its sheet.
-  const wayOf = useMemo(
-    () => new Map((report.wayBack?.groups ?? []).flatMap((g) => g.items).map((it) => [it.code.toUpperCase(), it])),
-    [report.wayBack],
-  );
-  // Each share's view for the Check tab: what we see, thinking about it,
-  // getting back what you paid, its newest sell alert.
-  const shareViews = useMemo<ShareView[]>(
+  // Sell alerts on the shares in this portfolio, newest first (they sit in
+  // "Needs your attention", inside the card about that share).
+  const sellAlerts = useMemo<PfSellAlert[]>(
     () =>
-      sortedRows.map((r) => {
-        const code = r.holding.trading_code.toUpperCase();
-        return {
-          code,
-          name: companyShort(r.company_name) || code,
-          ltp: r.ltp,
-          status: guide.status[code] ?? null,
-          think: guide.shares[code] ?? null,
-          way: wayOf.get(code) ?? null,
-          sell: (feedOf.get(code) ?? []).find((i) => i.kind === "sell") ?? null,
-        };
-      }),
-    [sortedRows, guide, wayOf, feedOf],
+      sortedRows
+        .flatMap((r) => {
+          const code = r.holding.trading_code.toUpperCase();
+          const item = (feedOf.get(code) ?? []).find((i) => i.kind === "sell");
+          return item ? [{ code, item }] : [];
+        })
+        .sort((x, y) => Date.parse(y.item.at) - Date.parse(x.item.at)),
+    [sortedRows, feedOf],
   );
   // The Updates feed's rows on the shares in this portfolio, newest first.
   const heldUpdates = useMemo(
@@ -1564,7 +1554,7 @@ export default function PortfolioClient() {
               {[
                 [L("Find your share", "শেয়ার খুঁজুন"), L("Type the code, such as GP or BATBC.", "কোড লিখুন, যেমন GP বা BATBC।")],
                 [L("Enter the price and number", "দাম ও সংখ্যা দিন"), L("What you paid, and how many shares you bought.", "কত দামে কিনেছেন, আর কতগুলো শেয়ার।")],
-                [L("See your grade and what to do", "আপনার গ্রেড আর কী করবেন, দেখুন"), L("Your profit, a grade for your portfolio and the next step, after every close.", "আপনার লাভ, পোর্টফোলিওর গ্রেড আর পরের পদক্ষেপ, প্রতিদিন বাজার বন্ধের পর।")],
+                [L("See how your portfolio is doing", "দেখুন পোর্টফোলিও কেমন আছে"), L("Your profit, how many of our 5 checks look fine, and what needs a look, after every close.", "আপনার লাভ, আমাদের 5টি যাচাইয়ের কয়টি ঠিক আছে, আর কী দেখা দরকার, প্রতিদিন বাজার বন্ধের পর।")],
               ].map(([t, d], i) => (
                 <li key={i} className="pf-step">
                   <span className="pf-step-n">{i + 1}</span>
@@ -1785,30 +1775,50 @@ export default function PortfolioClient() {
               )}
             </section>
 
-            {/* One line to the analysis: the grade, and what the Check tab found. */}
+            {/* The builder's plan (money to add), under the shares. */}
+            {!settingUp && isMain && !readOnly && (
+              <div className="pf-block">
+                <PlanCard heldCodes={new Set(holdings.map((h) => h.trading_code.toUpperCase()))} />
+              </div>
+            )}
+
+            {/* One line to the analysis: how many checks look fine, the money behind the rest. */}
             {!settingUp && (
               <button
                 type="button"
                 className={`pf-checkline pf-block ${reportOpen ? "" : "pf-checkline--free"} ${bnCls}`}
                 onClick={() => pickView("check")}
               >
-                <span className={`pf-checkline-g pf-g-${analysis.grade}`} aria-hidden="true">{analysis.grade}</span>
+                <span className="pf-checkline-g" data-all={guide.look === 0 ? "" : undefined} aria-hidden="true">
+                  {guide.fine}/{guide.questions.length || 5}
+                </span>
                 <span className="pf-checkline-t">
-                  <b>{L(`Your portfolio check: grade ${analysis.grade}`, `আপনার পোর্টফোলিও যাচাই: গ্রেড ${analysis.grade}`)}</b>
+                  <b>
+                    {L(
+                      `Your portfolio check: ${guide.fine} of ${guide.questions.length || 5} look fine`,
+                      `আপনার পোর্টফোলিও যাচাই: ${guide.questions.length || 5}টির মধ্যে ${guide.fine}টি ঠিক আছে`,
+                    )}
+                  </b>
                   <span>
-                    {!reportOpen
-                      ? L("See why, with Premium", "কেন, তা দেখুন প্রিমিয়ামে")
-                      : guide.careful.length > 0
-                        ? L(
-                            `${guide.careful.length} ${guide.careful.length === 1 ? "thing" : "things"} to be careful about`,
-                            `${guide.careful.length}টি বিষয়ে সতর্ক থাকুন`,
-                          )
-                        : guide.better.length > 0
+                    {[
+                      guide.lookMoney > 0 ? L(`${takaGroup(guide.lookMoney)} needs a look`, `${takaGroup(guide.lookMoney)} দেখা দরকার`) : null,
+                      !reportOpen
+                        ? L("see why, with Premium", "কেন, তা দেখুন প্রিমিয়ামে")
+                        : guide.attention.length > 0
                           ? L(
-                              `${guide.better.length} ${guide.better.length === 1 ? "thing" : "things"} could be better`,
-                              `${guide.better.length}টি বিষয় আরও ভালো হতে পারে`,
+                              `${guide.attention.length} ${guide.attention.length === 1 ? "thing needs" : "things need"} your attention`,
+                              `${guide.attention.length}টি বিষয়ে মনোযোগ দরকার`,
                             )
-                          : L("Nothing to be careful about", "সতর্ক হওয়ার মতো কিছু নেই")}
+                          : guide.better.length > 0
+                            ? L(
+                                `${guide.better.length} ${guide.better.length === 1 ? "thing" : "things"} could be better`,
+                                `${guide.better.length}টি বিষয় আরও ভালো হতে পারে`,
+                              )
+                            : L("nothing needs your attention", "আলাদা মনোযোগের কিছু নেই"),
+                    ]
+                      .filter(Boolean)
+                      .map((t, i) => (i === 0 && t ? t.charAt(0).toUpperCase() + t.slice(1) : t))
+                      .join(" · ")}
                   </span>
                 </span>
                 <IconChevronRight size={20} />
@@ -1843,58 +1853,58 @@ export default function PortfolioClient() {
               </>
             ) : (
               <>
-                {/* A free reader: the grade, the questions' names and the one
+                {/* A free reader: the grade, the questions' names, what needs
+                    attention counted (the kinds, never the share) and the one
                     Premium card. A Premium reader keeps the #pf-premium anchor
                     (the watcher's teaser push lands there). */}
                 {reportOpen ? (
                   <span id="pf-premium" className="dash-section block" aria-hidden="true" />
                 ) : (
                   <div className="pl-free pf-top2">
-                    <PfGlanceLocked grade={analysis.grade} look={guide.look} />
+                    <div className="pfn-free-col">
+                      <PfGlanceLocked guide={guide} />
+                      <PfAttentionLocked guide={guide} />
+                    </div>
                     <PortfolioPromo
                       findings={report.findings}
                       promo={report.promo}
-                      guide={{ careful: guide.careful.length, better: guide.better.length, look: guide.look, n: holdings.length }}
+                      guide={{
+                        careful: guide.careful.length,
+                        better: guide.better.length,
+                        look: guide.look,
+                        n: holdings.length,
+                        checks: guide.questions.reduce((a, q) => a + q.rows.length, 0),
+                      }}
                       sampleHref={`/sample-portfolio/${SAMPLE_PORTFOLIOS.diversified.slug}`}
                     />
                   </div>
                 )}
+                {/* 1 Your check · 2 Needs your attention · 3 The five checks
+                    (2026-12-06, the simpler check: one fact, said once). */}
                 <Locked>
                   <OpenScope>
                     <PfGlance guide={guide} />
                     <div className="pf-block">
-                      <PfShareViews shares={shareViews} />
+                      <PfAttention guide={guide} alerts={sellAlerts} codes={holdings.map((h) => h.trading_code)} />
                     </div>
-                  </OpenScope>
-                </Locked>
-                <div className="pf-block">
-                  <PfShareUpdates items={heldUpdates} />
-                </div>
-                <Locked>
-                  <OpenScope>
                     <div className="pf-block pft-all-sec">
                       <PfWhyHead />
                       {guide.questions.map((q) => (
-                        <PfTopic key={q.key} q={q} onOpenShare={openShareByCode} />
+                        <PfTopic key={q.key} q={q} guide={guide} />
                       ))}
                     </div>
                   </OpenScope>
                 </Locked>
 
-                {/* Planning: your next share and "Try a change" (Premium), the
-                    checklist (free), the builder's plan. */}
+                {/* 4 Your next step (Premium), with the six questions to ask
+                    before any buy and "Try a change yourself" behind a button. */}
                 <div className="pf-block">
                   <PfNextSection
                     gated
                     next={guide.next}
-                    tool={<WhatIfCard rows={rows} priceMap={priceMap} allCodes={allCodes} lang={lang} />}
+                    tool={<WhatIfCard rows={rows} priceMap={priceMap} allCodes={allCodes} lang={lang} glance={glance} />}
                   />
                 </div>
-                {isMain && !readOnly && (
-                  <div className="pf-block">
-                    <PlanCard heldCodes={new Set(holdings.map((h) => h.trading_code.toUpperCase()))} />
-                  </div>
-                )}
               </>
             )}
           </div>
@@ -1926,6 +1936,7 @@ export default function PortfolioClient() {
                 statementHref={statementHref}
                 onRemove={removeLogEntry}
               />
+              <PfShareUpdates items={heldUpdates} />
               <PfCard
                 title={L("News on your shares", "আপনার শেয়ারের খবর")}
                 note={L("Announcements from the companies you own.", "আপনার কোম্পানিগুলোর ঘোষণা।")}

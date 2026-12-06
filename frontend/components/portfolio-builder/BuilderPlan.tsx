@@ -18,13 +18,13 @@ import {
   type PlanItem,
   type PlanSummary,
 } from "@/lib/portfolio-builder";
+import type { CheckSummary } from "@/lib/portfolio-checks";
 
-type Grade = "A" | "B" | "C" | "D" | "F";
 
 /**
  * One plan (2026-11-23): Build again at the top (outlined) and the bottom
- * (full-width ink), the summary (shares, cash a year after tax, our
- * portfolio check's grade, money by job), then the shares to buy now and the
+ * (full-width ink), the summary (shares, cash a year after tax, how many of
+ * our portfolio check's five checks look fine, money by job), then the shares to buy now and the
  * ones that wait for a better price. On a computer the summary sits beside
  * the list and stays in view. `crown` marks Build again as Premium for a
  * free reader who has used the free plan.
@@ -34,7 +34,7 @@ export default function BuilderPlan({
   changes = {},
   freePlan,
   crown,
-  grade,
+  checks,
   plans,
   currentId,
   building,
@@ -52,7 +52,7 @@ export default function BuilderPlan({
   freePlan: boolean;
   crown: boolean;
   /** Our portfolio check: before (their shares alone, "start from my shares") and after. */
-  grade: { before: Grade | null; after: Grade | null } | null;
+  checks: { before: CheckSummary | null; after: CheckSummary | null } | null;
   plans: PlanSummary[];
   currentId: string | null;
   building: boolean;
@@ -208,27 +208,31 @@ export default function BuilderPlan({
               <div>
                 <dt>
                   {mine ? (
-                    <T en="our portfolio check, before → after" bn="পোর্টফোলিও যাচাই, আগে → পরে" />
+                    <T en="of our 5 checks look fine, before → after" bn="আমাদের 5টি যাচাইয়ের কয়টি ঠিক, আগে → পরে" />
                   ) : (
-                    <T en="on our portfolio check" bn="আমাদের পোর্টফোলিও যাচাইয়ে" />
+                    <T en="of our 5 checks look fine" bn="আমাদের 5টি যাচাইয়ের কয়টি ঠিক" />
                   )}
                 </dt>
                 <dd className="pb-grades">
-                  {mine && grade?.before && (
+                  {mine && checks?.before && (
                     <>
-                      <span className="pb-grade" data-g={grade.before}>
-                        {grade.before}
-                      </span>
+                      <ChecksFine c={checks.before} muted />
                       <span aria-hidden="true">→</span>
                     </>
                   )}
-                  {grade?.after ? (
-                    <span className="pb-grade" data-g={grade.after}>
-                      {grade.after}
-                    </span>
-                  ) : (
-                    "–"
-                  )}
+                  {checks?.after ? <ChecksFine c={checks.after} /> : "–"}
+                {checks?.after && (mine ? (checks.before?.lookMoney ?? 0) > 0 || checks.after.lookMoney > 0 : checks.after.lookMoney > 0) && (
+                  <span className="pb-grades-sub">
+                    {mine && checks.before ? (
+                      <T
+                        en={`Needs a look: ${taka(checks.before.lookMoney)} → ${taka(checks.after.lookMoney)}`}
+                        bn={`দেখা দরকার: ${taka(checks.before.lookMoney)} → ${taka(checks.after.lookMoney)}`}
+                      />
+                    ) : (
+                      <T en={`${taka(checks.after.lookMoney)} needs a look`} bn={`${taka(checks.after.lookMoney)} দেখা দরকার`} />
+                    )}
+                  </span>
+                )}
                 </dd>
               </div>
               <div>
@@ -437,6 +441,15 @@ export default function BuilderPlan({
         </div>
       </div>
     </section>
+  );
+}
+
+/** "3 of 5" in the tone of its count (all fine = green). */
+function ChecksFine({ c, muted = false }: { c: CheckSummary; muted?: boolean }) {
+  return (
+    <span className="pb-count" data-all={c.fine === c.total ? "" : undefined} data-muted={muted ? "" : undefined}>
+      <T en={`${c.fine} of ${c.total}`} bn={`${c.total}টির ${c.fine}টি`} />
+    </span>
   );
 }
 
