@@ -930,6 +930,11 @@ a.pf-fold-name:hover { color: var(--primary-ink); text-decoration: underline; }
 
 /* One section: the question on the canvas, our card, the numbers cards */
 .pft { display: flex; flex-direction: column; gap: var(--space-3); }
+/* Jump anchors (old links, one per share) are empty spans: taken out of the
+   flow so each one doesn't add a gap (a 10-share portfolio pushed "Needs your
+   attention" ~170px down). Absolute boxes still take a #hash jump. */
+.pft, .pfn-card { position: relative; }
+.pft > span.dash-section:empty, .pfn-card > span.dash-section:empty { position: absolute; top: 0; left: 0; width: 0; height: 0; }
 .pft-title { margin: 0; font-size: var(--fs-lg); font-weight: 600; line-height: 1.3; color: var(--text); text-wrap: balance; }
 .pft-card { display: grid; gap: 20px; padding: 18px 16px; }
 @media (min-width: 640px) { .pft-card { padding: 22px 24px; } }
@@ -1160,24 +1165,43 @@ a.pfr-name-t:hover { color: var(--primary-ink); text-decoration: underline; }
 .pfr-h-btn:hover, .pfr-h-btn[data-on] { color: var(--text); }
 .pfr-h-btn[data-on] { font-weight: 600; }
 
-/* One line to the analysis */
+/* The way into the check: a blue-edged card with one clear button (2026-12-06) */
 .pf-checkline {
-  display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 16px;
-  border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface);
+  display: grid; gap: 14px; width: 100%; padding: 18px;
+  border: 1px solid rgb(var(--primary-rgb) / 0.3); border-radius: var(--radius-lg);
+  background: rgb(var(--primary-rgb) / 0.07);
   color: var(--text); font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
-.pf-checkline:hover { background: var(--surface-2); }
+.pf-checkline:hover { background: rgb(var(--primary-rgb) / 0.11); }
 .pf-checkline:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-.pf-checkline > svg { flex: none; color: var(--text-muted); }
+.pf-cl-top { display: flex; align-items: center; gap: 14px; min-width: 0; }
 .pf-checkline-g {
-  flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px;
-  border: 3px solid currentColor; border-radius: 999px; font-size: var(--fs-sm); font-weight: 600;
-  color: var(--watch); font-variant-numeric: tabular-nums;
+  flex: none; display: inline-flex; align-items: center; justify-content: center; width: 60px; height: 60px;
+  border: 4px solid var(--watch); border-radius: 999px; background: var(--surface);
+  font-size: var(--fs-base); font-weight: 600; color: var(--watch); font-variant-numeric: tabular-nums;
 }
-.pf-checkline-g[data-all] { color: var(--positive); }
-.pf-checkline-t { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; }
-.pf-checkline-t b { font-size: var(--fs-base); font-weight: 600; }
-.pf-checkline-t span { font-size: var(--fs-sm); color: var(--text-muted); }
+.pf-checkline[data-all] .pf-checkline-g { border-color: var(--positive); color: var(--positive); }
+.pf-checkline-t { display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; min-width: 0; }
+.pf-cl-eye { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-xs); font-weight: 600; color: var(--primary-ink); }
+.pf-checkline-t b { font-size: var(--fs-lg); font-weight: 700; line-height: 1.25; }
+.pf-checkline-t > span:last-child { font-size: var(--fs-sm); color: var(--text-muted); }
+.pf-checkline-t > span:last-child:empty { display: none; }
+.pf-cl-bars { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; }
+.pf-cl-bars i { display: block; height: 6px; border-radius: 999px; background: var(--positive); }
+.pf-cl-bars i[data-tone="fair"] { background: var(--watch); }
+.pf-cl-bars i[data-tone="bad"] { background: var(--negative); }
+.pf-cl-go {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px;
+  border-radius: 999px; background: var(--primary); color: var(--on-fill);
+  font-size: var(--fs-base); font-weight: 600;
+}
+.pf-checkline:hover .pf-cl-go { background: var(--primary-ink); }
+@media (min-width: 640px) {
+  .pf-checkline { grid-template-columns: 1fr auto; align-items: center; column-gap: 20px; padding: 20px 22px; }
+  .pf-cl-top { grid-column: 1; }
+  .pf-cl-bars { grid-column: 1; grid-row: 2; }
+  .pf-cl-go { grid-column: 2; grid-row: 1 / span 2; }
+}
 .pf-numbers { display: grid; gap: var(--space-4); }
 
 /* The share sheet: "Our view" after the numbers */

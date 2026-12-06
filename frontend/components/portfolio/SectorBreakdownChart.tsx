@@ -14,16 +14,12 @@ const STR = {
       `${stocks} stock${stocks === 1 ? "" : "s"} in ${sectors} sector${sectors === 1 ? "" : "s"}, biggest first.`,
     heavy: "Over 40%",
     stockCount: (n: number) => `${n} stock${n === 1 ? "" : "s"}`,
-    line: "The small mark on each bar is the 40% line.",
-    desc: "Why it matters: if you own only bank stocks and banks have a bad year, everything falls together. A mix (say bank, medicine and telecom) means one weak sector can't drag it all down. A simple rule: keep any one sector under about 40%.",
   },
   bn: {
     title: "সেক্টরভিত্তিক ভাগ",
     counts: (sectors: number, stocks: number) => `${sectors}টি সেক্টরে ${stocks}টি শেয়ার, বড়টা আগে।`,
     heavy: "40%-এর বেশি",
     stockCount: (n: number) => `${n}টি শেয়ার`,
-    line: "প্রতিটি বারের ছোট খাড়া দাগটি 40%-এর সীমা।",
-    desc: "কেন জরুরি: শুধু ব্যাংকের শেয়ার থাকলে ব্যাংকের বছর খারাপ গেলে সব একসাথে পড়ে। ব্যাংক, ওষুধ, টেলিকম মিলিয়ে রাখলে একটি দুর্বল সেক্টর সব টেনে নামাতে পারে না। সহজ নিয়ম: কোনো একটি সেক্টরে 40%-এর বেশি না রাখা ভালো।",
   },
 } as const;
 
@@ -37,8 +33,7 @@ const HEAVY_PCT = 40;
 
 /**
  * Money per sector as a ranked list with thin ink bars — each bar is the
- * sector's share of the whole, with a faint tick at 40%. A sector over that
- * line is the one coloured thing on the card: a warning dot, a "Over 40%"
+ * sector's share of the whole. A sector over 40% is the one coloured thing on the card: a warning dot, a "Over 40%"
  * word and a warning-coloured bar. A long list shows the biggest SHORT_LIST
  * sectors and a "Show all" button.
  */
@@ -56,7 +51,6 @@ export default function SectorBreakdownChart({ analysis, lang = "en" }: Props) {
   return (
     <PfCard
       title={t.title}
-
       note={t.counts(analysis.sectorSpread.length, totalStocks)}
       lang={lang}
       dataCard="sectors"
@@ -86,7 +80,6 @@ export default function SectorBreakdownChart({ analysis, lang = "en" }: Props) {
                     ...(heavy ? { background: "var(--watch)" } : {}),
                   }}
                 />
-                <i className="absolute inset-y-0 w-px bg-border" style={{ left: `${HEAVY_PCT}%` }} />
               </div>
             </li>
           );
@@ -102,10 +95,6 @@ export default function SectorBreakdownChart({ analysis, lang = "en" }: Props) {
         />
       )}
 
-      <div className={`pf-card-foot ${bnText}`} lang={bn ? "bn" : undefined}>
-        <p className="m-0 text-sm leading-relaxed text-text-muted">{t.desc}</p>
-        <p className="pf-fine">{t.line}</p>
-      </div>
     </PfCard>
   );
 }

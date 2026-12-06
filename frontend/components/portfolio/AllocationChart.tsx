@@ -22,12 +22,6 @@ const STR = {
     totalInvested: "You paid in total",
     totalValue: "Worth in total today",
     more: (n: number) => `${n} more ${n === 1 ? "share" : "shares"}`,
-    noteBig: (code: string, pct: string) =>
-      `${code} is ${pct}% of your money, which is a lot in one place. If it falls, your whole portfolio feels it. Spreading across more shares softens that.`,
-    noteOk: (code: string, pct: string) =>
-      `Your biggest share is ${code}, at ${pct}%. That is a good balance: no single share takes over.`,
-    effective: (eff: string, n: number) =>
-      `You hold ${n} shares, but the split is uneven: your money really sits in about ${eff} of them. The rest are small and barely move your total.`,
   },
   bn: {
     title: "আপনার টাকা কোথায় আছে",
@@ -39,12 +33,6 @@ const STR = {
     totalInvested: "মোট কেনা দাম",
     totalValue: "আজ মোট মূল্য",
     more: (n: number) => `আরও ${n}টি শেয়ার`,
-    noteBig: (code: string, pct: string) =>
-      `${code} একাই আপনার টাকার ${pct}%, যা এক জায়গায় অনেক বেশি। এর দাম কমলে পুরো পোর্টফোলিওতে প্রভাব পড়ে। আরও কয়েকটি শেয়ারে ছড়িয়ে দিলে ধাক্কা কম লাগে।`,
-    noteOk: (code: string, pct: string) =>
-      `আপনার সবচেয়ে বড় শেয়ার ${code}, মোট ${pct}%। ভারসাম্য ভালো, কোনো একটি শেয়ার একাই বেশি প্রভাব ফেলে না।`,
-    effective: (eff: string, n: number) =>
-      `আপনি ${n}টি শেয়ার রাখলেও ভাগটি অসম। আপনার টাকা আসলে প্রায় ${eff}টি শেয়ারে জমে আছে। বাকিগুলো ছোট, মোট মূল্যে তেমন প্রভাব ফেলে না।`,
   },
 } as const;
 
@@ -59,8 +47,8 @@ type Basis = "invested" | "market";
  * "Where your money sits" — money per company as a ranked list (biggest
  * first) with thin ink bars, not a donut: a list reads better on a phone and
  * needs no colour key. The total leads as one big number; a toggle switches
- * between what was paid and what it is worth today. The one warning colour is
- * the dot on the note when one stock holds over 25%. A long list shows the
+ * between what was paid and what it is worth today. No note under the list:
+ * the numbers say it (2026-12-06). A long list shows the
  * top SHORT_LIST with the rest as one "N more" row (so the bars still add up
  * to 100%) and a "Show all" button.
  */
@@ -91,17 +79,6 @@ export default function AllocationChart({ analysis, lang = "en" }: Props) {
   const shown = fold ? sorted.slice(0, SHORT_LIST) : sorted;
   const rest = fold ? sorted.slice(SHORT_LIST) : [];
   const restVal = rest.reduce((s, r) => s + valueOf(r), 0);
-
-  const top = sorted[0];
-  const topShare = (valueOf(top) / total) * 100;
-  const big = topShare > 25;
-  const note = big ? t.noteBig(top.code, topShare.toFixed(0)) : t.noteOk(top.code, topShare.toFixed(0));
-
-  // Effective (concentration-honest) count — only worth calling out when the
-  // split is meaningfully lopsided, otherwise it just restates the count.
-  const eff = analysis.effectiveStocks;
-  const n = holdings.length;
-  const showEff = n >= 3 && eff > 0 && eff < n - 0.75;
 
   const pct = (v: number) => (v / total) * 100;
 
@@ -187,13 +164,6 @@ export default function AllocationChart({ analysis, lang = "en" }: Props) {
         />
       )}
 
-      <div className={`pf-card-foot ${bnText}`} lang={bn ? "bn" : undefined}>
-        <p className="flex items-start gap-2.5 text-sm leading-relaxed text-text-main">
-          <span className={`pf-dot mt-1.5 ${big ? "pf-dot--watch" : "pf-dot--good"}`} aria-hidden="true" />
-          <span className="min-w-0">{note}</span>
-        </p>
-        {showEff && <p className="pf-fine">{t.effective(eff.toFixed(1), n)}</p>}
-      </div>
     </PfCard>
   );
 }

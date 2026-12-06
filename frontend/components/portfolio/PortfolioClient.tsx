@@ -69,8 +69,11 @@ import { usePremiumOpen } from "@/components/premium/usePremiumOpen";
 import Chip from "@/components/ui/Chip";
 import PfCard from "./PfCard";
 import {
+  IconArrowRight,
   IconArrowUp,
   IconChevronDown,
+  IconClipboardCheck,
+  IconCrown,
   IconChevronRight,
   IconClose,
   IconLock,
@@ -1782,46 +1785,75 @@ export default function PortfolioClient() {
               </div>
             )}
 
-            {/* One line to the analysis: how many checks look fine, the money behind the rest. */}
+            {/* The way into the check: how many checks look fine, the money behind the rest, one clear button. */}
             {!settingUp && (
               <button
                 type="button"
                 className={`pf-checkline pf-block ${reportOpen ? "" : "pf-checkline--free"} ${bnCls}`}
+                data-all={guide.look === 0 ? "" : undefined}
                 onClick={() => pickView("check")}
               >
-                <span className="pf-checkline-g" data-all={guide.look === 0 ? "" : undefined} aria-hidden="true">
-                  {guide.fine}/{guide.questions.length || 5}
-                </span>
-                <span className="pf-checkline-t">
-                  <b>
-                    {L(
-                      `Your portfolio check: ${guide.fine} of ${guide.questions.length || 5} look fine`,
-                      `আপনার পোর্টফোলিও যাচাই: ${guide.questions.length || 5}টির মধ্যে ${guide.fine}টি ঠিক আছে`,
-                    )}
-                  </b>
-                  <span>
-                    {[
-                      guide.lookMoney > 0 ? L(`${takaGroup(guide.lookMoney)} needs a look`, `${takaGroup(guide.lookMoney)} দেখা দরকার`) : null,
-                      !reportOpen
-                        ? L("see why, with Premium", "কেন, তা দেখুন প্রিমিয়ামে")
-                        : guide.attention.length > 0
-                          ? L(
-                              `${guide.attention.length} ${guide.attention.length === 1 ? "thing needs" : "things need"} your attention`,
-                              `${guide.attention.length}টি বিষয়ে মনোযোগ দরকার`,
-                            )
-                          : guide.better.length > 0
+                <span className="pf-cl-top">
+                  <span className="pf-checkline-g" aria-hidden="true">
+                    {guide.fine}/{guide.questions.length || 5}
+                  </span>
+                  <span className="pf-checkline-t">
+                    <span className="pf-cl-eye">
+                      <IconClipboardCheck size={16} />
+                      {L("Your portfolio check", "আপনার পোর্টফোলিও যাচাই")}
+                    </span>
+                    <b>
+                      {guide.look === 0
+                        ? L(`All ${guide.questions.length || 5} checks look fine`, `${guide.questions.length || 5}টি যাচাই-ই ঠিক আছে`)
+                        : L(
+                            `${guide.fine} of ${guide.questions.length || 5} checks look fine`,
+                            `${guide.questions.length || 5}টির মধ্যে ${guide.fine}টি যাচাই ঠিক আছে`,
+                          )}
+                    </b>
+                    <span>
+                      {[
+                        guide.lookMoney > 0 ? L(`${takaGroup(guide.lookMoney)} needs a look`, `${takaGroup(guide.lookMoney)} দেখা দরকার`) : null,
+                        !reportOpen
+                          ? null
+                          : guide.attention.length > 0
                             ? L(
-                                `${guide.better.length} ${guide.better.length === 1 ? "thing" : "things"} could be better`,
-                                `${guide.better.length}টি বিষয় আরও ভালো হতে পারে`,
+                                `${guide.attention.length} ${guide.attention.length === 1 ? "thing needs" : "things need"} your attention`,
+                                `${guide.attention.length}টি বিষয়ে মনোযোগ দরকার`,
                               )
-                            : L("nothing needs your attention", "আলাদা মনোযোগের কিছু নেই"),
-                    ]
-                      .filter(Boolean)
-                      .map((t, i) => (i === 0 && t ? t.charAt(0).toUpperCase() + t.slice(1) : t))
-                      .join(" · ")}
+                            : guide.better.length > 0
+                              ? L(
+                                  `${guide.better.length} ${guide.better.length === 1 ? "thing" : "things"} could be better`,
+                                  `${guide.better.length}টি বিষয় আরও ভালো হতে পারে`,
+                                )
+                              : guide.lookMoney > 0
+                                ? null
+                                : L("Nothing needs your attention", "আলাদা মনোযোগের কিছু নেই"),
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </span>
                   </span>
                 </span>
-                <IconChevronRight size={20} />
+                {guide.questions.length > 0 && (
+                  <span className="pf-cl-bars" aria-hidden="true">
+                    {guide.questions.map((q) => (
+                      <i key={q.key} data-tone={q.tone === "bad" ? "bad" : q.tone === "fair" ? "fair" : "good"} />
+                    ))}
+                  </span>
+                )}
+                <span className="pf-cl-go">
+                  {reportOpen ? (
+                    <>
+                      {L("Open your check", "যাচাই খুলুন")}
+                      <IconArrowRight size={20} />
+                    </>
+                  ) : (
+                    <>
+                      <IconCrown size={16} />
+                      {L("See why, with Premium", "কেন, তা দেখুন প্রিমিয়ামে")}
+                    </>
+                  )}
+                </span>
               </button>
             )}
 
