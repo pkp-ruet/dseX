@@ -28,7 +28,7 @@ export interface WatchRow {
 
 export type WatchSort = "az" | "up" | "down";
 export const WATCH_SORTS: { key: WatchSort; en: string; bn: string }[] = [
-  { key: "az", en: "A to Z", bn: "নাম অনুযায়ী" },
+  { key: "az", en: "A to Z", bn: "কোড অনুযায়ী" },
   { key: "up", en: "Rose most today", bn: "আজ সবচেয়ে বেড়েছে" },
   { key: "down", en: "Fell most today", bn: "আজ সবচেয়ে কমেছে" },
 ];
@@ -75,7 +75,8 @@ export function buildWatchRows({
 }
 
 export function sortWatchRows(rows: WatchRow[], sort: WatchSort): WatchRow[] {
-  const byName = (a: WatchRow, b: WatchRow) => a.name.localeCompare(b.name);
+  // The list shows codes only (2026-12-06), so A to Z follows the code.
+  const byName = (a: WatchRow, b: WatchRow) => a.code.localeCompare(b.code);
   const out = [...rows];
   if (sort === "az") return out.sort(byName);
   // A share with no move today sorts last either way.

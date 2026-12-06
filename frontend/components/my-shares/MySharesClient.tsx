@@ -463,27 +463,26 @@ function Row({ r, bn, onStop }: { r: WatchRow; bn: boolean; onStop: (code: strin
   return (
     <li className="wl-item">
       <Link href={`/stock/${r.code}`} className="wl-row" data-card="watchlist-row">
-        <span className="wl-who">
-          <span className="wl-name">{r.name}</span>
-          <span className="wl-sub">
-            <span className="wl-code">{r.code}</span>
-            {r.owned && (
+        <span className="wl-who" title={r.name}>
+          <span className="wl-name">{r.code}</span>
+          {r.owned && (
+            <span className="wl-sub">
               <span className="wl-own">
                 <T en="You own it" bn="আপনার আছে" />
               </span>
-            )}
-          </span>
+            </span>
+          )}
         </span>
         <span className="wl-px">
           <b>{money(r.ltp)}</b>
           <span className={changeTone(r.change)}>{changePct(r.change)}</span>
-          {r.since != null && (
-            <span className="wl-since">
-              <span className={changeTone(r.since)}>{changePct(r.since)}</span>{" "}
-              <T en="since you started watching" bn="নজর রাখার পর থেকে" />
-            </span>
-          )}
         </span>
+        {r.since != null && (
+          <span className="wl-since">
+            <span className={changeTone(r.since)}>{changePct(r.since)}</span>{" "}
+            <T en="since you started watching" bn="নজর রাখার পর থেকে" />
+          </span>
+        )}
       </Link>
       {r.onList ? (
         <button
