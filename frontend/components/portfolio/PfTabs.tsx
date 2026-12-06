@@ -1,6 +1,8 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { T } from "@/components/i18n/T";
+import { IconActivity, IconClipboardCheck, IconWallet } from "@/components/ui/icons";
 
 export type PfView = "holdings" | "check" | "activity";
 
@@ -20,10 +22,10 @@ export function isTabHash(hash: string): boolean {
   return /^#?(holdings|check|activity)?$/.test(hash);
 }
 
-const TABS: { key: PfView; en: string; bn: string }[] = [
-  { key: "holdings", en: "Holdings", bn: "শেয়ার" },
-  { key: "check", en: "Check", bn: "যাচাই" },
-  { key: "activity", en: "Activity", bn: "হিসাব" },
+const TABS: { key: PfView; en: string; bn: string; icon: ReactNode }[] = [
+  { key: "holdings", en: "Holdings", bn: "শেয়ার", icon: <IconWallet size={20} /> },
+  { key: "check", en: "Check", bn: "যাচাই", icon: <IconClipboardCheck size={20} /> },
+  { key: "activity", en: "Activity", bn: "হিসাব", icon: <IconActivity size={20} /> },
 ];
 
 /**
@@ -68,6 +70,7 @@ export default function PfTabs({
                 document.getElementById(`pf-tab-${next.key}`)?.focus();
               }}
             >
+              <span className="pf-tab-ic" aria-hidden="true">{t.icon}</span>
               <T en={t.en} bn={t.bn} />
               {t.key === "activity" && waiting > 0 && (
                 <span className="pf-tab-badge" aria-label={`${waiting} to confirm`}>

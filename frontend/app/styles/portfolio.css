@@ -1088,22 +1088,28 @@ html:not([data-plan="premium"]) .pft > .premium-locked[data-locked="true"] { dis
 }
 @media (min-width: 640px) { .pf-tabs-wrap { margin-inline: -1.5rem; padding-inline: 1.5rem; } }
 .pf-tabs {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; max-width: 520px;
-  padding: 4px; border-radius: 999px; background: var(--surface-2);
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; max-width: 560px;
+  padding: 5px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface);
 }
 .pf-tab {
-  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 10px;
-  border: 1px solid transparent; border-radius: 999px; background: transparent; color: var(--text-muted);
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 12px;
+  border: 0; border-radius: 999px; background: transparent; color: var(--text-muted);
   font: inherit; font-size: var(--fs-base); font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
-.pf-tab:hover { color: var(--text); }
-.pf-tab[data-on] { background: var(--surface); border-color: var(--border); color: var(--text); }
+.pf-tab-ic { display: inline-flex; color: var(--primary); }
+.pf-tab:hover { background: var(--surface-2); color: var(--text); }
+.pf-tab[data-on] { background: var(--primary); color: var(--on-fill); box-shadow: 0 0 0 3px rgb(var(--primary-rgb) / 0.15); }
+.pf-tab[data-on] .pf-tab-ic { color: var(--on-fill); }
 .pf-tab:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+@media (max-width: 379px) { .pf-tab { gap: 6px; padding: 0 8px; } .pf-tab-ic svg { width: 16px; height: 16px; } }
+@media (prefers-reduced-motion: reduce) { .pf-tab { transition: none; } }
 .pf-tab-badge {
   display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 6px;
   border-radius: 999px; background: var(--negative); color: var(--on-fill);
   font-size: var(--fs-2xs); font-weight: 600; font-variant-numeric: tabular-nums;
 }
+.pf-tab[data-on] .pf-tab-badge { box-shadow: 0 0 0 2px var(--on-fill); }
 .pf-panel { margin-top: var(--space-4); }
 .pf-panel[hidden] { display: none !important; }
 .pf-sorts { display: flex; flex-wrap: wrap; gap: 8px; }
