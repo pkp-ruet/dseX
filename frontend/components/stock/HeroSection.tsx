@@ -95,6 +95,70 @@ function nextDate(next: NextSection | undefined, today: string | null): NextSect
  * The buttons sit under the card (`CoverActions`) so a screenshot stops at its
  * edge; the reader's own shares follow them.
  */
+/**
+ * Four key numbers under the year bar (2026-12-07, user: the desktop cover
+ * had "too much blank space" beside the verdict): company size, P/E, profit
+ * for each share and the cash dividend. Shown from 768px, where the price
+ * sits beside the verdict; phones get them in the Numbers tab right below.
+ */
+function CoverFacts({ detail }: { detail: CompanyDetail }) {
+  const { profile, latest_price, financials, score_row, valuation } = detail;
+  const sr = score_row ?? {};
+  const ltp = num(latest_price.ltp);
+  const shares = num(profile.total_shares);
+  const face = num(profile.face_value) ?? 10;
+  const fins = [...(financials as Record<string, unknown>[])].sort((a, b) => (num(b.year) ?? 0) - (num(a.year) ?? 0));
+  const epsFin = fins.find((f) => (num(f.eps) ?? num(f.eps_cont_basic) ?? num(f.eps_basic)) != null);
+  const eps = num(valuation?.eps) ?? (epsFin ? num(epsFin.eps) ?? num(epsFin.eps_cont_basic) ?? num(epsFin.eps_basic) : null);
+  const divFin = fins.find((f) => num(f.cash_dividend_pct) != null);
+  const cashPs = divFin ? ((num(divFin.cash_dividend_pct) ?? 0) * face) / 100 : null;
+  const yld = num(sr.div_yield_pct);
+  const pe = num(valuation?.current_pe) ?? num(sr.current_pe);
+  const mcapCr = ltp != null && shares ? (ltp * shares) / 1e7 : null;
+  const facts: { k: Bi; v: Bi; s?: Bi | null }[] = [];
+  if (mcapCr != null) {
+    const v = mcapCr >= 100 ? Math.round(mcapCr).toLocaleString("en-US") : mcapCr.toFixed(1);
+    facts.push({ k: { en: "Company size", bn: "কোম্পানির আকার" }, v: { en: `৳${v} Cr`, bn: `৳${v} কোটি` } });
+  }
+  facts.push({
+    k: { en: "Price for its profit (P/E)", bn: "মুনাফার তুলনায় দাম (পিই)" },
+    v: pe != null && pe > 0 ? { en: pe.toFixed(1), bn: pe.toFixed(1) } : { en: "–", bn: "–" },
+  });
+  if (eps != null) {
+    const t = `${eps < 0 ? "−" : ""}৳${Math.abs(eps).toFixed(2)}`;
+    facts.push({ k: { en: "Profit for each share (EPS)", bn: "শেয়ারপ্রতি মুনাফা (ইপিএস)" }, v: { en: t, bn: t } });
+  }
+  if (cashPs != null) {
+    const t = cashPs > 0 ? `৳${cashPs.toFixed(2)}` : null;
+    facts.push({
+      k: { en: "Cash dividend for each share", bn: "শেয়ারপ্রতি নগদ ডিভিডেন্ড" },
+      v: t ? { en: t, bn: t } : { en: "None", bn: "নেই" },
+      s: t && yld != null && yld > 0 ? { en: `${yld.toFixed(1)}% of price`, bn: `দামের ${yld.toFixed(1)}%` } : null,
+    });
+  }
+  if (!facts.length) return null;
+  return (
+    <dl className="cv-facts">
+      {facts.slice(0, 4).map((f) => (
+        <div key={f.k.en}>
+          <dt>
+            <T en={f.k.en} bn={f.k.bn} />
+          </dt>
+          <dd className="nums">
+            <T en={f.v.en} bn={f.v.bn} />
+            {f.s && (
+              <span>
+                {" "}
+                <T en={f.s.en} bn={f.s.bn} />
+              </span>
+            )}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 export default function HeroSection({ detail }: Props) {
   const { profile, latest_price, score_row } = detail;
   const code = profile.trading_code;
@@ -232,6 +296,7 @@ export default function HeroSection({ detail }: Props) {
                 </div>
               </div>
             )}
+            <CoverFacts detail={detail} />
           </div>
 
           {/* Our verdict (2026-11-24): the company (free), its dividend, today's

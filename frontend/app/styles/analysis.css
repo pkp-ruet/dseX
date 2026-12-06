@@ -106,6 +106,19 @@
 .cv-chg[data-dir="down"] { color: var(--negative); }
 .cv-close { margin: var(--space-2) 0 0; font-size: var(--fs-2xs); font-weight: 400; color: var(--text-muted); }
 .cv-year { margin-top: var(--space-4); max-width: 28rem; }
+/* Four key numbers under the year bar, desktop only (2026-12-07: the left
+   column was blank beside the taller verdict). */
+.cv-facts { display: none; }
+@media (min-width: 768px) {
+  .cv-facts {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--space-4);
+    max-width: 28rem; margin: var(--space-6) 0 0;
+  }
+  .cv-facts div { padding: 10px 0; border-top: 1px solid var(--border); min-width: 0; }
+  .cv-facts dt { font-size: var(--fs-2xs); color: var(--text-muted); }
+  .cv-facts dd { margin: 2px 0 0; font-size: var(--fs-md); font-weight: 600; color: var(--text); }
+  .cv-facts dd span { font-size: var(--fs-2xs); font-weight: 400; color: var(--text-muted); }
+}
 .cv-year-top {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;

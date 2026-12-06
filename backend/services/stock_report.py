@@ -559,6 +559,26 @@ def _quarter_table(interims: list[dict], annuals: list[dict], fin: list[dict]) -
             "latest_q": latest_q}
 
 
+# DSE's deadlines after a period ends: a quarter's results in 45 days, the
+# year's in 120. An estimate later than the deadline by more than
+# RESULTS_LATE_SLACK days came from a year the company posted late (BXPHARMA
+# put out Q1-Q3 FY2026 together on 24 Jun 2026), so the deadline stands in.
+QUARTER_DEADLINE_DAYS = 45
+YEAR_DEADLINE_DAYS = 120
+RESULTS_LATE_SLACK = 45
+
+
+def _period_end(fy_end: date, q: int) -> date:
+    """The last day of quarter ``q`` (1-4) of the fiscal year ending ``fy_end``."""
+    m = fy_end.month - 3 * (4 - q)
+    y = fy_end.year
+    while m <= 0:
+        m += 12
+        y -= 1
+    nxt = date(y + (m == 12), m % 12 + 1, 1)
+    return nxt - timedelta(days=1)
+
+
 def _next_results(table: dict, notices: dict, today: date) -> Optional[dict]:
     """The next results due after the latest one we have: (quarter, date, approx)."""
     fy_end = table["fy_end"]
@@ -604,6 +624,11 @@ def _next_results(table: dict, notices: dict, today: date) -> Optional[dict]:
                 when = when.replace(year=when.year + 1)
             except ValueError:
                 when = when + timedelta(days=365)
+    if when is not None and approx:
+        due = _period_end(next_fy, next_q) + timedelta(
+            days=YEAR_DEADLINE_DAYS if next_q == 4 else QUARTER_DEADLINE_DAYS)
+        if due >= today and (when - due).days > RESULTS_LATE_SLACK:
+            when, basis = due, None
     return {"q": next_q, "fy_end": next_fy, "date": when, "approx": approx, "basis": basis}
 
 

@@ -55,3 +55,4 @@ def test_fiscal_year_labels():
     assert fy_label(2026, 1) == "2026"
     rows = quarter_series(INTERIMS, ANNUAL)
     assert {r["label"] for r in rows} == {"2024-25", "2025-26", "2026-27"}
+
