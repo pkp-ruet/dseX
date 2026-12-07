@@ -1,4 +1,4 @@
-import { TIER_LABELS, TIER_LABELS_BN, type TierKey } from "@/lib/constants";
+import { TIER_LABELS, type TierKey } from "@/lib/constants";
 import type { RankLift, ScoreItem } from "@/lib/api";
 
 /** The ranking's two strong groups (2026-12-06): open on arrival, counted on
@@ -149,40 +149,40 @@ function joinWords(parts: string[], bn: boolean): string {
   return parts.slice(0, -1).join(", ") + (bn ? " আর " : " and ") + parts[parts.length - 1];
 }
 
-/** What would move a company up one group, in one sentence (null at the top
- *  or when no single change does it). From the backend's `lift`. */
+/** What would move a company up the ranking, in one sentence (null at the
+ *  top or when no single change does it). From the backend's `lift`, which
+ *  names the next group; the ranking shows no groups since 2026-12-08, so the
+ *  words say "move it up", never a group's name. */
 export function liftLine(lift: RankLift | null | undefined): { title: Bi; line: Bi } | null {
   if (!lift) return null;
   if (!(lift.to in TIER_LABELS)) return null;
-  const t = lift.to as TierKey;
-  const g: Bi = { en: TIER_LABELS[t], bn: TIER_LABELS_BN[t] };
   if ("held" in lift) {
     const ps = lift.held.map((k) => PROBLEM_WORDS[k]).filter(Boolean).slice(0, 3);
     if (!ps.length) return null;
     return {
-      title: { en: `Held back from “${g.en}”`, bn: `“${g.bn}” থেকে আটকে আছে` },
+      title: { en: "What holds it back", bn: "কী আটকে রেখেছে" },
       line: {
-        en: `Its four checks point to “${g.en}”, but ${joinWords(ps.map((p) => p.en), false)}.`,
-        bn: `চারটি মানদণ্ড অনুযায়ী “${g.bn}”-এ থাকার কথা, কিন্তু ${joinWords(ps.map((p) => p.bn), true)}।`,
+        en: `Its four checks would put it higher, but ${joinWords(ps.map((p) => p.en), false)}.`,
+        bn: `চারটি মানদণ্ড অনুযায়ী আরও উপরে থাকার কথা, কিন্তু ${joinWords(ps.map((p) => p.bn), true)}।`,
       },
     };
   }
   if ("settling" in lift) {
     return {
-      title: { en: `On its way to “${g.en}”`, bn: `“${g.bn}”-এর পথে` },
+      title: { en: "On its way up", bn: "উপরে ওঠার পথে" },
       line: {
-        en: "Its checks already point there. It moves up once they hold a little longer.",
-        bn: "মানদণ্ডগুলো এরই মধ্যে সেদিকে ইঙ্গিত দিচ্ছে। আরও কিছুদিন ধরে থাকলে উঠে যাবে।",
+        en: "Its checks have got stronger. It climbs once they hold a little longer.",
+        bn: "মানদণ্ডগুলো আরও শক্তিশালী হয়েছে। আরও কিছুদিন ধরে থাকলে উপরে উঠবে।",
       },
     };
   }
   const label = CHECKS.find((c) => c.key === lift.check)?.label;
   if (!label) return null;
   return {
-    title: { en: `One step from “${g.en}”`, bn: `“${g.bn}” থেকে এক ধাপ দূরে` },
+    title: { en: "What would move it up", bn: "কী হলে উপরে উঠবে" },
     line: {
-      en: `A ${lift.to_word} ${label.en} check would take it there. Today it is ${lift.from_word}.`,
-      bn: `${label.bn} মানদণ্ড ${WORD_BN[lift.to_word] ?? lift.to_word} হলে সেখানে উঠবে। আজ এটি ${WORD_BN[lift.from_word] ?? lift.from_word}।`,
+      en: `A ${lift.to_word} ${label.en.toLowerCase()} check would move it up. Today it is ${lift.from_word}.`,
+      bn: `${label.bn} মানদণ্ড ${WORD_BN[lift.to_word] ?? lift.to_word} হলে উপরে উঠবে। আজ এটি ${WORD_BN[lift.from_word] ?? lift.from_word}।`,
     },
   };
 }

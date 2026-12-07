@@ -1,223 +1,157 @@
-/* ranking — /dsestockranking. Since 2026-12-06 the list is THE list view
-   (`RankList`); the page is a header, the list, the Buy List card, more ways
-   to find good companies and one foot line. The older .rk-line / .rk-pos /
-   .rk-move rules below serve the home's ranking rows. `.rank-limits` stays in
-   globals.css — PageGuide uses it on the other hub pages. */
+/* ranking — /dsestockranking. One plain list since 2026-12-08 (no groups):
+   the header, then the list card beside two side cards (your shares, No. 1 in
+   each business), then one foot line. A free reader gets the Premium card
+   (`.rkp-*`) in the list's place. `.rank-limits` stays in globals.css —
+   PageGuide uses it on the other hub pages. */
 
-/* ---- The full ranking ---- */
-.rk-board-top {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
+/* ---- Header ---- */
+.rkh-eye { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.rkh-crown { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--gold-ink); }
+
+/* ---- Layout: the list needs ~760px for its four check columns, so the side
+   cards sit beside it only on a wide page; else they wrap under it, side by
+   side as two columns. ---- */
+.rk-cols { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-6); }
+.rk-main { flex: 999 1 780px; min-width: 0; }
+.rk-aside {
+  flex: 1 1 300px; min-width: 0; display: grid; gap: var(--space-4); align-items: start;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
 }
-.rk-board-title { margin: 0; font-size: var(--fs-lg); font-weight: 700; color: var(--text); }
-.rk-board-count { font-size: var(--fs-xs); font-weight: 600; color: var(--text); }
+.rk-aside:empty { display: none; }
 
-.rk-card {
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  box-shadow: var(--shadow-soft);
+/* ---- The list card ---- */
+.rkb { border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); overflow: clip; }
+.rkb-bar {
+  display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center;
+  padding: var(--space-4); border-bottom: 1px solid var(--cell-rule); background: var(--surface);
 }
-.rk-list { margin: 0; padding: 0; list-style: none; }
-.rk-list > li + li { border-top: 1px solid var(--cell-rule); }
-
-.rk-line {
-  display: grid;
-  grid-template-columns: 40px 52px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 10px;
-  min-height: 64px;
-  padding: 10px 14px;
-  color: var(--text);
-  text-decoration: none;
-  transition: background 0.15s ease;
+@media (min-width: 640px) { .rkb-bar { position: sticky; top: 56px; z-index: 5; padding: var(--space-4) 20px; } }
+.rkb-search {
+  flex: 1 1 240px; display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 14px;
+  border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text-muted);
 }
-@media (min-width: 480px) {
-  .rk-line { grid-template-columns: 40px 56px minmax(0, 1fr) auto auto; gap: 14px; padding: 10px 20px; }
+.rkb-search:focus-within { box-shadow: var(--ring); border-color: var(--primary-soft); }
+.rkb-search input {
+  flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent;
+  font: inherit; font-size: var(--fs-base); color: var(--text);
 }
-.rk-line:hover { background: color-mix(in srgb, var(--primary) 4%, var(--surface)); }
-.rk-line:active { background: var(--surface-2); }
-
-.rk-pos {
-  display: grid;
-  place-items: center;
-  height: 36px;
-  border-radius: var(--radius);
-  background: var(--surface-2);
-  font-size: var(--fs-md);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--text);
+.rkb-select { position: relative; display: inline-flex; align-items: center; flex: 0 1 auto; min-width: 0; color: var(--text-muted); }
+.rkb-select select {
+  appearance: none; height: 44px; max-width: 16rem; padding: 0 36px 0 14px;
+  border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface);
+  font: inherit; font-size: var(--fs-sm); color: var(--text); cursor: pointer;
 }
+.rkb-select svg { position: absolute; right: 12px; pointer-events: none; }
+.rkb-select select:focus-visible { outline: none; box-shadow: var(--ring); }
 
-/* Smaller chip in the dashboard's ranking card (StockRow's leading slot) */
-.rk-pos--sm { width: 32px; height: 32px; font-size: var(--fs-sm); }
-
-/* The top three get a medal tint, nothing more */
-.rk-pos--1 { background: transparent; color: var(--gold-ink); box-shadow: inset 0 0 0 1px var(--border); }
-.rk-pos--2 { background: var(--bg); box-shadow: inset 0 0 0 1px var(--border); }
-.rk-pos--3 { background: color-mix(in srgb, var(--warm-soft) 40%, var(--surface)); color: var(--warm-ink); box-shadow: inset 0 0 0 1px var(--warm-soft); }
-
-.rk-co { display: grid; gap: 2px; min-width: 0; }
-.rk-co-name {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  font-size: var(--fs-base);
-  font-weight: 600;
-  line-height: 1.35;
-  transition: color 0.15s ease;
+/* One grid for the head and every row: rank · company · four checks · chevron */
+.rkb-head, .rkr { display: grid; grid-template-columns: 52px minmax(0, 1fr) 24px; align-items: center; column-gap: var(--space-3); }
+.rkb-head { display: none; }
+@media (min-width: 760px) {
+  .rkb-head, .rkr { grid-template-columns: 60px minmax(0, 1fr) repeat(4, 76px) 28px; }
+  .rkb-head { display: grid; padding: var(--space-3) 20px; font-size: var(--fs-xs); color: var(--text-muted); align-items: end; }
 }
-.rk-line:hover .rk-co-name { color: var(--primary-ink); }
-.rk-co-code { font-size: var(--fs-2xs); font-weight: 600; letter-spacing: 0.06em; color: var(--text); }
+.rkb-head-co { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+.rkb-head-c { text-align: center; }
+.rkb-key { display: inline-flex; flex-wrap: wrap; gap: 4px 12px; }
+.rkb-key > span { display: inline-flex; align-items: center; gap: 5px; }
 
-/* Latest price over today's change — the arrow column hides below 480px so
-   the name keeps its room on a phone (the whole row is still the link) */
-.rk-price { display: grid; justify-items: end; gap: 2px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.rk-price-now { font-size: var(--fs-base); font-weight: 600; color: var(--text); }
-.rk-price-chg { font-size: var(--fs-2xs); font-weight: 600; }
-@media (min-width: 640px) { .rk-price { min-width: 84px; } }
-
-.rk-go { display: none; align-items: center; gap: 4px; color: var(--text); }
-@media (min-width: 480px) { .rk-go { display: inline-flex; } }
-.rk-go-word { display: none; font-size: var(--fs-xs); font-weight: 600; color: var(--primary-ink); }
-@media (min-width: 640px) { .rk-go-word { display: inline; } }
-.rk-go svg { transition: transform 0.15s ease; }
-.rk-line:hover .rk-go svg { transform: translateX(2px); color: var(--primary-ink); }
-
-/* Rank change pill */
-.rk-move {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  justify-self: start;
-  gap: 2px;
-  min-width: 44px;
-  height: 26px;
-  padding: 0 8px;
-  border-radius: 999px;
-  font-size: var(--fs-2xs);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
+.rkb-list { margin: 0; padding: 0; list-style: none; }
+.rkb-list > li { border-top: 1px solid var(--cell-rule); }
+.rkb-list > li.is-open { background: color-mix(in srgb, var(--primary) 3%, var(--surface)); }
+.rkr {
+  width: 100%; padding: var(--space-4); border: 0; background: transparent;
+  font: inherit; color: var(--text); text-align: left; cursor: pointer;
 }
-.rk-move.is-up { background: color-mix(in srgb, var(--positive) 12%, var(--surface)); color: var(--positive); }
-.rk-move.is-down { background: color-mix(in srgb, var(--negative) 10%, var(--surface)); color: var(--negative); }
-.rk-move.is-same { background: var(--bg); color: var(--text); }
-.rk-move.is-new { background: transparent; color: var(--gold-ink); }
-.rk-more-wrap { padding: 14px; border-top: 1px solid var(--cell-rule); text-align: center; }
-.rk-more {
-  min-height: 44px;
-  padding: 0 22px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--surface);
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  color: var(--primary-ink);
-  cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease;
-}
-.rk-more:hover { background: color-mix(in srgb, var(--primary) 6%, var(--surface)); border-color: var(--primary-soft); }
+@media (min-width: 760px) { .rkr { padding: var(--space-4) 20px; } }
+.rkr:hover { background: color-mix(in srgb, var(--primary) 4%, var(--surface)); }
+.rkr:focus-visible { outline: none; box-shadow: inset var(--ring); }
 
-.rk-foot {
-  margin: var(--space-4) 0 var(--space-8);
-  font-size: var(--fs-sm);
-  line-height: 1.55;
-  color: var(--text-muted);
+/* The rank: a plain number; the first three on a quiet medal tile */
+.rkr-rank {
+  width: 44px; height: 44px; display: grid; place-items: center; border-radius: var(--radius-sm);
+  font-size: var(--fs-md); font-weight: 600; color: var(--text);
 }
+.rkr-rank[data-top] { font-size: var(--fs-lg); font-weight: 700; }
+.rkr-rank[data-top="1"] { background: color-mix(in srgb, var(--warm-soft) 60%, var(--surface)); color: var(--warm-ink); }
+.rkr-rank[data-top="2"] { background: var(--surface-2); color: var(--text); }
+.rkr-rank[data-top="3"] { background: color-mix(in srgb, var(--warm) 16%, var(--surface)); color: var(--warm-ink); }
 
-@media (prefers-reduced-motion: reduce) {
-  .rk-go svg { transition: none; }
+.rkr-co { display: grid; gap: 2px; min-width: 0; }
+.rkr-name { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.rkr-name-t { font-size: var(--fs-base); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rkr-onlist { display: inline-flex; flex: none; color: var(--gold-ink); }
+.rkr-meta { font-size: var(--fs-xs); color: var(--text-muted); }
+.rkr-fact { font-size: var(--fs-xs); color: var(--positive); }
+.rkr > .rkm { display: none; }
+@media (min-width: 760px) {
+  .rkr > .rkm { display: inline-flex; }
 }
+.rkr-chev { display: grid; place-items: center; color: var(--text-muted); transition: transform 0.15s ease; }
+.is-open .rkr-chev { transform: rotate(180deg); }
 
-/* ---- All companies (2026-11-20, the app map): order switch + search ---- */
-.rk-tools {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-3);
-  margin-bottom: var(--space-3);
+/* A check as a round mark */
+.rkm {
+  width: 30px; height: 30px; flex: none; justify-self: center; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 999px; font-size: var(--fs-base); font-weight: 700; line-height: 1;
 }
-.rk-order {
-  display: inline-flex;
-  padding: 3px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-}
-.rk-order button {
-  min-height: 40px;
-  padding: 0 var(--space-3);
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--text);
-  font: inherit;
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  cursor: pointer;
-}
-.rk-order button[aria-pressed="true"] { background: var(--primary); color: var(--on-fill); }
-.rk-order button:focus-visible { outline: none; box-shadow: var(--ring); }
-.rk-search {
-  flex: 1 1 12rem;
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: 46px;
-  padding: 0 var(--space-3);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  color: var(--primary);
-}
-.rk-search:focus-within { box-shadow: var(--ring); }
-.rk-search input {
-  flex: 1;
-  min-width: 0;
-  border: 0;
-  background: transparent;
-  color: var(--text);
-  font: inherit;
-  font-size: var(--fs-base);
-  outline: none;
-}
-.rk-none { margin: 0; padding: var(--space-4); font-size: var(--fs-sm); }
+.rkm--sm { width: 22px; height: 22px; font-size: var(--fs-2xs); font-weight: 600; }
+.rkm[data-w="strong"] { background: rgb(var(--positive-rgb) / 0.13); color: var(--positive); }
+.rkm[data-w="fair"] { box-shadow: inset 0 0 0 1.5px var(--border); color: var(--text-muted); }
+.rkm[data-w="weak"] { background: rgb(var(--negative-rgb) / 0.11); color: var(--negative); }
+.rkm[data-w="none"] { border: 1.5px dashed var(--border); color: var(--text-muted); }
 
-/* ── Ranked by strength (2026-12-06), calm pass the same day ───────
-   Header (title + one line) → the list (group headings; no group word on a
-   row under its own heading) → the Buy List card after the strong groups →
-   more ways to find good companies → one foot line. */
-#lv-ranking .scl-list:has(> .lv-group) .scl-meta .word { display: none; }
+/* A row opened */
+.rko { display: grid; gap: var(--space-4); padding: 0 var(--space-4) 20px; }
+@media (min-width: 760px) {
+  .rko { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; padding: 0 20px 20px calc(60px + 20px + var(--space-3)); }
+}
+.rko-h { margin: 0 0 var(--space-2); font-size: var(--fs-base); font-weight: 600; color: var(--text); }
+.rko-list { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--fs-sm); line-height: 1.45; color: var(--text); }
+.rko-list li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; align-items: start; }
+.rko-list b { font-weight: 600; }
+.rko-side { display: grid; gap: var(--space-3); align-content: start; }
+.rko-next { display: grid; gap: 2px; margin: 0; font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }
+.rko-next b { font-weight: 600; }
+.rko-onlist { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: var(--fs-sm); color: var(--gold-ink); }
+.rko-onlist a { color: var(--gold-ink); font-weight: 600; }
+.rko-acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 
-.rk-link { color: var(--primary-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
-.rk-link:hover { color: var(--primary); }
-/* The four checks as labelled dots, one plain fact, the Buy List mark. */
-.rk-dots { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 6px; }
-.rk-dot { display: inline-flex; align-items: center; gap: 5px; font-size: var(--fs-xs); color: var(--text-muted); }
-.rk-dot > i { width: 8px; height: 8px; flex: none; border-radius: 999px; }
-.rk-dot[data-w="strong"] > i { background: var(--positive); }
-.rk-dot[data-w="fair"] > i { box-shadow: inset 0 0 0 1.5px var(--text-muted); }
-.rk-dot[data-w="weak"] > i { background: var(--negative); }
-.rk-dot[data-w="none"] > i { border: 1.5px dashed var(--border); }
-.rk-fact { display: block; margin-top: 4px; font-size: var(--fs-sm); line-height: 1.4; color: var(--text); }
-.rk-key { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: var(--space-3) 0 0; }
-.rk-onlist { display: inline-flex; align-items: center; color: var(--gold-ink); }
+/* Foot of the list */
+.rkb-none { margin: 0; padding: var(--space-6) 20px; font-size: var(--fs-sm); color: var(--text); border-top: 1px solid var(--cell-rule); }
+.rkb-more { display: grid; justify-items: center; gap: var(--space-2); padding: 20px; border-top: 1px solid var(--border); }
+.rkb-more-btn {
+  min-height: 44px; padding: 0 20px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface);
+  font: inherit; font-size: var(--fs-sm); font-weight: 600; color: var(--text); cursor: pointer;
+}
+.rkb-more-btn:hover { border-color: var(--primary-soft); color: var(--primary-ink); }
+.rkb-more-btn:focus-visible { outline: none; box-shadow: var(--ring); }
+.rkb-count { font-size: var(--fs-xs); color: var(--text-muted); }
 
-.rk-also { margin-top: var(--space-8); }
-.rk-also-t { margin: 0 0 var(--space-3); font-size: var(--fs-base); font-weight: 600; color: var(--text); }
+/* ---- Side cards ---- */
+.rk-side { display: grid; gap: var(--space-3); padding: 20px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+.rk-side-t { margin: 0; font-size: var(--fs-md); font-weight: 600; color: var(--text); }
+.rk-side-l { margin: 0; font-size: var(--fs-sm); color: var(--text); }
+.rk-side-link {
+  justify-self: start; min-height: 40px; display: inline-flex; align-items: center; padding: 0;
+  border: 0; background: none; font: inherit; font-size: var(--fs-sm); font-weight: 600; color: var(--primary-ink); cursor: pointer; text-decoration: none;
+}
+.rk-side-link:hover { text-decoration: underline; }
+.rky-list, .rks-list { display: grid; margin: 0; padding: 0; list-style: none; }
+.rky-list > li + li, .rks-list > li + li { border-top: 1px solid var(--cell-rule); }
+.rky-row, .rks-row { display: flex; align-items: center; gap: var(--space-3); min-height: 52px; padding: 6px 0; color: var(--text); text-decoration: none; }
+.rky-row:hover .rky-co b, .rks-row:hover .rks-co b { color: var(--primary-ink); }
+.rky-rank { width: 48px; flex: none; font-size: var(--fs-md); font-weight: 700; }
+.rky-co, .rks-co { flex: 1; display: grid; min-width: 0; }
+.rky-co b, .rks-co b { font-size: var(--fs-base); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rky-co span, .rks-co span { font-size: var(--fs-xs); color: var(--text-muted); }
+.rky-marks { display: inline-flex; gap: 3px; flex: none; }
+.rky-lock { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; font-size: var(--fs-sm); font-weight: 600; color: var(--gold-ink); text-decoration: none; }
+.rky-lock:hover { text-decoration: underline; }
+.rks-rank { flex: none; font-size: var(--fs-sm); color: var(--text-muted); }
+.rks-lock { flex: none; display: inline-flex; align-items: center; gap: 5px; font-size: var(--fs-xs); color: var(--gold-ink); }
 
-/* The ranking's Premium card (2026-12-06): group counts free, rows locked. */
-.rkp-groups { list-style: none; margin: 0 0 var(--space-3); padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 8px 16px; }
-.rkp-group { display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: var(--fs-sm); }
-.rkp-gname { font-weight: 600; color: var(--text); }
-.rkp-group[data-tier="excellent"] .rkp-gname { color: var(--tier-excellent); }
-.rkp-group[data-tier="good"] .rkp-gname { color: var(--tier-good); }
-.rkp-gn { color: var(--text-muted); white-space: nowrap; }
+/* ---- The Premium card's locked rows (RankingPromo) ---- */
 .rkp-rows { list-style: none; margin: 0 0 var(--space-4); padding: 0; }
 .rkp-row { display: flex; align-items: center; gap: 12px; min-height: 44px; border-top: 1px solid var(--border); }
 .rkp-rank { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: var(--radius-sm); background: var(--surface-2); font-size: var(--fs-xs); font-weight: 600; color: var(--text); }
@@ -225,285 +159,8 @@
 .rkp-lock { margin-left: auto; color: var(--gold-ink); display: inline-flex; }
 .rkp-free { margin: var(--space-3) 0 0; font-size: var(--fs-sm); color: var(--text); }
 
-/* ── The Premium ranking page (2026-12-07) ─────────────────────────────
-   The top panel (`RankingHero`, like the Buy List's) → your shares → the
-   10 strongest as cards → the Buy List card → the full list (group chips,
-   "Strong on", a tap opens why) → this week's group moves → best in each
-   business → more ways → the foot line. */
+.rk-link { color: var(--primary-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.rk-link:hover { color: var(--primary); }
+.rk-foot { margin: var(--space-6) 0 var(--space-8); font-size: var(--fs-sm); line-height: 1.55; color: var(--text-muted); }
 
-/* Section heads */
-.rk-sh { display: grid; gap: 4px; margin-bottom: var(--space-3); }
-.rk-sh-t { margin: 0; font-size: var(--fs-lg); font-weight: 700; letter-spacing: -0.01em; color: var(--text); text-wrap: balance; }
-.rk-sh-l { margin: 0; font-size: var(--fs-sm); color: var(--text-muted); }
-.rk-premium { display: grid; gap: var(--space-8); margin-bottom: var(--space-8); }
-
-/* Top panel */
-.rkh {
-  position: relative; isolation: isolate; overflow: hidden;
-  display: grid; gap: var(--space-4);
-  margin: var(--space-4) 0 var(--space-6);
-  padding: var(--space-4);
-  border: 1px solid color-mix(in srgb, var(--primary) 18%, transparent);
-  border-radius: var(--radius-xl);
-  background: color-mix(in srgb, var(--primary) 9%, var(--surface));
-}
-.rkh::before, .rkh::after {
-  content: ""; position: absolute; z-index: -1; border-radius: 50%; pointer-events: none;
-  background: color-mix(in srgb, var(--primary) 9%, transparent);
-}
-.rkh::before { width: 300px; height: 300px; top: -160px; right: -100px; }
-.rkh::after { width: 170px; height: 170px; top: -70px; right: 120px; background: color-mix(in srgb, var(--info) 7%, transparent); }
-.rkh .rkh-header { padding: 0; margin: 0; }
-.rkh .page-lead { color: var(--text); }
-.rkh-pills { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.rkh-pill {
-  --c: var(--primary);
-  display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 14px 0 12px;
-  border: 1px solid var(--border); border-radius: 999px; background: var(--surface);
-  font: inherit; font-size: var(--fs-sm); color: var(--text); cursor: pointer;
-  transition: border-color 0.15s, background-color 0.15s;
-}
-.rkh-pill i { width: 9px; height: 9px; flex: none; border-radius: 50%; background: var(--c); }
-.rkh-pill b { font-weight: 700; color: var(--c); }
-.rkh-pill:hover { border-color: var(--c); background: color-mix(in srgb, var(--c) 6%, var(--surface)); }
-.rkh-pill:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-.rkh-pill--excellent { --c: var(--tier-excellent); }
-.rkh-pill--good { --c: var(--tier-good); }
-.rkh-pill--average { --c: var(--tier-average); }
-.rkh-pill--weak { --c: var(--tier-weak); }
-.rkh-bar--excellent { background: var(--tier-excellent); }
-.rkh-bar--good { background: var(--tier-good); }
-.rkh-bar--average { background: var(--tier-average); }
-.rkh-bar--weak { background: var(--tier-weak); }
-.rks-bar { display: flex; gap: 2px; border-radius: 999px; overflow: hidden; background: var(--surface-2); }
-.rks-bar span { flex-basis: 0; }
-@media (min-width: 1024px) { .rkh { padding: var(--space-6) var(--space-8); } }
-
-/* Your shares on the ranking */
-.rky {
-  display: grid; gap: var(--space-3); margin: 0 0 var(--space-8);
-  padding: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface);
-}
-.rky-head { display: grid; gap: 2px; }
-.rky-t { margin: 0; font-size: var(--fs-lg); font-weight: 600; color: var(--text); }
-.rky-l { margin: 0; font-size: var(--fs-sm); color: var(--text); }
-.rky-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
-.rky-chip {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px 0 6px;
-  border: 1px solid var(--border); border-radius: 999px; background: var(--surface);
-  font: inherit; font-size: var(--fs-sm); color: var(--text); text-decoration: none; cursor: pointer;
-}
-.rky-chip:hover { border-color: var(--primary-soft); background: color-mix(in srgb, var(--primary) 4%, var(--surface)); }
-.rky-chip b { font-weight: 600; }
-.rky-rank { padding: 2px 8px; border-radius: 999px; background: var(--surface-2); font-size: var(--fs-xs); font-weight: 600; }
-.rky-who { color: var(--text-muted); font-size: var(--fs-xs); }
-.rky-more { padding: 0 14px; color: var(--primary-ink); font-weight: 600; }
-.rky-dot { width: 9px; height: 9px; flex: none; border-radius: 50%; display: inline-block; }
-.rky-dot--excellent { background: var(--tier-excellent); }
-.rky-dot--good { background: var(--tier-good); }
-.rky-dot--average { background: var(--tier-average); }
-.rky-dot--weak { background: var(--tier-weak); }
-.rky-free { display: grid; gap: var(--space-2); }
-.rky-counts { display: flex; flex-wrap: wrap; gap: 4px var(--space-4); margin: 0; padding: 0; list-style: none; font-size: var(--fs-sm); color: var(--text); }
-.rky-counts li { display: inline-flex; align-items: center; gap: 6px; }
-.rky-counts b { font-weight: 600; }
-.rky-lock { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; font-size: var(--fs-sm); font-weight: 600; color: var(--gold-ink); text-decoration: none; }
-.rky-lock:hover { text-decoration: underline; }
-
-/* The 10 strongest */
-.rkt-list { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
-@media (min-width: 760px) { .rkt-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.rkt-card {
-  display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: var(--space-3); height: 100%;
-  padding: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-lg);
-  background: var(--surface); color: var(--text); text-decoration: none; transition: border-color 0.15s, background-color 0.15s;
-}
-.rkt-card:hover { border-color: var(--primary-soft); background: color-mix(in srgb, var(--primary) 3%, var(--surface)); }
-.rkt-no { font-size: var(--fs-xl); font-weight: 700; line-height: 1; letter-spacing: -0.03em; color: var(--primary); }
-.rkt-body { display: grid; gap: 4px; min-width: 0; }
-.rkt-name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
-.rkt-name-t { font-size: var(--fs-md); font-weight: 600; line-height: 1.3; }
-.rkt-card:hover .rkt-name-t { color: var(--primary-ink); }
-.rkt-onlist { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-2xs); font-weight: 600; color: var(--gold-ink); }
-.rkt-meta { font-size: var(--fs-xs); color: var(--text-muted); }
-.rkt-card .rk-dots { margin-top: 2px; }
-.rkt-fact { font-size: var(--fs-sm); color: var(--text); }
-.rkt-steady { font-size: var(--fs-xs); color: var(--text-muted); }
-
-/* "Strong on" and the dots key, between the bar and the rows */
-.rk-strong { display: grid; gap: var(--space-2); padding: var(--space-2) 0 var(--space-3); }
-.rk-strong-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-.rk-strong-t { font-size: var(--fs-sm); color: var(--text-muted); }
-.rk-strong-c, .rk-strong-x {
-  display: inline-flex; align-items: center; gap: 5px; min-height: 40px; padding: 0 14px;
-  border: 1px solid var(--border); border-radius: 999px; background: var(--surface);
-  font: inherit; font-size: var(--fs-sm); color: var(--text); cursor: pointer;
-}
-.rk-strong-c:hover { border-color: var(--primary-soft); }
-.rk-strong-c.is-on { background: var(--positive); border-color: var(--positive); color: var(--on-fill); font-weight: 600; }
-.rk-strong-x { border-style: dashed; color: var(--text-muted); }
-.rk-strong-c:focus-visible, .rk-strong-x:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-.rk-strong-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
-.rk-strong-foot .rk-key { padding: 0; }
-.rk-strong-n { font-size: var(--fs-sm); font-weight: 600; color: var(--text); }
-
-/* A row opened: why it is in its group */
-.rko { display: grid; gap: var(--space-3); padding: var(--space-3) 0 var(--space-1); }
-.rko-h { margin: 0 0 6px; font-size: var(--fs-sm); color: var(--text-muted); }
-.rko-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: var(--fs-sm); line-height: 1.45; color: var(--text); }
-.rko-list li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 8px; }
-.rko-list b { font-weight: 600; }
-.rko-mark { font-weight: 600; text-align: center; }
-.rko-mark.is-strong { color: var(--positive); }
-.rko-mark.is-fair { color: var(--text-muted); }
-.rko-mark.is-weak { color: var(--negative); }
-.rko-mark.is-none { color: var(--text-muted); }
-.rko-next {
-  display: grid; gap: 2px; margin: 0; padding: var(--space-3);
-  border-radius: var(--radius-sm); background: var(--surface-2); font-size: var(--fs-sm); line-height: 1.45; color: var(--text);
-}
-.rko-next b { font-weight: 600; }
-.rko-onlist { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: var(--fs-sm); color: var(--gold-ink); }
-.rko-onlist a { color: var(--gold-ink); font-weight: 600; }
-.rko-acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-@media (min-width: 760px) {
-  .rko { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; }
-  .rko-why { grid-row: span 3; }
-}
-
-/* Changed group this week */
-.rkm-cols { display: grid; gap: var(--space-2); }
-@media (min-width: 760px) { .rkm-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
-.rkm-list { display: grid; margin: 0; padding: 0; list-style: none; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
-.rkm-item { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: var(--space-2); padding: var(--space-3) var(--space-4); }
-.rkm-item + .rkm-item { border-top: 1px solid var(--cell-rule); }
-.rkm-sign { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; }
-.rkm-sign.is-up { color: var(--positive); background: rgb(var(--positive-rgb) / 0.1); }
-.rkm-sign.is-down { color: var(--negative); background: rgb(var(--negative-rgb) / 0.1); }
-.rkm-text { display: grid; gap: 2px; min-width: 0; }
-.rkm-line { font-size: var(--fs-sm); color: var(--text); }
-.rkm-code { font-weight: 600; color: var(--primary-ink); }
-.rkm-why { font-size: var(--fs-xs); color: var(--text-muted); }
-
-/* Best in each business */
-.rks { margin: 0 0 var(--space-8); }
-.rks-grid { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); }
-.rks-card {
-  display: grid; gap: var(--space-2); height: 100%; padding: var(--space-4);
-  border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface);
-  color: var(--text); text-decoration: none; transition: border-color 0.15s;
-}
-.rks-card:hover { border-color: var(--primary-soft); }
-.rks-name { font-size: var(--fs-base); font-weight: 600; }
-.rks-bar { height: 8px; }
-.rks-count { font-size: var(--fs-xs); color: var(--text-muted); }
-.rks-best { font-size: var(--fs-sm); color: var(--text); }
-.rks-best b { font-weight: 600; }
-.rks-best-r { color: var(--text-muted); }
-.rks-lock { display: inline-flex; align-items: center; gap: 5px; font-size: var(--fs-xs); color: var(--gold-ink); }
-.rks-all { margin: var(--space-3) 0 0; font-size: var(--fs-sm); }
-
-/* ── The ranking's rows as cards (2026-12-07, later the same day — user:
-   "the ranking table cells look so flat. it should look more stand out").
-   Each row is its own card with a 4px edge in its group's colour, the rank
-   as a tinted tile, the four checks as small coloured pills, the fact with a
-   green dot and the chevron in a round button. Group headings carry a dot in
-   their colour. Scoped to the ranking (ListRows sets data-tier / data-group). */
-#lv-ranking .scl-head { display: none; }
-#lv-ranking .scl-list { display: grid; gap: var(--space-2); }
-#lv-ranking .scl-row {
-  --t: var(--border);
-  position: relative;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  transition: border-color 0.15s ease;
-}
-#lv-ranking .scl-row + .scl-row { border-top: 1px solid var(--border); }
-#lv-ranking .scl-row::before {
-  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--t);
-}
-#lv-ranking [data-tier="excellent"], #lv-ranking [data-group="excellent"] { --t: var(--tier-excellent); }
-#lv-ranking [data-tier="good"], #lv-ranking [data-group="good"] { --t: var(--tier-good); }
-#lv-ranking [data-tier="average"], #lv-ranking [data-group="average"] { --t: var(--tier-average); }
-#lv-ranking [data-tier="weak"], #lv-ranking [data-group="weak"] { --t: var(--tier-weak); }
-#lv-ranking .scl-row:hover,
-#lv-ranking .scl-row.is-open { border-color: color-mix(in srgb, var(--t) 45%, var(--border)); }
-
-#lv-ranking .scl-link {
-  grid-template-columns: 44px minmax(0, 1fr) 32px;
-  grid-template-areas: "rank main fig";
-  column-gap: var(--space-3);
-  align-items: center;
-  padding: 14px 12px 14px 16px;
-}
-#lv-ranking .scl-link:hover { background: color-mix(in srgb, var(--t) 4%, var(--surface)); }
-#lv-ranking .scl-link:focus-visible { border-radius: var(--radius-lg); }
-#lv-ranking .scl-rank {
-  display: grid; place-items: center; align-self: start;
-  width: 44px; height: 44px; padding: 0;
-  border-radius: var(--radius);
-  background: color-mix(in srgb, var(--t) 12%, var(--surface));
-  color: var(--t);
-  font-size: var(--fs-md); font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums;
-}
-#lv-ranking .scl-row:not([data-tier]) .scl-rank { color: var(--text); background: var(--surface-2); }
-#lv-ranking .scl-name-t { font-size: var(--fs-md); }
-#lv-ranking .scl-fig { align-self: center; }
-#lv-ranking .scl-chev {
-  display: grid; place-items: center; width: 32px; height: 32px; margin: 0;
-  border-radius: 50%; background: var(--surface-2); color: var(--text);
-}
-#lv-ranking .scl-link:hover .scl-chev { background: color-mix(in srgb, var(--t) 14%, var(--surface)); }
-@media (min-width: 640px) {
-  #lv-ranking .scl-link {
-    grid-template-columns: 52px minmax(0, 1fr) 36px;
-    column-gap: var(--space-4);
-    padding: 16px 16px 16px 20px;
-  }
-  #lv-ranking .scl-rank { width: 52px; height: 52px; font-size: var(--fs-lg); }
-  #lv-ranking .scl-chev { width: 36px; height: 36px; }
-}
-
-/* The checks as pills, on the rows and the top 10 cards. */
-#lv-ranking .scl-row .rk-dots, .rkt-card .rk-dots { gap: 6px; margin-top: 6px; }
-#lv-ranking .scl-row .rk-dot, .rkt-card .rk-dot {
-  gap: 5px; padding: 3px 10px 3px 8px;
-  border-radius: 999px; background: var(--surface-2);
-  font-size: var(--fs-2xs); color: var(--text);
-}
-#lv-ranking .scl-row .rk-dot[data-w="strong"], .rkt-card .rk-dot[data-w="strong"] {
-  background: rgb(var(--positive-rgb) / 0.1); color: var(--positive);
-}
-#lv-ranking .scl-row .rk-dot[data-w="weak"], .rkt-card .rk-dot[data-w="weak"] {
-  background: rgb(var(--negative-rgb) / 0.08); color: var(--negative);
-}
-#lv-ranking .scl-row .rk-dot[data-w="none"], .rkt-card .rk-dot[data-w="none"] {
-  background: transparent; box-shadow: inset 0 0 0 1px var(--border); color: var(--text-muted);
-}
-#lv-ranking .scl-row .rk-fact { display: flex; align-items: baseline; gap: 8px; margin-top: 6px; }
-#lv-ranking .scl-row .rk-fact::before {
-  content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--positive);
-  transform: translateY(-2px);
-}
-
-/* Group headings: a dot in the group's colour, a bigger title. */
-#lv-ranking .lv-group { border-top: 0; padding: var(--space-6) 0 var(--space-1); }
-#lv-ranking .lv-group:first-child { padding-top: var(--space-1); }
-#lv-ranking .lv-group-t {
-  display: flex; align-items: center; gap: 8px;
-  font-size: var(--fs-lg); font-weight: 700; letter-spacing: -0.01em;
-}
-#lv-ranking .lv-group-t::before {
-  content: ""; flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--t);
-}
-#lv-ranking .lv-group-l { padding-left: 20px; }
-
-/* A row opened: the panel inside its card. */
-#lv-ranking .lv-open {
-  margin: 0 16px; padding: 14px 0 16px;
-  border-top: 1px dashed var(--border);
-}
-@media (min-width: 640px) { #lv-ranking .lv-open { margin: 0 20px 0 88px; padding-left: 0; } }
-@media (prefers-reduced-motion: reduce) { #lv-ranking .scl-row { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .rkr-chev { transition: none; } }

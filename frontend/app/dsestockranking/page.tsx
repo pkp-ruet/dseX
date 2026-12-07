@@ -1,20 +1,16 @@
 import type { Metadata } from "next";
-import { flattenTiers, getBuyList, getRankingsToday, getScores } from "@/lib/api";
+import { flattenTiers, getBuyList, getScores } from "@/lib/api";
 import RankList, { type RankRow } from "@/components/ranking/RankList";
-import { TOP_IN_CARDS, RANKING_ANCHOR } from "@/components/ranking/rank-types";
+import { RANKING_ANCHOR } from "@/components/ranking/rank-types";
 import { CHECKS, checkLine, checkWords, liftLine, standoutFact, STRONG_GROUPS } from "@/lib/rank-groups";
 import { getTier } from "@/lib/constants";
 import { T } from "@/components/i18n/T";
-import CompaniesDoors from "@/components/places/CompaniesDoors";
 import PageGate from "@/components/premium/PageGate";
 import RankingPromo from "@/components/ranking/RankingPromo";
 import RankingHero from "@/components/ranking/RankingHero";
 import YourRanks from "@/components/ranking/YourRanks";
-import TopTen from "@/components/ranking/TopTen";
-import GroupMoves from "@/components/ranking/GroupMoves";
 import SectorLeaders, { sectorLeads } from "@/components/ranking/SectorLeaders";
 import { PersonalCodesProvider } from "@/components/market-analysis/PersonalCodes";
-import type { TierKey } from "@/lib/constants";
 import { bnDate } from "@/lib/bn";
 
 export const revalidate = 86400;
@@ -65,37 +61,23 @@ function dayLabel(iso: string, weekday = false): string {
   });
 }
 
-/** The company ranking — Premium since 2026-12-06 (later the same day, the
- *  Premium ranking plan https://claude.ai/artifact/2xXZ6AWgoPEX3hHTz4ooq2:
- *  our grade across many companies is what every Premium list is built on).
- *  A free reader gets the group counts, locked rows and one Premium card; the
- *  list stays in the HTML under `.premium-locked`. Free company list: /stocks.
+/** The company ranking — Premium since 2026-12-06 (the Premium ranking plan
+ *  https://claude.ai/artifact/2xXZ6AWgoPEX3hHTz4ooq2: our grade across many
+ *  companies is what every Premium list is built on). A free reader gets the
+ *  title, locked rows and one Premium card; the list stays in the HTML under
+ *  `.premium-locked`. Free company list: /stocks.
  *
- *  Since 2026-12-06 (user: "the ranking gives a basic
- *  idea which companies are worth watching and which are junk; the Buy List
- *  finds strong companies at a good price") it answers only "how strong is
- *  the business": rank, company, our group — no price, no weekly move, no
- *  price sort or filter.
- *
- *  Redesigned as a Premium page 2026-12-07 (mockup
- *  https://claude.ai/artifact/GccTr8KTwCUNP6ji8KYsPX): the top panel (title,
- *  date, search, the four groups as tiles — free), your shares on the
- *  ranking (counts free, ranks Premium), then behind the gate the 10
- *  strongest as cards, the full list from rank 11 (group chips, "Strong on",
- *  a tap opens why it sits there and what would move it up) and this week's
- *  group moves; then best in each business (counts free, each No. 1 Premium).
- *  Later the same day the top was cut to the title + four count pills, your
- *  shares moved under the list, and the Buy List card and links left the page. */
+ *  One plain list since 2026-12-08 (user: "the concept of splitting the
+ *  ranking in groups … may create confusion. its just a basic ranking";
+ *  mockup https://claude.ai/artifact/VWAn2ws6bfMezFVftm6xE2): no groups, no
+ *  top-10 cards, no group moves. Rank 1 to the last, each row's four business
+ *  checks as marks; beside it on desktop (under it on phones) your shares on
+ *  the ranking and the No. 1 in each business. It answers only "how strong is
+ *  the business": no price, no weekly move. */
 export default async function DseStockRankingPage() {
   // No catch on the main fetch: a throw lets ISR keep serving the last good
-  // page. The Buy List counts are secondary: without them the card doesn't show.
-  // The Buy List counts and the rank extras (top 10 steadiness, group moves)
-  // are secondary too: without them those parts don't show.
-  const [scores, buyList, today] = await Promise.all([
-    getScores(),
-    getBuyList(3600).catch(() => null),
-    getRankingsToday(3600).catch(() => null),
-  ]);
+  // page. The Buy List is secondary: only for a Premium reader's small mark.
+  const [scores, buyList] = await Promise.all([getScores(), getBuyList(3600).catch(() => null)]);
 
   // Same order as the rank history: highest score first, ties by code.
   const rows: RankRow[] = flattenTiers(scores)
@@ -103,14 +85,15 @@ export default async function DseStockRankingPage() {
     .sort((a, b) => (b.score ?? 0) - (a.score ?? 0) || a.trading_code.localeCompare(b.trading_code))
     .map((i, idx) => {
       const checks = checkWords(i);
+      const tier = getTier(i.score);
       return {
         rank: idx + 1,
         code: i.trading_code,
         name: i.company_name ?? i.trading_code,
         sector: i.sector ?? null,
-        tier: getTier(i.score),
+        tier,
         checks,
-        fact: STRONG_GROUPS.includes(getTier(i.score)) ? standoutFact(i) : null,
+        fact: STRONG_GROUPS.includes(tier) ? standoutFact(i) : null,
         why: CHECKS.map(({ key, label }) => ({
           key,
           label,
@@ -121,17 +104,12 @@ export default async function DseStockRankingPage() {
       };
     });
 
-  // Only for the small "On today's Buy List" mark on a Premium reader's rows.
   const members = buyList?.items.map((it) => it.code) ?? [];
 
   const asOf = scores.computed_at ?? null;
   const day = asOf
     ? { en: dayLabel(asOf.slice(0, 10), true), bn: bnDate(asOf.slice(0, 10), true) }
     : null;
-  // Free: how many companies sit in each group. Which ones, and their order,
-  // is Premium (2026-12-06, the Premium ranking plan).
-  const counts: Record<TierKey, number> = { excellent: 0, good: 0, average: 0, weak: 0 };
-  for (const r of rows) counts[r.tier] += 1;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -172,59 +150,24 @@ export default async function DseStockRankingPage() {
   return (
     <PersonalCodesProvider>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <RankingHero counts={counts} total={rows.length} day={day} />
+      <RankingHero total={rows.length} day={day} />
 
-      <PageGate promo={<RankingPromo counts={counts} total={rows.length} />} anchor={RANKING_ANCHOR}>
-        <div className="rk-premium">
-          <TopTen rows={rows.slice(0, TOP_IN_CARDS)} steady={today?.top ?? null} members={members} />
-          <section className="rk-full" aria-labelledby="rk-full-t">
-            <div className="rk-sh">
-              <h2 id="rk-full-t" className="rk-sh-t">
-                <T en="The full ranking" bn="পুরো র‍্যাঙ্কিং" />
-              </h2>
-              <p className="rk-sh-l">
-                <T
-                  en={`Rank ${TOP_IN_CARDS + 1} to ${rows.length}, by group. Tap a company to see why it sits there.`}
-                  bn={`${TOP_IN_CARDS + 1} থেকে ${rows.length} নম্বর, গ্রুপ অনুযায়ী। কোনো কোম্পানিতে ট্যাপ করে দেখুন কেন সেখানে।`}
-                />
-              </p>
-            </div>
+      <div className="rk-cols">
+        <div className="rk-main">
+          <PageGate promo={<RankingPromo total={rows.length} />} anchor={RANKING_ANCHOR}>
             <RankList rows={rows} members={members} />
-          </section>
-          <GroupMoves groups={today?.groups} />
+          </PageGate>
         </div>
-      </PageGate>
-
-      <YourRanks rows={rows.map((r) => ({ code: r.code, rank: r.rank, tier: r.tier }))} total={rows.length} />
-
-      <SectorLeaders leads={sectorLeads(rows)} />
-
-      {/* The other companies pages (Find tab since 2026-12-06). */}
-      <section className="rk-also" aria-labelledby="rk-also-t">
-        <h2 id="rk-also-t" className="rk-also-t">
-          <T en="More ways to look at companies" bn="কোম্পানি দেখার আরও উপায়" />
-        </h2>
-        <CompaniesDoors />
-      </section>
+        <aside className="rk-aside">
+          <YourRanks rows={rows.map((r) => ({ code: r.code, rank: r.rank, checks: r.checks }))} total={rows.length} />
+          <SectorLeaders leads={sectorLeads(rows)} />
+        </aside>
+      </div>
 
       <p className="rk-foot">
-        {asOf && (
-          <T
-            en={`Ranked after the close, ${dayLabel(asOf.slice(0, 10), true)}. `}
-            bn={`লেনদেন শেষে সাজানো, ${bnDate(asOf.slice(0, 10), true)}। `}
-          />
-        )}
         <T
-          en={
-            <>
-              A high rank means a strong business, not a good price today. This is not investment advice.
-            </>
-          }
-          bn={
-            <>
-              উঁচু র‍্যাঙ্ক মানে শক্তিশালী ব্যবসা, আজকের ভালো দাম নয়। এটি বিনিয়োগ পরামর্শ নয়।
-            </>
-          }
+          en="A high rank means a strong business, not a good price today. This is not investment advice."
+          bn="উঁচু র‍্যাঙ্ক মানে শক্তিশালী ব্যবসা, আজকের ভালো দাম নয়। এটি বিনিয়োগ পরামর্শ নয়।"
         />
       </p>
     </PersonalCodesProvider>
