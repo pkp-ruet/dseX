@@ -51,6 +51,10 @@ class ScoreItem(BaseModel):
     checks: Optional[dict[str, str]] = None
     cash_years5: Optional[int] = None
     few_loans: Optional[bool] = None
+    # Serious problems holding the group down (grade_rules.PROBLEMS keys) and
+    # what would move it up one group (grade_rules.next_step) — the ranking's row.
+    problems: Optional[list[str]] = None
+    lift: Optional[dict] = None
     signal: Optional[StockSignal] = None
 
 

@@ -194,40 +194,8 @@
    more ways to find good companies → one foot line. */
 #lv-ranking .scl-list:has(> .lv-group) .scl-meta .word { display: none; }
 
-.rk-bridge {
-  display: grid;
-  gap: var(--space-3);
-  align-items: center;
-  padding: var(--space-4);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-}
-@media (min-width: 640px) { .rk-bridge { grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-4); } }
-.rk-bridge-text { display: grid; gap: 4px; min-width: 0; }
-.rk-bridge-t { margin: 0; font-size: var(--fs-base); font-weight: 600; color: var(--text); }
-.rk-bridge-l { margin: 0; font-size: var(--fs-sm); line-height: 1.5; color: var(--text-muted); }
-.rk-bridge-n { margin: 2px 0 0; font-size: var(--fs-sm); font-weight: 600; color: var(--text); }
 .rk-link { color: var(--primary-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 .rk-link:hover { color: var(--primary); }
-.rk-bridge-go {
-  display: inline-flex;
-  align-items: center;
-  justify-self: start;
-  gap: 8px;
-  min-height: 40px;
-  padding: 0 16px;
-  border-radius: 999px;
-  background: var(--primary);
-  color: var(--on-fill);
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  white-space: nowrap;
-  text-decoration: none;
-}
-.rk-bridge-go:hover { background: var(--primary-ink); }
-.rk-bridge-go svg:first-child { color: var(--gold); }
-
 /* The four checks as labelled dots, one plain fact, the Buy List mark. */
 .rk-dots { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 6px; }
 .rk-dot { display: inline-flex; align-items: center; gap: 5px; font-size: var(--fs-xs); color: var(--text-muted); }
@@ -256,3 +224,286 @@
 .rkp-bar { height: 12px; border-radius: 999px; background: var(--surface-2); }
 .rkp-lock { margin-left: auto; color: var(--gold-ink); display: inline-flex; }
 .rkp-free { margin: var(--space-3) 0 0; font-size: var(--fs-sm); color: var(--text); }
+
+/* ── The Premium ranking page (2026-12-07) ─────────────────────────────
+   The top panel (`RankingHero`, like the Buy List's) → your shares → the
+   10 strongest as cards → the Buy List card → the full list (group chips,
+   "Strong on", a tap opens why) → this week's group moves → best in each
+   business → more ways → the foot line. */
+
+/* Section heads */
+.rk-sh { display: grid; gap: 4px; margin-bottom: var(--space-3); }
+.rk-sh-t { margin: 0; font-size: var(--fs-lg); font-weight: 700; letter-spacing: -0.01em; color: var(--text); text-wrap: balance; }
+.rk-sh-l { margin: 0; font-size: var(--fs-sm); color: var(--text-muted); }
+.rk-premium { display: grid; gap: var(--space-8); margin-bottom: var(--space-8); }
+
+/* Top panel */
+.rkh {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: grid; gap: var(--space-4);
+  margin: var(--space-4) 0 var(--space-6);
+  padding: var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--primary) 18%, transparent);
+  border-radius: var(--radius-xl);
+  background: color-mix(in srgb, var(--primary) 9%, var(--surface));
+}
+.rkh::before, .rkh::after {
+  content: ""; position: absolute; z-index: -1; border-radius: 50%; pointer-events: none;
+  background: color-mix(in srgb, var(--primary) 9%, transparent);
+}
+.rkh::before { width: 300px; height: 300px; top: -160px; right: -100px; }
+.rkh::after { width: 170px; height: 170px; top: -70px; right: 120px; background: color-mix(in srgb, var(--info) 7%, transparent); }
+.rkh .rkh-header { padding: 0; margin: 0; }
+.rkh .page-lead { color: var(--text); }
+.rkh-pills { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.rkh-pill {
+  --c: var(--primary);
+  display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 14px 0 12px;
+  border: 1px solid var(--border); border-radius: 999px; background: var(--surface);
+  font: inherit; font-size: var(--fs-sm); color: var(--text); cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+.rkh-pill i { width: 9px; height: 9px; flex: none; border-radius: 50%; background: var(--c); }
+.rkh-pill b { font-weight: 700; color: var(--c); }
+.rkh-pill:hover { border-color: var(--c); background: color-mix(in srgb, var(--c) 6%, var(--surface)); }
+.rkh-pill:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.rkh-pill--excellent { --c: var(--tier-excellent); }
+.rkh-pill--good { --c: var(--tier-good); }
+.rkh-pill--average { --c: var(--tier-average); }
+.rkh-pill--weak { --c: var(--tier-weak); }
+.rkh-bar--excellent { background: var(--tier-excellent); }
+.rkh-bar--good { background: var(--tier-good); }
+.rkh-bar--average { background: var(--tier-average); }
+.rkh-bar--weak { background: var(--tier-weak); }
+.rks-bar { display: flex; gap: 2px; border-radius: 999px; overflow: hidden; background: var(--surface-2); }
+.rks-bar span { flex-basis: 0; }
+@media (min-width: 1024px) { .rkh { padding: var(--space-6) var(--space-8); } }
+
+/* Your shares on the ranking */
+.rky {
+  display: grid; gap: var(--space-3); margin: 0 0 var(--space-8);
+  padding: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface);
+}
+.rky-head { display: grid; gap: 2px; }
+.rky-t { margin: 0; font-size: var(--fs-lg); font-weight: 600; color: var(--text); }
+.rky-l { margin: 0; font-size: var(--fs-sm); color: var(--text); }
+.rky-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.rky-chip {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px 0 6px;
+  border: 1px solid var(--border); border-radius: 999px; background: var(--surface);
+  font: inherit; font-size: var(--fs-sm); color: var(--text); text-decoration: none; cursor: pointer;
+}
+.rky-chip:hover { border-color: var(--primary-soft); background: color-mix(in srgb, var(--primary) 4%, var(--surface)); }
+.rky-chip b { font-weight: 600; }
+.rky-rank { padding: 2px 8px; border-radius: 999px; background: var(--surface-2); font-size: var(--fs-xs); font-weight: 600; }
+.rky-who { color: var(--text-muted); font-size: var(--fs-xs); }
+.rky-more { padding: 0 14px; color: var(--primary-ink); font-weight: 600; }
+.rky-dot { width: 9px; height: 9px; flex: none; border-radius: 50%; display: inline-block; }
+.rky-dot--excellent { background: var(--tier-excellent); }
+.rky-dot--good { background: var(--tier-good); }
+.rky-dot--average { background: var(--tier-average); }
+.rky-dot--weak { background: var(--tier-weak); }
+.rky-free { display: grid; gap: var(--space-2); }
+.rky-counts { display: flex; flex-wrap: wrap; gap: 4px var(--space-4); margin: 0; padding: 0; list-style: none; font-size: var(--fs-sm); color: var(--text); }
+.rky-counts li { display: inline-flex; align-items: center; gap: 6px; }
+.rky-counts b { font-weight: 600; }
+.rky-lock { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; font-size: var(--fs-sm); font-weight: 600; color: var(--gold-ink); text-decoration: none; }
+.rky-lock:hover { text-decoration: underline; }
+
+/* The 10 strongest */
+.rkt-list { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+@media (min-width: 760px) { .rkt-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.rkt-card {
+  display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: var(--space-3); height: 100%;
+  padding: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-lg);
+  background: var(--surface); color: var(--text); text-decoration: none; transition: border-color 0.15s, background-color 0.15s;
+}
+.rkt-card:hover { border-color: var(--primary-soft); background: color-mix(in srgb, var(--primary) 3%, var(--surface)); }
+.rkt-no { font-size: var(--fs-xl); font-weight: 700; line-height: 1; letter-spacing: -0.03em; color: var(--primary); }
+.rkt-body { display: grid; gap: 4px; min-width: 0; }
+.rkt-name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.rkt-name-t { font-size: var(--fs-md); font-weight: 600; line-height: 1.3; }
+.rkt-card:hover .rkt-name-t { color: var(--primary-ink); }
+.rkt-onlist { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-2xs); font-weight: 600; color: var(--gold-ink); }
+.rkt-meta { font-size: var(--fs-xs); color: var(--text-muted); }
+.rkt-card .rk-dots { margin-top: 2px; }
+.rkt-fact { font-size: var(--fs-sm); color: var(--text); }
+.rkt-steady { font-size: var(--fs-xs); color: var(--text-muted); }
+
+/* "Strong on" and the dots key, between the bar and the rows */
+.rk-strong { display: grid; gap: var(--space-2); padding: var(--space-2) 0 var(--space-3); }
+.rk-strong-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.rk-strong-t { font-size: var(--fs-sm); color: var(--text-muted); }
+.rk-strong-c, .rk-strong-x {
+  display: inline-flex; align-items: center; gap: 5px; min-height: 40px; padding: 0 14px;
+  border: 1px solid var(--border); border-radius: 999px; background: var(--surface);
+  font: inherit; font-size: var(--fs-sm); color: var(--text); cursor: pointer;
+}
+.rk-strong-c:hover { border-color: var(--primary-soft); }
+.rk-strong-c.is-on { background: var(--positive); border-color: var(--positive); color: var(--on-fill); font-weight: 600; }
+.rk-strong-x { border-style: dashed; color: var(--text-muted); }
+.rk-strong-c:focus-visible, .rk-strong-x:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.rk-strong-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.rk-strong-foot .rk-key { padding: 0; }
+.rk-strong-n { font-size: var(--fs-sm); font-weight: 600; color: var(--text); }
+
+/* A row opened: why it is in its group */
+.rko { display: grid; gap: var(--space-3); padding: var(--space-3) 0 var(--space-1); }
+.rko-h { margin: 0 0 6px; font-size: var(--fs-sm); color: var(--text-muted); }
+.rko-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: var(--fs-sm); line-height: 1.45; color: var(--text); }
+.rko-list li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 8px; }
+.rko-list b { font-weight: 600; }
+.rko-mark { font-weight: 600; text-align: center; }
+.rko-mark.is-strong { color: var(--positive); }
+.rko-mark.is-fair { color: var(--text-muted); }
+.rko-mark.is-weak { color: var(--negative); }
+.rko-mark.is-none { color: var(--text-muted); }
+.rko-next {
+  display: grid; gap: 2px; margin: 0; padding: var(--space-3);
+  border-radius: var(--radius-sm); background: var(--surface-2); font-size: var(--fs-sm); line-height: 1.45; color: var(--text);
+}
+.rko-next b { font-weight: 600; }
+.rko-onlist { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: var(--fs-sm); color: var(--gold-ink); }
+.rko-onlist a { color: var(--gold-ink); font-weight: 600; }
+.rko-acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+@media (min-width: 760px) {
+  .rko { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; }
+  .rko-why { grid-row: span 3; }
+}
+
+/* Changed group this week */
+.rkm-cols { display: grid; gap: var(--space-2); }
+@media (min-width: 760px) { .rkm-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+.rkm-list { display: grid; margin: 0; padding: 0; list-style: none; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+.rkm-item { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: var(--space-2); padding: var(--space-3) var(--space-4); }
+.rkm-item + .rkm-item { border-top: 1px solid var(--cell-rule); }
+.rkm-sign { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; }
+.rkm-sign.is-up { color: var(--positive); background: rgb(var(--positive-rgb) / 0.1); }
+.rkm-sign.is-down { color: var(--negative); background: rgb(var(--negative-rgb) / 0.1); }
+.rkm-text { display: grid; gap: 2px; min-width: 0; }
+.rkm-line { font-size: var(--fs-sm); color: var(--text); }
+.rkm-code { font-weight: 600; color: var(--primary-ink); }
+.rkm-why { font-size: var(--fs-xs); color: var(--text-muted); }
+
+/* Best in each business */
+.rks { margin: 0 0 var(--space-8); }
+.rks-grid { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); }
+.rks-card {
+  display: grid; gap: var(--space-2); height: 100%; padding: var(--space-4);
+  border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface);
+  color: var(--text); text-decoration: none; transition: border-color 0.15s;
+}
+.rks-card:hover { border-color: var(--primary-soft); }
+.rks-name { font-size: var(--fs-base); font-weight: 600; }
+.rks-bar { height: 8px; }
+.rks-count { font-size: var(--fs-xs); color: var(--text-muted); }
+.rks-best { font-size: var(--fs-sm); color: var(--text); }
+.rks-best b { font-weight: 600; }
+.rks-best-r { color: var(--text-muted); }
+.rks-lock { display: inline-flex; align-items: center; gap: 5px; font-size: var(--fs-xs); color: var(--gold-ink); }
+.rks-all { margin: var(--space-3) 0 0; font-size: var(--fs-sm); }
+
+/* ── The ranking's rows as cards (2026-12-07, later the same day — user:
+   "the ranking table cells look so flat. it should look more stand out").
+   Each row is its own card with a 4px edge in its group's colour, the rank
+   as a tinted tile, the four checks as small coloured pills, the fact with a
+   green dot and the chevron in a round button. Group headings carry a dot in
+   their colour. Scoped to the ranking (ListRows sets data-tier / data-group). */
+#lv-ranking .scl-head { display: none; }
+#lv-ranking .scl-list { display: grid; gap: var(--space-2); }
+#lv-ranking .scl-row {
+  --t: var(--border);
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  transition: border-color 0.15s ease;
+}
+#lv-ranking .scl-row + .scl-row { border-top: 1px solid var(--border); }
+#lv-ranking .scl-row::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--t);
+}
+#lv-ranking [data-tier="excellent"], #lv-ranking [data-group="excellent"] { --t: var(--tier-excellent); }
+#lv-ranking [data-tier="good"], #lv-ranking [data-group="good"] { --t: var(--tier-good); }
+#lv-ranking [data-tier="average"], #lv-ranking [data-group="average"] { --t: var(--tier-average); }
+#lv-ranking [data-tier="weak"], #lv-ranking [data-group="weak"] { --t: var(--tier-weak); }
+#lv-ranking .scl-row:hover,
+#lv-ranking .scl-row.is-open { border-color: color-mix(in srgb, var(--t) 45%, var(--border)); }
+
+#lv-ranking .scl-link {
+  grid-template-columns: 44px minmax(0, 1fr) 32px;
+  grid-template-areas: "rank main fig";
+  column-gap: var(--space-3);
+  align-items: center;
+  padding: 14px 12px 14px 16px;
+}
+#lv-ranking .scl-link:hover { background: color-mix(in srgb, var(--t) 4%, var(--surface)); }
+#lv-ranking .scl-link:focus-visible { border-radius: var(--radius-lg); }
+#lv-ranking .scl-rank {
+  display: grid; place-items: center; align-self: start;
+  width: 44px; height: 44px; padding: 0;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--t) 12%, var(--surface));
+  color: var(--t);
+  font-size: var(--fs-md); font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums;
+}
+#lv-ranking .scl-row:not([data-tier]) .scl-rank { color: var(--text); background: var(--surface-2); }
+#lv-ranking .scl-name-t { font-size: var(--fs-md); }
+#lv-ranking .scl-fig { align-self: center; }
+#lv-ranking .scl-chev {
+  display: grid; place-items: center; width: 32px; height: 32px; margin: 0;
+  border-radius: 50%; background: var(--surface-2); color: var(--text);
+}
+#lv-ranking .scl-link:hover .scl-chev { background: color-mix(in srgb, var(--t) 14%, var(--surface)); }
+@media (min-width: 640px) {
+  #lv-ranking .scl-link {
+    grid-template-columns: 52px minmax(0, 1fr) 36px;
+    column-gap: var(--space-4);
+    padding: 16px 16px 16px 20px;
+  }
+  #lv-ranking .scl-rank { width: 52px; height: 52px; font-size: var(--fs-lg); }
+  #lv-ranking .scl-chev { width: 36px; height: 36px; }
+}
+
+/* The checks as pills, on the rows and the top 10 cards. */
+#lv-ranking .scl-row .rk-dots, .rkt-card .rk-dots { gap: 6px; margin-top: 6px; }
+#lv-ranking .scl-row .rk-dot, .rkt-card .rk-dot {
+  gap: 5px; padding: 3px 10px 3px 8px;
+  border-radius: 999px; background: var(--surface-2);
+  font-size: var(--fs-2xs); color: var(--text);
+}
+#lv-ranking .scl-row .rk-dot[data-w="strong"], .rkt-card .rk-dot[data-w="strong"] {
+  background: rgb(var(--positive-rgb) / 0.1); color: var(--positive);
+}
+#lv-ranking .scl-row .rk-dot[data-w="weak"], .rkt-card .rk-dot[data-w="weak"] {
+  background: rgb(var(--negative-rgb) / 0.08); color: var(--negative);
+}
+#lv-ranking .scl-row .rk-dot[data-w="none"], .rkt-card .rk-dot[data-w="none"] {
+  background: transparent; box-shadow: inset 0 0 0 1px var(--border); color: var(--text-muted);
+}
+#lv-ranking .scl-row .rk-fact { display: flex; align-items: baseline; gap: 8px; margin-top: 6px; }
+#lv-ranking .scl-row .rk-fact::before {
+  content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--positive);
+  transform: translateY(-2px);
+}
+
+/* Group headings: a dot in the group's colour, a bigger title. */
+#lv-ranking .lv-group { border-top: 0; padding: var(--space-6) 0 var(--space-1); }
+#lv-ranking .lv-group:first-child { padding-top: var(--space-1); }
+#lv-ranking .lv-group-t {
+  display: flex; align-items: center; gap: 8px;
+  font-size: var(--fs-lg); font-weight: 700; letter-spacing: -0.01em;
+}
+#lv-ranking .lv-group-t::before {
+  content: ""; flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--t);
+}
+#lv-ranking .lv-group-l { padding-left: 20px; }
+
+/* A row opened: the panel inside its card. */
+#lv-ranking .lv-open {
+  margin: 0 16px; padding: 14px 0 16px;
+  border-top: 1px dashed var(--border);
+}
+@media (min-width: 640px) { #lv-ranking .lv-open { margin: 0 20px 0 88px; padding-left: 0; } }
+@media (prefers-reduced-motion: reduce) { #lv-ranking .scl-row { transition: none; } }

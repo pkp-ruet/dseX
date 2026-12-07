@@ -187,12 +187,17 @@ export default function ListRows<T>({
           return (
             <Fragment key={r.code}>
               {head && (
-                <li className="lv-group" id={head.anchor} hidden={hide || undefined}>
+                <li className="lv-group" id={head.anchor} data-group={head.id} hidden={hide || undefined}>
                   <span className="lv-group-t"><T en={head.title.en} bn={head.title.bn} /></span>
                   {head.line && <span className="lv-group-l"><T en={head.line.en} bn={head.line.bn} /></span>}
                 </li>
               )}
-              <li id={idOf(r)} className={`scl-row${isOpen ? " is-open" : ""}${ticked ? " is-picked" : ""}`} hidden={hide || undefined}>
+              <li
+                id={idOf(r)}
+                className={`scl-row${isOpen ? " is-open" : ""}${ticked ? " is-picked" : ""}`}
+                data-tier={r.tier ?? undefined}
+                hidden={hide || undefined}
+              >
                 {masked ? (
                   <div className="scl-link">{inner}</div>
                 ) : picking ? (

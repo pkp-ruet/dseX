@@ -68,6 +68,7 @@ export default function ListView<T>({
   groupOf,
   foldTo,
   insertAfter,
+  hideFirst = 0,
   rowId,
   empty,
   moreLabel,
@@ -121,6 +122,10 @@ export default function ListView<T>({
    *  `after`-th row shown, or after the last row when fewer are shown (the
    *  ranking's Buy List card: after the 10th company). */
   insertAfter?: { after: number; node: ReactNode };
+  /** In the list's own, unfiltered view, leave out the first N rows (the
+   *  ranking draws its top 10 as cards above the list, 2026-12-07). Any
+   *  chip, sector, price or search brings them back. */
+  hideFirst?: number;
   rowId?: (row: ListRow<T>) => string;
   empty?: { title: Bi; message?: Bi };
   /** `folded`: the rows past `foldTo` are still closed (the label can name them). */
@@ -258,12 +263,14 @@ export default function ListView<T>({
 
   const searching = q.trim().length > 0;
   const ownView = inOwnOrder && !searching;
-  const foldN = ownView && foldTo && !unfolded ? foldTo(shown) : null;
-  const folded = foldN != null && foldN > 0 && foldN < shown.length;
-  const rowLimit = searching && allInHtml ? shown.length : folded ? foldN! : limit;
+  const skip = ownView && hideFirst > 0 && !chip && !sector && price < 0 ? Math.min(hideFirst, shown.length) : 0;
+  const visible = skip ? shown.slice(skip) : shown;
+  const foldN = ownView && foldTo && !unfolded ? foldTo(visible) : null;
+  const folded = foldN != null && foldN > 0 && foldN < visible.length;
+  const rowLimit = searching && allInHtml ? visible.length : folded ? foldN! : limit;
   let insertAt = -1;
-  if (ownView && insertAfter && shown.length > 0) {
-    insertAt = Math.min(insertAfter.after, shown.length) - 1;
+  if (ownView && insertAfter && visible.length > 0) {
+    insertAt = Math.min(insertAfter.after, visible.length) - 1;
   }
   return (
     <div className={`lv${card ? " lv--card" : ""}`} id={`lv-${id}`}>
@@ -276,13 +283,13 @@ export default function ListView<T>({
         />
       ) : (
         <ListRows
-          rows={shown}
+          rows={visible}
           figHead={figHead}
           unranked={unranked}
           limit={rowLimit}
           onMore={() => {
             if (folded) setUnfolded(true);
-            setLimit((x) => (allInHtml ? shown.length : x + pageSize));
+            setLimit((x) => (allInHtml ? visible.length : x + pageSize));
           }}
           moreLabel={moreLabel ? (left) => moreLabel(left, folded) : undefined}
           showPrice={showPrice}

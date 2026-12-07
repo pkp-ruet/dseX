@@ -152,3 +152,35 @@ def test_every_group_has_its_rule_in_words():
         en, bn = gr.GROUP_RULES[g]
         assert en and bn
     assert set(gr.PROBLEM_WORDS) == set(gr.PROBLEMS)
+
+
+# --- next_step (the ranking's "what would move it up", 2026-12-07) ---------
+
+def test_next_step_names_the_first_check_that_lifts_it():
+    vals = {"p1_biz": 8, "p2_health": 8, "p3_moat": 5, "p5_div": 5}  # strong 2, fair 2 → good
+    assert gr.checks_group(vals) == "good"
+    step = gr.next_step(vals, [], "good")
+    assert step == {"to": "excellent", "check": "p3_moat", "from_word": "fair", "to_word": "strong"}
+
+
+def test_next_step_weak_to_fair():
+    vals = {"p1_biz": 8, "p2_health": 8, "p3_moat": 8, "p5_div": 2}  # one weak → good
+    step = gr.next_step(vals, [], "good")
+    assert step["check"] == "p5_div" and step["to_word"] == "fair" and step["to"] == "excellent"
+
+
+def test_next_step_says_a_problem_holds_it():
+    vals = {"p1_biz": 8, "p2_health": 8, "p3_moat": 8, "p5_div": 8}
+    step = gr.next_step(vals, ["z_category"], "average")
+    assert step == {"to": "excellent", "held": ["z_category"]}
+
+
+def test_next_step_settling_and_top_and_none():
+    vals = {"p1_biz": 8, "p2_health": 8, "p3_moat": 8, "p5_div": 8}
+    assert gr.next_step(vals, [], "good") == {"to": "excellent", "settling": True}
+    assert gr.next_step(vals, [], "excellent") is None
+    # two problems: no single check change lifts it, and the checks alone say excellent
+    assert gr.next_step(vals, ["loss", "z_category"], "weak")["held"] == ["loss", "z_category"]
+    # all weak: one step makes nothing better
+    weak = {"p1_biz": 1, "p2_health": 1, "p3_moat": 1, "p5_div": 1}
+    assert gr.next_step(weak, [], "weak") is None

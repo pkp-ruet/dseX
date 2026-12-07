@@ -4,24 +4,24 @@ import Link from "@/components/ui/Link";
 import { IconLock } from "@/components/ui/icons";
 import { T } from "@/components/i18n/T";
 import PremiumCard, { PremiumTicks } from "@/components/premium/PremiumCard";
-import { TIER_LABELS, TIER_LABELS_BN, type TierKey } from "@/lib/constants";
+import type { TierKey } from "@/lib/constants";
 
-export const RANKING_ANCHOR = "rk-premium";
+import { RANKING_ANCHOR } from "./rank-types";
 
-const ORDER: TierKey[] = ["excellent", "good", "average", "weak"];
 /** Locked rows drawn under the counts. */
 const LOCKED_ROWS = 5;
 
 const TICKS = [
-  { en: "Every company in order, from the strongest business down", bn: "সবচেয়ে শক্তিশালী ব্যবসা থেকে শুরু করে ক্রম অনুযায়ী প্রতিটি কোম্পানি" },
-  { en: "Its group and the four checks behind it: profit, finances, business, dividend", bn: "প্রতিটির গ্রুপ ও তার ভিত্তি চারটি মানদণ্ড: মুনাফা, আর্থিক অবস্থা, ব্যবসা, ডিভিডেন্ড" },
-  { en: "Search and sort by sector, and which strong companies are on the Buy List", bn: "সেক্টর ধরে খোঁজা, আর কোন শক্তিশালী কোম্পানি কেনার তালিকায় আছে" },
+  { en: "Every company in order, with its four checks: profit, finances, business, dividend", bn: "ক্রম অনুযায়ী প্রতিটি কোম্পানি, চারটি মানদণ্ডসহ: মুনাফা, আর্থিক অবস্থা, ব্যবসা, ডিভিডেন্ড" },
+  { en: "Why each sits in its group, and what would move it up", bn: "প্রতিটি কেন তার গ্রুপে, আর কী হলে উপরে উঠবে" },
+  { en: "Your own shares' ranks, the 10 strongest, and the best in each business", bn: "আপনার শেয়ারের র‍্যাঙ্ক, সবচেয়ে শক্তিশালী 10টি, আর প্রতিটি ব্যবসার সেরা" },
 ];
 
 /**
  * The ranking's one Premium card, for a reader without Premium (2026-12-06,
  * the Premium ranking plan: our grade across many companies is Premium). How
- * many companies sit in each group is free; which ones, and in what order, is
+ * many companies sit in each group is free (the top panel shows it, so this
+ * card no longer repeats it, 2026-12-07); which ones, and in what order, is
  * not. The first places are drawn as locked rows: the rank and a grey bar,
  * never a name, a sector or a group. The free company list is one link away.
  */
@@ -32,7 +32,7 @@ export default function RankingPromo({ counts, total }: { counts: Record<TierKey
       area="ranking"
       lock="ranking"
       src="ranking"
-      track={{ count: total, variant: "v1" }}
+      track={{ count: total, variant: "v2" }}
       className="rkp"
       tag={{ en: "Company ranking", bn: "কোম্পানির র‍্যাঙ্কিং" }}
       title={
@@ -55,18 +55,6 @@ export default function RankingPromo({ counts, total }: { counts: Record<TierKey
         ],
       }}
     >
-      <ul className="rkp-groups">
-        {ORDER.map((k) => (
-          <li key={k} className="rkp-group" data-tier={k}>
-            <span className="rkp-gname">
-              <T en={TIER_LABELS[k]} bn={TIER_LABELS_BN[k]} />
-            </span>
-            <span className="rkp-gn nums">
-              <T en={`${counts[k] ?? 0} companies`} bn={`${counts[k] ?? 0}টি কোম্পানি`} />
-            </span>
-          </li>
-        ))}
-      </ul>
       <ol className="rkp-rows">
         {Array.from({ length: Math.min(LOCKED_ROWS, total) }, (_, i) => (
           <li key={i} className="rkp-row">

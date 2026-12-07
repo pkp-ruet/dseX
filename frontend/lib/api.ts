@@ -93,8 +93,18 @@ export interface ScoreItem {
   cash_years5?: number | null;
   /** Loans under 5% of the profit it has kept (never set for lenders / insurers). */
   few_loans?: boolean | null;
+  /** Serious problems holding its group down (backend grade_rules.PROBLEMS keys). */
+  problems?: string[] | null;
+  /** What would move it up one group (backend grade_rules.next_step), the ranking's row. */
+  lift?: RankLift | null;
   signal?: StockSignalInfo | null;
 }
+
+/** What would move a company up one group (2026-12-07, the Premium ranking). */
+export type RankLift =
+  | { to: string; held: string[] }
+  | { to: string; settling: true }
+  | { to: string; check: "p1_biz" | "p2_health" | "p3_moat" | "p5_div"; from_word: string; to_word: string };
 
 export interface ScoreTiers {
   excellent?: ScoreItem[];
@@ -854,17 +864,29 @@ export async function getRankMovers(): Promise<RankMovers> {
   return apiFetch<RankMovers>("/api/rankings/movers", 3600);
 }
 
-/** `GET /api/rankings/today`: this week's rank change (2026-11-05: only
- *  `moves` — the warnings, group moves and first-day ranks were dropped). */
+/** A company that moved to a better or lower group this week. */
+export interface GroupMove {
+  code: string;
+  from: string;
+  to: string;
+  reason: { en: string; bn: string };
+}
+
+/** `GET /api/rankings/today`: this week's rank change, and for the Premium
+ *  ranking page (2026-12-07) the top 10's steadiness and the week's group moves. */
 export interface RankingsToday {
+  /** {code: {days, of}} for today's top 10: days in the top 10 of the last 60 (since any rule change). */
+  top?: Record<string, { days: number; of: number }> | null;
+  /** Settled group changes over the week's window; null on a rule-change day. */
+  groups?: { from: string; to: string; up: GroupMove[]; down: GroupMove[] } | null;
   /** Each company's rank change over the week's window (+ = climbed; a code
    *  that kept its place is absent; `new` = not ranked on `from`). Null on a
    *  rule-change day. The ranking page's arrows. */
   moves?: { from: string; to: string; places: Record<string, number>; new: string[] } | null;
 }
 
-export async function getRankingsToday(): Promise<RankingsToday> {
-  return apiFetch<RankingsToday>("/api/rankings/today", 3600);
+export async function getRankingsToday(revalidate = 3600): Promise<RankingsToday> {
+  return apiFetch<RankingsToday>("/api/rankings/today", revalidate);
 }
 
 export interface RankHistory {

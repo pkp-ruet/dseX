@@ -1,67 +1,28 @@
 "use client";
 
-import { useMemo, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import Link from "@/components/ui/Link";
 import ListView from "@/components/lists/ListView";
 import type { ListGroup } from "@/components/lists/ListRows";
+import WatchButton from "@/components/watch-rules/WatchButton";
 import { T } from "@/components/i18n/T";
-import { IconClipboardCheck } from "@/components/ui/icons";
+import { IconClipboardCheck, IconCheck, IconClose, IconArrowRight } from "@/components/ui/icons";
 import { usePremium } from "@/lib/premium";
-import type { Bi, ListRow, ListSort } from "@/lib/lists";
+import { useUrlParams, useUrlSync } from "@/lib/use-url-state";
+import { trackEvent } from "@/lib/track";
+import type { Bi, ListChip, ListRow, ListSort } from "@/lib/lists";
 import { TIER_LABELS, TIER_LABELS_BN, type TierKey } from "@/lib/constants";
-import { CHECKS, CHECK_WORD, STRONG_GROUPS, type CheckKey, type CheckWord } from "@/lib/rank-groups";
+import { CHECKS, STRONG_GROUPS, type CheckKey } from "@/lib/rank-groups";
+import CheckDots, { DotsKey } from "./CheckDots";
+import { RANK_GROUP_EVENT, TOP_IN_CARDS, type RankRow } from "./rank-types";
 
-/** One place on the ranking. */
-export interface RankRow {
-  rank: number;
-  code: string;
-  name: string;
-  sector: string | null;
-  tier: TierKey;
-  /** Each business check's word (a check with no figures is absent). */
-  checks: Partial<Record<CheckKey, CheckWord>>;
-  /** One plain fact about the business (strong groups only), else null. */
-  fact: Bi | null;
-}
-
-/** The four checks as labelled dots: green strong, an open ring fair, red
- *  weak, a dashed ring when the check had no figures. */
-function CheckDots({ checks }: { checks: RankRow["checks"] }) {
-  return (
-    <span className="rk-dots">
-      {CHECKS.map(({ key, label }) => {
-        const w = checks[key];
-        const word = w ? CHECK_WORD[w] : { en: "not measured", bn: "মাপা হয়নি" };
-        return (
-          <span key={key} className="rk-dot" data-w={w ?? "none"}>
-            <i aria-hidden="true" />
-            <T en={label.en} bn={label.bn} />
-            <span className="sr-only">
-              <T en={`: ${word.en}`} bn={`: ${word.bn}`} />
-            </span>
-          </span>
-        );
-      })}
-    </span>
-  );
-}
-
-/** The dots' key, once above the list. */
-function DotsKey() {
-  return (
-    <p className="rk-key">
-      <span className="rk-dot" data-w="strong"><i aria-hidden="true" /><T en="strong" bn="শক্তিশালী" /></span>
-      <span className="rk-dot" data-w="fair"><i aria-hidden="true" /><T en="fair" bn="মাঝারি" /></span>
-      <span className="rk-dot" data-w="weak"><i aria-hidden="true" /><T en="weak" bn="দুর্বল" /></span>
-    </p>
-  );
-}
-
-/** The Buy List card sits after this many companies (2026-12-06, user: "move the 2nd card after 10 shares"). */
-const CARD_AFTER = 10;
+export type { RankRow } from "./rank-types";
 
 /** Rows per "Show more" while searching or past the strong groups' fold. */
 const PAGE = 50;
 
+
+const ORDER: TierKey[] = ["excellent", "good", "average", "weak"];
 
 /** One short line under each group heading. */
 const GROUP_LINES: Record<TierKey, Bi> = {
@@ -72,56 +33,175 @@ const GROUP_LINES: Record<TierKey, Bi> = {
 };
 
 const GROUPS: Record<TierKey, ListGroup> = Object.fromEntries(
-  (Object.keys(GROUP_LINES) as TierKey[]).map((t) => [
+  ORDER.map((t) => [
     t,
     { id: t, title: { en: TIER_LABELS[t], bn: TIER_LABELS_BN[t] }, line: GROUP_LINES[t], anchor: `rk-g-${t}` },
   ]),
 ) as Record<TierKey, ListGroup>;
 
-/** One order, strongest first (2026-12-06: no price, no weekly move, no sort
- *  box — the list view hides Sort by with one order). The ranking says how
- *  strong a business is; whether to buy it at today's price is the Buy List's. */
+const CHIPS: ListChip[] = ORDER.map((t) => ({ id: t, label: { en: TIER_LABELS[t], bn: TIER_LABELS_BN[t] } }));
+
+/** One order, strongest first (2026-12-06: no price, no weekly move). */
 const SORTS: ListSort[] = [
   { id: "rank", label: { en: "Strongest first", bn: "সবচেয়ে শক্তিশালী আগে" }, dir: "asc" },
 ];
 
+const MARK: Record<string, { sign: string; cls: string }> = {
+  strong: { sign: "✓", cls: "is-strong" },
+  fair: { sign: "–", cls: "is-fair" },
+  weak: { sign: "✕", cls: "is-weak" },
+  none: { sign: "?", cls: "is-none" },
+};
+
+/** A row opened: why it sits in its group, what would move it, and links. */
+function RankOpen({ row, onList }: { row: RankRow; onList: boolean }) {
+  const g = { en: TIER_LABELS[row.tier], bn: TIER_LABELS_BN[row.tier] };
+  return (
+    <div className="rko">
+      <div className="rko-why">
+        <p className="rko-h">
+          <T en={`Why it is “${g.en}”`} bn={`কেন “${g.bn}”`} />
+        </p>
+        <ul className="rko-list">
+          {row.why.map((w) => {
+            const m = MARK[w.word ?? "none"];
+            return (
+              <li key={w.key}>
+                <span className={`rko-mark ${m.cls}`} aria-hidden="true">{m.sign}</span>
+                <span>
+                  <b>
+                    <T en={`${w.label.en}:`} bn={`${w.label.bn}:`} />
+                  </b>{" "}
+                  <T en={w.line.en} bn={w.line.bn} />
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+      {row.lift && (
+        <p className="rko-next">
+          <b>
+            <T en={row.lift.title.en} bn={row.lift.title.bn} />
+          </b>
+          <T en={row.lift.line.en} bn={row.lift.line.bn} />
+        </p>
+      )}
+      {onList && (
+        <p className="rko-onlist">
+          <IconClipboardCheck size={16} />
+          <Link href={`/buy-list#bl-${encodeURIComponent(row.code)}`}>
+            <T en="On today's Buy List" bn="আজকের কেনার তালিকায় আছে" />
+          </Link>
+        </p>
+      )}
+      <div className="rko-acts">
+        <Link href={`/stock/${encodeURIComponent(row.code)}#analysis`} className="btn-primary btn-sm">
+          <T en="Read our analysis" bn="আমাদের এনালাইসিস পড়ুন" />
+          <IconArrowRight size={16} />
+        </Link>
+        <WatchButton code={row.code} name={row.name} />
+      </div>
+    </div>
+  );
+}
+
 /**
- * All companies, ranked by strength (2026-12-06, "the ranking says how good a
- * business is, the Buy List what to buy now"). The real rank, the company,
- * its four business checks as dots and, for a strong company, one plain fact
- * ("the list is looking very empty") — no price, no weekly move. In its own order
- * the four groups are headings (the score is held inside its group's band, so
- * they come in order); the two strong groups are open and Mixed + Mostly weak
- * wait behind one button (every row stays in the HTML for search). `card` is
- * drawn after the 10th company shown (after the last when a sector has fewer):
- * the Buy List card, one of the page's three links to it.
- * A Premium reader also sees which rows are on today's Buy List (`members`)
- * as a small gold mark beside the name; a free reader never does, not even
- * as a lock.
+ * The full ranking (2026-12-07, the Premium ranking page). THE list view over
+ * every company: the four groups as chips (the top panel's tiles pick them
+ * too, through `RANK_GROUP_EVENT`), a search, sector, and "Strong on" — tap
+ * a check to keep only companies strong on it (more than one = strong on
+ * all). A tap on a row opens why it sits in its group and what would move it
+ * up. In its own, unfiltered view the list starts after the top 10 (drawn as
+ * cards above it), the strong groups open and Mixed + Mostly weak wait
+ * behind one button (every row stays in the HTML for search).
  */
-export default function RankList({
-  rows,
-  members = [],
-  card,
-}: {
-  rows: RankRow[];
-  members?: string[];
-  card?: ReactNode;
-}) {
+export default function RankList({ rows, members = [] }: { rows: RankRow[]; members?: string[] }) {
   const { isPremium } = usePremium();
   const onList = useMemo(() => new Set(members.map((c) => c.toUpperCase())), [members]);
+  const [group, setGroup] = useState("");
+  const [strongOn, setStrongOn] = useState<CheckKey[]>([]);
+
+  // The top panel's tiles pick a group here.
+  useEffect(() => {
+    const on = (e: Event) => {
+      const t = (e as CustomEvent<string>).detail;
+      if (ORDER.includes(t as TierKey)) setGroup(t);
+    };
+    window.addEventListener(RANK_GROUP_EVENT, on);
+    return () => window.removeEventListener(RANK_GROUP_EVENT, on);
+  }, []);
+
+  const params = useUrlParams();
+  useEffect(() => {
+    const s = params?.get("strong");
+    if (!s) return;
+    const keys = s.split(",").filter((k): k is CheckKey => CHECKS.some((c) => c.key === k));
+    if (keys.length) setStrongOn(keys);
+  }, [params]);
+  useUrlSync({ strong: strongOn.length ? strongOn.join(",") : null }, params !== null);
+
+  const toggleStrong = (k: CheckKey) => {
+    setStrongOn((cur) => {
+      const next = cur.includes(k) ? cur.filter((x) => x !== k) : [...cur, k];
+      trackEvent("ranking_strong_on", { checks: next.join(",") || "none" });
+      return next;
+    });
+  };
+
   const list = useMemo<ListRow<RankRow>[]>(
     () =>
-      rows.map((r) => ({
-        code: r.code,
-        name: r.name,
-        sector: r.sector,
-        tier: r.tier,
-        rank: r.rank,
-        isNew: false,
-        data: r,
-      })),
-    [rows],
+      rows
+        .filter((r) => strongOn.every((k) => r.checks[k] === "strong"))
+        .map((r) => ({
+          code: r.code,
+          name: r.name,
+          sector: r.sector,
+          tier: r.tier,
+          rank: r.rank,
+          isNew: false,
+          data: r,
+        })),
+    [rows, strongOn],
+  );
+
+  const strongBar = (shown: number): ReactNode => (
+    <div className="rk-strong">
+      <div className="rk-strong-row" role="group" aria-label="Strong on">
+        <span className="rk-strong-t">
+          <T en="Strong on:" bn="শক্তিশালী যেখানে:" />
+        </span>
+        {CHECKS.map(({ key, label }) => {
+          const on = strongOn.includes(key);
+          return (
+            <button
+              key={key}
+              type="button"
+              className={`rk-strong-c${on ? " is-on" : ""}`}
+              aria-pressed={on}
+              onClick={() => toggleStrong(key)}
+            >
+              {on && <IconCheck size={12} />}
+              <T en={label.en} bn={label.bn} />
+            </button>
+          );
+        })}
+        {strongOn.length > 0 && (
+          <button type="button" className="rk-strong-x" onClick={() => setStrongOn([])}>
+            <IconClose size={12} />
+            <T en="Clear" bn="মুছুন" />
+          </button>
+        )}
+      </div>
+      <div className="rk-strong-foot">
+        <DotsKey />
+        {strongOn.length > 0 && (
+          <span className="rk-strong-n nums">
+            <T en={`${shown} companies`} bn={`${shown}টি কোম্পানি`} />
+          </span>
+        )}
+      </div>
+    </div>
   );
 
   return (
@@ -131,20 +211,27 @@ export default function RankList({
       rows={list}
       sorts={SORTS}
       defaultSort="rank"
+      chips={CHIPS}
+      chipParam="group"
+      chipValue={group}
+      onChipChange={setGroup}
+      chipTest={(r, c) => (r.data as RankRow | undefined)?.tier === c}
+      mineChip
       search
       sync
       allInHtml
       priceFilter={false}
       showPrice={false}
       showFig={false}
+      compare={false}
       pageSize={PAGE}
+      hideFirst={strongOn.length ? 0 : Math.min(TOP_IN_CARDS, rows.length)}
       groupOf={(r) => GROUPS[r.data!.tier]}
       foldTo={(shown) => {
         const n = shown.filter((r) => STRONG_GROUPS.includes(r.data!.tier)).length;
         return n > 0 ? n : null;
       }}
-      insertAfter={card ? { after: CARD_AFTER, node: card } : undefined}
-      above={() => <DotsKey />}
+      above={strongBar}
       renderLines={(r) => (
         <>
           <CheckDots checks={r.data!.checks} />
@@ -155,6 +242,10 @@ export default function RankList({
           )}
         </>
       )}
+      renderOpen={(r) => <RankOpen row={r.data!} onList={isPremium && onList.has(r.code.toUpperCase())} />}
+      onToggle={(code, open) => {
+        if (open) trackEvent("ranking_row_open", { code });
+      }}
       renderBadge={
         isPremium && onList.size > 0
           ? (r) =>
@@ -175,7 +266,10 @@ export default function RankList({
       }
       empty={{
         title: { en: "No company matches", bn: "কোনো কোম্পানি মেলেনি" },
-        message: { en: "Check the spelling, or try another sector.", bn: "বানান দেখুন, অথবা অন্য সেক্টর বাছুন।" },
+        message: {
+          en: "Try fewer checks under “Strong on”, another group, or another sector.",
+          bn: "“শক্তিশালী যেখানে”-তে কম মানদণ্ড বাছুন, অথবা অন্য গ্রুপ বা সেক্টর দেখুন।",
+        },
       }}
     />
   );

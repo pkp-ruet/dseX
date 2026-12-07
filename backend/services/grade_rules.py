@@ -295,3 +295,35 @@ def group_watch(values: dict[str, float], problems: list[str], near: float = NEA
                (way == "up" and ORDER.index(g) > ORDER.index(now)):
                 out[way] = {"check": k, "from": w, "to": to, "group": g}
     return out
+
+
+def next_step(values: dict[str, float], problems: list[str], group: str) -> Optional[dict]:
+    """What would move the company up one group, for the ranking's row
+    (2026-12-07, the Premium ranking page). None at the top or when no single
+    change does it.
+
+    * ``{"to", "held": [problem keys]}`` — its checks alone give a better
+      group and serious problems hold it down (Z category, old accounts …);
+    * ``{"to", "settling": True}`` — its checks already give a better group
+      and the group waits for them to hold (``group_for``);
+    * ``{"to", "check", "from_word", "to_word"}`` — the first check, in order
+      of weight, whose next word (weak → fair, fair → strong) lifts it."""
+    if group not in ORDER or group == "excellent":
+        return None
+    gi = ORDER.index(group)
+    by_checks = checks_group(values)
+    if ORDER.index(by_checks) > gi:
+        if problems:
+            return {"to": by_checks, "held": [k for k in PROBLEMS if k in problems]}
+        return {"to": by_checks, "settling": True}
+    for k in CHECKS:
+        if k not in values:
+            continue
+        w = word(values[k])
+        if w == "strong":
+            continue
+        lifted = {**values, k: STRONG_AT if w == "fair" else WEAK_BELOW}
+        g = _final(lifted, problems, STRONG_AT, WEAK_BELOW)
+        if ORDER.index(g) > gi:
+            return {"to": g, "check": k, "from_word": w, "to_word": "strong" if w == "fair" else "fair"}
+    return None

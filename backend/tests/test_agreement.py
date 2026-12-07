@@ -407,3 +407,13 @@ def test_confidence_reasons_all_have_plain_words():
             assert txt and not market.search(txt) and not bn_digits.search(txt)
         assert w["line"]["en"].count(",") + w["line"]["en"].count(" and ") <= 3   # three reasons at most
     assert fc.confidence_words("nonsense", []) is None
+
+
+def test_frontend_problem_words_match_the_backend():
+    """The ranking's "held back because …" line (2026-12-07) words each serious
+    problem like the stock page does (grade_rules.PROBLEM_WORDS)."""
+    from backend.services import grade_rules
+
+    ts = (FRONTEND / "lib" / "rank-groups.ts").read_text(encoding="utf-8")
+    for key, (en, bn) in grade_rules.PROBLEM_WORDS.items():
+        assert f"{key}: {{ en: {json.dumps(en)}, bn: {json.dumps(bn, ensure_ascii=False)} }}" in ts, key

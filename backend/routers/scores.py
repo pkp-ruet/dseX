@@ -5,6 +5,7 @@ import threading
 from datetime import datetime, timezone
 from typing import Literal, Optional
 
+from backend.services import grade_rules
 from fastapi import APIRouter, Depends, Header, HTTPException, Response
 from backend.routers.auth import get_current_user_optional
 from backend.services.entitlements import is_admin as _is_admin
@@ -105,6 +106,22 @@ def _few_loans(level, to_reserve) -> bool | None:
     return r <= 0.05
 
 
+def _problems(v) -> list[str] | None:
+    """The row's serious problems (grade_rules.PROBLEMS keys); None when none."""
+    if not isinstance(v, (list, tuple)):
+        return None
+    out = [k for k in grade_rules.PROBLEMS if k in v]
+    return out or None
+
+
+def _lift(row: dict, group: str) -> dict | None:
+    """What would move the company up one group (the ranking's row)."""
+    try:
+        return grade_rules.next_step(grade_rules.check_values(row), _problems(row.get("grade_problems")) or [], group)
+    except Exception:  # noqa: BLE001 — a side line
+        return None
+
+
 @router.get("/api/scores", response_model=ScoresResponse)
 def get_scores(response: Response):
     # Browsers re-requested this ~250 KB payload on every client-side page.
@@ -157,6 +174,8 @@ def _build_scores_response(df, companies_list, signals, prices) -> ScoresRespons
                 checks=_checks(row.get("grade_checks")),
                 cash_years5=_cash_years(row.get("p5_consist")),
                 few_loans=_few_loans(row.get("debt_level"), row.get("loan_to_reserve")),
+                problems=_problems(row.get("grade_problems")),
+                lift=_lift(row, tier_key(score)),
             )
             sig = wire_fields(signals.get(code))
             if sig:
