@@ -98,10 +98,10 @@ def recap_payload(kinds_phrase: str, total: int, lang: str = "bn") -> dict:
     """The day-6 push: what the taste told them, and that it closes tomorrow."""
     bn = lang != "en"
     if total:
-        body = (f"এ সপ্তাহে প্রিমিয়াম আপনার শেয়ারে {kinds_phrase} জানিয়েছে। কাল এটি বন্ধ হবে।" if bn
+        body = (f"এ সপ্তাহে প্রিমিয়াম আপনার শেয়ার নিয়ে জানিয়েছে {kinds_phrase}। কাল থেকে এ সুবিধা বন্ধ হবে।" if bn
                 else f"This week Premium told you about {kinds_phrase} on your shares. It closes tomorrow.")
     else:
-        body = ("এ সপ্তাহে প্রিমিয়াম আপনার শেয়ারে নজর রেখেছে। কাল এটি বন্ধ হবে।" if bn
+        body = ("এ সপ্তাহে প্রিমিয়াম আপনার শেয়ারে নজর রেখেছে। কাল থেকে এ সুবিধা বন্ধ হবে।" if bn
                 else "This week Premium watched your shares for you. It closes tomorrow.")
     return {"title": "আপনার শেয়ারে প্রিমিয়াম" if bn else "Premium on your shares",
             "body": body, "url": "/premium?plan=yearly&src=taste-recap#pay", "tag": "taste"}

@@ -126,7 +126,7 @@ export default function ProfitsAndDividends({ financials, extFinancials, declara
         sub={
           <T
             en="Is the company making money, and does it share it with shareholders?"
-            bn="কোম্পানি মুনাফা করছে কি না, আর শেয়ারহোল্ডারদের সঙ্গে তা ভাগ করছে কি না।"
+            bn="মুনাফা হচ্ছে কি না, এবং শেয়ারহোল্ডাররা তার ভাগ পাচ্ছেন কি না।"
           />
         }
       />
@@ -135,7 +135,7 @@ export default function ProfitsAndDividends({ financials, extFinancials, declara
         <p className="mb-3 text-xs text-text-muted">
           <T
             en={`${provisional.join(", ")} figures come from the company's results notice. DSE's audited table hasn't added that year yet.`}
-            bn={`${provisional.join(", ")} সালের সংখ্যা কোম্পানির ফল প্রকাশের নোটিশ থেকে নেওয়া। ডিএসই-র নিরীক্ষিত টেবিলে সেই বছর এখনো যোগ হয়নি।`}
+            bn={`${provisional.join(", ")} সালের সংখ্যা কোম্পানির আর্থিক ফলের নোটিশ থেকে নেওয়া; ডিএসইর নিরীক্ষিত তালিকায় বছরটি এখনো যোগ হয়নি।`}
           />
         </p>
       )}

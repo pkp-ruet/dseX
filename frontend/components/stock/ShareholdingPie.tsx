@@ -81,7 +81,7 @@ export default function ShareholdingPie({ shareholding, previous = null, ownersh
             en={`Who holds the shares, and how much of their own money the people running it have invested.${
               asOf ? ` As of ${asOf.en}${prevAsOf ? `, compared with ${prevAsOf.en}` : ""}.` : ""
             }`}
-            bn={`কারা শেয়ার ধরে আছেন, আর কোম্পানি যাঁরা চালান তাঁদের নিজেদের কত টাকা এতে আছে।${
+            bn={`কাদের হাতে কত শেয়ার, এবং পরিচালনায় যাঁরা আছেন তাঁদের নিজেদের বিনিয়োগ কতটা।${
               asOf ? ` ${asOf.bn}-এর হিসাব${prevAsOf ? `, ${prevAsOf.bn}-এর সঙ্গে তুলনা` : ""}।` : ""
             }`}
           />

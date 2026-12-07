@@ -71,34 +71,34 @@ PROBLEMS = ("going_concern", "audit_serious", "factory", "loans", "loss",
 
 PROBLEM_WORDS = {
     "going_concern": ("its auditor doubts the business can keep running",
-                      "নিরীক্ষক সন্দেহ করছেন ব্যবসাটি চালু রাখা যাবে কি না"),
+                      "ব্যবসা চালু থাকা নিয়ে নিরীক্ষক সন্দেহ প্রকাশ করেছেন"),
     "audit_serious": ("its auditor did not fully approve its accounts, for a serious reason",
-                      "নিরীক্ষক গুরুতর কারণে এর হিসাব পুরোপুরি অনুমোদন করেননি"),
+                      "গুরুতর কারণে নিরীক্ষক হিসাব পুরোপুরি অনুমোদন করেননি"),
     "factory": ("DSE found its factory closed",
-                "ডিএসই এর কারখানা বন্ধ পেয়েছে"),
+                "ডিএসই কারখানা বন্ধ পেয়েছে"),
     "loans": ("its loans are bigger than the whole company's market value",
-              "এর ঋণ কোম্পানির পুরো বাজারমূল্যের চেয়েও বেশি"),
+              "ঋণ কোম্পানির পুরো বাজার মূলধনের চেয়েও বেশি"),
     "loss": ("it made a loss in its latest results",
-             "সর্বশেষ ফলে এর লোকসান হয়েছে"),
+             "সর্বশেষ আর্থিক ফলে লোকসান হয়েছে"),
     "old_accounts": ("its latest accounts are 2 or more years old",
-                     "এর সর্বশেষ হিসাব 2 বছর বা তার বেশি পুরোনো"),
+                     "সর্বশেষ আর্থিক হিসাব 2 বছর বা তার বেশি পুরোনো"),
     "z_category": ("DSE has put it in the Z category",
-                   "ডিএসই একে জেড ক্যাটাগরিতে রেখেছে"),
+                   "ডিএসই Z ক্যাটাগরিতে রেখেছে"),
     "thin_data": ("we have too few of its figures to call it strong",
-                  "একে শক্তিশালী বলার মতো যথেষ্ট তথ্য আমাদের হাতে নেই"),
+                  "শক্তিশালী বলার মতো যথেষ্ট তথ্য পাওয়া যায়নি"),
 }
 
 # What each group means — the rule in words. Mirrored by frontend
 # lib/constants.ts TIER_MEANINGS / TIER_MEANINGS_BN (test_agreement).
 GROUP_RULES = {
     "excellent": ("Strong on profit and on at least 2 more checks, weak on none",
-                  "মুনাফায় শক্তিশালী, আরও অন্তত 2টি যাচাইয়ে শক্তিশালী, কোনোটিতে দুর্বল নয়"),
+                  "মুনাফায় শক্তিশালী, আরও অন্তত 2টি মানদণ্ডে শক্তিশালী, কোনোটিতে দুর্বল নয়"),
     "good": ("Strong on 2 checks with none weak, or on 3 with one weak (never profit)",
-             "2টি যাচাইয়ে শক্তিশালী আর কোনোটিতে দুর্বল নয়, বা 3টিতে শক্তিশালী আর 1টিতে দুর্বল (মুনাফা নয়)"),
+             "2টি মানদণ্ডে শক্তিশালী আর কোনোটিতে দুর্বল নয়, বা 3টিতে শক্তিশালী আর 1টিতে দুর্বল (মুনাফা নয়)"),
     "average": ("In between, or held here by one serious problem",
                 "মাঝামাঝি, বা একটি গুরুতর সমস্যার কারণে এখানে আটকে আছে"),
     "weak": ("Weak on more checks than it is strong on, weak on profit with nothing strong, or two serious problems",
-             "যতগুলোতে শক্তিশালী তার চেয়ে বেশি যাচাইয়ে দুর্বল, বা মুনাফায় দুর্বল আর কিছুতেই শক্তিশালী নয়, বা দুটি গুরুতর সমস্যা"),
+             "যতগুলোতে শক্তিশালী তার চেয়ে বেশি মানদণ্ডে দুর্বল, বা মুনাফায় দুর্বল আর কিছুতেই শক্তিশালী নয়, বা দুটি গুরুতর সমস্যা"),
 }
 
 
@@ -260,10 +260,10 @@ def problem_note(values: dict[str, float], problems: list[str], group: str,
     g_en, g_bn = words.get(group, ("", ""))
     if len(problems) >= 2:
         return (f"It is “{g_en}” because of {len(problems)} serious problems: {en}.",
-                f"{len(problems)}টি গুরুতর সমস্যার কারণে এটি “{g_bn}”: {bn}।")
+                f"{len(problems)}টি গুরুতর সমস্যার কারণে কোম্পানিটি “{g_bn}” গ্রুপে: {bn}।")
     c_en, c_bn = words.get(by_checks, ("", ""))
     return (f"Its checks alone would make it “{c_en}”, but {en}, so it is held at “{g_en}”.",
-            f"শুধু যাচাইয়ের হিসাবে এটি “{c_bn}” হতো, কিন্তু {bn}, তাই এটিকে “{g_bn}”-এ রাখা হয়েছে।")
+            f"শুধু মানদণ্ডের বিচারে কোম্পানিটি “{c_bn}” গ্রুপে থাকত, কিন্তু {bn}, তাই “{g_bn}” গ্রুপে রাখা হয়েছে।")
 
 
 def group_watch(values: dict[str, float], problems: list[str], near: float = NEAR_LINE) -> dict:

@@ -65,10 +65,10 @@ const PAGE = 50;
 
 /** One short line under each group heading. */
 const GROUP_LINES: Record<TierKey, Bi> = {
-  excellent: { en: "Strong on almost everything we check.", bn: "আমরা যা যাচাই করি, প্রায় সবকিছুতে শক্তিশালী।" },
-  good: { en: "Strong on most of what we check.", bn: "আমরা যা যাচাই করি, তার বেশিরভাগে শক্তিশালী।" },
+  excellent: { en: "Strong on almost everything we check.", bn: "প্রায় সব মানদণ্ডে শক্তিশালী।" },
+  good: { en: "Strong on most of what we check.", bn: "বেশিরভাগ মানদণ্ডে শক্তিশালী।" },
   average: { en: "Some strengths, some weak spots.", bn: "কিছু দিকে শক্তিশালী, কিছু দিকে দুর্বল।" },
-  weak: { en: "Weak on several checks. Be careful with these.", bn: "কয়েকটি যাচাইয়ে দুর্বল। এগুলোতে সাবধান থাকুন।" },
+  weak: { en: "Weak on several checks. Be careful with these.", bn: "কয়েকটি মানদণ্ডে দুর্বল। এগুলোর ক্ষেত্রে সতর্ক থাকুন।" },
 };
 
 const GROUPS: Record<TierKey, ListGroup> = Object.fromEntries(
@@ -170,7 +170,7 @@ export default function RankList({
       }
       moreLabel={(left, folded) =>
         folded
-          ? { en: `Show the other ${left}: mixed and mostly weak`, bn: `বাকি ${left}টি দেখুন: মিশ্র আর বেশিরভাগ দিকে দুর্বল` }
+          ? { en: `Show the other ${left}: mixed and mostly weak`, bn: `বাকি ${left}টি দেখুন: মিশ্র ও বেশিরভাগ দিকে দুর্বল` }
           : { en: `Show the other ${left}`, bn: `বাকি ${left}টি দেখুন` }
       }
       empty={{

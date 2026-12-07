@@ -47,13 +47,13 @@ export default function BuyListFeature({
 
   const line: Bi =
     count === 0
-      ? { en: "No company passed all our checks at the last close.", bn: "গত কার্যদিবসে কোনো কোম্পানি আমাদের সব যাচাইয়ে উতরায়নি।" }
+      ? { en: "No company passed all our checks at the last close.", bn: "গত কার্যদিবসে কোনো কোম্পানি আমাদের সব মানদণ্ডে টেকেনি।" }
       : joined > 0
         ? {
             en: `${count} strong companies pass our checks · ${joined} new this week`,
-            bn: `${count}টি শক্তিশালী কোম্পানি যাচাইয়ে উতরেছে · এ সপ্তাহে নতুন ${joined}টি`,
+            bn: `${count}টি শক্তিশালী কোম্পানি সব মানদণ্ডে উত্তীর্ণ · এ সপ্তাহে নতুন ${joined}টি`,
           }
-        : { en: `${count} strong companies pass our checks today`, bn: `আজ ${count}টি শক্তিশালী কোম্পানি যাচাইয়ে উতরেছে` };
+        : { en: `${count} strong companies pass our checks today`, bn: `আজ ${count}টি শক্তিশালী কোম্পানি সব মানদণ্ডে উত্তীর্ণ` };
 
   return (
     <section className={`hm-blf ${bn ? "font-bn" : ""}`} lang={bn ? "bn" : undefined} data-card="buylist-feature">

@@ -33,7 +33,7 @@ export default function MySharesPage() {
         lead={
           <T
             en="What's happening with the shares you own and watch."
-            bn="আপনার কেনা আর নজরে রাখা শেয়ারগুলোতে কী হচ্ছে।"
+            bn="আপনার কেনা ও নজরে রাখা শেয়ারগুলোর সর্বশেষ অবস্থা।"
           />
         }
       />

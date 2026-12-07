@@ -336,7 +336,7 @@ _SIGNALS = [
         "fact_bn": lambda r: f"ডিভিডেন্ড ইল্ড {r['div_yield_pct']:.1f}%",
         "value": lambda r: f"{r['div_yield_pct']:.1f}% yield",
         "why": "A dividend yield of 4% or more is close to what a bank deposit pays, and you receive it while you hold the share.",
-        "why_bn": "4% বা তার বেশি ডিভিডেন্ড ইল্ড ব্যাংকের এফডিআরের কাছাকাছি, আর শেয়ার ধরে রাখলেই এই টাকা পাওয়া যায়।",
+        "why_bn": "4% বা তার বেশি ডিভিডেন্ড ইল্ড ব্যাংকের এফডিআরের কাছাকাছি; শেয়ার ধরে রাখলেই এই আয় আসে।",
         "strength": lambda r: min(r["div_yield_pct"] / 12.0, 1.0),
     },
     {
@@ -347,7 +347,7 @@ _SIGNALS = [
         "fact_bn": lambda r: f"টানা {r['div_streak']} বছর ডিভিডেন্ড দিয়েছে",
         "value": lambda r: f"{r['div_streak']}y payouts",
         "why": "A cash dividend every year shows the payout is regular, not a one-off.",
-        "why_bn": "প্রতি বছর নগদ ডিভিডেন্ড দেওয়া মানে এটি নিয়মিত, একবারের ঘটনা নয়।",
+        "why_bn": "প্রতি বছর নগদ ডিভিডেন্ড প্রমাণ করে, এটি নিয়মিত চর্চা, একবারের ঘটনা নয়।",
         "strength": lambda r: min(r["div_streak"] / 7.0, 1.0),
     },
     {
@@ -369,7 +369,7 @@ _SIGNALS = [
         "fact_bn": lambda r: f"টানা {r['profit_streak']} বছর মুনাফা করেছে",
         "value": lambda r: f"{r['profit_streak']}y profit",
         "why": "Several years of unbroken profit point to a steady, proven business.",
-        "why_bn": "টানা কয়েক বছর মুনাফা মানে ব্যবসাটি স্থির ও পরীক্ষিত।",
+        "why_bn": "টানা কয়েক বছরের মুনাফা ব্যবসার স্থিতিশীলতার প্রমাণ।",
         "strength": lambda r: min(r["profit_streak"] / 7.0, 1.0),
     },
     {
@@ -383,7 +383,7 @@ _SIGNALS = [
         "fact_bn": lambda r: f"পিই সেক্টরের চেয়ে {round((1 - _pe(r) / r['sector_median_pe']) * 100)}% কম",
         "value": lambda r: f"P/E {_pe(r):.1f}",
         "why": "A P/E below the middle of its sector means you pay less for each taka of profit than for similar companies.",
-        "why_bn": "সেক্টরের মাঝামাঝি পিই-র চেয়ে কম পিই মানে একই মুনাফার জন্য একই ধরনের কোম্পানির চেয়ে কম দাম দিচ্ছেন।",
+        "why_bn": "সেক্টরের মধ্যমা পিই-র চেয়ে কম পিই মানে একই মুনাফার জন্য সমজাতীয় কোম্পানির তুলনায় কম দাম দিচ্ছেন।",
         "strength": lambda r: min((1 - _pe(r) / r["sector_median_pe"]), 1.0),
     },
     {
@@ -397,7 +397,7 @@ _SIGNALS = [
         "fact_bn": lambda r: f"দাম ৳{r['ltp']:.1f}, শেয়ারপ্রতি নিট সম্পদ ৳{r['nav_per_share']:.1f}-এর চেয়ে কম",
         "value": lambda r: f"{r['ltp'] / r['nav_per_share']:.2f}× book",
         "why": "A price below net assets per share means you pay less than the company's own books say each share is worth.",
-        "why_bn": "শেয়ারপ্রতি নিট সম্পদের চেয়ে কম দাম মানে কোম্পানির নিজের হিসাবে শেয়ারের যে মূল্য, তার চেয়ে কম দিচ্ছেন।",
+        "why_bn": "শেয়ারপ্রতি নিট সম্পদের চেয়ে কম দামে কেনা মানে কোম্পানির নিজস্ব হিসাবে শেয়ারের যে মূল্য, তার চেয়েও কম দিচ্ছেন।",
         "strength": lambda r: min(1 - r["ltp"] / r["nav_per_share"], 1.0),
     },
     {
@@ -408,10 +408,10 @@ _SIGNALS = [
             and r["roe_pct"] >= r["_roe_cutoff"] and r["roe_pct"] > 0
         ),
         "fact": lambda r: f"earns {round(r['roe_pct'])}% a year on shareholders' money",
-        "fact_bn": lambda r: f"শেয়ারহোল্ডারের টাকায় বছরে {round(r['roe_pct'])}% মুনাফা করে",
+        "fact_bn": lambda r: f"নিজস্ব মূলধনের ওপর বছরে {round(r['roe_pct'])}% মুনাফা করে",
         "value": lambda r: f"{round(r['roe_pct'])}% ROE",
         "why": "A high return on shareholders' money means the company turns that money into profit well.",
-        "why_bn": "শেয়ারহোল্ডারের টাকায় বেশি মুনাফা মানে কোম্পানি সেই টাকা ভালোভাবে কাজে লাগাচ্ছে।",
+        "why_bn": "নিজস্ব মূলধনের ওপর বেশি মুনাফা মানে কোম্পানি সেই মূলধন দক্ষতার সঙ্গে কাজে লাগাচ্ছে।",
         "strength": lambda r: min(r["roe_pct"] / 30.0, 1.0),
     },
     {
@@ -421,10 +421,10 @@ _SIGNALS = [
             r["w52_low"] is not None and r["w52_low"] > 0 and r["ltp"] <= 1.10 * r["w52_low"]
         ),
         "fact": lambda r: "is near its lowest price of the past year",
-        "fact_bn": lambda r: "গত এক বছরের সর্বনিম্ন দামের কাছে আছে",
+        "fact_bn": lambda r: "দর গত এক বছরের সর্বনিম্নের কাছাকাছি",
         "value": lambda r: f"+{round((r['ltp'] / r['w52_low'] - 1) * 100)}% off low",
         "why": "A sound company near its lowest price of the year can be a cheaper way in, as long as the business stays healthy.",
-        "why_bn": "ভালো কোম্পানি বছরের সর্বনিম্ন দামের কাছে থাকলে কম দামে কেনার সুযোগ হতে পারে, যদি ব্যবসা ভালো থাকে।",
+        "why_bn": "ব্যবসা ভালো থাকলে, বছরের সর্বনিম্নের কাছাকাছি দর কম দামে কেনার সুযোগ এনে দিতে পারে।",
         "strength": lambda r: max(0.0, 1 - (r["ltp"] / r["w52_low"] - 1) / 0.10),
     },
     {
@@ -435,7 +435,7 @@ _SIGNALS = [
         "fact_bn": lambda r: f"3 মাসে DSEX-এর চেয়ে {round(r['rel_strength'])}% বেশি বেড়েছে",
         "value": lambda r: f"+{round(r['rel_strength'])}% vs DSEX",
         "why": "Rising faster than the whole market shows real demand for the share.",
-        "why_bn": "পুরো বাজারের চেয়ে বেশি বাড়া মানে শেয়ারটির প্রতি আসল চাহিদা আছে।",
+        "why_bn": "পুরো বাজারের চেয়ে বেশি বাড়া শেয়ারটির প্রতি প্রকৃত চাহিদার ইঙ্গিত দেয়।",
         "strength": lambda r: min(r["rel_strength"] / 30.0, 1.0),
     },
     {
@@ -446,7 +446,7 @@ _SIGNALS = [
         "fact_bn": lambda r: f"সম্প্রতি {r['div_catalyst']['dividend_pct']}% ডিভিডেন্ড ঘোষণা করেছে",
         "value": lambda r: f"{r['div_catalyst']['dividend_pct']}% declared",
         "why": "A new dividend has just been declared. To receive it, you need to hold the share on the record date.",
-        "why_bn": "সম্প্রতি নতুন ডিভিডেন্ড ঘোষণা হয়েছে। এটি পেতে রেকর্ড ডেটের দিন শেয়ারটি আপনার কাছে থাকতে হবে।",
+        "why_bn": "সম্প্রতি নতুন ডিভিডেন্ড ঘোষণা এসেছে। তা পেতে রেকর্ড ডেটে শেয়ারটি আপনার বিও হিসাবে থাকতে হবে।",
         "strength": lambda r: 0.9,   # catalysts always float high
     },
 ]

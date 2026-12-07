@@ -71,12 +71,12 @@ def _reason(prev: dict, cur: dict) -> dict:
         up = b > a
         return {
             "en": f"Its score {'rose' if up else 'fell'} from {a:.0f} to {b:.0f}",
-            "bn": f"স্কোর {a:.0f} থেকে {b:.0f} হয়েছে",
+            "bn": f"স্কোর {a:.0f} থেকে {'বেড়ে' if up else 'কমে'} {b:.0f} হয়েছে",
             "kind": "score",
         }
     return {
         "en": "Its own score hardly changed. Companies near it moved",
-        "bn": "এর নিজের স্কোর প্রায় একই আছে। আশপাশের কোম্পানিগুলো সরে গেছে",
+        "bn": "নিজের স্কোর প্রায় অপরিবর্তিত। আশপাশের কোম্পানিগুলোর অবস্থান বদলেছে",
         "kind": "others",
     }
 

@@ -43,7 +43,7 @@ export default function PfFirstNote({ uid }: { uid: string | null }) {
       <p>
         <T
           en="Your portfolio now has three tabs: Holdings for your money and shares, Check for our analysis, Activity for your records. Tap a share to log a buy or a sale."
-          bn="আপনার পোর্টফোলিওতে এখন তিনটি ট্যাব: শেয়ার-এ আপনার টাকা আর শেয়ার, যাচাই-এ আমাদের বিশ্লেষণ, হিসাব-এ আপনার লেনদেন। কেনা বা বিক্রি লিখতে শেয়ারে চাপ দিন।"
+          bn="পোর্টফোলিও এখন তিনটি ট্যাবে সাজানো: ‘শেয়ার’-এ আপনার টাকা ও শেয়ার, ‘যাচাই’-এ আমাদের বিশ্লেষণ, ‘হিসাব’-এ আপনার লেনদেন। কেনা বা বিক্রি লিখতে শেয়ারে ট্যাপ করুন।"
         />
       </p>
       <button type="button" className="pf-first-x" onClick={close} aria-label={bn ? "বন্ধ করুন" : "Close"}>

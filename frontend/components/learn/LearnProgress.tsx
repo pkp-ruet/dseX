@@ -87,7 +87,7 @@ export function MarkDone({ id, lang }: { id: string; lang: Lang }) {
         aria-pressed={done}
         onClick={() => setLessonDone(id, !done)}
       >
-        {done ? say(lang, "Read · tap to undo", "পড়া হয়েছে · ফেরাতে চাপুন") : say(lang, "Mark as read", "পড়া হয়েছে চিহ্ন দিন")}
+        {done ? say(lang, "Read · tap to undo", "পড়া শেষ · বাতিলে ট্যাপ করুন") : say(lang, "Mark as read", "পড়া শেষ হিসেবে রাখুন")}
       </button>
       <p className="ln-done-note">
         {say(lang, "Saved on this device only.", "শুধু এই ডিভাইসে সংরক্ষিত থাকে।")}

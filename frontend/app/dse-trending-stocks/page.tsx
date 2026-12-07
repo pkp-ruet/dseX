@@ -52,49 +52,49 @@ const FAQS: { q: string; a: string; qBn: string; aBn: string }[] = [
     q: "What are DSE trending stocks?",
     a: "Trending Stocks is a daily list of 20 Dhaka Stock Exchange shares chosen only from the last 7 trading days of market data: price moves, strength against the DSEX index, and turnover. It is not a check of the business, and it does not use earnings, dividends or balance-sheet figures.",
     qBn: "ডিএসইর ট্রেন্ডিং শেয়ার কী?",
-    aBn: "ট্রেন্ডিং শেয়ার হলো ঢাকা স্টক এক্সচেঞ্জের 20টি শেয়ারের একটি দৈনিক তালিকা, যা শুধু গত 7 লেনদেনের দিনের বাজারের তথ্য থেকে বাছাই করা: দামের ওঠানামা, ডিএসইএক্স সূচকের তুলনায় শক্তি, আর লেনদেনের পরিমাণ। এটি ব্যবসার যাচাই নয়; এতে মুনাফা, ডিভিডেন্ড বা ব্যালান্স শিটের কোনো সংখ্যা ব্যবহার হয় না।",
+    aBn: "ট্রেন্ডিং শেয়ার হলো ঢাকা স্টক এক্সচেঞ্জের 20টি শেয়ারের একটি দৈনিক তালিকা, যা শুধু গত 7 কার্যদিবসের বাজারের তথ্য থেকে বাছাই করা হয়: দামের ওঠানামা, ডিএসইএক্সের তুলনায় শক্তি ও লেনদেনের পরিমাণ। এখানে ব্যবসার মূল্যায়ন হয় না; মুনাফা, ডিভিডেন্ড বা ব্যালান্স শিটের কোনো সংখ্যা ব্যবহার করা হয় না।",
   },
   {
     q: "How is the trending stocks list calculated?",
     a: "Every share with price data on at least 5 of the last 7 trading days and an average daily turnover of ৳1 million or more is scored on five factors: 7-day price return (35%), strength against DSEX (25%), volume conviction, measured as 7-day against 30-day turnover (20%), trend quality, based on the share of up days with a penalty for choppy moves (15%), and a small bonus for sitting at a healthy point in the yearly range (5%). Each factor is standardised across all eligible shares and then combined. The 20 highest combined scores make the list.",
     qBn: "ট্রেন্ডিং তালিকা কীভাবে হিসাব করা হয়?",
-    aBn: "গত 7 লেনদেনের দিনের অন্তত 5 দিনের দামের তথ্য আছে এবং গড় দৈনিক লেনদেন ৳10 লাখ বা তার বেশি, এমন প্রতিটি শেয়ারকে পাঁচটি বিষয়ে নম্বর দেওয়া হয়: 7 দিনের দামের পরিবর্তন (35%), ডিএসইএক্সের তুলনায় শক্তি (25%), 30 দিনের তুলনায় 7 দিনের লেনদেন কতটা বেড়েছে (20%), কত দিন দাম বেড়েছে আর ওঠানামা কতটা এলোমেলো (15%), আর বছরের দামের সীমার ভালো জায়গায় থাকার জন্য সামান্য বাড়তি নম্বর (5%)। প্রতিটি বিষয় সব যোগ্য শেয়ারের মধ্যে সমান মাপে এনে যোগ করা হয়। সবচেয়ে বেশি মোট নম্বরের 20টি শেয়ার তালিকায় আসে।",
+    aBn: "গত 7 কার্যদিবসের অন্তত 5 দিনের দামের তথ্য আছে এবং গড় দৈনিক লেনদেন ৳10 লাখ বা তার বেশি, এমন প্রতিটি শেয়ারকে পাঁচটি বিষয়ে নম্বর দেওয়া হয়: 7 দিনের দামের পরিবর্তন (35%), ডিএসইএক্সের তুলনায় শক্তি (25%), 30 দিনের তুলনায় 7 দিনের লেনদেন কতটা বেড়েছে (20%), কত দিন দাম বেড়েছে আর ওঠানামা কতটা এলোমেলো (15%), আর বছরের দামের সীমার ভালো জায়গায় থাকার জন্য সামান্য বাড়তি নম্বর (5%)। প্রতিটি বিষয় সব যোগ্য শেয়ারের মধ্যে একই মাপে এনে যোগ করা হয়। মোট নম্বরে শীর্ষ 20টি শেয়ার তালিকায় জায়গা পায়।",
   },
   {
     q: "How often is the trending stocks list updated?",
     a: "The list is recomputed every day after the DSE close, once the daily price data is in. The page then refreshes, so the newest list appears after each market close.",
     qBn: "ট্রেন্ডিং তালিকা কত ঘন ঘন হালনাগাদ হয়?",
-    aBn: "প্রতিদিন ডিএসইর লেনদেন শেষে দিনের দামের তথ্য আসার পর তালিকাটি নতুন করে হিসাব করা হয়। এরপর পেজটি হালনাগাদ হয়, তাই প্রতিটি লেনদেনের দিন শেষে নতুন তালিকা দেখা যায়।",
+    aBn: "প্রতিদিন ডিএসইর লেনদেন শেষে দিনের দাম পাওয়ার পর তালিকাটি নতুন করে হিসাব করা হয় এবং পেজ হালনাগাদ হয়। ফলে প্রতিটি কার্যদিবস শেষে নতুন তালিকা পাওয়া যায়।",
   },
   {
     q: "Does the trending stocks list use fundamental analysis or a company score?",
     a: "No. This page is deliberately separate from our Stock Rankings on /dsestockranking, which check the business. Trending Stocks looks only at recent market behaviour (momentum, breadth and trading) to show what the market is rewarding right now.",
     qBn: "ট্রেন্ডিং তালিকায় কি কোম্পানির ব্যবসা বা স্কোর দেখা হয়?",
-    aBn: "না। এই পেজ ইচ্ছে করেই /dsestockranking-এর র‍্যাঙ্কিং থেকে আলাদা, যেখানে ব্যবসা যাচাই করা হয়। ট্রেন্ডিং তালিকা শুধু সাম্প্রতিক বাজারের আচরণ দেখে, যেমন দামের গতি আর লেনদেন, যাতে বোঝা যায় বাজার এখন কোন শেয়ারকে এগিয়ে রাখছে।",
+    aBn: "না। এই পেজ জেনেবুঝেই /dsestockranking-এর র‍্যাঙ্কিং থেকে আলাদা রাখা হয়েছে; র‍্যাঙ্কিংয়ে ব্যবসার মূল্যায়ন হয়। ট্রেন্ডিং তালিকা শুধু সাম্প্রতিক বাজার আচরণ, অর্থাৎ দামের গতি ও লেনদেন দেখে। এতে বোঝা যায়, বাজার এখন কোন শেয়ারকে এগিয়ে রাখছে।",
   },
   {
     q: "What is the difference between Trending Stocks and Popular Stocks?",
     a: "Popular Stocks ranks shares by how many times visitors to this site viewed them, which shows what readers are interested in. Trending Stocks ranks by what the market actually did over the last 7 trading days. The two often disagree, and that is useful in itself.",
     qBn: "ট্রেন্ডিং শেয়ার আর জনপ্রিয় শেয়ারের পার্থক্য কী?",
-    aBn: "জনপ্রিয় শেয়ারের তালিকা সাজানো হয় এই সাইটের পাঠকেরা কোন শেয়ার কতবার দেখেছেন তা ধরে, যা পাঠকের আগ্রহ দেখায়। ট্রেন্ডিং তালিকা সাজানো হয় গত 7 লেনদেনের দিনে বাজারে আসলে কী হয়েছে তা ধরে। দুটি প্রায়ই মেলে না, আর সেটিও একটি দরকারি তথ্য।",
+    aBn: "জনপ্রিয় শেয়ারের তালিকা সাজানো হয় পাঠকেরা কোন শেয়ার কতবার দেখেছেন তার ভিত্তিতে; এতে পাঠকের আগ্রহ বোঝা যায়। ট্রেন্ডিং তালিকা সাজানো হয় গত 7 কার্যদিবসে বাজারে প্রকৃতপক্ষে কী ঘটেছে তার ভিত্তিতে। দুটি তালিকা প্রায়ই মেলে না, আর সেই অমিলও গুরুত্বপূর্ণ তথ্য।",
   },
   {
     q: "Can I use the trending stocks list as a buy list?",
     a: "No. Trending Stocks is a starting point for research, not a buy list. Momentum can reverse quickly on the DSE, especially around dividend record dates and category changes. Please check the business, your own appetite for risk and the recent news before you act.",
     qBn: "ট্রেন্ডিং তালিকা কি কেনার তালিকা হিসেবে ব্যবহার করা যায়?",
-    aBn: "না। ট্রেন্ডিং তালিকা খোঁজখবর শুরু করার জায়গা, কেনার তালিকা নয়। ডিএসইতে দামের গতি দ্রুত উল্টে যেতে পারে, বিশেষ করে ডিভিডেন্ডের রেকর্ড ডেট আর ক্যাটাগরি বদলের আশপাশে। কিছু করার আগে কোম্পানির ব্যবসা, আপনার নিজের ঝুঁকি নেওয়ার সামর্থ্য আর সাম্প্রতিক খবর দেখে নিন।",
+    aBn: "না। ট্রেন্ডিং তালিকা খোঁজখবর শুরুর জায়গা, কেনার তালিকা নয়। ডিএসইতে দামের গতি দ্রুত উল্টে যেতে পারে, বিশেষ করে রেকর্ড ডেট ও ক্যাটাগরি পরিবর্তনের আশপাশে। সিদ্ধান্তের আগে কোম্পানির ব্যবসা, আপনার ঝুঁকি নেওয়ার সামর্থ্য ও সাম্প্রতিক খবর দেখে নিন।",
   },
   {
     q: "Why are some popular stocks not trending?",
     a: "The list leaves out shares with thin trading (under ৳1 million average daily turnover) and shares missing recent price data. A widely watched share that moved sideways without a rise in trading last week will not score well here, even if the business is strong.",
     qBn: "কিছু জনপ্রিয় শেয়ার ট্রেন্ডিং তালিকায় নেই কেন?",
-    aBn: "যেসব শেয়ারের লেনদেন কম (গড় দৈনিক ৳10 লাখের নিচে) বা সাম্প্রতিক দামের তথ্য নেই, সেগুলো তালিকা থেকে বাদ যায়। অনেকে নজর রাখেন এমন একটি শেয়ারের দাম গত সপ্তাহে তেমন না নড়লে এবং লেনদেন না বাড়লে, ব্যবসা শক্তিশালী হলেও এখানে বেশি নম্বর পায় না।",
+    aBn: "যেসব শেয়ারের লেনদেন কম (গড় দৈনিক ৳10 লাখের নিচে) বা সাম্প্রতিক দামের তথ্য নেই, সেগুলো তালিকা থেকে বাদ পড়ে। বহুল আলোচিত কোনো শেয়ারের দাম গত সপ্তাহে তেমন না নড়লে এবং লেনদেন না বাড়লে, ব্যবসা শক্তিশালী হলেও শেয়ারটি এখানে বেশি নম্বর পায় না।",
   },
   {
     q: "How do you handle penny stocks and pump candidates?",
     a: "The ৳1 million daily turnover floor removes the most obvious pump-and-dump candidates. The trend-quality factor also marks down choppy moves, so a single-day spike on otherwise erratic prices will not lift a share into the top ranks.",
-    qBn: "খুব কম দামের শেয়ার বা হঠাৎ দাম চড়ানো শেয়ার কীভাবে সামলানো হয়?",
-    aBn: "দৈনিক ৳10 লাখ লেনদেনের ন্যূনতম সীমা সবচেয়ে স্পষ্ট কৃত্রিমভাবে দাম চড়ানো শেয়ারগুলো বাদ দেয়। ওঠানামার মান যাচাইও এলোমেলো দামের নম্বর কমিয়ে দেয়, তাই এলোমেলো দামের মধ্যে এক দিনের হঠাৎ লাফ কোনো শেয়ারকে শীর্ষে তুলতে পারে না।",
+    qBn: "খুব কম দামের বা কারসাজিতে দাম চড়ানো শেয়ার কীভাবে বাদ পড়ে?",
+    aBn: "দৈনিক ৳10 লাখ লেনদেনের ন্যূনতম সীমায় কৃত্রিমভাবে দাম চড়ানো স্পষ্ট শেয়ারগুলো বাদ পড়ে। ওঠানামার মানের হিসাবেও এলোমেলো দামের নম্বর কমে যায়, তাই এক দিনের হঠাৎ লাফে কোনো শেয়ার শীর্ষে উঠতে পারে না।",
   },
 ];
 
@@ -103,25 +103,25 @@ const CONDITION_COPY: Record<string, { en: string; bn: string; word: string; wor
     word: "rising",
     wordBn: "বাড়ছে",
     en: "In a rising market, the list favours shares that confirm the move: strong 7-day returns with above-normal trading. These are the leaders pulling the DSEX higher.",
-    bn: "বাজার বাড়তে থাকলে তালিকায় সেই শেয়ারগুলো এগিয়ে থাকে যেগুলো এই গতি নিশ্চিত করে: 7 দিনে ভালো দাম বৃদ্ধি আর স্বাভাবিকের চেয়ে বেশি লেনদেন। এরাই ডিএসইএক্সকে ওপরে টানছে।",
+    bn: "বাজার ঊর্ধ্বমুখী থাকলে তালিকায় এগিয়ে থাকে সেই শেয়ারগুলো, যেগুলোর 7 দিনে দাম ভালো বেড়েছে এবং লেনদেন স্বাভাবিকের চেয়ে বেশি হয়েছে। এগুলোই ডিএসইএক্সকে ওপরে টানছে।",
   },
   falling: {
     word: "falling",
     wordBn: "কমছে",
     en: "In a falling market, the list shows resilience: shares holding up while the DSEX slides, often with quiet buying visible in their trading.",
-    bn: "বাজার কমতে থাকলে তালিকায় দেখা যায় কোন শেয়ার টিকে আছে: ডিএসইএক্স কমলেও যাদের দাম ধরে আছে, প্রায়ই লেনদেনে চুপচাপ কেনার চিহ্নসহ।",
+    bn: "বাজার নিম্নমুখী থাকলে তালিকায় দেখা যায় কোন শেয়ার টিকে আছে: ডিএসইএক্স কমলেও এগুলোর দাম ধরে আছে, প্রায়ই লেনদেনে নীরব কেনার আভাসসহ।",
   },
   sideways: {
     word: "flat",
     wordBn: "স্থির",
     en: "In a flat market, the list highlights shares where trading is rising even though the price has not moved yet. A clear rise in price is what would confirm them.",
-    bn: "বাজার স্থির থাকলে তালিকায় সেই শেয়ারগুলো আসে যেগুলোর দাম এখনো না বাড়লেও লেনদেন বাড়ছে। দামের স্পষ্ট বৃদ্ধিই এগুলোকে নিশ্চিত করবে।",
+    bn: "বাজার স্থির থাকলে তালিকায় আসে সেই শেয়ারগুলো, যেগুলোর দাম এখনো না বাড়লেও লেনদেন বাড়ছে। দাম স্পষ্টভাবে বাড়লে তবেই প্রবণতাটি নিশ্চিত হবে।",
   },
   unknown: {
     word: "unclear",
     wordBn: "অস্পষ্ট",
     en: "The market's direction could not be worked out today. The list still ranks the strongest 7-day moves among shares that trade well.",
-    bn: "আজ বাজারের দিক বোঝা যায়নি। তবু ভালো লেনদেন হওয়া শেয়ারগুলোর মধ্যে গত 7 দিনের সবচেয়ে শক্তিশালী গতি তালিকায় সাজানো আছে।",
+    bn: "আজ বাজারের দিক স্পষ্ট নয়। তবু পর্যাপ্ত লেনদেন হওয়া শেয়ারগুলোর মধ্যে গত 7 দিনে যেগুলোর গতি সবচেয়ে শক্তিশালী, সেগুলো তালিকায় সাজানো আছে।",
   },
 };
 
@@ -132,13 +132,13 @@ const FACTORS: { en: string; bn: string; weight: string; whatEn: string; whatBn:
     whatBn: "7 দিনের দামের পরিবর্তন, ±30%-এ সীমিত, যাতে একটি ব্যতিক্রম সব ছাপিয়ে না যায়" },
   { en: "Strength against DSEX", bn: "ডিএসইএক্সের তুলনায় শক্তি", weight: "25%",
     whatEn: "The share's 7-day return minus the DSEX's, which shows resilience",
-    whatBn: "শেয়ারের 7 দিনের পরিবর্তন থেকে ডিএসইএক্সের পরিবর্তন বাদ দিয়ে, যা টিকে থাকার শক্তি দেখায়" },
+    whatBn: "শেয়ারের 7 দিনের পরিবর্তন থেকে ডিএসইএক্সের পরিবর্তন বাদ দিলে যা থাকে; এতে বাজারের তুলনায় শক্তি বোঝা যায়" },
   { en: "Volume conviction", bn: "লেনদেনের জোর", weight: "20%",
     whatEn: "Average turnover over 7 days against 30 days",
     whatBn: "30 দিনের তুলনায় 7 দিনের গড় লেনদেন" },
   { en: "Trend quality", bn: "ওঠানামার মান", weight: "15%",
     whatEn: "The share of up days, marked down for choppy moves",
-    whatBn: "কত দিন দাম বেড়েছে, এলোমেলো ওঠানামায় নম্বর কমে" },
+    whatBn: "কত দিন দাম বেড়েছে; এলোমেলো ওঠানামায় নম্বর কমে" },
   { en: "Healthy point in the yearly range", bn: "বছরের সীমায় ভালো অবস্থান", weight: "5%",
     whatEn: "+1 between 60% and 90% of the yearly range, −1 above 95%",
     whatBn: "বছরের সীমার 60% থেকে 90%-এর মধ্যে +1, 95%-এর ওপরে −1" },
@@ -150,13 +150,13 @@ const RELATED: { href: string; en: string; bn: string; lineEn: string; lineBn: s
     lineBn: "প্রতিটি তালিকাভুক্ত কোম্পানির ব্যবসার দীর্ঘমেয়াদি স্কোর।" },
   { href: "/dse-popular-stocks", en: "DSE popular stocks", bn: "ডিএসইর জনপ্রিয় শেয়ার",
     lineEn: "The 20 DSE shares readers viewed most on TopStockBD this week.",
-    lineBn: "এ সপ্তাহে TopStockBD-তে পাঠকেরা সবচেয়ে বেশি দেখেছেন এমন 20টি শেয়ার।" },
+    lineBn: "এ সপ্তাহে TopStockBD-তে পাঠকদের সবচেয়ে বেশি দেখা 20টি শেয়ার।" },
   { href: "/dse-today", en: "Market today", bn: "আজকের শেয়ার বাজার",
     lineEn: "How the whole market did today, in plain words.",
-    lineBn: "আজ পুরো বাজার কেমন গেল, সহজ ভাষায়।" },
+    lineBn: "আজ পুরো বাজার কেমন গেল, সহজ ভাষায় তার বিবরণ।" },
   { href: "/stocks", en: "All DSE stocks", bn: "ডিএসইর সব শেয়ার",
     lineEn: "A sortable table of every Dhaka Stock Exchange share.",
-    lineBn: "ঢাকা স্টক এক্সচেঞ্জের প্রতিটি শেয়ারের সাজানো যায় এমন তালিকা।" },
+    lineBn: "ঢাকা স্টক এক্সচেঞ্জের সব শেয়ারের তালিকা, যেকোনো ক্রমে সাজানো যায়।" },
 ];
 
 function buildJsonLd(args: {
@@ -220,7 +220,7 @@ const HEADER_TITLE = <T en="Trending stocks" bn="ট্রেন্ডিং শ
 const HEADER_LEAD = (
   <T
     en="The strongest DSE shares of the last 7 trading days, ranked by momentum, strength against the DSEX and trading."
-    bn="গত 7 লেনদেনের দিনে ডিএসইর সবচেয়ে শক্তিশালী শেয়ার, দামের গতি, ডিএসইএক্সের তুলনায় শক্তি আর লেনদেন দেখে সাজানো।"
+    bn="গত 7 কার্যদিবসে ডিএসইর সবচেয়ে শক্তিশালী শেয়ার; দামের গতি, ডিএসইএক্সের তুলনায় শক্তি ও লেনদেনের ভিত্তিতে সাজানো।"
   />
 );
 
@@ -300,14 +300,14 @@ export default async function DseTrendingStocksPage() {
             bn={
               <>
                 <p className="text-text-main leading-relaxed mb-4">
-                  ট্রেন্ডিং তালিকা শুধু বাজারের তথ্য দিয়ে তৈরি। এতে মুনাফার কোনো হিসাব বা ব্যবসার যাচাই নেই। ঢাকা
-                  স্টক এক্সচেঞ্জের যেসব শেয়ারের গত সাত লেনদেনের দিনের অন্তত পাঁচ দিনের দামের তথ্য আছে এবং গড়
+                  ট্রেন্ডিং তালিকা শুধু বাজারের তথ্য দিয়ে তৈরি। এতে মুনাফার কোনো হিসাব বা ব্যবসার মূল্যায়ন নেই। ঢাকা
+                  স্টক এক্সচেঞ্জের যেসব শেয়ারের গত সাত কার্যদিবসের অন্তত পাঁচ দিনের দামের তথ্য আছে এবং গড়
                   দৈনিক লেনদেন ৳10 লাখ বা তার বেশি, সেগুলো হিসাবে আসে। বন্ড, ডিবেঞ্চার, মিউচুয়াল ফান্ড আর ইটিএফ
                   নিজে থেকেই বাদ যায়।
                 </p>
                 <p className="text-text-main leading-relaxed mb-4">
                   এরপর প্রতিটি শেয়ারকে পাঁচটি বিষয়ে নম্বর দেওয়া হয়। প্রতিটি বিষয় সব যোগ্য শেয়ারের মধ্যে সমান মাপে
-                  আনা হয়, যাতে একটির আকার অন্যটিকে ছাপিয়ে না যায়। নিচের ভাগগুলো নির্দিষ্ট, বাজার বদলালেও বদলায় না।
+                  আনা হয়, যাতে কোনো একটি বিষয় অন্যগুলোকে ছাপিয়ে না যায়। নিচের ভাগগুলো স্থির; বাজার বদলালেও বদলায় না।
                 </p>
               </>
             }
@@ -367,12 +367,12 @@ export default async function DseTrendingStocksPage() {
                 <p className="text-text-main leading-relaxed mb-4">
                   শুধু 7 দিনের দামের পরিবর্তন না দেখে এই পাঁচটি কেন? শুধু দামের পরিবর্তন দেখলে আগেই অতিরিক্ত বেড়ে
                   যাওয়া শেয়ার আর কৃত্রিমভাবে চড়ানো ছোট শেয়ার এগিয়ে যায়। ডিএসইএক্সের তুলনায় শক্তি দেখায় শেয়ারটি
-                  বাজারের সঙ্গে শুধু ভাসছে না, বাজারকে ছাড়িয়ে যাচ্ছে। লেনদেনের জোর দেখায় এই গতির পেছনে আসল টাকা
+                  বাজারের স্রোতে শুধু ভাসছে না, বাজারকে ছাড়িয়ে যাচ্ছে। লেনদেনের জোর দেখায় এই গতির পেছনে প্রকৃত বিনিয়োগ
                   আছে। ওঠানামার মান সাত দিনের পাঁচ দিন স্থির বৃদ্ধি আর সমতল দামের মধ্যে এক দিনের 20% লাফকে আলাদা
                   করে। বছরের সীমার বাড়তি নম্বর সেই গতিকে এগিয়ে রাখে যার এখনো বাড়ার জায়গা আছে।
                 </p>
                 <p className="text-text-main leading-relaxed">
-                  বিশ সংখ্যাটি ভেবেচিন্তে বাছা। এর কম হলে একটি সেক্টর পুরো তালিকা দখল করে; বেশি হলে অপ্রয়োজনীয়
+                  বিশ সংখ্যাটি ভেবেচিন্তে বাছাই করা। এর কম হলে একটি সেক্টরই পুরো তালিকা দখল করে; বেশি হলে অপ্রয়োজনীয়
                   নাম ঘাঁটতে হয়। বিশটি শেয়ার এক পেজে ধরে, কয়েকটি সেক্টরে ছড়ায়, আর একটি কাজের ওয়াচলিস্টের আকারের
                   সঙ্গে মেলে।
                 </p>
@@ -389,7 +389,7 @@ export default async function DseTrendingStocksPage() {
           <p className="text-text-main leading-relaxed">
             <T
               en={`${copy.en} The list above reflects that.${dsexEn} The list is recomputed every day after the close, so the names change as the market changes: the same five factors, applied to fresh data.`}
-              bn={`${copy.bn} ওপরের তালিকায় তা-ই দেখা যাচ্ছে।${dsexBn} প্রতিদিন লেনদেন শেষে তালিকাটি নতুন করে হিসাব হয়, তাই বাজার বদলালে নামও বদলায়: একই পাঁচটি বিষয়, নতুন তথ্যে।`}
+              bn={`${copy.bn} ওপরের তালিকায় তা-ই দেখা যাচ্ছে।${dsexBn} প্রতিদিন লেনদেন শেষে তালিকাটি নতুন করে হিসাব করা হয়; বাজার বদলালে নামও বদলায়। বিষয় সেই পাঁচটিই, তথ্য নতুন।`}
             />
           </p>
         </section>
@@ -451,7 +451,7 @@ export default async function DseTrendingStocksPage() {
         <p className="mt-10 text-xs text-text-muted text-center page-narrow leading-relaxed">
           <T
             en="This page is for information only and is not investment advice. Short-term momentum does not promise future results. Please do your own research, and speak to a licensed adviser before making investment decisions on the Dhaka Stock Exchange."
-            bn="এই পেজ শুধু তথ্যের জন্য, বিনিয়োগ পরামর্শ নয়। স্বল্প সময়ের দামের গতি ভবিষ্যতের ফলের নিশ্চয়তা দেয় না। ঢাকা স্টক এক্সচেঞ্জে বিনিয়োগের সিদ্ধান্তের আগে নিজে খোঁজখবর নিন, আর একজন লাইসেন্সপ্রাপ্ত পরামর্শকের সঙ্গে কথা বলুন।"
+            bn="এই পেজ শুধু তথ্যের জন্য, বিনিয়োগ পরামর্শ নয়। স্বল্প মেয়াদের দামের গতি ভবিষ্যতের ফলের নিশ্চয়তা দেয় না। ঢাকা স্টক এক্সচেঞ্জে বিনিয়োগের আগে নিজে খোঁজখবর নিন এবং একজন লাইসেন্সপ্রাপ্ত পরামর্শকের সঙ্গে কথা বলুন।"
           />
         </p>
       </div>

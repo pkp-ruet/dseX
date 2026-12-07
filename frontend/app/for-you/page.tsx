@@ -21,7 +21,7 @@ export default function ForYouPage() {
         lead={
           <T
             en="Companies to look at next, picked from the shares you own, follow and read about. Each one says why."
-            bn="পরে দেখে রাখার মতো কোম্পানি, বাছাই হয়েছে আপনার কেনা, ফলো করা আর পড়ে দেখা শেয়ার দেখে। প্রতিটির সাথে বলা আছে কেন।"
+            bn="পরবর্তী বিবেচনার জন্য কোম্পানি, বাছাই করা হয়েছে আপনার কেনা, ওয়াচলিস্টের ও পড়ে দেখা শেয়ারের ভিত্তিতে। প্রতিটির সঙ্গে কারণ দেওয়া আছে।"
           />
         }
       />

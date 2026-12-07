@@ -119,7 +119,7 @@ function Scale({ p }: { p: Extract<PlainPicture, { kind: "scale" }> }) {
         </span>
         <span>
           <b className="pv-t-okay">
-            <T en="Okay" bn="ঠিকঠাক" />
+            <T en="Okay" bn="ন্যায্য" />
           </b>
         </span>
         <span>

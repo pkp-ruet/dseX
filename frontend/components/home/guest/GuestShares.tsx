@@ -48,7 +48,7 @@ export default function GuestShares({ rows }: { rows: ExampleShare[] }) {
           ))}
         </ul>
         <Link href="/sample-portfolio/diversified" className="hm-dmore hm-ours-all">
-          <T en="See the full check on this sample" bn="এই নমুনার পুরো যাচাই দেখুন" />
+          <T en="See the full check on this sample" bn="নমুনাটির পূর্ণ মূল্যায়ন দেখুন" />
           <IconChevronRight size={16} />
         </Link>
       </div>

@@ -22,7 +22,7 @@ export default function PriceViewAlert({ code, name, ltp }: { code: string; name
       }}
     >
       <IconBell size={16} />
-      <T en="Tell me when our view of the price changes" bn="দাম নিয়ে আমাদের মত বদলালে জানান" />
+      <T en="Tell me when our view of the price changes" bn="দামের মূল্যায়ন বদলালে আমাকে জানান" />
     </Button>
   );
 }

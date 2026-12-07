@@ -19,10 +19,10 @@ const PLACE_ICON: Record<string, string> = { buylist: "buylist", find: "lists", 
 const FREE_PART: Record<string, Bi> = {
   calendar: { en: `Next ${WEEK} days free`, bn: `সামনের ${WEEK} দিন ফ্রি` },
   buylist: { en: "1 share a day free", bn: "দিনে 1টি শেয়ার ফ্রি" },
-  lists: { en: "How many each list has, free", bn: "প্রতিটি তালিকায় কয়টি, তা ফ্রি" },
+  lists: { en: "How many each list has, free", bn: "প্রতিটি তালিকার সংখ্যা ফ্রি" },
   research: { en: "Key numbers free", bn: "মূল সংখ্যাগুলো ফ্রি" },
-  foryou: { en: "How many, free", bn: "কয়টি, তা ফ্রি" },
-  ranking: { en: "How many in each group, free", bn: "প্রতিটি গ্রুপে কয়টি, তা ফ্রি" },
+  foryou: { en: "How many, free", bn: "সংখ্যা ফ্রি" },
+  ranking: { en: "How many in each group, free", bn: "প্রতিটি গ্রুপের সংখ্যা ফ্রি" },
 };
 const FREE_WORD: Record<string, Bi> = {
   rules: { en: `${RULES} free`, bn: `${RULES}টি ফ্রি` },
@@ -30,28 +30,28 @@ const FREE_WORD: Record<string, Bi> = {
 };
 
 const FREE_LIST: Bi[] = [
-  { en: "Market today, results, sectors and every DSE company with its price", bn: "আজকের বাজার, আর্থিক ফল, সেক্টর আর দামসহ ডিএসইর সব কোম্পানি" },
-  { en: "Every company's price, chart, group and key figures", bn: "প্রতিটি কোম্পানির দাম, চার্ট, গ্রুপ আর মূল সংখ্যা" },
+  { en: "Market today, results, sectors and every DSE company with its price", bn: "আজকের বাজার, আর্থিক ফল, সেক্টর ও দামসহ ডিএসইর সব কোম্পানি" },
+  { en: "Every company's price, chart, group and key figures", bn: "প্রতিটি কোম্পানির দাম, চার্ট, গ্রুপ ও মূল সংখ্যা" },
   {
     en: `${ANALYSES} full analyses a month, and five big companies always open`,
-    bn: `মাসে ${ANALYSES}টি পুরো বিশ্লেষণ, আর পাঁচটি বড় কোম্পানির বিশ্লেষণ সবসময় খোলা`,
+    bn: `মাসে ${ANALYSES}টি পূর্ণ বিশ্লেষণ; পাঁচটি বড় কোম্পানির বিশ্লেষণ সবসময় খোলা`,
   },
-  { en: `Compare up to ${COMPARE} shares, and filter shares by your own rules`, bn: `${COMPARE}টি পর্যন্ত শেয়ার তুলনা, আর নিজের নিয়মে শেয়ার ফিল্টার` },
-  { en: "Your portfolio and watchlist, with no limit on shares", bn: "আপনার পোর্টফোলিও আর ওয়াচলিস্ট, শেয়ারের কোনো সীমা নেই" },
+  { en: `Compare up to ${COMPARE} shares, and filter shares by your own rules`, bn: `${COMPARE}টি পর্যন্ত শেয়ারের তুলনা ও নিজের শর্তে শেয়ার ফিল্টার` },
+  { en: "Your portfolio and watchlist, with no limit on shares", bn: "আপনার পোর্টফোলিও ও ওয়াচলিস্ট, শেয়ারের সংখ্যায় কোনো সীমা নেই" },
   {
     en: `The next ${WEEK} days of dividends, and ${RULES} watch rules or price alerts`,
-    bn: `সামনের ${WEEK} দিনের ডিভিডেন্ড, আর ${RULES}টি নজরের নিয়ম বা প্রাইস অ্যালার্ট`,
+    bn: `সামনের ${WEEK} দিনের ডিভিডেন্ড এবং ${RULES}টি নজরের নিয়ম বা প্রাইস অ্যালার্ট`,
   },
 ];
 
 const PREMIUM_LIST: Bi[] = [
-  { en: "The whole Buy List, and how to buy each share today", bn: "পুরো কেনার তালিকা, আর আজ প্রতিটি শেয়ার কীভাবে কিনবেন" },
+  { en: "The whole Buy List, and how to buy each share today", bn: "পুরো কেনার তালিকা এবং আজকের দামে প্রতিটি শেয়ার কেনার উপায়" },
   { en: "Sell alerts on the shares you own, the same evening", bn: "আপনার কেনা শেয়ারে বিক্রির সতর্কতা, সেদিন সন্ধ্যায়ই" },
-  { en: "Our analysis of every share, kept up to date", bn: "প্রতিটি শেয়ারের বিশ্লেষণ, সবসময় হালনাগাদ" },
-  { en: "The full check of your portfolio", bn: "আপনার পোর্টফোলিওর পুরো যাচাই" },
-  { en: "Every update on your shares the same evening, and a 9 AM brief", bn: "আপনার শেয়ারের সব আপডেট সেদিন সন্ধ্যাতেই, আর সকাল 9টার ব্রিফ" },
+  { en: "Our analysis of every share, kept up to date", bn: "প্রতিটি শেয়ারের নিয়মিত হালনাগাদ করা বিশ্লেষণ" },
+  { en: "The full check of your portfolio", bn: "আপনার পোর্টফোলিওর পূর্ণ মূল্যায়ন" },
+  { en: "Every update on your shares the same evening, and a 9 AM brief", bn: "আপনার শেয়ারের সব আপডেট সেদিন সন্ধ্যাতেই, সঙ্গে সকাল 9টার ব্রিফ" },
   { en: "The whole dividend calendar, with reminders", bn: "পুরো ডিভিডেন্ড ক্যালেন্ডার, রিমাইন্ডারসহ" },
-  { en: "Our research reports, our lists of shares, and companies picked from your shares", bn: "আমাদের গবেষণা রিপোর্ট, শেয়ারের তালিকা, আর আপনার শেয়ার দেখে বাছাই করা কোম্পানি" },
+  { en: "Our research reports, our lists of shares, and companies picked from your shares", bn: "আমাদের গবেষণা রিপোর্ট, শেয়ারের তালিকা ও আপনার শেয়ার দেখে বাছাই করা কোম্পানি" },
 ];
 
 /**
@@ -68,12 +68,12 @@ export default function NewHere() {
         <T en="New here?" bn="নতুন এসেছেন?" />
       </p>
       <h2 className="hm-g-h2" id="guest-new-h">
-        <T en="Everything on TopStockBD, by what you came to do" bn="আপনি যে কাজে এসেছেন, সেই অনুযায়ী TopStockBD-এর সবকিছু" />
+        <T en="Everything on TopStockBD, by what you came to do" bn="প্রয়োজন অনুযায়ী সাজানো TopStockBD-এর সবকিছু" />
       </h2>
       <p className="hm-g-sub">
         <T
           en="Buy List, Explore, Portfolio and Watchlist are the tabs at the bottom of your phone. Pages marked Premium still show part of themselves for free."
-          bn="কেনার তালিকা, এক্সপ্লোর, পোর্টফোলিও আর ওয়াচলিস্ট আপনার ফোনের নিচের ট্যাব। প্রিমিয়াম চিহ্নিত পেজেরও একটি অংশ ফ্রি দেখা যায়।"
+          bn="ফোনের নিচের ট্যাবগুলো হলো কেনার তালিকা, এক্সপ্লোর, পোর্টফোলিও ও ওয়াচলিস্ট। প্রিমিয়াম চিহ্নিত পেজেরও একটি অংশ বিনা খরচে দেখা যায়।"
         />
       </p>
 
@@ -116,18 +116,18 @@ export default function NewHere() {
       </div>
 
       <h2 className="hm-g-h2 hm-g-gap" id="guest-plans-h">
-        <T en="Free and Premium" bn="ফ্রি আর প্রিমিয়াম" />
+        <T en="Free and Premium" bn="ফ্রি ও প্রিমিয়াম" />
       </h2>
       <p className="hm-g-rule">
         <T
           en="Look for free. Premium tells you what to do: what to buy, when to think about selling, and what changed on your shares."
-          bn="দেখা ফ্রি। কী করবেন, তা জানায় প্রিমিয়াম: কী কিনবেন, কখন বিক্রির কথা ভাববেন, আর আপনার শেয়ারে কী বদলাল।"
+          bn="দেখা ফ্রি। করণীয় জানায় প্রিমিয়াম: কোন শেয়ার কেনা যায়, কখন বিক্রির কথা ভাবা দরকার এবং আপনার শেয়ারে কী বদলেছে।"
         />
       </p>
       <div className="hm-g-fp">
         <div className="hm-tcard hm-g-fp-card">
           <h3 className="hm-g-fp-h">
-            <T en="Free, with an account" bn="ফ্রি, একটি অ্যাকাউন্টে" />
+            <T en="Free, with an account" bn="ফ্রি অ্যাকাউন্টে" />
           </h3>
           <ul className="hm-g-fp-list hm-g-fp-list--free">
             {FREE_LIST.map((x) => (
@@ -142,7 +142,7 @@ export default function NewHere() {
           <p className="hm-g-taste">
             <T
               en="Every new account can try all of Premium free for 7 days, once. No card, nothing to cancel."
-              bn="প্রতিটি নতুন অ্যাকাউন্টে একবার 7 দিন প্রিমিয়ামের সবকিছু ফ্রিতে দেখা যায়। কার্ড লাগে না, বাতিলও করতে হয় না।"
+              bn="প্রতিটি নতুন অ্যাকাউন্টে একবার 7 দিন বিনা খরচে প্রিমিয়ামের সবকিছু ব্যবহার করা যায়। কোনো কার্ড লাগবে না, বাতিলও করতে হবে না।"
             />
           </p>
         </div>

@@ -8,9 +8,9 @@ import { QUESTIONS, type BuyList, type BuyLabelKey } from "@/lib/buy-list";
 type Bi = { en: string; bn: string };
 
 const TILES: { key: BuyLabelKey; label: Bi; line: Bi }[] = [
-  { key: "now", label: { en: "Good price now", bn: "এখন ভালো দাম" }, line: { en: "The price looks good on our checks", bn: "আমাদের যাচাইয়ে দাম ভালো" } },
+  { key: "now", label: { en: "Good price now", bn: "এখন ভালো দাম" }, line: { en: "The price looks good on our checks", bn: "মূল্যায়নে দাম ভালো" } },
   { key: "parts", label: { en: "Buy slowly", bn: "ধীরে কিনুন" }, line: { en: "About fair. Buy over a few months", bn: "দাম মোটামুটি ন্যায্য, কয়েক মাসে কিনুন" } },
-  { key: "wait", label: { en: "Wait for a price", bn: "দামের অপেক্ষা" }, line: { en: "Good companies, price stretched today", bn: "ভালো কোম্পানি, আজ দাম বেশি" } },
+  { key: "wait", label: { en: "Wait for a price", bn: "দাম কমার অপেক্ষা" }, line: { en: "Good companies, price stretched today", bn: "ভালো কোম্পানি, আজ দাম বেশি" } },
 ];
 
 /** Shorter names for the long DSE sectors, for the business strip only. */
@@ -63,7 +63,7 @@ export default function BuyListHero({ data }: { data: BuyList }) {
                 {data.live_prices ? (
                   <T en={`List from ${day.en} · prices from today`} bn={`${day.bn}-এর তালিকা · আজকের দাম`} />
                 ) : (
-                  <T en={`Checked after the close, ${day.en}`} bn={`বাজার বন্ধের পর যাচাই, ${day.bn}`} />
+                  <T en={`Checked after the close, ${day.en}`} bn={`লেনদেন শেষে হালনাগাদ, ${day.bn}`} />
                 )}
               </span>
             </span>
@@ -73,12 +73,12 @@ export default function BuyListHero({ data }: { data: BuyList }) {
             data.count > 0 ? (
               <T
                 en={`${data.count} strong companies passed our three questions. ${n.now} of them are at a good price today.`}
-                bn={`${data.count}টি শক্তিশালী কোম্পানি আমাদের তিনটি প্রশ্নে পাস করেছে। এর ${n.now}টি আজ ভালো দামে আছে।`}
+                bn={`${data.count}টি শক্তিশালী কোম্পানি তিনটি মানদণ্ডেই উত্তীর্ণ। এর মধ্যে ${n.now}টি আজ ভালো দামে আছে।`}
               />
             ) : (
               <T
                 en={`Companies we would own for years. None of the ${data.universe} we check passes all three of our questions today.`}
-                bn={`যে কোম্পানিগুলো আমরা বছরের পর বছর রাখার মতো মনে করি। আমরা যে ${data.universe}টি যাচাই করি, আজ তার কোনোটিই আমাদের তিনটি প্রশ্নে পাস করেনি।`}
+                bn={`বছরের পর বছর ধরে রাখার মতো কোম্পানির তালিকা। আজ মূল্যায়ন করা ${data.universe}টি কোম্পানির কোনোটিই তিনটি মানদণ্ডে উত্তীর্ণ হয়নি।`}
               />
             )
           }

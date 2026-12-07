@@ -11,7 +11,7 @@ export const HOW_ANCHOR = "bl-how";
 export function HowLink() {
   return (
     <a href={`#${HOW_ANCHOR}`} className="bl-howlink">
-      <T en="How we check" bn="কীভাবে যাচাই করি" />
+      <T en="How we check" bn="যেভাবে যাচাই করা হয়" />
       <IconChevronRight size={16} />
     </a>
   );
@@ -24,7 +24,7 @@ export function HowWeChoose({ rules }: { rules: BuyList["rules"] }) {
   return (
     <section id={HOW_ANCHOR} className="bl-how soft-card" aria-labelledby="bl-how-t">
       <h2 id="bl-how-t" className="bl-h2">
-        <T en="How we choose" bn="আমরা কীভাবে বাছাই করি" />
+        <T en="How we choose" bn="যেভাবে বাছাই করা হয়" />
       </h2>
       <ol className="bl-qs">
         {QUESTIONS.map((q, i) => (
@@ -68,7 +68,7 @@ export function HowWeChoose({ rules }: { rules: BuyList["rules"] }) {
         <p>
           <T
             en={`Every company that passes is on the list. We never add or cut shares to reach a number. Each business shows its best ${rules.show_per_business ?? 3} first, and the rest are one tap away. Banks, finance companies and insurers move together, so a spread portfolio keeps them under half of the money.`}
-            bn={`যে কোম্পানি পাস করে, সে-ই তালিকায় থাকে। কোনো সংখ্যায় পৌঁছাতে আমরা শেয়ার যোগ বা বাদ দিই না। প্রতিটি ব্যবসার সেরা ${rules.show_per_business ?? 3}টি আগে দেখানো হয়, বাকিগুলো এক চাপে দেখা যায়। ব্যাংক, আর্থিক প্রতিষ্ঠান ও বিমা একসঙ্গে ওঠানামা করে, তাই ছড়ানো পোর্টফোলিওতে এগুলো মোট টাকার অর্ধেকের কম থাকে।`}
+            bn={`মানদণ্ডে উত্তীর্ণ প্রতিটি কোম্পানিই তালিকায় থাকে। নির্দিষ্ট কোনো সংখ্যায় পৌঁছাতে শেয়ার যোগ বা বাদ দেওয়া হয় না। প্রতিটি ব্যবসার সেরা ${rules.show_per_business ?? 3}টি আগে দেখানো হয়, বাকিগুলো এক ট্যাপে দেখা যায়। ব্যাংক, আর্থিক প্রতিষ্ঠান ও বিমার শেয়ার সাধারণত একসঙ্গে ওঠানামা করে, তাই বৈচিত্র্যময় পোর্টফোলিওতে এগুলো মোট বিনিয়োগের অর্ধেকের কম রাখা হয়।`}
           />
         </p>
       </div>
@@ -110,7 +110,7 @@ export function CloseNotYet({ data }: { data: BuyList }) {
                 <div className="bl-cl-trig nums">
                   <span>
                     <small>
-                      <T en="Comes in under" bn="এর নিচে এলে আসবে" />
+                      <T en="Comes in under" bn="এর নিচে নামলে তালিকায় আসবে" />
                     </small>
                     <b>{money(price)}</b>
                   </span>

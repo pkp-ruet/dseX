@@ -31,7 +31,7 @@ export default function PlanUsage() {
 
   const keys = user?.report_keys;
   const rows: Row[] = [
-    { key: "watchlist", label: { en: "Shares you follow", bn: "অনুসরণ করা শেয়ার" }, used: watch, limit: limitFor(user, "watchlist") },
+    { key: "watchlist", label: { en: "Shares you follow", bn: "ওয়াচলিস্টের শেয়ার" }, used: watch, limit: limitFor(user, "watchlist") },
     { key: "alerts", label: { en: "Price alerts on", bn: "চালু প্রাইস অ্যালার্ট" }, used: alerts, limit: limitFor(user, "alerts") },
     ...(!isPremium
       ? [{
@@ -41,7 +41,7 @@ export default function PlanUsage() {
           limit: keys?.per_month ?? 10,
           note: {
             en: "The first shares you open each month show our full analysis, to the end of the month.",
-            bn: "মাসে প্রথম যে শেয়ারগুলো খোলেন, সেগুলোর পূর্ণ বিশ্লেষণ মাসের শেষ পর্যন্ত খোলা থাকে।",
+            bn: "মাসে প্রথম যে শেয়ারগুলো খোলেন, সেগুলোর পূর্ণ বিশ্লেষণ মাস শেষ হওয়া পর্যন্ত পড়া যায়।",
           },
         }]
       : []),

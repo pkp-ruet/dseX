@@ -15,7 +15,7 @@ export default function GoogleSignInButton({ onSuccess, onError }: Props) {
   const { lang } = useLang();
   const failed =
     lang === "bn"
-      ? "গুগল দিয়ে সাইন ইন করা যায়নি। আবার চেষ্টা করুন।"
+      ? "Google দিয়ে সাইন ইন করা যায়নি। আবার চেষ্টা করুন।"
       : "We couldn't sign you in with Google. Please try again.";
 
   if (!process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID) {

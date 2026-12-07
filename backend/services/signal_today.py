@@ -24,11 +24,11 @@ LEFT_OUT = {
     "price": ("Price too high", "দাম বেশি"),
     "near_52w_high": ("Price near its yearly top", "দাম বছরের সর্বোচ্চের কাছে"),
     "red_flag": ("A serious warning in its report", "রিপোর্টে গুরুতর সতর্কতা"),
-    "heavy_debt": ("Loans bigger than the company's value", "ঋণ কোম্পানির বাজারমূল্যের চেয়েও বেশি"),
+    "heavy_debt": ("Loans bigger than the company's value", "ঋণ কোম্পানির বাজার মূলধনের চেয়েও বেশি"),
     "thin_trading": ("Trades too little", "লেনদেন খুব কম"),
     "earnings_dropped": ("Profit fell a quarter or more", "মুনাফা এক-চতুর্থাংশ বা তার বেশি কমেছে"),
-    "profit_slipping": ("Profit fell in the latest results", "সর্বশেষ ফলে মুনাফা কমেছে"),
-    "far_under": ("Far under its worth, profit not growing", "দাম অনেক কম, মুনাফা বাড়ছে না"),
+    "profit_slipping": ("Profit fell in the latest results", "সর্বশেষ আর্থিক ফলে মুনাফা কমেছে"),
+    "far_under": ("Far under its worth, profit not growing", "দাম ন্যায্যের চেয়ে অনেক কম, মুনাফা বাড়ছে না"),
     "stale_financials": ("Accounts are old", "হিসাব পুরোনো"),
     "z_category": ("In Z category", "Z ক্যাটাগরিতে"),
 }
@@ -37,9 +37,9 @@ _GROUP = {"good_wait_price": "price", "quality_expensive": "price"}
 # Why a share left the list since the last trading day: the left-out words,
 # plus a grade that fell.
 _LEFT_EXTRA = {
-    "average_fundamentals": ("Fell to “Mixed”", "নেমে “মিশ্র” হয়েছে"),
-    "weak_fundamentals": ("Fell to “Mostly weak”", "নেমে “বেশিরভাগ দিকে দুর্বল” হয়েছে"),
-    "not_rated": ("No longer rated", "এখন রেটিং নেই"),
+    "average_fundamentals": ("Fell to “Mixed”", "“মিশ্র” গ্রুপে নেমেছে"),
+    "weak_fundamentals": ("Fell to “Mostly weak”", "“বেশিরভাগ দিকে দুর্বল” গ্রুপে নেমেছে"),
+    "not_rated": ("No longer rated", "এখন আর রেটিং নেই"),
 }
 
 PRICE_WORDS = {
@@ -169,11 +169,11 @@ def why_facts(row: dict, sig: dict, sector_class: str = "GENERAL",
         if own and own > 0 and pe <= own * 0.9 and round(pe) < round(own):
             facts.append((100, bi(
                 f"You pay about {_years(pe)} years of its profit. It usually costs {_years(own)}.",
-                f"দাম এখন এর প্রায় {_years(pe)} বছরের মুনাফার সমান। সাধারণত লাগে {_years(own)} বছরের।")))
+                f"দাম এখন বার্ষিক মুনাফার প্রায় {_years(pe)} গুণ, যেখানে সাধারণত থাকে {_years(own)} গুণ।")))
         elif sec and sec > 0 and pe <= sec * 0.8 and round(pe) < round(sec):
             facts.append((95, bi(
                 f"You pay about {_years(pe)} years of its profit. Similar companies cost {_years(sec)}.",
-                f"দাম এখন এর প্রায় {_years(pe)} বছরের মুনাফার সমান। একই ধরনের কোম্পানিতে লাগে {_years(sec)} বছরের।")))
+                f"দাম এখন বার্ষিক মুনাফার প্রায় {_years(pe)} গুণ, যেখানে একই ধরনের কোম্পানিগুলোর {_years(sec)} গুণ।")))
 
     # 2 · profit: this year's results first, else the last audited year.
     yoy, interim = _n(row.get("interim_eps_yoy_pct")), True
@@ -183,13 +183,13 @@ def why_facts(row: dict, sig: dict, sector_class: str = "GENERAL",
         if yoy >= 100:
             facts.append((90, bi(
                 "Profit has more than doubled " + ("so far this year." if interim else "in its latest year."),
-                "মুনাফা দ্বিগুণের বেশি হয়েছে, " + ("এ বছর এখন পর্যন্ত।" if interim else "সর্বশেষ বছরে।"))))
+                ("এ বছর এখন পর্যন্ত" if interim else "সর্বশেষ বছরে") + " মুনাফা দ্বিগুণের বেশি হয়েছে।")))
         elif yoy >= 10:
             facts.append((90, bi(
                 f"Profit is up {_pct(yoy)}% " + ("so far this year." if interim else "in its latest year."),
                 ("এ বছর এখন পর্যন্ত" if interim else "সর্বশেষ বছরে") + f" মুনাফা {_pct(yoy)}% বেড়েছে।")))
         elif yoy > -10:
-            facts.append((40, bi("Profit is holding steady.", "মুনাফা স্থির আছে।")))
+            facts.append((40, bi("Profit is holding steady.", "মুনাফা স্থিতিশীল রয়েছে।")))
 
     # 3 · cash dividend.
     y = _n(row.get("div_yield_pct"))
@@ -204,22 +204,22 @@ def why_facts(row: dict, sig: dict, sector_class: str = "GENERAL",
     ltr = _n(row.get("loan_to_reserve"))
     if not lender and ltr is not None and ltr <= 0.2:
         facts.append((75, bi("Almost no loans next to the money it has kept.",
-                             "জমানো টাকার তুলনায় ঋণ প্রায় নেই।")))
+                             "রিজার্ভের তুলনায় ঋণ নেই বললেই চলে।")))
 
     # 5 · how much it earns on its owners' money.
     roe = _n(row.get("roe_pct"))
     if roe and roe >= 20:
         facts.append((65, bi(f"Earns about ৳{round(roe)} a year on every ৳100 its owners have in it.",
-                             f"মালিকদের প্রতি ৳100-এ বছরে প্রায় ৳{round(roe)} আয় করে।")))
+                             f"নিজস্ব মূলধনে বছরে প্রায় {round(roe)}% মুনাফা করে।")))
 
     # 6 · size in its sector, and the grade.
     rank = _n(row.get("p3_sector_rank"))
     if rank and rank >= 9:
-        facts.append((55, bi("One of the biggest companies in its sector.", "নিজের সেক্টরের সবচেয়ে বড় কোম্পানিগুলোর একটি।")))
+        facts.append((55, bi("One of the biggest companies in its sector.", "নিজ সেক্টরের সবচেয়ে বড় কোম্পানিগুলোর একটি।")))
     if score and score >= 85:
         facts.append((60, bi("One of the strongest companies on the DSE.", "ডিএসইর সবচেয়ে শক্তিশালী কোম্পানিগুলোর একটি।")))
     elif sig.get("reason_key") == "excellent_fair_price" or (score and score >= 75):
-        facts.append((50, bi("Strong all round: strong on almost every one of our checks.", "সব দিকে শক্তিশালী: আমাদের প্রায় প্রতিটি যাচাইয়ে ভালো।")))
+        facts.append((50, bi("Strong all round: strong on almost every one of our checks.", "সব দিকে শক্তিশালী: আমাদের প্রায় প্রতিটি মানদণ্ডে ভালো করেছে।")))
 
     facts.sort(key=lambda f: -f[0])
     return [f for _, f in facts[:limit]]
@@ -243,7 +243,7 @@ def almost_row(code: str, sig: dict, row: dict, ltp: Optional[float],
     if g == "near_52w_high" and stop and price and stop < price:
         under = stop
         line = bi(f"Comes back on the list under ৳{_money(stop)}.",
-                  f"৳{_money(stop)}-এর নিচে নামলে আবার তালিকায় আসবে।")
+                  f"দাম ৳{_money(stop)}-এর নিচে নামলে আবার তালিকায় ফিরবে।")
     elif g == "price":
         # The price where the Buy rule itself turns (audit PR3): the report's
         # old buy price came from a second model — AMCL(PRAN) read "৳152, 27%
@@ -255,10 +255,10 @@ def almost_row(code: str, sig: dict, row: dict, ltp: Optional[float],
             under = entry
             gap = round((price - entry) / price * 100)
             line = bi(f"Comes back on the list at ৳{_money(entry)} or less, {gap}% below today.",
-                      f"দাম ৳{_money(entry)} বা তার নিচে নামলে আবার তালিকায় আসবে, আজকের চেয়ে {gap}% কম।")
+                      f"দাম ৳{_money(entry)} বা তার নিচে নামলে আবার তালিকায় ফিরবে, যা আজকের চেয়ে {gap}% কম।")
         elif entry is None and price:
             line = bi("Price alone won't bring it back: its profit swings too much for us to call it cheap at any price.",
-                      "শুধু দাম কমলেই এটি তালিকায় ফিরবে না: মুনাফা এত ওঠানামা করে যে কোনো দামেই আমরা একে সস্তা বলি না।")
+                      "শুধু দাম কমলে তালিকায় ফিরবে না। মুনাফা এত ওঠানামা করে যে কোনো দামেই একে সস্তা বলা যায় না।")
     elif g == "red_flag" and red_line:
         line = red_line
     elif g in ("earnings_dropped", "profit_slipping", "far_under"):
@@ -267,7 +267,7 @@ def almost_row(code: str, sig: dict, row: dict, ltp: Optional[float],
             yoy = _n(row.get("eps_yoy_pct"))
         if yoy is not None and yoy > -100:
             line = bi(f"Profit is down {round(abs(yoy))}% on last year.",
-                      f"মুনাফা আগের বছরের চেয়ে {round(abs(yoy))}% কম।")
+                      f"মুনাফা আগের বছরের চেয়ে {round(abs(yoy))}% কমেছে।")
     gap_pct = round((price - under) / price * 100, 1) if (under and price) else None
     return {"code": code, "reason_key": sig.get("reason_key"), "group": g,
             "reason": bi(*LEFT_OUT[g]), "line": line, "under": under, "gap_pct": gap_pct,

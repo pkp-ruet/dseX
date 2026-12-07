@@ -96,7 +96,7 @@ export default function BuilderQuestions({
         <p className="pbq-again">
           <IconRedo size={16} />
           <span>
-            <T en="Building again. Your last answers are filled in. " bn="আবার বানাচ্ছেন। আগের উত্তরগুলো দেওয়া আছে। " />
+            <T en="Building again. Your last answers are filled in. " bn="নতুন করে বানাচ্ছেন। আগের উত্তরগুলো বসানো আছে। " />
             <button type="button" className="pbq-link" onClick={clear}>
               <T en="Clear them" bn="মুছে দিন" />
             </button>
@@ -143,7 +143,7 @@ export default function BuilderQuestions({
                   <span>
                     <T
                       en={`Your ${held.count} shares, worth ${taka(held.value)} today. No share or business gets too big.`}
-                      bn={`আপনার ${held.count}টি শেয়ার, আজ মূল্য ${taka(held.value)}। কোনো শেয়ার বা ব্যবসা বেশি বড় হবে না।`}
+                      bn={`আপনার ${held.count}টি শেয়ার, আজকের মূল্য ${taka(held.value)}। কোনো শেয়ার বা ব্যবসার ভাগ মাত্রা ছাড়াবে না।`}
                     />
                   </span>
                 </span>
@@ -161,7 +161,7 @@ export default function BuilderQuestions({
                     <T en="New money on its own" bn="শুধু নতুন টাকা দিয়ে" />
                   </b>
                   <span>
-                    <T en="A separate portfolio for this money." bn="এই টাকার জন্য আলাদা পোর্টফোলিও।" />
+                    <T en="A separate portfolio for this money." bn="এই টাকার জন্য আলাদা একটি পোর্টফোলিও।" />
                   </span>
                 </span>
               </button>
@@ -215,7 +215,7 @@ export default function BuilderQuestions({
               ) : (
                 <T
                   en={`With ${taka(amount)} we pick ${shareCount(amount)} shares.`}
-                  bn={`${taka(amount)} দিয়ে আমরা ${shareCount(amount)}টি শেয়ার বাছাই করি।`}
+                  bn={`${taka(amount)} দিয়ে ${shareCount(amount)}টি শেয়ার বাছাই করা হবে।`}
                 />
               )}
             </p>
@@ -223,7 +223,7 @@ export default function BuilderQuestions({
           <p className="pbq-note">
             <T
               en="Put in only money you won't need for the next 2 to 3 years."
-              bn="শুধু সেই টাকা দিন, যা আগামী 2–3 বছর লাগবে না।"
+              bn="শুধু সেই টাকা বিনিয়োগ করুন, যা আগামী 2–3 বছর প্রয়োজন হবে না।"
             />
           </p>
         </fieldset>
@@ -232,7 +232,7 @@ export default function BuilderQuestions({
         <fieldset className="pbq-step" data-active={step === 1 ? "1" : undefined}>
           <legend className="pbq-q">
             <span className="pbq-n">2</span>
-            <T en="What is this money for?" bn="এই টাকা দিয়ে কী চান?" />
+            <T en="What is this money for?" bn="এই বিনিয়োগের লক্ষ্য কী?" />
           </legend>
           <div className="pbq-opts" role="radiogroup" aria-label={bn ? "লক্ষ্য" : "Purpose"}>
             {PURPOSES.map((p) => (
@@ -279,7 +279,7 @@ export default function BuilderQuestions({
         <fieldset className="pbq-step" data-active={step === 2 ? "1" : undefined}>
           <legend className="pbq-q">
             <span className="pbq-n">3</span>
-            <T en="What kind of companies do you want?" bn="কেমন কোম্পানি চান?" />
+            <T en="What kind of companies do you want?" bn="কেমন কোম্পানি পছন্দ?" />
           </legend>
           <p className="pbq-sub">
             <T en="Pick up to 2, or none." bn="সর্বোচ্চ 2টি বেছে নিন, না নিলেও চলবে।" />
@@ -358,7 +358,7 @@ export default function BuilderQuestions({
         <p className="pbq-sub">
           <T
             en="We pick only from companies our analysis rates strong."
-            bn="শুধু আমাদের বিশ্লেষণে শক্তিশালী কোম্পানি থেকেই বাছাই করি।"
+            bn="বাছাই হয় শুধু আমাদের বিশ্লেষণে শক্তিশালী কোম্পানি থেকে।"
           />
         </p>
       </div>

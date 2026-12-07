@@ -130,7 +130,7 @@ export const PRESETS: Preset[] = [
   {
     codes: ["WALTONHIL", "OLYMPIC", "BATBC"],
     names: [{ en: "Walton", bn: "ওয়ালটন" }, { en: "Olympic", bn: "অলিম্পিক" }, { en: "BAT", bn: "বিএটি" }],
-    sector: { en: "Well-known names", bn: "পরিচিত নাম" },
+    sector: { en: "Well-known names", bn: "পরিচিত কোম্পানি" },
   },
 ];
 
@@ -143,7 +143,7 @@ export function presetLabel(p: Preset, limit: number): Bi {
 /** "A, B আর C". */
 export function joinBn(names: string[]): string {
   if (names.length < 2) return names.join("");
-  return names.slice(0, -1).join(", ") + " আর " + names[names.length - 1];
+  return names.slice(0, -1).join(", ") + " ও " + names[names.length - 1];
 }
 
 /** "A and B" / "A, B and C". */
@@ -169,19 +169,19 @@ export const PARTS: { key: "company" | "price" | "cash"; title: Bi; lead: Bi; qs
   {
     key: "company",
     title: { en: "The company", bn: "কোম্পানি" },
-    lead: { en: "How strong each business is, and how it is doing.", bn: "প্রতিটি ব্যবসা কতটা শক্তিশালী, আর কেমন চলছে।" },
+    lead: { en: "How strong each business is, and how it is doing.", bn: "প্রতিটি কোম্পানির ব্যবসা কতটা শক্তিশালী এবং কেমন চলছে।" },
     qs: ["grade", "profit", "loans", "size"],
   },
   {
     key: "price",
     title: { en: "The price", bn: "দাম" },
-    lead: { en: "What you pay for each company today, and how its price has moved.", bn: "আজ প্রতিটি কোম্পানির জন্য কত দাম দিচ্ছেন, আর দাম কেমন বদলেছে।" },
+    lead: { en: "What you pay for each company today, and how its price has moved.", bn: "আজ প্রতিটি শেয়ারের জন্য কত দাম দিচ্ছেন, এবং দাম কীভাবে ওঠানামা করেছে।" },
     qs: ["pe", "move"],
   },
   {
     key: "cash",
-    title: { en: "Dividends and dates", bn: "ডিভিডেন্ড আর তারিখ" },
-    lead: { en: "What they pay you in cash, and the dates coming up.", bn: "এগুলো নগদে কত দেয়, আর সামনের তারিখগুলো।" },
+    title: { en: "Dividends and dates", bn: "ডিভিডেন্ড ও তারিখ" },
+    lead: { en: "What they pay you in cash, and the dates coming up.", bn: "কোনটি কত নগদ ডিভিডেন্ড দেয়, এবং সামনে কোন তারিখগুলো আসছে।" },
     qs: ["dividend"],
   },
 ];
@@ -192,9 +192,9 @@ export const QUESTION_WORDS: Record<CompareQuestion["key"], Bi> = {
   profit: { en: "Whose profit grew more", bn: "কার মুনাফা বেশি বেড়েছে" },
   loans: { en: "Which has fewer loans", bn: "কোনটির ঋণ কম" },
   size: { en: "Which is bigger", bn: "কোনটি বড়" },
-  pe: { en: "Which costs less for its profit", bn: "মুনাফার তুলনায় কোনটির দাম কম" },
-  move: { en: "How the price moved this year", bn: "এ বছর দাম কেমন বদলেছে" },
-  dividend: { en: "Which pays you more cash", bn: "কোনটি বেশি নগদ দেয়" },
+  pe: { en: "Which costs less for its profit", bn: "কোনটির পিই কম" },
+  move: { en: "How the price moved this year", bn: "এ বছর দাম কোন দিকে গেছে" },
+  dividend: { en: "Which pays you more cash", bn: "কোনটি বেশি নগদ ডিভিডেন্ড দেয়" },
 };
 
 /** What a share leads on, in two or three words, for the "Ahead on" line
@@ -209,15 +209,15 @@ export function aheadWord(q: CompareQuestion): Bi | null {
     case "size":
       return { en: "Biggest", bn: "সবচেয়ে বড়" };
     case "profit":
-      return top >= 0 ? { en: "Profit grew most", bn: "মুনাফা বেশি বেড়েছে" } : { en: "Profit fell least", bn: "মুনাফা কম কমেছে" };
+      return top >= 0 ? { en: "Profit grew most", bn: "মুনাফা সবচেয়ে বেশি বেড়েছে" } : { en: "Profit fell least", bn: "মুনাফা সবচেয়ে কম কমেছে" };
     case "dividend":
-      return top > 0 ? { en: "Most cash", bn: "বেশি নগদ" } : null;
+      return top > 0 ? { en: "Most cash", bn: "সবচেয়ে বেশি নগদ" } : null;
     case "pe":
-      return { en: "Lowest price for its profit", bn: "মুনাফার তুলনায় কম দাম" };
+      return { en: "Lowest price for its profit", bn: "সবচেয়ে কম পিই" };
     case "loans":
       return { en: "Fewest loans", bn: "সবচেয়ে কম ঋণ" };
     case "move":
-      return top >= 0 ? { en: "Price rose most", bn: "দাম বেশি বেড়েছে" } : { en: "Price fell least", bn: "দাম কম কমেছে" };
+      return top >= 0 ? { en: "Price rose most", bn: "দাম সবচেয়ে বেশি বেড়েছে" } : { en: "Price fell least", bn: "দাম সবচেয়ে কম কমেছে" };
     default:
       return null;
   }

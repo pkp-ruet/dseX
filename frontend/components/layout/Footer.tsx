@@ -68,7 +68,7 @@ export default function Footer() {
               <p className="ft-tag">
                 <T
                   en="Clear, careful research on every company listed on the Dhaka Stock Exchange."
-                  bn="ঢাকা স্টক এক্সচেঞ্জের প্রতিটি কোম্পানির সহজ ও যত্নশীল বিশ্লেষণ।"
+                  bn="ঢাকা স্টক এক্সচেঞ্জের প্রতিটি কোম্পানির সহজবোধ্য ও নিবিড় বিশ্লেষণ।"
                 />
               </p>
               {/* The free / Premium rule, said the same way on every page (lib/premium-jobs.ts). */}
@@ -139,9 +139,9 @@ export default function Footer() {
                 bn={
                   <>
                     TopStockBD-তে পাবেন আজকের <strong>ডিএসই শেয়ারের দাম</strong>, ঢাকা স্টক এক্সচেঞ্জের (DSEX)
-                    হালনাগাদ তথ্য, <strong>শেয়ার বাজারের</strong> র‍্যাঙ্কিং আর খবর, সঙ্গে প্রতিটি কোম্পানির
-                    যত্নশীল বিশ্লেষণ। কীভাবে বিনিয়োগ শুরু করবেন, বিও অ্যাকাউন্ট খুলবেন আর ভালো{" "}
-                    <strong>ডিভিডেন্ড</strong> দেওয়া শেয়ার খুঁজবেন, তাও এখানে সহজ ভাষায় শিখতে পারবেন।
+                    হালনাগাদ তথ্য, <strong>শেয়ার বাজারের</strong> র‍্যাঙ্কিং ও খবর, সঙ্গে প্রতিটি কোম্পানির
+                    নিবিড় বিশ্লেষণ। বিনিয়োগ শুরু করা, বিও অ্যাকাউন্ট খোলা আর ভালো{" "}
+                    <strong>ডিভিডেন্ড</strong> দেওয়া শেয়ার খোঁজার নিয়মও এখানে সহজ ভাষায় শিখতে পারবেন।
                   </>
                 }
               />
@@ -163,7 +163,7 @@ export default function Footer() {
               © {year} TopStockBD.{" "}
               <T
                 en="Information to help you decide, not investment advice."
-                bn="এই তথ্য আপনাকে সিদ্ধান্ত নিতে সাহায্য করার জন্য, বিনিয়োগের পরামর্শ নয়।"
+                bn="এসব তথ্য সিদ্ধান্ত নেওয়ার সহায়ক মাত্র, বিনিয়োগ পরামর্শ নয়।"
               />
             </p>
           </div>

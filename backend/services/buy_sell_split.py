@@ -155,7 +155,7 @@ def _names(keys: list[str], names: dict) -> tuple[str, str]:
     bn = [names[k]["bn"] for k in keys]
     if len(en) == 1:
         return en[0], bn[0]
-    return ", ".join(en[:-1]) + " and " + en[-1], ", ".join(bn[:-1]) + " আর " + bn[-1]
+    return ", ".join(en[:-1]) + " and " + en[-1], ", ".join(bn[:-1]) + " ও " + bn[-1]
 
 
 # Each part named inside a sentence ("its profit and its price").

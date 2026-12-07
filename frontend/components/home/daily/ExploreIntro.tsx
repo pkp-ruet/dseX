@@ -42,20 +42,20 @@ export default function ExploreIntro({ lang, today }: { lang: Lang; today?: Home
       line: bl
         ? {
             en: `The Buy List (${bl.count} shares today), the company ranking, and companies like the ones you hold.`,
-            bn: `কেনার তালিকা (আজ ${bl.count}টি শেয়ার), কোম্পানির র‍্যাঙ্কিং আর আপনার শেয়ারের মতো কোম্পানি।`,
+            bn: `কেনার তালিকা (আজ ${bl.count}টি শেয়ার), কোম্পানির র‍্যাঙ্কিং ও আপনার শেয়ারের মতো কোম্পানি।`,
           }
         : {
             en: "The Buy List, the company ranking, and companies like the ones you hold.",
-            bn: "কেনার তালিকা, কোম্পানির র‍্যাঙ্কিং আর আপনার শেয়ারের মতো কোম্পানি।",
+            bn: "কেনার তালিকা, কোম্পানির র‍্যাঙ্কিং ও আপনার শেয়ারের মতো কোম্পানি।",
           },
     },
     {
       key: "wants",
       Icon: IconTune,
-      title: { en: "Lists by what you want", bn: "আপনি যা চান সেই অনুযায়ী তালিকা" },
+      title: { en: "Lists by what you want", bn: "চাহিদা অনুযায়ী তালিকা" },
       line: {
         en: "Good cash dividends, cheap for what it earns, profit growing, near the 52-week low, and more.",
-        bn: "ভালো নগদ ডিভিডেন্ড, আয়ের তুলনায় কম দাম, বাড়তি মুনাফা, 52 সপ্তাহের সর্বনিম্নের কাছে, এবং আরও।",
+        bn: "ভালো নগদ ডিভিডেন্ড, আয়ের তুলনায় কম দাম, বাড়ন্ত মুনাফা, 52 সপ্তাহের সর্বনিম্ন দামের কাছাকাছি শেয়ার, এমন আরও অনেক তালিকা।",
       },
     },
     {
@@ -65,20 +65,20 @@ export default function ExploreIntro({ lang, today }: { lang: Lang; today?: Home
       line: universe
         ? {
             en: `All ${universe} DSE companies with their price and plain facts, and every sector side by side.`,
-            bn: `ডিএসইর সব ${universe}টি কোম্পানি, দাম আর মূল তথ্যসহ, আর সব সেক্টর পাশাপাশি।`,
+            bn: `দাম ও মূল তথ্যসহ ডিএসইর সব ${universe}টি কোম্পানি, সঙ্গে সব সেক্টরের পাশাপাশি তুলনা।`,
           }
         : {
             en: "Every DSE company with its price and plain facts, and every sector side by side.",
-            bn: "ডিএসইর সব কোম্পানি, দাম আর মূল তথ্যসহ, আর সব সেক্টর পাশাপাশি।",
+            bn: "দাম ও মূল তথ্যসহ ডিএসইর সব কোম্পানি, সঙ্গে সব সেক্টরের পাশাপাশি তুলনা।",
           },
     },
     {
       key: "research",
       Icon: IconBook,
-      title: { en: "Research and warnings", bn: "গবেষণা আর সতর্কতা" },
+      title: { en: "Research and warnings", bn: "গবেষণা ও সতর্কতা" },
       line: {
         en: "Six reports on the whole market, and which companies are in trouble before you buy.",
-        bn: "পুরো বাজার নিয়ে ছয়টি রিপোর্ট, আর কেনার আগে জেনে নিন কোন কোম্পানি সমস্যায় আছে।",
+        bn: "পুরো বাজার নিয়ে ছয়টি রিপোর্ট। কেনার আগে জেনে নিন কোন কোম্পানি সমস্যায় আছে।",
       },
     },
   ];
@@ -101,7 +101,7 @@ export default function ExploreIntro({ lang, today }: { lang: Lang; today?: Home
           </h2>
           <p className="hm-xp-lead">
             {bn
-              ? "শেয়ার বেছে নিতে যা যা দরকার, সব এক পেজে। ‘এক্সপ্লোর’ ট্যাবে সব সময় এক ট্যাপেই পাবেন।"
+              ? "শেয়ার বাছাইয়ের জন্য যা দরকার, সব এক পেজে। ‘এক্সপ্লোর’ ট্যাব থেকে সবসময় এক ট্যাপেই পাবেন।"
               : "Everything that helps you choose a share, on one page. It is always one tap away in the Explore tab."}
           </p>
         </div>

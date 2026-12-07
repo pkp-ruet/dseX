@@ -21,7 +21,7 @@ export default function PortfolioPage() {
         lead={
           <T
             en="Your shares and money, our check, and your records. Updated after every close."
-            bn="আপনার শেয়ার আর টাকা, আমাদের যাচাই, আর আপনার হিসাব। প্রতিদিন বাজার বন্ধের পর হালনাগাদ।"
+            bn="আপনার শেয়ার ও টাকা, আমাদের মূল্যায়ন আর লেনদেনের হিসাব। প্রতিদিন বাজার বন্ধের পর হালনাগাদ হয়।"
           />
         }
       />

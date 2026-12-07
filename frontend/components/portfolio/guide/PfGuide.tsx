@@ -36,11 +36,11 @@ import { PfFigures, PfPictureView } from "../report/PfArea";
 
 /** The five questions' names (the free card shows only these). */
 export const QUESTION_NAME: Record<GuideQuestionKey, { en: string; bn: string }> = {
-  companies: { en: "Do you own good businesses?", bn: "আপনার কোম্পানিগুলো কি ভালো ব্যবসা?" },
-  spread: { en: "Is your money spread out?", bn: "আপনার টাকা কি ছড়িয়ে রাখা?" },
+  companies: { en: "Do you own good businesses?", bn: "আপনার কোম্পানিগুলোর ব্যবসা কি ভালো?" },
+  spread: { en: "Is your money spread out?", bn: "আপনার বিনিয়োগ কি যথেষ্ট ছড়ানো?" },
   prices: { en: "Are today's prices fair?", bn: "আজকের দাম কি ন্যায্য?" },
   warnings: { en: "Do you know the warnings?", bn: "সতর্কতাগুলো কি জানেন?" },
-  cash: { en: "Does your money earn cash while you wait?", bn: "অপেক্ষার সময় কি আপনার টাকা নগদ আয় করছে?" },
+  cash: { en: "Does your money earn cash while you wait?", bn: "অপেক্ষার সময় কি বিনিয়োগ থেকে নগদ আয় আসছে?" },
 };
 
 /** A section's answer word, from its tone. */
@@ -54,8 +54,8 @@ const TOPIC_WORD: Record<Tone, Bi> = {
 /** What each attention card is about, without naming a share (the free card). */
 const KIND_WORD: Record<string, Bi> = {
   warnings: { en: "A serious warning", bn: "গুরুতর সতর্কতা" },
-  one: { en: "One share is too big", bn: "একটি শেয়ার খুব বড়" },
-  sector: { en: "One business is too big", bn: "একটি ব্যবসা খুব বড়" },
+  one: { en: "One share is too big", bn: "এক শেয়ারে বেশি টাকা" },
+  sector: { en: "One business is too big", bn: "এক ব্যবসায় বেশি টাকা" },
   weak: { en: "Weak companies", bn: "দুর্বল কোম্পানি" },
   falling: { en: "A weakening company, price falling", bn: "দুর্বল হচ্ছে কোম্পানি, দাম কমছে" },
   prices: { en: "Prices are high", bn: "দাম বেশি" },
@@ -119,7 +119,7 @@ const things = (n: number) => (n === 1 ? "thing" : "things");
 /** Each check's short name on the "Your check" card. */
 const SHORT_NAME: Record<GuideQuestionKey, Bi> = {
   companies: { en: "Good businesses", bn: "ভালো ব্যবসা" },
-  spread: { en: "Spread", bn: "ছড়িয়ে রাখা" },
+  spread: { en: "Spread", bn: "বণ্টন" },
   prices: { en: "Today's prices", bn: "আজকের দাম" },
   warnings: { en: "Warnings", bn: "সতর্কতা" },
   cash: { en: "Cash while you wait", bn: "অপেক্ষার সময় নগদ" },
@@ -161,7 +161,7 @@ function CheckCount({ guide }: { guide: PortfolioGuide }) {
             <T en={`${guide.fine} of ${total}`} bn={`${total}টির মধ্যে ${guide.fine}টি`} />
           </b>
           <span>
-            <T en="checks look fine" bn="যাচাই ঠিক আছে" />
+            <T en="checks look fine" bn="মানদণ্ডে অবস্থা ভালো" />
           </span>
         </p>
         <ToneChip word={guide.word} tone={guide.tone} />
@@ -177,7 +177,7 @@ function CheckCount({ guide }: { guide: PortfolioGuide }) {
               }
               bn={
                 <>
-                  আপনার <b>{takaGroup(guide.value)}</b>-এর মধ্যে <b>{takaGroup(guide.lookMoney)}</b> দেখা দরকার
+                  আপনার <b>{takaGroup(guide.value)}</b>-এর মধ্যে <b>{takaGroup(guide.lookMoney)}</b>-এ নজর দেওয়া দরকার
                 </>
               }
             />
@@ -216,7 +216,7 @@ export function PfGlance({ guide }: { guide: PortfolioGuide }) {
   return (
     <section id="ch-answer" className="soft-card pfh dash-section" aria-labelledby="pfg-q-t">
       <h2 id="pfg-q-t" className="pfh-title">
-        <T en="Your check" bn="আপনার যাচাই" />
+        <T en="Your check" bn="পোর্টফোলিও যাচাই" />
       </h2>
       <CheckCount guide={guide} />
       <ul className="pfh-checks">
@@ -254,7 +254,7 @@ export function PfGlanceLocked({ guide }: { guide: PortfolioGuide }) {
   return (
     <section className="soft-card pfh" aria-labelledby="pfg-q-free">
       <h2 id="pfg-q-free" className="pfh-title">
-        <T en="Your check" bn="আপনার যাচাই" />
+        <T en="Your check" bn="পোর্টফোলিও যাচাই" />
       </h2>
       <CheckCount guide={guide} />
       <ul className="pfh-checks">
@@ -335,7 +335,7 @@ function AttentionCard({ n, item, alerts, anchors }: { n: number; item: GuideIte
       ))}
       <dl className="pfg-kv">
         <div>
-          <dt><T en="What we see" bn="যা দেখছি" /></dt>
+          <dt><T en="What we see" bn="পর্যবেক্ষণ" /></dt>
           <dd>{tx(item.see)}</dd>
         </div>
         <div>
@@ -344,7 +344,7 @@ function AttentionCard({ n, item, alerts, anchors }: { n: number; item: GuideIte
         </div>
       </dl>
       <p className="pfg-ask">
-        <b><T en="Ask yourself: " bn="নিজেকে জিজ্ঞেস করুন: " /></b>
+        <b><T en="Ask yourself: " bn="নিজেকে প্রশ্ন করুন: " /></b>
         {tx(item.ask)}
       </p>
       {item.ways.length > 0 && (
@@ -409,7 +409,7 @@ export function PfAttention({
       </h2>
       {total === 0 ? (
         <p className="pft-why-sub">
-          {guide.calm ? tx(guide.calm) : <T en="Nothing needs your attention today." bn="আজ কোনো কিছুতে আলাদা মনোযোগ দরকার নেই।" />}
+          {guide.calm ? tx(guide.calm) : <T en="Nothing needs your attention today." bn="আজ আলাদা করে মনোযোগ দেওয়ার মতো কিছু নেই।" />}
         </p>
       ) : (
         <p className="pft-why-sub">
@@ -444,7 +444,7 @@ export function PfAttention({
       )}
       {cards.some((c) => c.item.ways.length > 0) && (
         <p className="pfg-ways-note">
-          <T en="None of these ways is right for everyone. The choice is yours." bn="এর কোনো পথই সবার জন্য ঠিক নয়। সিদ্ধান্ত আপনার।" />
+          <T en="None of these ways is right for everyone. The choice is yours." bn="এসব পথের কোনোটিই সবার জন্য উপযুক্ত নয়। সিদ্ধান্ত আপনার।" />
         </p>
       )}
       {(more.length > 0 || guide.better.length > 0) && (
@@ -500,12 +500,12 @@ export function PfAttentionLocked({ guide }: { guide: PortfolioGuide }) {
       </h2>
       {n === 0 ? (
         <p className="pfh-line">
-          <T en="Nothing needs your attention today." bn="আজ কোনো কিছুতে আলাদা মনোযোগ দরকার নেই।" />
+          <T en="Nothing needs your attention today." bn="আজ আলাদা করে মনোযোগ দেওয়ার মতো কিছু নেই।" />
         </p>
       ) : (
         <>
           <p className="pfh-line">
-            <T en={`We found ${n} ${things(n)}. Which shares, and why, is Premium.`} bn={`${n}টি বিষয় পেয়েছি। কোন শেয়ার আর কেন, তা প্রিমিয়ামে।`} />
+            <T en={`We found ${n} ${things(n)}. Which shares, and why, is Premium.`} bn={`${n}টি বিষয় পেয়েছি। কোন শেয়ারে, আর কেন, তা প্রিমিয়ামে দেখুন।`} />
           </p>
           <ol className="pfn-lock-list">
             {items.map((it, i) => {
@@ -548,10 +548,10 @@ export function PfWhyHead() {
   return (
     <div id="pf-why" className="pft-why dash-section">
       <h2 className="pft-why-t">
-        <T en="The five checks" bn="পাঁচটি যাচাই" />
+        <T en="The five checks" bn="পাঁচটি মানদণ্ড" />
       </h2>
       <p className="pft-why-sub">
-        <T en="What we checked, and the figures behind each answer." bn="কী যাচাই করেছি, আর প্রতিটি উত্তরের পেছনের সংখ্যা।" />
+        <T en="What we checked, and the figures behind each answer." bn="কী কী দেখা হয়েছে, আর প্রতিটি উত্তরের পেছনের হিসাব।" />
       </p>
     </div>
   );
@@ -683,10 +683,10 @@ export function PfTopic({ q, guide }: { q: GuideQuestion; guide: PortfolioGuide 
 // ── 4 · Your next step ─────────────────────────────────────────────────────
 
 const CHECKLIST: { en: string; bn: string }[] = [
-  { en: "Do you understand how it makes money?", bn: "এটি কীভাবে আয় করে, তা কি বোঝেন?" },
-  { en: "Is the company strong? Its page shows our grade.", bn: "কোম্পানিটি কি শক্তিশালী? এর পেজে আমাদের গ্রেড আছে।" },
-  { en: "Does its profit come in as real cash?", bn: "এর মুনাফা কি আসল নগদ টাকা হয়ে আসে?" },
-  { en: "Is the price fair for what it earns?", bn: "আয়ের তুলনায় দাম কি ন্যায্য?" },
+  { en: "Do you understand how it makes money?", bn: "কোম্পানিটি কীভাবে আয় করে, তা কি বোঝেন?" },
+  { en: "Is the company strong? Its page shows our grade.", bn: "কোম্পানিটি কি শক্তিশালী? কোম্পানির পেজে আমাদের গ্রেড দেওয়া আছে।" },
+  { en: "Does its profit come in as real cash?", bn: "মুনাফা কি নগদে আসে?" },
+  { en: "Is the price fair for what it earns?", bn: "মুনাফার তুলনায় দাম কি ন্যায্য?" },
   { en: "How much of your money will it be?", bn: "এতে আপনার টাকার কত অংশ যাবে?" },
   { en: "Why are you buying it, and what would make you sell?", bn: "কেন কিনছেন, আর কী হলে বিক্রি করবেন?" },
 ];
@@ -713,7 +713,7 @@ export function PfNextShare({ next, tool }: { next: GuideNext; tool?: ReactNode 
       <p className="pfg-lead">
         <T
           en="What would make your portfolio steadier. We don't pick the share; you do."
-          bn="যা আপনার পোর্টফোলিওকে আরও স্থির করবে। শেয়ার আমরা বাছাই করি না, আপনি করেন।"
+          bn="যে বিষয়গুলো পোর্টফোলিওকে আরও স্থিতিশীল করবে। শেয়ার বাছাই আমরা করি না, করবেন আপনি।"
         />
       </p>
       <ul className="pfg-bring">
@@ -739,7 +739,7 @@ export function PfNextShare({ next, tool }: { next: GuideNext; tool?: ReactNode 
               <span>
                 <T
                   en="Enough to matter, and small enough that no single share carries your year."
-                  bn="প্রভাব ফেলার মতো যথেষ্ট, আবার এত বড় নয় যে একটি শেয়ারই আপনার বছর ঠিক করে দেয়।"
+                  bn="প্রভাব ফেলার মতো যথেষ্ট, আবার এত বড়ও নয় যে একটি শেয়ারই আপনার বছরের ফল ঠিক করে দেবে।"
                 />
               </span>
             </span>
@@ -751,7 +751,7 @@ export function PfNextShare({ next, tool }: { next: GuideNext; tool?: ReactNode 
       </Button>
       <div id="pf-checklist" className="pfn-checklist dash-section">
         <p className="pft-k">
-          <T en="Before you buy any share, ask yourself" bn="যেকোনো শেয়ার কেনার আগে নিজেকে জিজ্ঞেস করুন" />
+          <T en="Before you buy any share, ask yourself" bn="যেকোনো শেয়ার কেনার আগে নিজেকে প্রশ্ন করুন" />
         </p>
         <ol className="pfg-check">
           {CHECKLIST.map((c) => (

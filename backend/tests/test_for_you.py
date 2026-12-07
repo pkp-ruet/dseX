@@ -83,7 +83,7 @@ def test_a_good_share_leads_to_the_most_alike_company_in_its_business_first():
     # The sentence names the share; the ticks say what they share.
     assert twin_item["why_en"] == "Same business as GP, which you own."
     assert [c["en"] for c in twin_item["chips"]] == ["Big company", "Cash every year", "Almost no loans"]
-    assert twin_item["chips_label"] == {"en": "In common with GP", "bn": "GP-এর সাথে মিল"}
+    assert twin_item["chips_label"] == {"en": "In common with GP", "bn": "GP-এর সঙ্গে মিল"}
 
 
 def test_a_company_like_yours_in_another_business_needs_two_shared_strengths():

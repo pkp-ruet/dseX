@@ -9,9 +9,9 @@ import type { AnalysisChange, NextSection, StockReport } from "@/lib/stock-repor
 /** What each kind of date means, in one plain line. */
 const DATE_NOTE: Record<string, { en: string; bn: string }> = {
   record: { en: "Own the share by then to get the dividend.", bn: "ডিভিডেন্ড পেতে এর আগে শেয়ার কিনে রাখতে হবে।" },
-  results: { en: "We tell you the same day if it is better or worse.", bn: "ভালো না খারাপ, আমরা সেদিনই জানাব।" },
-  agm: { en: "Shareholders meet and approve the dividend.", bn: "শেয়ারহোল্ডারদের সভা, ডিভিডেন্ড অনুমোদন হয়।" },
-  board: { en: "The board meets; results or a dividend may follow.", bn: "পর্ষদ সভা; এরপর ফলাফল বা ডিভিডেন্ড আসতে পারে।" },
+  results: { en: "We tell you the same day if it is better or worse.", bn: "ফল ভালো হলো না খারাপ, সেদিনই জানিয়ে দেওয়া হবে।" },
+  agm: { en: "Shareholders meet and approve the dividend.", bn: "শেয়ারহোল্ডারদের সভায় ডিভিডেন্ড অনুমোদন হয়।" },
+  board: { en: "The board meets; results or a dividend may follow.", bn: "পর্ষদ সভা; এরপর আর্থিক ফল বা ডিভিডেন্ডের ঘোষণা আসতে পারে।" },
 };
 
 export function ComingUp({ next, today }: { next: NextSection | undefined; today: string | null }) {
@@ -20,7 +20,7 @@ export function ComingUp({ next, today }: { next: NextSection | undefined; today
   return (
     <section className="st-card" aria-labelledby="sup-t" id="coming-up">
       <h2 id="sup-t" className="st-h">
-        <T en="Coming up" bn="সামনে কী" />
+        <T en="Coming up" bn="আসন্ন" />
       </h2>
       <ul className="sup">
         {items.map((it, i) => (

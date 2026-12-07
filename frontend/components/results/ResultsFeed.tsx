@@ -106,7 +106,7 @@ function Feed({ rows, counts }: { rows: LatestResultRow[]; counts: Record<Level,
       <p className="rs-key">
         <T
           en="EPS is profit per share for the months the report covers (3, 6 or 9, or the full year), next to the same months a year ago. The big figure is how much it changed. Tap a company for the full read."
-          bn="ইপিএস মানে প্রতিবেদনের সময়ের (3, 6 বা 9 মাস, অথবা পুরো বছর) শেয়ারপ্রতি মুনাফা, পাশে এক বছর আগের একই সময়ের হিসাব। বড় সংখ্যাটি দেখায় কতটা বদলেছে। পুরো ব্যাখ্যা দেখতে কোম্পানিতে চাপ দিন।"
+          bn="ইপিএস মানে প্রতিবেদনের সময়ের (3, 6 বা 9 মাস, অথবা পুরো বছর) শেয়ারপ্রতি মুনাফা, পাশে এক বছর আগের একই সময়ের হিসাব। বড় সংখ্যাটি পরিবর্তনের হার। পুরো ব্যাখ্যা দেখতে কোম্পানির নামে ট্যাপ করুন।"
         />
       </p>
 
@@ -114,7 +114,7 @@ function Feed({ rows, counts }: { rows: LatestResultRow[]; counts: Record<Level,
         id="results"
         track="results"
         rows={list}
-        figHead={{ en: "Profit change", bn: "মুনাফার বদল" }}
+        figHead={{ en: "Profit change", bn: "মুনাফার পরিবর্তন" }}
         sorts={SORTS}
         defaultSort="date"
         chips={chips}
@@ -137,10 +137,10 @@ function Feed({ rows, counts }: { rows: LatestResultRow[]; counts: Record<Level,
         title={{ en: "Every report is free. Here is what it leaves open.", bn: "প্রতিটি প্রতিবেদন ফ্রি। তবু কিছু প্রশ্ন থেকে যায়।" }}
         lead={{
           en: "Premium answers these in place: one plain sentence under every company on what its report means.",
-          bn: "প্রিমিয়ামে এর উত্তর জায়গাতেই: প্রতিটি কোম্পানির নিচে এক লাইনে তার প্রতিবেদনের মানে।",
+          bn: "প্রিমিয়ামে উত্তর মিলবে এখানেই: প্রতিটি কোম্পানির নিচে এক লাইনে প্রতিবেদনের তাৎপর্য।",
         }}
         rows={questions}
-        label={{ en: "What each report means", bn: "প্রতিটি প্রতিবেদনের মানে" }}
+        label={{ en: "What each report means", bn: "প্রতিটি প্রতিবেদনের তাৎপর্য" }}
       />
     </div>
   );
@@ -199,8 +199,8 @@ function resultQuestions(rows: LatestResultRow[], counts: Record<Level, number>)
     out.push({
       key: "means",
       fact: { en: `${rows.length} reports`, bn: `${rows.length}টি প্রতিবেদন` },
-      ask: { en: "What does each one mean for the share?", bn: "প্রতিটির মানে শেয়ারটির জন্য কী?" },
-      hint: { en: "One plain sentence under every company.", bn: "প্রতিটি কোম্পানির নিচে এক লাইনে।" },
+      ask: { en: "What does each one mean for the share?", bn: "শেয়ারের জন্য প্রতিটির তাৎপর্য কী?" },
+      hint: { en: "One plain sentence under every company.", bn: "প্রতিটি কোম্পানির নিচে এক লাইনের সহজ ব্যাখ্যা।" },
     });
   }
   const paced = rows.filter((r) => r.pace).length;
@@ -208,8 +208,8 @@ function resultQuestions(rows: LatestResultRow[], counts: Record<Level, number>)
     out.push({
       key: "pace",
       fact: { en: `${paced} with a latest quarter to judge`, bn: `${paced}টির সর্বশেষ প্রান্তিক বিচার করা যায়` },
-      ask: { en: "Did the latest 3 months beat the year's own pace?", bn: "সর্বশেষ 3 মাস কি বছরের নিজের গতিকে ছাড়িয়েছে?" },
-      hint: { en: "Above, below or in line with how the year had been going.", bn: "বছর যেভাবে চলছিল, তার চেয়ে ভালো, খারাপ নাকি একই রকম।" },
+      ask: { en: "Did the latest 3 months beat the year's own pace?", bn: "সর্বশেষ 3 মাস কি বছরের এ পর্যন্ত গতির চেয়ে ভালো?" },
+      hint: { en: "Above, below or in line with how the year had been going.", bn: "বছরের এ পর্যন্ত গতির চেয়ে ভালো, খারাপ, নাকি একই রকম।" },
     });
   }
   const weak = counts.bad ?? 0;
@@ -219,7 +219,7 @@ function resultQuestions(rows: LatestResultRow[], counts: Record<Level, number>)
       fact: { en: `${weak} weaker than a year ago`, bn: `${weak}টি গত বছরের চেয়ে দুর্বল` },
       tone: "bad",
       ask: { en: "A bad quarter, or the start of a slide?", bn: "একটি খারাপ প্রান্তিক, নাকি পতনের শুরু?" },
-      hint: { en: "What the profit, the cash and the latest quarter say together.", bn: "মুনাফা, নগদ আর সর্বশেষ প্রান্তিক মিলিয়ে কী বলে।" },
+      hint: { en: "What the profit, the cash and the latest quarter say together.", bn: "মুনাফা, নগদ ও সর্বশেষ প্রান্তিক মিলিয়ে কী চিত্র পাওয়া যায়।" },
     });
   }
   return out;

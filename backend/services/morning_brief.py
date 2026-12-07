@@ -222,11 +222,11 @@ def expect_lines(meeting: dict, exp: Optional[dict]) -> tuple[list[str], list[st
             bn.append(f"গত বছর {span_bn} শেয়ারপ্রতি {tk(abs(base))} লোকসান ছিল।")
         else:
             en.append(f"A year ago, over {span_en}, it earned {tk(base)} a share.")
-            bn.append(f"গত বছর {span_bn} শেয়ারপ্রতি আয় ছিল {tk(base)}।")
+            bn.append(f"গত বছর {span_bn} ইপিএস ছিল {tk(base)}।")
     sf = exp.get("so_far_pct")
     if exp.get("so_far_kind") == "loss":
         en.append(f"It is in a loss so far this year ({exp.get('so_far_months')} months).")
-        bn.append(f"এ বছর এ পর্যন্ত ({exp.get('so_far_months')} মাসে) লোকসানে আছে।")
+        bn.append(f"চলতি বছরের প্রথম {exp.get('so_far_months')} মাসে কোম্পানি লোকসানে রয়েছে।")
     elif sf is not None:
         if exp.get("so_far_kind") == "year":
             if abs(sf) < 1:
@@ -239,17 +239,17 @@ def expect_lines(meeting: dict, exp: Optional[dict]) -> tuple[list[str], list[st
             n = exp.get("so_far_months")
             if abs(sf) < 1:
                 en.append(f"So far this year ({n} months) profit is about the same as last year.")
-                bn.append(f"এ বছর এ পর্যন্ত ({n} মাসে) মুনাফা গত বছরের প্রায় সমান।")
+                bn.append(f"চলতি বছরের প্রথম {n} মাসে মুনাফা গত বছরের প্রায় সমান।")
             else:
                 en.append(f"So far this year ({n} months) profit is {'up' if sf > 0 else 'down'} {pct(sf)} on last year.")
-                bn.append(f"এ বছর এ পর্যন্ত ({n} মাসে) মুনাফা গত বছরের চেয়ে {pct(sf)} {'বেশি' if sf > 0 else 'কম'}।")
+                bn.append(f"চলতি বছরের প্রথম {n} মাসে মুনাফা গত বছরের চেয়ে {pct(sf)} {'বেশি' if sf > 0 else 'কম'}।")
     hi, lo = exp.get("better_above"), exp.get("weaker_below")
     if hi is not None and lo is not None:
         en.append(f"EPS of {tk(hi)} or more would read Better; under {tk(lo)} would read Weaker.")
-        bn.append(f"ইপিএস {tk(hi)} বা তার বেশি হলে ফল ভালো, {tk(lo)}-এর কম হলে দুর্বল ধরা হবে।")
+        bn.append(f"ইপিএস {tk(hi)} বা তার বেশি হলে ফলকে ভালো এবং {tk(lo)}-এর কম হলে দুর্বল ধরা হবে।")
     elif base is not None and base < 0:
         en.append("A profit this time would read Better.")
-        bn.append("এবার মুনাফা হলে ফল ভালো ধরা হবে।")
+        bn.append("এবার মুনাফা হলে ফলকে ভালো ধরা হবে।")
     return en, bn
 
 
@@ -337,7 +337,7 @@ def build_brief(held: dict[str, int], watched: Iterable[str], *, today: date,
             items.append({
                 "kind": "board_today", "code": code, "level": "info",
                 "title_en": f"{code}: board meets today on its {lab_en if lab_en.startswith('Q') else lab_en.lower()}",
-                "title_bn": f"{code}: আজ {lab_bn} নিয়ে পর্ষদ সভা",
+                "title_bn": f"{code}: {lab_bn} অনুমোদনে আজ পর্ষদ সভা",
                 "url": f"/stock/{code}#results",
             })
         elif m["days"] <= WEEK_DAYS:
@@ -351,7 +351,7 @@ def build_brief(held: dict[str, int], watched: Iterable[str], *, today: date,
         if r.get("buy_by") == iso and cps > 0:
             if code in held:
                 t_en = f"{code}: last day to buy more before the record date (৳{cps:,.2f} a share)"
-                t_bn = f"{code}: রেকর্ড ডেটের আগে আরও কেনার শেষ দিন আজ (শেয়ারপ্রতি ৳{cps:,.2f})"
+                t_bn = f"{code}: রেকর্ড ডেটের আগে আরও শেয়ার কেনার শেষ দিন আজ (শেয়ারপ্রতি ৳{cps:,.2f})"
             else:
                 t_en = f"{code}: last day to buy and get its ৳{cps:,.2f} dividend"
                 t_bn = f"{code}: ৳{cps:,.2f} ডিভিডেন্ড পেতে কেনার শেষ দিন আজ"
@@ -362,7 +362,7 @@ def build_brief(held: dict[str, int], watched: Iterable[str], *, today: date,
             items.append({
                 "kind": "record", "code": code, "level": "good",
                 "title_en": f"{code}: record date today, ৳{cash:,.0f} before tax on your {held[code]:,} shares",
-                "title_bn": f"{code}: আজ রেকর্ড ডেট, আপনার {held[code]:,}টি শেয়ারে কর কাটার আগে ৳{cash:,.0f}",
+                "title_bn": f"{code}: আজ রেকর্ড ডেট, আপনার {held[code]:,}টি শেয়ারে করের আগে ৳{cash:,.0f}",
                 "url": f"/stock/{code}#dividends",
             })
 
@@ -376,7 +376,7 @@ def build_brief(held: dict[str, int], watched: Iterable[str], *, today: date,
         items.append({
             "kind": "board_week", "code": None, "level": "info",
             "title_en": "Results due this week: " + ", ".join(parts_en) + (f" and {more} more" if more > 0 else ""),
-            "title_bn": "এই সপ্তাহে ফল আসবে: " + ", ".join(parts_bn) + (f" আরও {more}টি" if more > 0 else ""),
+            "title_bn": "এ সপ্তাহে আর্থিক ফল আসছে: " + ", ".join(parts_bn) + (f" ও আরও {more}টি" if more > 0 else ""),
             "url": "/dividend-calendar#results-meetings",
         })
 
@@ -418,7 +418,7 @@ def push_payload(items: list[dict], lang: str = "bn") -> Optional[dict]:
         url = items[0]["url"]
     else:
         n = len(items)
-        title = f"বাজার খোলার আগে: আপনার শেয়ারে {n}টি খবর" if bn else f"Before the bell: {n} things on your shares"
+        title = f"বাজার খোলার আগে: আপনার শেয়ারে {n}টি আপডেট" if bn else f"Before the bell: {n} things on your shares"
         body = " · ".join(i[k] for i in items[:3])
         url = "/"
     return {"title": title, "body": body, "url": tagged(url), "tag": "brief"}

@@ -23,7 +23,7 @@ export default function FeedbackRoute() {
         lead={
           <T
             en="Nine short questions about how TopStockBD works for you. What you tell us decides what we build next."
-            bn="TopStockBD আপনার কেমন কাজে লাগছে, তা নিয়ে 9টি ছোট প্রশ্ন। আপনার কথা শুনেই ঠিক করি এরপর কী বানাব।"
+            bn="TopStockBD আপনার কতটা কাজে লাগছে, তা নিয়ে 9টি ছোট প্রশ্ন। এরপর কী তৈরি হবে, তা ঠিক হয় আপনাদের উত্তরের ভিত্তিতেই।"
           />
         }
       />

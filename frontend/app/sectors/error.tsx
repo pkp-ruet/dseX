@@ -20,7 +20,7 @@ export default function SectorsError({
     <ErrorState
       title={<T en="We couldn't load the sectors" bn="সেক্টরের তথ্য এখন লোড করা যাচ্ছে না" />}
       onRetry={reset}
-      links={[{ href: "/dsestockranking", label: <T en="Stock rankings" bn="শেয়ার র‍্যাঙ্কিং" /> }]}
+      links={[{ href: "/dsestockranking", label: <T en="Stock rankings" bn="কোম্পানির র‍্যাঙ্কিং" /> }]}
     />
   );
 }

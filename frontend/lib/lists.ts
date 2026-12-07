@@ -66,7 +66,7 @@ export const SORT_NAME: ListSort = { id: "name", label: { en: "Company, A to Z",
 /** "Share price, low to high". */
 export const SORT_PRICE: ListSort = { id: "price", label: { en: "Share price, low to high", bn: "শেয়ারের দাম, কম থেকে বেশি" }, dir: "asc" };
 /** "Today's change". */
-export const SORT_CHANGE: ListSort = { id: "change", label: { en: "Today's change", bn: "আজকের দাম বদল" }, dir: "desc" };
+export const SORT_CHANGE: ListSort = { id: "change", label: { en: "Today's change", bn: "আজকের দামের পরিবর্তন" }, dir: "desc" };
 
 export function inPrice(price: number | null | undefined, i: number): boolean {
   const p = PRICE_PRESETS[i];

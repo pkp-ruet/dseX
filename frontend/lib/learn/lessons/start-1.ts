@@ -11,7 +11,7 @@ export const START_1: Lesson = {
   seoTitle: l("How to open a BO account in Bangladesh, step by step", "বিও অ্যাকাউন্ট খোলার নিয়ম, ধাপে ধাপে"),
   summary: l(
     "Choose a broker, keep your papers ready, and open the account that holds your shares. Usually done in a few working days.",
-    "ব্রোকার বেছে নিন, কাগজপত্র তৈরি রাখুন, আর খুলে ফেলুন সেই অ্যাকাউন্ট যেখানে আপনার শেয়ার থাকবে। সাধারণত কয়েক কর্মদিবসেই হয়ে যায়।",
+    "ব্রোকার বেছে নিন, কাগজপত্র গুছিয়ে রাখুন, তারপর খুলুন সেই অ্যাকাউন্ট, যেখানে আপনার শেয়ার জমা থাকবে। পুরো কাজ সাধারণত কয়েক কর্মদিবসে শেষ হয়।",
   ),
   minutes: 7,
   checked: "2026-11-25",
@@ -30,7 +30,7 @@ export const START_1: Lesson = {
       blocks: [
         p(
           "A **BO account** holds your shares, the way a bank account holds money. Your shares are kept at CDBL, the national share registry, in your name. A **broker** opens the account for you and places your buy and sell orders.",
-          "**বিও অ্যাকাউন্টে** আপনার শেয়ার থাকে, ঠিক যেমন ব্যাংক অ্যাকাউন্টে টাকা থাকে। শেয়ারগুলো আপনার নামে জমা থাকে সিডিবিএলে, দেশের শেয়ার জমা রাখার প্রতিষ্ঠানে। অ্যাকাউন্টটি খুলে দেয় একটি **ব্রোকার হাউস**, আর সে-ই আপনার কেনা-বেচার আদেশ বাজারে পাঠায়।",
+          "ব্যাংক অ্যাকাউন্টে যেমন টাকা থাকে, **বিও অ্যাকাউন্টে** তেমনি থাকে শেয়ার। শেয়ারগুলো আপনার নামে জমা থাকে সিডিবিএলে, যা দেশের কেন্দ্রীয় শেয়ার সংরক্ষণকারী প্রতিষ্ঠান। অ্যাকাউন্টটি খুলে দেয় একটি **ব্রোকার হাউস**; আপনার কেনাবেচার আদেশও বাজারে পাঠায় তারাই।",
         ),
         flow(
           [
@@ -42,7 +42,7 @@ export const START_1: Lesson = {
         ),
         warn(
           "Use only money you won't need for at least three years, and never borrowed money. Brokers offer **margin loans** to buy more than you have; if prices fall, they can sell your shares at a loss. The safer choice is not to take one.",
-          "এমন টাকা দিয়ে শুরু করুন, যা অন্তত তিন বছর লাগবে না, আর কখনো ধার করা টাকা নয়। ব্রোকাররা নিজের টাকার চেয়ে বেশি কেনার জন্য **মার্জিন ঋণ** দেয়; দাম পড়লে তারা লোকসানে আপনার শেয়ার বিক্রি করে দিতে পারে। এই ঋণ না নেওয়াই নিরাপদ।",
+          "বিনিয়োগ করুন শুধু সেই টাকা, যা অন্তত তিন বছর আপনার লাগবে না। ধার করা টাকায় কখনো নয়। হাতের টাকার চেয়ে বেশি শেয়ার কেনার জন্য ব্রোকাররা **মার্জিন ঋণ** দেয়; দাম পড়লে তারা লোকসানেই আপনার শেয়ার বিক্রি করে দিতে পারে। এই ঋণ না নেওয়াই নিরাপদ।",
         ),
       ],
     },
@@ -51,22 +51,22 @@ export const START_1: Lesson = {
       blocks: [
         p(
           "More than 300 brokers can trade on the DSE. The DSE website lists every one with its registration number. Compare a few on these points.",
-          "ডিএসইতে 300টির বেশি ব্রোকার লেনদেন করতে পারে। ডিএসইর ওয়েবসাইটে নিবন্ধন নম্বরসহ সবার তালিকা আছে। কয়েকটিকে এই বিষয়গুলোতে তুলনা করুন।",
+          "ডিএসইতে লেনদেনের অনুমতি আছে 300টির বেশি ব্রোকারের। নিবন্ধন নম্বরসহ পুরো তালিকা ডিএসইর ওয়েবসাইটে পাওয়া যায়। কয়েকটি ব্রোকারকে নিচের বিষয়গুলোতে মিলিয়ে দেখুন।",
         ),
         {
           kind: "table",
           head: [l("Check", "কী দেখবেন"), l("What to ask", "কী জিজ্ঞেস করবেন")],
           rows: [
-            [l("Fee", "ফি"), l("The fee on each trade with every charge included. Usually 0.3% to 0.5%, on buying and on selling.", "সব খরচ মিলিয়ে প্রতি লেনদেনের ফি। সাধারণত 0.3% থেকে 0.5%, কেনায় আর বেচায়।")],
-            [l("App", "অ্যাপ"), l("Easy on your phone, and it shows your shares and money clearly.", "ফোনে ব্যবহার সহজ, আর শেয়ার ও টাকা পরিষ্কার দেখায়।")],
+            [l("Fee", "ফি"), l("The fee on each trade with every charge included. Usually 0.3% to 0.5%, on buying and on selling.", "সব খরচসহ প্রতি লেনদেনের ফি। সাধারণত 0.3% থেকে 0.5%, কেনা ও বেচা দুই ক্ষেত্রেই।")],
+            [l("App", "অ্যাপ"), l("Easy on your phone, and it shows your shares and money clearly.", "ফোনে সহজে চালানো যায় কি না, শেয়ার ও টাকার হিসাব পরিষ্কার দেখায় কি না।")],
             [l("Paying out", "টাকা ফেরত"), l("How many days until your money reaches your bank.", "কত দিনে টাকা আপনার ব্যাংকে পৌঁছায়।")],
-            [l("Help", "সাহায্য"), l("An office near you, or a phone line and email that answer.", "কাছে অফিস, বা এমন ফোন আর ইমেইল যেখানে উত্তর মেলে।")],
-            [l("History", "পুরোনো রেকর্ড"), l("Years in business, and whether BSEC has acted against it.", "কত বছরের ব্যবসা, আর বিএসইসি কখনো ব্যবস্থা নিয়েছে কি না।")],
+            [l("Help", "সাহায্য"), l("An office near you, or a phone line and email that answer.", "কাছাকাছি অফিস আছে কি না, ফোন ও ইমেইলে সাড়া মেলে কি না।")],
+            [l("History", "পুরোনো রেকর্ড"), l("Years in business, and whether BSEC has acted against it.", "কত বছর ধরে ব্যবসা করছে, বিএসইসি কখনো তাদের বিরুদ্ধে ব্যবস্থা নিয়েছে কি না।")],
           ],
         },
         tip(
           "A careful broker matters more than the cheapest one. The broker holds your money for trading.",
-          "সবচেয়ে কম খরচের চেয়ে সতর্ক ব্রোকার বেশি জরুরি। লেনদেনের টাকা ব্রোকারের কাছেই থাকে।",
+          "সবচেয়ে সস্তা ব্রোকারের চেয়ে নির্ভরযোগ্য ব্রোকার বেশি জরুরি, কারণ লেনদেনের টাকা তাদের কাছেই থাকে।",
         ),
       ],
     },
@@ -76,13 +76,13 @@ export const START_1: Lesson = {
         list(
           ["Your national ID card, both sides.", "আপনার জাতীয় পরিচয়পত্র, দুই পাশ।"],
           ["A recent photo of you.", "আপনার সাম্প্রতিক ছবি।"],
-          ["A bank account in your own name: bank, branch, account number and routing number. Some brokers ask for a cheque leaf.", "নিজের নামে একটি ব্যাংক অ্যাকাউন্ট: ব্যাংক, শাখা, অ্যাকাউন্ট নম্বর আর রাউটিং নম্বর। কিছু ব্রোকার চেকের পাতা চায়।"],
+          ["A bank account in your own name: bank, branch, account number and routing number. Some brokers ask for a cheque leaf.", "নিজের নামে একটি ব্যাংক অ্যাকাউন্ট: ব্যাংক, শাখা, অ্যাকাউন্ট নম্বর আর রাউটিং নম্বর। কিছু ব্রোকার একটি চেকও চায়।"],
           ["Your nominee's name, national ID card and photo.", "নমিনির নাম, জাতীয় পরিচয়পত্র আর ছবি।"],
           ["Your own mobile number and email.", "নিজের মোবাইল নম্বর আর ইমেইল।"],
         ),
         p(
           "You don't need a TIN to open the account. It helps later, because less tax is taken from your dividends when you have one.",
-          "অ্যাকাউন্ট খুলতে টিআইএন লাগে না। পরে কাজে লাগে, কারণ টিআইএন থাকলে ডিভিডেন্ড থেকে কম কর কাটা হয়।",
+          "অ্যাকাউন্ট খুলতে টিআইএন লাগে না। তবে পরে এটি কাজে আসে: টিআইএন থাকলে ডিভিডেন্ড থেকে কম কর কাটা হয়।",
         ),
       ],
     },
@@ -91,9 +91,9 @@ export const START_1: Lesson = {
       blocks: [
         steps(
           ["Open the broker's app or visit its office", "ব্রোকারের অ্যাপ খুলুন বা অফিসে যান", "Many brokers let you apply in the app with your national ID card and a photo of your face.", "অনেক ব্রোকারের অ্যাপে জাতীয় পরিচয়পত্র আর নিজের মুখের ছবি দিয়েই আবেদন করা যায়।"],
-          ["Choose a single account", "একক অ্যাকাউন্ট বেছে নিন", "In your name alone. A joint account is for two people.", "শুধু আপনার নামে। যৌথ অ্যাকাউন্ট দুজনের জন্য।"],
+          ["Choose a single account", "একক অ্যাকাউন্ট বেছে নিন", "In your name alone. A joint account is for two people.", "অ্যাকাউন্টটি হবে শুধু আপনার নামে। যৌথ অ্যাকাউন্ট খোলা হয় দুজনের নামে।"],
           ["Add your bank account and nominee", "ব্যাংক অ্যাকাউন্ট আর নমিনি যোগ করুন", "You can name one or two nominees and split the share between them.", "এক বা দুজন নমিনির নাম দিতে পারেন, আর কে কত অংশ পাবেন তা ভাগ করে দিতে পারেন।"],
-          ["Sign every page yourself", "প্রতিটি পাতায় নিজে সই করুন", "Keep a copy of everything you submit.", "যা জমা দেন, সবকিছুর একটি কপি রাখুন।"],
+          ["Sign every page yourself", "প্রতিটি পৃষ্ঠায় নিজে সই করুন", "Keep a copy of everything you submit.", "জমা দেওয়া সব কাগজের একটি করে কপি নিজের কাছে রাখুন।"],
         ),
         warn(
           "Never sign a blank form, and never give a broker a signed blank cheque.",
@@ -106,7 +106,7 @@ export const START_1: Lesson = {
       blocks: [
         p(
           "There is a one-time opening fee, and a yearly fee your broker collects for CDBL every year, usually around June. Both are a few hundred taka. Ask your broker for today's amounts.",
-          "একবার খোলার ফি দিতে হয়, আর প্রতি বছর একটি বার্ষিক ফি, যা ব্রোকার সিডিবিএলের হয়ে সাধারণত জুন মাসের দিকে নেয়। দুটিই কয়েকশো টাকা। বর্তমান পরিমাণ ব্রোকারের কাছে জেনে নিন।",
+          "অ্যাকাউন্ট খোলার সময় একবার ফি দিতে হয়। এ ছাড়া প্রতিবছর একটি বার্ষিক ফি আছে, যা ব্রোকার সিডিবিএলের পক্ষে সাধারণত জুনের দিকে কেটে নেয়। দুটিই কয়েকশো টাকার মধ্যে। বর্তমান পরিমাণ ব্রোকারের কাছ থেকে জেনে নিন।",
         ),
       ],
     },
@@ -124,13 +124,13 @@ export const START_1: Lesson = {
         ),
         p(
           "Done. Next: [add money and buy your first share](/learn/buy-sell-shares).",
-          "হয়ে গেল। এবার: [টাকা জমা দিয়ে প্রথম শেয়ার কিনুন](/blog/buy-sell-shares)।",
+          "কাজ শেষ। পরের ধাপ: [টাকা জমা দিয়ে প্রথম শেয়ার কিনুন](/blog/buy-sell-shares)।",
         ),
       ],
     },
   ],
   keyPoints: [
-    l("Pick a careful broker. Compare the full fee, the app and how fast they pay you.", "সতর্ক ব্রোকার বেছে নিন। পুরো ফি, অ্যাপ আর কত দ্রুত টাকা দেয়, তুলনা করুন।"),
+    l("Pick a careful broker. Compare the full fee, the app and how fast they pay you.", "নির্ভরযোগ্য ব্রোকার বেছে নিন। পুরো ফি, অ্যাপ আর টাকা ফেরতের গতি মিলিয়ে দেখুন।"),
     l("Keep ready: national ID, photo, your own bank account, your nominee's details, your own phone number.", "তৈরি রাখুন: জাতীয় পরিচয়পত্র, ছবি, নিজের ব্যাংক অ্যাকাউন্ট, নমিনির তথ্য, নিজের মোবাইল নম্বর।"),
     l("Sign everything yourself, and check your details once the BO ID arrives.", "সবকিছুতে নিজে সই করুন, আর বিও আইডি পেলে তথ্যগুলো মিলিয়ে নিন।"),
   ],
@@ -142,11 +142,11 @@ export const START_1: Lesson = {
   faqs: [
     {
       q: l("How long does it take to open a BO account?", "বিও অ্যাকাউন্ট খুলতে কত দিন লাগে?"),
-      a: l("Usually a few working days after you submit the form and papers.", "ফরম আর কাগজপত্র জমার পর সাধারণত কয়েক কর্মদিবস।"),
+      a: l("Usually a few working days after you submit the form and papers.", "ফরম ও কাগজপত্র জমা দেওয়ার পর সাধারণত কয়েক কর্মদিবস লাগে।"),
     },
     {
       q: l("Do I need a TIN to open a BO account?", "বিও অ্যাকাউন্ট খুলতে কি টিআইএন লাগে?"),
-      a: l("No. It helps later, because less tax is taken from your dividends when you have one.", "না। পরে কাজে লাগে, কারণ টিআইএন থাকলে ডিভিডেন্ড থেকে কম কর কাটা হয়।"),
+      a: l("No. It helps later, because less tax is taken from your dividends when you have one.", "না। তবে পরে এটি কাজে আসে: টিআইএন থাকলে ডিভিডেন্ড থেকে কম কর কাটা হয়।"),
     },
     {
       q: l("How much money do I need to start?", "শুরু করতে কত টাকা লাগে?"),

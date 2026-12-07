@@ -79,7 +79,7 @@ export default function DividendTimeline({ rows, faceValue, ltp, anchorId = "div
     years.size >= 2 ? (
       <T
         en={`It paid a cash dividend in ${cashYears.size} of the ${years.size} years we have records for.`}
-        bn={`আমাদের কাছে থাকা ${years.size} বছরের মধ্যে ${cashYears.size} বছর নগদ ডিভিডেন্ড দিয়েছে।`}
+        bn={`সংরক্ষিত ${years.size} বছরের হিসাবে ${cashYears.size} বছর নগদ ডিভিডেন্ড দিয়েছে।`}
       />
     ) : null;
 
@@ -91,7 +91,7 @@ export default function DividendTimeline({ rows, faceValue, ltp, anchorId = "div
           streakLine ?? (
             <T
               en="Every dividend the company has declared, and the dates to remember if you want the next one."
-              bn="কোম্পানির ঘোষিত সব ডিভিডেন্ড, আর পরেরটি পেতে কোন তারিখগুলো মনে রাখতে হবে।"
+              bn="কোম্পানির ঘোষিত সব ডিভিডেন্ড এবং পরেরটি পেতে যে তারিখগুলো জরুরি।"
             />
           )
         }
@@ -168,7 +168,7 @@ export default function DividendTimeline({ rows, faceValue, ltp, anchorId = "div
                     <p className="text-xs leading-snug text-text-muted">
                       <T
                         en={`${yieldPct.toFixed(2)}% of today's price, before tax`}
-                        bn={`আজকের দামের ${yieldPct.toFixed(2)}%, কর বাদের আগে`}
+                        bn={`আজকের দামে ইল্ড ${yieldPct.toFixed(2)}%, করের আগে`}
                       />
                     </p>
                   )}
@@ -185,7 +185,7 @@ export default function DividendTimeline({ rows, faceValue, ltp, anchorId = "div
                   {spotNow ? (
                     <T
                       en="Only the spot market is open now. A normal buy will no longer get this dividend."
-                      bn="এখন শুধু স্পট মার্কেট খোলা। সাধারণভাবে কিনলে এই ডিভিডেন্ড আর পাবেন না।"
+                      bn="এখন শুধু স্পট মার্কেট খোলা। সাধারণ মার্কেটে কিনলে এই ডিভিডেন্ড পাওয়া যাবে না।"
                     />
                   ) : (
                     <DaysLeft date={buyByIso} kind="buy" />
@@ -199,7 +199,7 @@ export default function DividendTimeline({ rows, faceValue, ltp, anchorId = "div
                   </p>
                   <p className="text-base sm:text-lg font-semibold tabular-nums nums leading-tight text-text-main">{d2(r.agm_date)}</p>
                   <p className="text-xs text-text-muted">
-                    <T en="Shareholders approve the dividend here" bn="এখানে শেয়ারহোল্ডাররা ডিভিডেন্ড অনুমোদন করেন" />
+                    <T en="Shareholders approve the dividend here" bn="এজিএমে শেয়ারহোল্ডাররা ডিভিডেন্ড অনুমোদন করেন" />
                   </p>
                 </div>
               )}
@@ -208,7 +208,7 @@ export default function DividendTimeline({ rows, faceValue, ltp, anchorId = "div
             <p className="text-xs mt-3 leading-snug text-text-muted">
               <T
                 en="The shares must be in your BO account on the record date. Normal trades take two working days to settle, and DSE opens a spot market just before the record date, so buying about 3 trading days early is the safe choice. Please confirm the last day with your broker."
-                bn="রেকর্ড ডেটে শেয়ার আপনার বিও অ্যাকাউন্টে থাকতে হবে। সাধারণ লেনদেন নিষ্পত্তি হতে দুই কার্যদিবস লাগে, আর রেকর্ড ডেটের ঠিক আগে DSE স্পট মার্কেট খোলে। তাই অন্তত 3 কার্যদিবস আগে কেনা নিরাপদ। শেষ দিনটি আপনার ব্রোকারের কাছ থেকে নিশ্চিত হয়ে নিন।"
+                bn="রেকর্ড ডেটে শেয়ার আপনার বিও অ্যাকাউন্টে থাকতে হবে। সাধারণ লেনদেন নিষ্পত্তিতে দুই কার্যদিবস লাগে, আর রেকর্ড ডেটের ঠিক আগে ডিএসই স্পট মার্কেট চালু করে। তাই অন্তত 3 কার্যদিবস আগে কেনা নিরাপদ। শেষ দিনটি ব্রোকারের কাছ থেকে নিশ্চিত হয়ে নিন।"
               />
             </p>
           </div>

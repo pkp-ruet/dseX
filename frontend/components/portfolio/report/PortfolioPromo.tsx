@@ -34,9 +34,9 @@ const ticks = (checks: number): { en: string; bn: string }[] => [
   { en: "Each thing that needs your attention, with your own figures", bn: "মনোযোগ দরকার এমন প্রতিটি বিষয়, আপনার নিজের সংখ্যাসহ" },
   {
     en: checks > 0 ? `Which of your shares each of the ${checks} checks is about, and why` : "Which of your shares each check is about, and why",
-    bn: checks > 0 ? `${checks}টি যাচাইয়ের প্রতিটি আপনার কোন শেয়ার নিয়ে, আর কেন` : "প্রতিটি যাচাই আপনার কোন শেয়ার নিয়ে, আর কেন",
+    bn: checks > 0 ? `${checks}টি মানদণ্ডের প্রতিটি আপনার কোন শেয়ার নিয়ে, আর কেন` : "প্রতিটি মানদণ্ড আপনার কোন শেয়ার নিয়ে, আর কেন",
   },
-  { en: "What your next share could bring, and a sensible size", bn: "পরের শেয়ার কী আনতে পারে, আর কত টাকা রাখা ঠিক" },
+  { en: "What your next share could bring, and a sensible size", bn: "পরের শেয়ার পোর্টফোলিওতে কী যোগ করতে পারে, আর কত টাকা রাখা যুক্তিসংগত" },
 ];
 
 /**
@@ -111,7 +111,7 @@ export default function PortfolioPromo({
       <p className="pfk-found">
         <T
           en={`See which of your ${guide.n} shares each thing is about, why it matters, and the questions to ask before you decide. The decisions stay yours.`}
-          bn={`প্রতিটি বিষয় আপনার ${guide.n}টি শেয়ারের কোনটি নিয়ে, কেন তা গুরুত্বপূর্ণ, আর সিদ্ধান্তের আগে কোন প্রশ্নগুলো করবেন, দেখুন। সিদ্ধান্ত আপনার।`}
+          bn={`দেখুন প্রতিটি বিষয় আপনার ${guide.n}টি শেয়ারের কোনটি নিয়ে, কেন তা গুরুত্বপূর্ণ, আর সিদ্ধান্তের আগে কোন প্রশ্নগুলো ভাবা দরকার। সিদ্ধান্ত আপনার।`}
         />
       </p>
       <ul className="pfk-ticks">
@@ -133,7 +133,7 @@ export default function PortfolioPromo({
         <FreeWeekFine>
           <T
             en="bKash, Nagad or bank. Nothing renews by itself."
-            bn="bKash, Nagad বা ব্যাংক। নিজে থেকে নবায়ন হয় না।"
+            bn="বিকাশ, নগদ বা ব্যাংক। নিজে থেকে নবায়ন হয় না।"
           />
         </FreeWeekFine>
       </p>
@@ -191,7 +191,7 @@ function TryFirst({
   return (
     <div className="pfx-try">
       <p className="pfx-try-k">
-        <T en="Not sure yet? Try it first." bn="এখনো নিশ্চিত নন? আগে দেখে নিন।" />
+        <T en="Not sure yet? Try it first." bn="এখনো নিশ্চিত নন? আগে যাচাই করে দেখুন।" />
       </p>
       <div className="pfx-try-acts">
         <Button
@@ -204,13 +204,13 @@ function TryFirst({
         </Button>
         {canTaste && !used && (
           <Button type="button" variant="quiet" size="md" onClick={onOpen}>
-            <T en="Open 1 answer free" bn="1টি উত্তর ফ্রিতে খুলুন" />
+            <T en="Open 1 answer free" bn="1টি উত্তর ফ্রি খুলুন" />
           </Button>
         )}
       </div>
       {canTaste && !used && (
         <p className="pfx-try-note">
-          <T en="One free answer a month, on your own shares." bn="মাসে একটি উত্তর ফ্রি, আপনার নিজের শেয়ারে।" />
+          <T en="One free answer a month, on your own shares." bn="প্রতি মাসে আপনার নিজের শেয়ার নিয়ে একটি উত্তর বিনা খরচে।" />
         </p>
       )}
       {open && (

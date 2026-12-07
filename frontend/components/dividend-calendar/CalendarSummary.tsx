@@ -71,7 +71,7 @@ export default function CalendarSummary({ data, promo }: { data: DividendCalenda
           <span className="min-w-0 flex-1">
             <T
               en={`The next last day to buy is ${nextWhen.en}, for ${onNext} cash dividend${onNext === 1 ? "" : "s"}.`}
-              bn={`কেনার পরের শেষ দিন ${nextWhen.bn}, ${onNext}টি নগদ ডিভিডেন্ডের জন্য।`}
+              bn={`${onNext}টি নগদ ডিভিডেন্ড পেতে পরবর্তী শেষ কেনার দিন ${nextWhen.bn}।`}
             />
           </span>
           <a href="#record-dates" className="dc-next-link">

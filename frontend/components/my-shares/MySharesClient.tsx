@@ -253,7 +253,7 @@ export default function MySharesClient() {
         <p className="pf-empty-text">
           <T
             en="Today's price on every share you watch, in one list."
-            bn="আপনার নজরে রাখা প্রতিটি শেয়ারের আজকের দাম, এক তালিকায়।"
+            bn="নজরে রাখা প্রতিটি শেয়ারের আজকের দাম এক তালিকায় দেখুন।"
           />
         </p>
         <div className="pf-empty-actions">
@@ -357,7 +357,7 @@ export default function MySharesClient() {
               <p className="pf-empty-text">
                 <T
                   en="Find a share below and tap Watch, or tap the star on any share's page. Its price will show here every day."
-                  bn="নিচে একটি শেয়ার খুঁজে নজর রাখুন, বা যেকোনো শেয়ারের পেজে তারকায় চাপুন। প্রতিদিন এর দাম এখানে দেখাবে।"
+                  bn="নিচে শেয়ার খুঁজে নজরে রাখুন, অথবা যেকোনো শেয়ারের পেজে তারকা চিহ্নে ট্যাপ করুন। প্রতিদিনের দাম এখানে দেখা যাবে।"
                 />
               </p>
               <EmptyStateActions />
@@ -448,7 +448,7 @@ export default function MySharesClient() {
             )}
             <ShareWatchlistButton codes={rows.map((r) => r.code)} />
             <Link href="/lists?mine=1" className="ms-go" data-card="my-on-lists">
-              <T en="Which of your shares are on our lists" bn="আপনার কোন শেয়ার আমাদের তালিকায়" />
+              <T en="Which of your shares are on our lists" bn="আমাদের তালিকায় থাকা আপনার শেয়ার" />
               <IconChevronRight size={16} />
             </Link>
           </div>

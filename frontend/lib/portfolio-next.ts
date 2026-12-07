@@ -92,7 +92,7 @@ export function buildNextMove(
       title: L("Look again at your weaker companies", "দুর্বল কোম্পানিগুলো আবার দেখুন"),
       line: L(
         `${takaGroup(amt)} is in ${weak.length} stock${weak.length === 1 ? "" : "s"} rated weak or in DSE's Z category.`,
-        `${takaGroup(amt)} আছে ${weak.length}টি দুর্বল রেটিং বা Z ক্যাটাগরির শেয়ারে।`,
+        `দুর্বল রেটিং বা Z ক্যাটাগরির ${weak.length}টি শেয়ারে রয়েছে ${takaGroup(amt)}।`,
       ),
       amount: amt,
       href: "#ch-companies",
@@ -110,19 +110,19 @@ export function buildNextMove(
     const trim = biggest.signal.signal === "trim";
     moves.push({
       kind: "stock",
-      title: L(`${biggest.code} carries too much of your money`, `${biggest.code}-এ আপনার টাকা বেশি জমেছে`),
+      title: L(`${biggest.code} carries too much of your money`, `${biggest.code}-এ বিনিয়োগ বেশি কেন্দ্রীভূত`),
       line: trim
         ? L(
             `It is ${biggest.weightPct.toFixed(0)}% of your money and its price is high now. Selling about ${takaGroup(excess)} would bring it to ${MAX_STOCK_PCT}%.`,
-            `এটি আপনার টাকার ${biggest.weightPct.toFixed(0)}%, আর এর দাম এখন বেশি। প্রায় ${takaGroup(excess)} বিক্রি করলে এটি ${MAX_STOCK_PCT}%-এ নামবে।`,
+            `আপনার টাকার ${biggest.weightPct.toFixed(0)}% এতে রয়েছে, আর দামও এখন বেশি। প্রায় ${takaGroup(excess)} বিক্রি করলে ভাগ নামবে ${MAX_STOCK_PCT}%-এ।`,
           )
         : L(
             `It is ${biggest.weightPct.toFixed(0)}% of your money. Putting your next ${takaGroup(excess)} or so into other shares would bring it to about ${MAX_STOCK_PCT}%.`,
-            `এটি আপনার টাকার ${biggest.weightPct.toFixed(0)}%। পরের প্রায় ${takaGroup(excess)} অন্য শেয়ারে রাখলে এটি প্রায় ${MAX_STOCK_PCT}%-এ নামবে।`,
+            `আপনার টাকার ${biggest.weightPct.toFixed(0)}% এতে রয়েছে। পরের প্রায় ${takaGroup(excess)} অন্য শেয়ারে রাখলে ভাগ নামবে প্রায় ${MAX_STOCK_PCT}%-এ।`,
           ),
       amount: excess,
       href: "#pf-whatif",
-      cta: L("Try it in the what-if check", "যদি-এমন-করি যাচাইয়ে দেখুন"),
+      cta: L("Try it in the what-if check", "‘যদি এমন করি’ টুলে দেখুন"),
       weight: excess,
     });
   }
@@ -135,7 +135,7 @@ export function buildNextMove(
       title: L(`Too much is in ${top.name}`, `${top.name} সেক্টরে বেশি টাকা`),
       line: L(
         `${top.weightPct.toFixed(0)}% of your money is in one sector, about ${takaGroup(excess)} more than ${SECTOR_TARGET_PCT}%. Your next buys are best made in other sectors.`,
-        `আপনার টাকার ${top.weightPct.toFixed(0)}% একটি সেক্টরে, যা ${SECTOR_TARGET_PCT}%-এর চেয়ে প্রায় ${takaGroup(excess)} বেশি। পরের কেনাগুলো অন্য সেক্টরে করাই ভালো।`,
+        `আপনার টাকার ${top.weightPct.toFixed(0)}% একটি সেক্টরে রয়েছে, যা ${SECTOR_TARGET_PCT}%-এর চেয়ে প্রায় ${takaGroup(excess)} বেশি। পরের কেনাগুলো অন্য সেক্টরে করাই ভালো।`,
       ),
       amount: excess,
       href: "#pf-plan-buy",
@@ -152,7 +152,7 @@ export function buildNextMove(
       title: L("Add a stock from a sector you don't own", "যে সেক্টর নেই সেখান থেকে একটি শেয়ার যোগ করুন"),
       line: L(
         `With ${hs.length} stock${hs.length === 1 ? "" : "s"}, one bad company moves everything. About ${takaGroup(amt)} in one more spreads the risk.`,
-        `${hs.length}টি শেয়ারে একটি খারাপ কোম্পানিই সব নাড়িয়ে দেয়। আরেকটিতে প্রায় ${takaGroup(amt)} রাখলে ঝুঁকি ছড়ায়।`,
+        `মাত্র ${hs.length}টি শেয়ার থাকলে একটি খারাপ কোম্পানিই পুরো পোর্টফোলিওকে নাড়িয়ে দিতে পারে। আরেকটিতে প্রায় ${takaGroup(amt)} রাখলে ঝুঁকি ছড়িয়ে যায়।`,
       ),
       amount: amt,
       href: "#pf-plan-buy",
@@ -168,7 +168,7 @@ export function buildNextMove(
       title: L("Add a steady dividend payer", "নিয়মিত ডিভিডেন্ড দেয় এমন শেয়ার যোগ করুন"),
       line: L(
         "None of your stocks pays a steady dividend. One that does brings cash in every year, whatever the price does.",
-        "আপনার কোনো শেয়ার নিয়মিত ডিভিডেন্ড দেয় না। একটি দিলে দাম যা-ই হোক, প্রতি বছর নগদ টাকা আসে।",
+        "আপনার কোনো শেয়ার নিয়মিত ডিভিডেন্ড দেয় না। এমন একটি শেয়ার থাকলে দাম যা-ই হোক, প্রতি বছর নগদ আয় আসে।",
       ),
       amount: amt,
       href: "#pf-plan-buy",
@@ -186,7 +186,7 @@ export function buildNextMove(
         title: L("Nothing urgent to do", "এখন জরুরি কিছু নেই"),
         line: L(
           "Your portfolio has no open warnings. Look again when the next quarterly results come out. That is the natural time to review.",
-          "আপনার পোর্টফোলিওতে এখন কোনো সতর্কতা নেই। পরের প্রান্তিকের ফলাফল বের হলে আবার দেখুন। যাচাই করার সেটিই স্বাভাবিক সময়।",
+          "পোর্টফোলিওতে এখন কোনো সতর্কতা নেই। পরের প্রান্তিকের আর্থিক ফল প্রকাশের পর আবার দেখুন; যাচাইয়ের স্বাভাবিক সময় সেটিই।",
         ),
         amount: null,
         href: null,

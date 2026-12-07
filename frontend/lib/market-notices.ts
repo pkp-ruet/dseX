@@ -58,7 +58,7 @@ export const KIND_WORD: Record<NoticeKind, Bi> = {
   category: { en: "Category", bn: "ক্যাটাগরি" },
   agm: { en: "AGM", bn: "এজিএম" },
   people: { en: "People", bn: "নিয়োগ" },
-  board: { en: "Board meetings", bn: "বোর্ড মিটিং" },
+  board: { en: "Board meetings", bn: "পর্ষদ সভা" },
   record: { en: "Record date", bn: "রেকর্ড ডেট" },
   other: { en: "Notice", bn: "বিজ্ঞপ্তি" },
 };
@@ -190,7 +190,7 @@ export function readTitle(raw: string): Read {
       sev: 1,
       text: {
         en: "Its auditor did not fully approve the accounts, and pointed to one matter to note.",
-        bn: "অডিটর হিসাব পুরোপুরি অনুমোদন করেননি, আর একটি বিষয়ে আলাদা করে দৃষ্টি দিয়েছেন।",
+        bn: "অডিটর হিসাব পুরোপুরি অনুমোদন করেননি, সেইসঙ্গে একটি বিষয়ে আলাদা করে দৃষ্টি আকর্ষণ করেছেন।",
       },
     };
   }
@@ -201,7 +201,7 @@ export function readTitle(raw: string): Read {
     return {
       kind: "auditor",
       sev: 2,
-      text: { en: "Its auditor pointed to one matter to note in the accounts.", bn: "অডিটর হিসাবের একটি বিষয়ে আলাদা করে দৃষ্টি দিয়েছেন।" },
+      text: { en: "Its auditor pointed to one matter to note in the accounts.", bn: "অডিটর হিসাবের একটি বিষয়ে আলাদা করে দৃষ্টি আকর্ষণ করেছেন।" },
     };
   }
 
@@ -237,22 +237,22 @@ export function readTitle(raw: string): Read {
     if (buy) {
       return done
         ? { kind: "insider", text: { en: "A director or sponsor finished buying shares.", bn: "একজন পরিচালক বা উদ্যোক্তা শেয়ার কেনা শেষ করেছেন।" } }
-        : { kind: "insider", text: { en: "A director or sponsor plans to buy shares.", bn: "একজন পরিচালক বা উদ্যোক্তা শেয়ার কিনবেন বলে জানিয়েছেন।" } };
+        : { kind: "insider", text: { en: "A director or sponsor plans to buy shares.", bn: "একজন পরিচালক বা উদ্যোক্তা শেয়ার কেনার ঘোষণা দিয়েছেন।" } };
     }
     return done
       ? { kind: "insider", text: { en: "A director or sponsor finished selling shares.", bn: "একজন পরিচালক বা উদ্যোক্তা শেয়ার বিক্রি শেষ করেছেন।" } }
-      : { kind: "insider", text: { en: "A director or sponsor plans to sell shares.", bn: "একজন পরিচালক বা উদ্যোক্তা শেয়ার বিক্রি করবেন বলে জানিয়েছেন।" } };
+      : { kind: "insider", text: { en: "A director or sponsor plans to sell shares.", bn: "একজন পরিচালক বা উদ্যোক্তা শেয়ার বিক্রির ঘোষণা দিয়েছেন।" } };
   }
 
   // Credit rating, category, meetings, people
   if (/credit rating|\brating\b/.test(t)) return { kind: "rating", text: { en: "Got a new credit rating.", bn: "নতুন ক্রেডিট রেটিং পেয়েছে।" } };
-  if (/category/.test(t)) return { kind: "category", text: { en: "Its DSE category changed.", bn: "ডিএসইতে এর ক্যাটাগরি বদলেছে।" } };
+  if (/category/.test(t)) return { kind: "category", text: { en: "Its DSE category changed.", bn: "ডিএসই ক্যাটাগরি পরিবর্তন করেছে।" } };
   if (/\begm\b|extra-?ordinary general meeting/.test(t)) {
     return { kind: "agm", text: { en: "Called a special shareholders' meeting (EGM).", bn: "শেয়ারহোল্ডারদের বিশেষ সভা (ইজিএম) ডেকেছে।" } };
   }
   if (/\bagm\b|annual general meeting/.test(t)) {
     if (/postpone|adjourn/.test(t)) return { kind: "agm", text: { en: "Postponed its AGM.", bn: "এজিএম পিছিয়েছে।" } };
-    if (/date|fixation|schedule|notice/.test(t)) return { kind: "agm", text: { en: "Set the date of its AGM.", bn: "এজিএমের তারিখ ঠিক করেছে।" } };
+    if (/date|fixation|schedule|notice/.test(t)) return { kind: "agm", text: { en: "Set the date of its AGM.", bn: "এজিএমের তারিখ নির্ধারণ করেছে।" } };
     return { kind: "agm" };
   }
   if (/appoint|re-?appoint|joined|resign/.test(t)) {
@@ -273,22 +273,22 @@ const GROUP_TEXT: Record<string, { many: (n: number) => Bi; one: Bi; kind: Notic
   visit: {
     kind: "visit",
     many: (n) => ({ en: `DSE visited the factories of ${n} companies:`, bn: `ডিএসই ${n}টি কোম্পানির কারখানা পরিদর্শন করেছে:` }),
-    one: { en: "DSE visited its factory.", bn: "ডিএসই এর কারখানা পরিদর্শন করেছে।" },
+    one: { en: "DSE visited its factory.", bn: "ডিএসই কোম্পানির কারখানা পরিদর্শন করেছে।" },
   },
   board: {
     kind: "board",
-    many: (n) => ({ en: `${n} companies set a date for a board meeting:`, bn: `${n}টি কোম্পানি বোর্ড মিটিংয়ের তারিখ দিয়েছে:` }),
-    one: { en: "Set a date for a board meeting.", bn: "বোর্ড মিটিংয়ের তারিখ দিয়েছে।" },
+    many: (n) => ({ en: `${n} companies set a date for a board meeting:`, bn: `${n}টি কোম্পানি পর্ষদ সভায়ের তারিখ ঘোষণা করেছে:` }),
+    one: { en: "Set a date for a board meeting.", bn: "পর্ষদ সভায়ের তারিখ ঘোষণা করেছে।" },
   },
   "record-stop": {
     kind: "record",
-    many: (n) => ({ en: `Trading stopped for a record date in ${n} shares:`, bn: `রেকর্ড ডেটের জন্য ${n}টি শেয়ারের লেনদেন বন্ধ:` }),
-    one: { en: "Trading stopped for a record date.", bn: "রেকর্ড ডেটের জন্য লেনদেন বন্ধ।" },
+    many: (n) => ({ en: `Trading stopped for a record date in ${n} shares:`, bn: `রেকর্ড ডেটের জন্য ${n}টি শেয়ারের লেনদেন বন্ধ রয়েছে:` }),
+    one: { en: "Trading stopped for a record date.", bn: "রেকর্ড ডেটের জন্য লেনদেন বন্ধ রয়েছে।" },
   },
   "record-back": {
     kind: "record",
-    many: (n) => ({ en: `Trading is back after a record date in ${n} shares:`, bn: `রেকর্ড ডেটের পর ${n}টি শেয়ারের লেনদেন আবার চালু:` }),
-    one: { en: "Trading is back after a record date.", bn: "রেকর্ড ডেটের পর লেনদেন আবার চালু।" },
+    many: (n) => ({ en: `Trading is back after a record date in ${n} shares:`, bn: `রেকর্ড ডেটের পর ${n}টি শেয়ারের লেনদেন আবার চালু হয়েছে:` }),
+    one: { en: "Trading is back after a record date.", bn: "রেকর্ড ডেটের পর লেনদেন আবার চালু হয়েছে।" },
   },
 };
 

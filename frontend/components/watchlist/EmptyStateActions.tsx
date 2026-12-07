@@ -72,7 +72,7 @@ export default function EmptyStateActions({ compact = false, onAdded }: Props = 
     <div className={`text-left ${compact ? "mt-3" : "mt-5"}`}>
       {!compact && (
         <p className="mb-2.5 text-xs text-text-muted">
-          <T en="Suggested to follow" bn="অনুসরণ করার মতো" />
+          <T en="Suggested to follow" bn="ওয়াচলিস্টে রাখার মতো" />
         </p>
       )}
 

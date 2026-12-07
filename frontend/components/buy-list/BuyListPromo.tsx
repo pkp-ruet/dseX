@@ -8,8 +8,8 @@ import { BUY_LIST_ANCHOR, placeShort, type BuyList } from "@/lib/buy-list";
 
 const GETS = [
   { en: "Every share on the list, and why it's there", bn: "তালিকার প্রতিটি শেয়ার, আর কেন তালিকায় আছে" },
-  { en: "How to buy each today: now, in parts, or wait for a price", bn: "আজ প্রতিটি কীভাবে কিনবেন: এখন, ধাপে ধাপে, নাকি কোনো দামের অপেক্ষায়" },
-  { en: "The strong companies close to joining, and an alert when one comes in", bn: "তালিকার কাছাকাছি শক্তিশালী কোম্পানি, আর কোনোটি এলে অ্যালার্ট" },
+  { en: "How to buy each today: now, in parts, or wait for a price", bn: "আজ প্রতিটি কেনার উপায়: এখনই, ধাপে ধাপে, নাকি দাম কমার অপেক্ষায়" },
+  { en: "The strong companies close to joining, and an alert when one comes in", bn: "তালিকার কাছাকাছি শক্তিশালী কোম্পানি, আর কোনোটি তালিকায় এলে অ্যালার্ট" },
 ];
 
 /** Locked rows shown before "+ N more". */
@@ -47,16 +47,16 @@ export default function BuyListPromo({ data }: { data: BuyList }) {
             bn={`আজকের তালিকায় ${n}টি শক্তিশালী কোম্পানি, এখন ভালো দামে ${data.labels?.now ?? 0}টি`}
           />
         ) : n === 1 ? (
-          <T en="One share made today's list" bn="আজকের তালিকায় একটি শেয়ার" />
+          <T en="One share made today's list" bn="আজকের তালিকায় একটি শেয়ার জায়গা পেয়েছে" />
         ) : (
-          <T en="No share passes all three of our questions today." bn="আজ কোনো শেয়ার আমাদের তিনটি প্রশ্নে পাস করেনি।" />
+          <T en="No share passes all three of our questions today." bn="আজ কোনো শেয়ার তিনটি মানদণ্ডের সবগুলোতে উত্তীর্ণ হয়নি।" />
         )
       }
       lead={
         n > 1 ? (
           <T
             en={`One opens free every day. Premium opens all ${n}: why each is here, and how to buy it today.`}
-            bn={`প্রতিদিন একটি ফ্রি খোলা থাকে। প্রিমিয়ামে ${n}টিই খোলা: প্রতিটি কেন তালিকায়, আর আজ কীভাবে কিনবেন।`}
+            bn={`প্রতিদিন একটি শেয়ার বিনা খরচে খোলা থাকে। প্রিমিয়ামে ${n}টিই খোলা: প্রতিটি কেন তালিকায়, আর আজ কীভাবে কিনবেন।`}
           />
         ) : n === 1 ? (
           <T
@@ -66,14 +66,14 @@ export default function BuyListPromo({ data }: { data: BuyList }) {
         ) : (
           <T
             en={`We check ${data.universe} companies after every close. When shares pass, Premium shows each one, why it is there and how to buy it.`}
-            bn={`প্রতিদিন বাজার বন্ধের পর আমরা ${data.universe}টি কোম্পানি যাচাই করি। কোনো শেয়ার পাস করলে প্রিমিয়ামে দেখবেন সেটি কোনটি, কেন তালিকায়, আর কীভাবে কিনবেন।`}
+            bn={`প্রতিদিন লেনদেন শেষে ${data.universe}টি কোম্পানির মূল্যায়ন করা হয়। কোনো শেয়ার উত্তীর্ণ হলে প্রিমিয়ামে দেখা যাবে সেটি কোনটি, কেন তালিকায়, আর কীভাবে কিনবেন।`}
           />
         )
       }
       cta={{ en: "See the whole list", bn: "পুরো তালিকা দেখুন" }}
       context={{
         label: { en: "Buy List", bn: "কেনার তালিকা" },
-        stakes: [{ en: `${n} shares passed every question today`, bn: `আজ ${n}টি শেয়ার সব প্রশ্নে পাস করেছে` }],
+        stakes: [{ en: `${n} shares passed every question today`, bn: `আজ ${n}টি শেয়ার সব মানদণ্ডে উত্তীর্ণ` }],
       }}
     >
       {example && (

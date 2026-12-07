@@ -210,7 +210,7 @@ export default async function BlogPostPage({ params }: Props) {
           এবার শেখাটা কাজে লাগানোর পালা।
         </p>
         <p className="text-base leading-[1.8] text-text-muted max-w-md mx-auto">
-          কোন কোম্পানিগুলো আসল হিসাবের দিক থেকে সবচেয়ে শক্তিশালী, এক নজরে দেখুন — কোনো স্প্রেডশিট বা বার্ষিক প্রতিবেদন ঘাঁটতে হবে না।
+          আর্থিক হিসাবের বিচারে কোন কোম্পানিগুলো সবচেয়ে শক্তিশালী, এক নজরে দেখে নিন। স্প্রেডশিট বা বার্ষিক প্রতিবেদন ঘাঁটার দরকার নেই।
         </p>
         <div className="flex flex-wrap justify-center gap-3 pt-1">
           <Link href="/dsestockranking" className="btn-primary">

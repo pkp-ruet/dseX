@@ -226,7 +226,7 @@ export function buildPortfolioFit({
       from: pct(sBefore),
       to: pct(sAfter),
       tone: sAfter > SECTOR_LINE ? "bad" : "neutral",
-      note: sAfter > SECTOR_LINE ? B("More than 40% in one business.", "এক ব্যবসায় 40%-এর বেশি।") : null,
+      note: sAfter > SECTOR_LINE ? B("More than 40% in one business.", "এক ব্যবসায় 40%-এর বেশি টাকা।") : null,
     });
   }
 
@@ -276,7 +276,7 @@ export function buildPortfolioFit({
   const eAfter = Math.max(1, Math.round(after.effectiveStocks));
   push({
     key: "count",
-    label: B("Your shares count like", "আপনার শেয়ার কাজ করে যেন"),
+    label: B("Your shares count like", "আপনার শেয়ার কার্যত"),
     from: String(eBefore),
     to: String(eAfter),
     tone: eAfter > eBefore ? "good" : eAfter < eBefore ? "bad" : "neutral",
@@ -303,14 +303,14 @@ export function buildPortfolioFit({
     yearsNow != null && simPe != null && simPe > 0
       ? B(
           `At today's price you pay about ${Math.round(yearsNow)} years of its profit. Similar companies cost about ${Math.round(simPe)}.`,
-          `আজকের দামে এর প্রায় ${Math.round(yearsNow)} বছরের মুনাফার সমান দাম দিচ্ছেন। একই ধরনের কোম্পানির দাম প্রায় ${Math.round(simPe)} বছরের।`,
+          `আজকের দামে পিই প্রায় ${Math.round(yearsNow)}; একই ধরনের কোম্পানির পিই প্রায় ${Math.round(simPe)}।`,
         )
       : eps != null && eps <= 0
-        ? B("It made a loss in its latest results, so there is no profit to price it on.", "সর্বশেষ ফলে এটি লোকসান করেছে, তাই মুনাফার হিসাবে এর দাম মাপা যায় না।")
+        ? B("It made a loss in its latest results, so there is no profit to price it on.", "সর্বশেষ আর্থিক ফলে কোম্পানিটি লোকসান করেছে, তাই মুনাফার ভিত্তিতে দাম বিচার করা যায় না।")
         : null;
 
   const warning = tooBig
-    ? B(`It would hold ${pct(wAfter)} of your money, more than a quarter in one share.`, `এতে আপনার টাকার ${pct(wAfter)} থাকবে, এক শেয়ারে এক-চতুর্থাংশের বেশি।`)
+    ? B(`It would hold ${pct(wAfter)} of your money, more than a quarter in one share.`, `এতে থাকবে আপনার টাকার ${pct(wAfter)}, অর্থাৎ এক শেয়ারে এক-চতুর্থাংশের বেশি।`)
     : sectorCross && sw
       ? B(`More than 40% of your money would sit in ${sw.en}.`, `আপনার টাকার 40%-এর বেশি থাকবে ${sw.bn} সেক্টরে।`)
       : finCross

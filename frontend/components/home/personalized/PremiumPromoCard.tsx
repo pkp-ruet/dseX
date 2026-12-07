@@ -58,10 +58,10 @@ export default function PremiumPromoCard({ lang, hasPortfolio = false }: { lang:
             <h2 id="hm-promo-h" className="hm-promo-h">
               {hasPortfolio
                 ? bn
-                  ? "আপনার পোর্টফোলিও যাচাই তৈরি। 7 দিন ফ্রিতে দেখুন।"
+                  ? "আপনার পোর্টফোলিওর মূল্যায়ন প্রস্তুত। 7 দিন বিনা খরচে দেখুন।"
                   : "Your portfolio check is ready. See it free for 7 days."
                 : bn
-                  ? "প্রিমিয়ামের সবকিছু 7 দিন ফ্রিতে দেখুন"
+                  ? "প্রিমিয়ামের সবকিছু 7 দিন বিনা খরচে ব্যবহার করুন"
                   : "Try all of Premium free for 7 days"}
             </h2>
           </div>
@@ -73,7 +73,7 @@ export default function PremiumPromoCard({ lang, hasPortfolio = false }: { lang:
             <span>{bn ? "/ 7 দিন" : "/ 7 days"}</span>
           </p>
           <p className="hm-promo-sub">
-            {bn ? "কার্ড লাগে না, বাতিলও করতে হয় না" : "No card. Nothing to cancel."}
+            {bn ? "কোনো কার্ড লাগে না, বাতিলও করতে হয় না" : "No card. Nothing to cancel."}
           </p>
         </div>
 
@@ -109,7 +109,7 @@ export default function PremiumPromoCard({ lang, hasPortfolio = false }: { lang:
         <div className="min-w-0">
           <p className="hm-promo-k">
             {bn
-              ? "TopStockBD প্রিমিয়াম · পুরো কেনার তালিকা, বিক্রির সতর্কতা, প্রতিটি বিশ্লেষণ"
+              ? "TopStockBD প্রিমিয়াম · পূর্ণ কেনার তালিকা, বিক্রির সতর্কতা ও প্রতিটি বিশ্লেষণ"
               : "TopStockBD Premium · The whole Buy List, sell alerts and every analysis"}
           </p>
           <h2 id="hm-promo-h" className="hm-promo-h">

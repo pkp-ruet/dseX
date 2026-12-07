@@ -21,10 +21,10 @@ export default function FreeWeekOffer() {
         </span>
         <div className="pm-fw-txt">
           <h2 id="pm-fw-h" className="pm-fw-h">
-            <T en="Try Premium free for 7 days" bn="7 দিন ফ্রিতে প্রিমিয়াম দেখুন" />
+            <T en="Try Premium free for 7 days" bn="7 দিন বিনা খরচে প্রিমিয়াম ব্যবহার করুন" />
           </h2>
           <p className="pm-fw-p">
-            <T en="No card, and nothing to cancel. It simply ends." bn="কার্ড লাগে না, বাতিলও করতে হয় না। সময় শেষে নিজেই বন্ধ হয়।" />
+            <T en="No card, and nothing to cancel. It simply ends." bn="কোনো কার্ড লাগে না, বাতিলও করতে হয় না। মেয়াদ শেষে নিজেই বন্ধ হয়ে যায়।" />
           </p>
         </div>
         <div className="pm-fw-go">

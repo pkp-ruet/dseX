@@ -18,9 +18,9 @@ export default function StockInsightsError({
 
   return (
     <ErrorState
-      title={<T en="We couldn't load the insights" bn="ইনসাইট এখন লোড করা যাচ্ছে না" />}
+      title={<T en="We couldn't load the insights" bn="গবেষণা এখন লোড করা যাচ্ছে না" />}
       onRetry={reset}
-      links={[{ href: "/dsestockranking", label: <T en="Stock rankings" bn="শেয়ার র‍্যাঙ্কিং" /> }]}
+      links={[{ href: "/dsestockranking", label: <T en="Stock rankings" bn="কোম্পানির র‍্যাঙ্কিং" /> }]}
     />
   );
 }

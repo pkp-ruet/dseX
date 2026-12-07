@@ -35,7 +35,7 @@ YEAR_MIN = 330         # days back for the 1-year comparison
 
 ROLE_WORDS = {
     "sponsor": ("Sponsor", "উদ্যোক্তা"),
-    "sponsor_director": ("Sponsor director", "উদ্যোক্তা পরিচালক"),
+    "sponsor_director": ("Sponsor director", "উদ্যোক্তা-পরিচালক"),
     "corporate_director": ("Company on the board", "বোর্ডে থাকা প্রতিষ্ঠান"),
     "corporate_sponsor": ("Sponsor company", "উদ্যোক্তা প্রতিষ্ঠান"),
     "director": ("Director", "পরিচালক"),
@@ -45,7 +45,7 @@ ROLE_WORDS = {
 }
 
 GROUPS = {
-    "sponsor": bi("Founders and directors", "উদ্যোক্তা ও পরিচালক"),
+    "sponsor": bi("Founders and directors", "উদ্যোক্তা-পরিচালক"),
     "institute": bi("Institutions", "প্রাতিষ্ঠানিক বিনিয়োগকারী"),
     "foreign": bi("Foreign investors", "বিদেশি বিনিয়োগকারী"),
 }

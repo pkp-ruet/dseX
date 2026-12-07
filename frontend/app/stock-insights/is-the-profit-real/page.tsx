@@ -42,7 +42,7 @@ export default async function IsTheProfitRealPage() {
         asOf={null}
         stats={[
           { value: c.backed, tone: "positive", label: { en: `of ${graded} companies: profit backed by cash`, bn: `কোম্পানির মুনাফা নগদে সমর্থিত, মোট ${graded}টির মধ্যে` } },
-          { value: paper, tone: "negative", label: { en: "show profit that mostly stayed on paper", bn: "কোম্পানির মুনাফা বেশির ভাগই কাগজে" } },
+          { value: paper, tone: "negative", label: { en: "show profit that mostly stayed on paper", bn: "কোম্পানির মুনাফা মূলত হিসাবের খাতায়" } },
           { value: data.lists.dividend_unfunded.length, tone: "watch", label: { en: "paid dividends bigger than the cash they had", bn: "কোম্পানি হাতের নগদের চেয়ে বড় ডিভিডেন্ড দিয়েছে" } },
         ]}
         promo={
@@ -52,11 +52,11 @@ export default async function IsTheProfitRealPage() {
             name={{ en: "Is the profit real?", bn: "মুনাফা কি আসল?" }}
             title={{
               en: `${paper} DSE companies show profit that mostly never came in as cash. Know which before you trust the numbers.`,
-              bn: `ডিএসইর ${paper}টি কোম্পানির মুনাফা বেশির ভাগই নগদে আসেনি। সংখ্যায় ভরসা করার আগে জেনে নিন কোনগুলো।`,
+              bn: `ডিএসইর ${paper}টি কোম্পানির মুনাফা বেশিরভাগই নগদে আসেনি। সংখ্যায় ভরসা করার আগে জেনে নিন কোনগুলো।`,
             }}
             lead={{
               en: "A profit on paper is easy to show. Cash is harder to fake. We put five years of each company's profit beside the cash its business really brought in.",
-              bn: "কাগজে মুনাফা দেখানো সহজ, নগদ বানানো কঠিন। প্রতিটি কোম্পানির পাঁচ বছরের মুনাফা আমরা ব্যবসা থেকে আসলে আসা নগদের পাশে রেখেছি।",
+              bn: "হিসাবের খাতায় মুনাফা দেখানো সহজ, নগদ উপার্জন কঠিন। প্রতিটি কোম্পানির পাঁচ বছরের মুনাফা ব্যবসা থেকে প্রকৃতপক্ষে আসা নগদের পাশে রাখা হয়েছে।",
             }}
             taste={
               ex && ex.cash_per_100 != null ? (
@@ -81,7 +81,7 @@ export default async function IsTheProfitRealPage() {
             gets={[
               { en: "Every company's profit against its cash, over 5 years", bn: "প্রতিটি কোম্পানির 5 বছরের মুনাফা বনাম নগদ" },
               { en: "Profit that doesn't come from the business itself", bn: "যে মুনাফা ব্যবসা থেকে আসেনি" },
-              { en: "Dividends paid from savings or loans", bn: "জমানো টাকা বা ঋণ থেকে দেওয়া ডিভিডেন্ড" },
+              { en: "Dividends paid from savings or loans", bn: "সঞ্চিত নগদ বা ঋণ থেকে দেওয়া ডিভিডেন্ড" },
               { en: "Companies growing on loans, and the best cash makers", bn: "ঋণে ভর করে বাড়া কোম্পানি, আর সেরা নগদ উপার্জনকারী" },
             ]}
           />
@@ -89,11 +89,11 @@ export default async function IsTheProfitRealPage() {
         method={[
           {
             en: "For each company we add up its profit and the cash its business brought in over its last five years of accounts, from its own cash-flow statements.",
-            bn: "প্রতিটি কোম্পানির শেষ পাঁচ বছরের হিসাবে মুনাফা আর ব্যবসা থেকে আসা নগদ আমরা যোগ করি, কোম্পানির নিজের নগদ প্রবাহের হিসাব থেকে।",
+            bn: "কোম্পানির নিজস্ব নগদ প্রবাহ বিবরণী থেকে শেষ পাঁচ বছরের মুনাফা ও ব্যবসা থেকে আসা নগদ যোগ করা হয়।",
           },
           {
             en: "৳90 or more of cash for every ৳100 of profit is backed by cash; ৳50 to ৳90 is partly backed; less than ৳50 is mostly on paper.",
-            bn: "প্রতি ৳100 মুনাফায় ৳90 বা তার বেশি নগদ এলে নগদে সমর্থিত; ৳50 থেকে ৳90 আংশিক; ৳50-এর কম হলে বেশির ভাগই কাগজে।",
+            bn: "প্রতি ৳100 মুনাফায় ৳90 বা তার বেশি নগদ এলে নগদে সমর্থিত; ৳50 থেকে ৳90 আংশিক; ৳50-এর কম হলে মুনাফা মূলত হিসাবের খাতায়।",
           },
           {
             en: "Banks, finance companies and insurers are left out: taking deposits and lending is their business, so their cash flows mean something else.",
@@ -101,7 +101,7 @@ export default async function IsTheProfitRealPage() {
           },
           {
             en: "Where a company's cash figures look wrong (two sources disagree, or cash out far bigger than any business could sustain), we leave it out rather than guess.",
-            bn: "যেখানে কোম্পানির নগদের হিসাব ভুল মনে হয় (দুটি উৎস মেলে না, বা নগদ বেরিয়েছে এত বেশি যে কোনো ব্যবসা টিকতে পারে না), সেখানে আন্দাজ না করে বাদ রাখি।",
+            bn: "যেখানে কোম্পানির নগদের হিসাব ভুল মনে হয় (দুটি উৎস মেলে না, বা নগদ বেরিয়েছে এত বেশি যে কোনো ব্যবসা টিকতে পারে না), সেখানে অনুমান না করে কোম্পানিটি বাদ রাখা হয়।",
           },
         ]}
       >

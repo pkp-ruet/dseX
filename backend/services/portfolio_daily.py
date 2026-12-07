@@ -516,7 +516,7 @@ def after_close_payload(events: list[dict], lang: str = "bn") -> Optional[dict]:
     payload = watch.push_payload(shown, lang, "/notifications?src=watch")
     if payload and len(shown) > 1:
         n = len(shown)
-        payload["title"] = (f"বাজার বন্ধের পর: আপনার শেয়ারে {n}টি খবর" if lang != "en"
+        payload["title"] = (f"বাজার বন্ধের পর: আপনার শেয়ারে {n}টি আপডেট" if lang != "en"
                             else f"After the close: {n} things on your shares")
     elif payload:
         # One thing the list shows (plus answer changes it doesn't): open the list.

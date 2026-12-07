@@ -83,9 +83,9 @@ export default function QuestionRow({
           <b className="rq-why-opened"><T en="Hide the details" bn="বিস্তারিত লুকান" /></b>
           <span className="rq-why-hint">
             {hasMeaning && details ? (
-              <T en="What it means for you, and the figures behind it" bn="আপনার জন্য এর মানে, আর এর পেছনের হিসাব" />
+              <T en="What it means for you, and the figures behind it" bn="আপনার জন্য তাৎপর্য, আর এর পেছনের হিসাব" />
             ) : hasMeaning ? (
-              <T en="What it means for you" bn="আপনার জন্য এর মানে" />
+              <T en="What it means for you" bn="আপনার জন্য তাৎপর্য" />
             ) : (
               <T en="The figures behind this answer, and where they come from" bn="যে হিসাব থেকে এই উত্তর, আর তথ্য কোথা থেকে নেওয়া" />
             )}

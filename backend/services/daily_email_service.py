@@ -475,7 +475,7 @@ def _rot_sectors(state: dict, campaign_id: str) -> Optional[dict]:
         "kind": "sectors",
         "title": "Which businesses are doing well",
         "subtitle": "Average move over the past week, by type of business.",
-        "bn": "গত এক সপ্তাহে কোন ধরনের ব্যবসা ভালো করছে।",
+        "bn": "গত এক সপ্তাহে সেক্টরভিত্তিক দরের গড় পরিবর্তন।",
         "items": items,
         "more_text": "See the full market picture",
         "more_url": _tag_url(f"{PUBLIC_SITE_URL}/dse-today", campaign_id),
@@ -503,7 +503,7 @@ def _rot_dividends(state: dict, campaign_id: str) -> Optional[dict]:
         "kind": "dividends",
         "title": "Dividends coming up",
         "subtitle": "You must own the share before the record date to get paid.",
-        "bn": "রেকর্ড ডেটের আগে শেয়ার হাতে থাকলে তবেই ডিভিডেন্ড পাবেন।",
+        "bn": "ডিভিডেন্ড পেতে রেকর্ড ডেটের আগেই শেয়ারের মালিক হতে হবে।",
         "items": items,
         "more_text": "See every upcoming dividend",
         "more_url": _tag_url(f"{PUBLIC_SITE_URL}/dse-today", campaign_id),
@@ -533,7 +533,7 @@ def _rot_near_low(state: dict, campaign_id: str) -> Optional[dict]:
         "kind": "near_low",
         "title": "Solid companies near their lowest for the year",
         "subtitle": "Cheaper than they've been in twelve months — worth a look, not a rush.",
-        "bn": "এক বছরের মধ্যে সবচেয়ে কম দামের কাছে আছে — দেখে রাখুন, তাড়াহুড়ো নয়।",
+        "bn": "দর এখন এক বছরের সর্বনিম্নের কাছাকাছি। নজরে রাখুন, তবে তাড়াহুড়ো নয়।",
         "items": items,
         "more_text": "See what else has fallen",
         "more_url": _tag_url(f"{PUBLIC_SITE_URL}/dse-today", campaign_id),
@@ -559,7 +559,7 @@ def _rot_unusual(state: dict, campaign_id: str) -> Optional[dict]:
         "kind": "unusual",
         "title": "Being bought more than usual",
         "subtitle": "Trading far above their own recent average, with the price holding up.",
-        "bn": "আজ এদের কেনাবেচা স্বাভাবিকের চেয়ে অনেক বেশি, দামও পড়েনি।",
+        "bn": "আজ এসব শেয়ারে লেনদেন স্বাভাবিকের চেয়ে অনেক বেশি হয়েছে, দরও কমেনি।",
         "items": items,
         "more_text": "See today's whole market",
         "more_url": _tag_url(f"{PUBLIC_SITE_URL}/dse-today", campaign_id),
@@ -794,8 +794,8 @@ def build_daily_content(campaign_id: str) -> dict:
 
     n = len(buys)
     tagline_bn = (
-        f"আজকের বাজারের এক নজরে আপডেট — নিচে আজকের {n}টি কেনার মতো শেয়ার দেখে নিন।"
-        if n else "আজকের ঢাকা স্টক এক্সচেঞ্জের এক নজরে আপডেট।"
+        f"এক নজরে আজকের বাজার। নিচে আজকের {n}টি কেনার মতো শেয়ার দেখে নিন।"
+        if n else "এক নজরে আজকের ঢাকা স্টক এক্সচেঞ্জ।"
     )
 
     return {

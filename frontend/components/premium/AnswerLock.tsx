@@ -44,9 +44,9 @@ export function JobTag({ job, className = "" }: { job: Job; className?: string }
 }
 
 /** The short card's title (`brief`): the stock report's sections. */
-const BRIEF_TITLE: Bi = { en: "In this section, Premium shows you", bn: "এই অংশে প্রিমিয়ামে দেখবেন" };
+const BRIEF_TITLE: Bi = { en: "In this section, Premium shows you", bn: "এই অংশে প্রিমিয়াম যা দেখায়" };
 /** The short card's title on a page of cards (the portfolio). */
-export const BRIEF_CARD: Bi = { en: "In this card, Premium shows you", bn: "এই কার্ডে প্রিমিয়ামে দেখবেন" };
+export const BRIEF_CARD: Bi = { en: "In this card, Premium shows you", bn: "এই কার্ডে প্রিমিয়াম যা দেখায়" };
 
 /**
  * The closed card itself (also drawn as an example on /premium): a gold
@@ -131,7 +131,7 @@ export const AnswerCard = forwardRef<
 /** Said when a lock has no question of its own. */
 const FALLBACK_LINE: Bi = {
   en: "Our reading of these figures, and what to keep an eye on next",
-  bn: "এই সংখ্যাগুলোর অর্থ, আর এরপর যা খেয়াল রাখবেন",
+  bn: "এই সংখ্যাগুলোর অর্থ, এবং এরপর কোন দিকে নজর রাখা দরকার",
 };
 
 /**

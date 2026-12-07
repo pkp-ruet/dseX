@@ -17,7 +17,7 @@ const STARTERS = [
     title: "How to open a BO account",
     titleBn: "বিও অ্যাকাউন্ট খুলবেন যেভাবে",
     line: "Choose a broker, keep your papers ready, open the account.",
-    bn: "ব্রোকার বাছুন, কাগজ তৈরি রাখুন, অ্যাকাউন্ট খুলুন।",
+    bn: "ব্রোকার বাছাই করুন, কাগজপত্র তৈরি রাখুন, তারপর অ্যাকাউন্ট খুলুন।",
   },
   {
     n: 2,
@@ -25,7 +25,7 @@ const STARTERS = [
     title: "How to add money and buy your first share",
     titleBn: "টাকা জমা দিয়ে প্রথম শেয়ার কিনবেন যেভাবে",
     line: "Send money safely, place your order, know what you pay.",
-    bn: "নিরাপদে টাকা পাঠান, অর্ডার দিন, মোট খরচ জানুন।",
+    bn: "নিরাপদে টাকা পাঠান, অর্ডার দিন, আর মোট খরচ জেনে নিন।",
   },
   {
     n: 3,
@@ -33,7 +33,7 @@ const STARTERS = [
     title: "How to sell shares and get your money",
     titleBn: "শেয়ার বিক্রি করে টাকা তুলবেন যেভাবে",
     line: "Sell, wait two working days, take the money out.",
-    bn: "বিক্রি করুন, দুই কর্মদিবস অপেক্ষা, টাকা তুলুন।",
+    bn: "বিক্রি করুন, দুই কর্মদিবস অপেক্ষা করুন, তারপর টাকা তুলুন।",
   },
 ];
 

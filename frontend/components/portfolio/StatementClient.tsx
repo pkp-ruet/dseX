@@ -103,7 +103,7 @@ export default function StatementClient() {
     );
   }
   if (error) {
-    return <ErrorState size="inline" title={<T en="We couldn't load your statement" bn="আপনার বার্ষিক হিসাব এখন লোড করা যাচ্ছে না" />} reload />;
+    return <ErrorState size="inline" title={<T en="We couldn't load your statement" bn="বার্ষিক হিসাব এখন লোড করা যাচ্ছে না" />} reload />;
   }
 
   function download() {
@@ -136,9 +136,9 @@ export default function StatementClient() {
         what={{ en: "Your yearly statement", bn: "আপনার বার্ষিক হিসাব" }}
         lines={[
           entries.length
-            ? { en: `${entries.length} entries for ${year}: every buy, sale, dividend and bonus`, bn: `${year} সালের ${entries.length}টি লেনদেন: প্রতিটি কেনা, বেচা, ডিভিডেন্ড আর বোনাস` }
-            : { en: `Every buy, sale and dividend for ${year}`, bn: `${year} সালের প্রতিটি কেনা, বেচা আর ডিভিডেন্ড` },
-          { en: "Totals with estimated fees and dividend tax, ready to print or download", bn: "আনুমানিক খরচ আর ডিভিডেন্ডের করসহ মোট হিসাব, প্রিন্ট বা ডাউনলোডের জন্য তৈরি" },
+            ? { en: `${entries.length} entries for ${year}: every buy, sale, dividend and bonus`, bn: `${year} সালের ${entries.length}টি লেনদেন: প্রতিটি কেনা, বিক্রি, ডিভিডেন্ড ও বোনাস` }
+            : { en: `Every buy, sale and dividend for ${year}`, bn: `${year} সালের প্রতিটি কেনা, বিক্রি ও ডিভিডেন্ড` },
+          { en: "Totals with estimated fees and dividend tax, ready to print or download", bn: "আনুমানিক খরচ ও ডিভিডেন্ডের করসহ মোট হিসাব, প্রিন্ট বা ডাউনলোডের উপযোগী" },
         ]}
       >
         <Card padding="none" className="statement-sheet p-5 sm:p-6">
@@ -157,7 +157,7 @@ export default function StatementClient() {
               tone={st.profit >= 0 ? "text-positive" : "text-negative"}
             />
             <Row label={`Fees, estimated at ${settings.fee_pct}% a side`} bn={`ব্রোকারেজ খরচ, প্রতি লেনদেনে আনুমানিক ${settings.fee_pct}%`} value={`−${takaGroup(st.fees)}`} />
-            <Row label="Cash dividends (before tax)" bn="নগদ ডিভিডেন্ড (কর বাদের আগে)" value={takaGroup(st.dividendsGross)} />
+            <Row label="Cash dividends (before tax)" bn="নগদ ডিভিডেন্ড (কর কাটার আগে)" value={takaGroup(st.dividendsGross)} />
             <Row label={`Tax withheld, estimated at ${settings.div_tax_pct}%`} bn={`কেটে রাখা কর, আনুমানিক ${settings.div_tax_pct}%`} value={`−${takaGroup(st.dividendsTax)}`} />
             <Row label="Cash dividends you received" bn="হাতে পাওয়া ডিভিডেন্ড" value={takaGroup(st.dividendsNet)} tone="text-positive" />
             <Row label="Bonus shares received" bn="বোনাস শেয়ার" value={st.bonusShares.toLocaleString()} />
@@ -168,7 +168,7 @@ export default function StatementClient() {
           </h3>
           {entries.length === 0 ? (
             <p className="mt-2 text-sm text-text-muted">
-              <T en={`Nothing was logged for ${year}.`} bn={`${year} সালে কিছু লেখা হয়নি।`} />
+              <T en={`Nothing was logged for ${year}.`} bn={`${year} সালে কোনো লেনদেন লেখা হয়নি।`} />
             </p>
           ) : (
             <table className="mt-2 w-full text-sm">
@@ -234,7 +234,7 @@ export default function StatementClient() {
           <p className="mt-6 text-xs text-text-muted">
             <T
               en="Built from what you logged in TopStockBD. Fees and tax are estimates from your own rates. Your broker's statement and dividend slips are the official record. This is not tax advice."
-              bn="TopStockBD-তে আপনি যা লিখেছেন, তা থেকে তৈরি। খরচ ও কর আপনার নিজের হার ধরে আনুমানিক। আসল হিসাব আপনার ব্রোকারের স্টেটমেন্ট আর ডিভিডেন্ড স্লিপ। এটি কর পরামর্শ নয়।"
+              bn="হিসাবটি TopStockBD-তে আপনার লেখা তথ্য থেকে তৈরি। খরচ ও কর আপনার নিজের হার ধরে আনুমানিক। চূড়ান্ত হিসাবের জন্য ব্রোকারের স্টেটমেন্ট ও ডিভিডেন্ড স্লিপ দেখুন। এটি কর পরামর্শ নয়।"
             />
           </p>
         </Card>

@@ -84,9 +84,9 @@ export default function ForYouClient() {
       toast({ message: <T en="That didn't save. Please try again." bn="সেভ হয়নি। আবার চেষ্টা করুন।" />, tone: "error" });
     });
     toast({
-      message: <T en={`${p.code} is hidden for 90 days.`} bn={`${p.code} 90 দিন আর দেখাবে না।`} />,
+      message: <T en={`${p.code} is hidden for 90 days.`} bn={`${p.code} আগামী 90 দিন আর দেখানো হবে না।`} />,
       action: {
-        label: <T en="Undo" bn="ফেরান" />,
+        label: <T en="Undo" bn="ফিরিয়ে আনুন" />,
         onClick: () => {
           setHidden((s) => {
             const next = new Set(s);
@@ -143,7 +143,7 @@ export default function ForYouClient() {
             line={
               <T
                 en="Follow a share, add your portfolio or open a few stock pages, and we'll pick companies based on them. Until then, these strong, well-known companies are a good place to start."
-                bn="একটি শেয়ার ফলো করুন, পোর্টফোলিও যোগ করুন বা কয়েকটি শেয়ারের পেজ খুলুন, আমরা সেগুলো দেখে কোম্পানি বাছাই করব। ততদিন এই শক্তিশালী, পরিচিত কোম্পানিগুলো দিয়ে শুরু করতে পারেন।"
+                bn="ওয়াচলিস্টে একটি শেয়ার রাখুন, পোর্টফোলিও যোগ করুন বা কয়েকটি শেয়ারের পেজ খুলুন; সেগুলোর ভিত্তিতে কোম্পানি বাছাই করা হবে। ততদিন এই শক্তিশালী ও পরিচিত কোম্পানিগুলো দিয়ে শুরু করতে পারেন।"
               />
             }
           >
@@ -170,14 +170,14 @@ export default function ForYouClient() {
           <section className="fu-sec" aria-labelledby="fu-start-t">
             <SectionHead
               id="fu-start-t"
-              title={<T en="Nothing tied to your shares today" bn="আজ আপনার শেয়ারের সাথে মেলে এমন কিছু নেই" />}
+              title={<T en="Nothing tied to your shares today" bn="আজ আপনার শেয়ারের সঙ্গে মেলে এমন কিছু নেই" />}
               line={
                 data.note ? (
                   <T en={data.note.en} bn={data.note.bn} />
                 ) : (
                   <T
                     en="No strong company tied to your shares passes all our checks today. We don't fill the list with others. Until something does, these strong, well-known companies are worth knowing."
-                    bn="আজ আপনার শেয়ারের সাথে যুক্ত কোনো শক্তিশালী কোম্পানি আমাদের সব যাচাই পার হয়নি। অন্য কিছু দিয়ে তালিকা ভরাই না। ততদিন এই শক্তিশালী, পরিচিত কোম্পানিগুলো চিনে রাখার মতো।"
+                    bn="আজ আপনার শেয়ারের সঙ্গে যুক্ত কোনো শক্তিশালী কোম্পানি সব মানদণ্ডে উত্তীর্ণ হয়নি। অন্য কিছু দিয়ে তালিকা ভরানো হয় না। ততদিন এই শক্তিশালী ও পরিচিত কোম্পানিগুলো জেনে রাখতে পারেন।"
                   />
                 )
               }
@@ -215,12 +215,12 @@ function GuestCard() {
   return (
     <div className="fu-intro soft-card">
       <h2 className="fu-intro-h">
-        <T en="Companies to look at next, picked from your shares" bn="আপনার শেয়ার দেখে বাছাই করা, পরে দেখে রাখার মতো কোম্পানি" />
+        <T en="Companies to look at next, picked from your shares" bn="আপনার শেয়ারের ভিত্তিতে বাছাই করা, পরবর্তী বিবেচনার কোম্পানি" />
       </h2>
       <p className="fu-intro-note">
         <T
           en="After every close we look at the shares you own, follow and read about, and find strong companies tied to each one: a stronger company beside a weak share of yours, one like a share you like, or a business you don't have yet. Open a free account to start."
-          bn="প্রতিদিন বাজার বন্ধের পর আমরা আপনার কেনা, ফলো করা আর পড়ে দেখা শেয়ারগুলো দেখি, আর প্রতিটির সাথে যুক্ত শক্তিশালী কোম্পানি খুঁজি: আপনার দুর্বল শেয়ারের পাশে আরও শক্তিশালী একটি, আপনার পছন্দের শেয়ারের মতো একটি, বা এমন ব্যবসা যা আপনার এখনো নেই। শুরু করতে একটি ফ্রি অ্যাকাউন্ট খুলুন।"
+          bn="প্রতিদিন লেনদেন শেষে আপনার কেনা, ওয়াচলিস্টের ও পড়ে দেখা শেয়ারগুলো বিশ্লেষণ করে প্রতিটির সঙ্গে যুক্ত শক্তিশালী কোম্পানি খোঁজা হয়: আপনার দুর্বল শেয়ারের পাশে আরও শক্তিশালী একটি, পছন্দের শেয়ারের মতো একটি, অথবা এমন ব্যবসা যা আপনার পোর্টফোলিওতে এখনো নেই। শুরু করতে একটি ফ্রি অ্যাকাউন্ট খুলুন।"
         />
       </p>
       <div className="fu-start-acts">

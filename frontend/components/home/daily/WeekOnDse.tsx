@@ -62,7 +62,7 @@ export default function WeekOnDse({
         <div className="hm-head-txt">
           <h2 className="hm-head-h">{bn ? "এ সপ্তাহে ডিএসইতে" : "This week on the DSE"}</h2>
           <p className="hm-head-note">
-            {bn ? "পরের পাঁচ কার্যদিবসের রেকর্ড ডেট আর ফলের বোর্ড সভা" : "Record dates and results meetings, the next five trading days"}
+            {bn ? "পরের পাঁচ কার্যদিবসের রেকর্ড ডেট ও ফলের পর্ষদ সভা" : "Record dates and results meetings, the next five trading days"}
           </p>
         </div>
       </div>
@@ -105,7 +105,7 @@ export default function WeekOnDse({
           </span>
           <span>
             <i className="hm-wk-dot hm-wk-dot--res" aria-hidden />
-            {bn ? "ফলের বোর্ড সভা" : "Results meeting"}
+            {bn ? "ফলের পর্ষদ সভা" : "Results meeting"}
           </span>
         </p>
         {shown.length === 0 ? (

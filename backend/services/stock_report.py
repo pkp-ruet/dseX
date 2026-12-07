@@ -637,15 +637,15 @@ def _profit_change_line(pct: float, when_en: str, when_bn: str) -> dict:
     a profit change (2026-10-30)."""
     if abs(pct) < SAME_PROFIT_PCT:
         return bi(f"It made about the same profit {when_en} as a year before.",
-                  f"{when_bn} কোম্পানিটি আগের বছরের প্রায় সমান মুনাফা করেছে।")
+                  f"{when_bn} মুনাফা আগের বছরের প্রায় সমান হয়েছে।")
     if pct > 0:
         if pct >= 95:
             return bi(f"It made about {pct / 100 + 1:.0f} times as much profit {when_en} as a year before.",
-                      f"{when_bn} কোম্পানিটি আগের বছরের প্রায় {pct / 100 + 1:.0f} গুণ মুনাফা করেছে।")
+                      f"{when_bn} মুনাফা আগের বছরের প্রায় {pct / 100 + 1:.0f} গুণ হয়েছে।")
         return bi(f"It made {pct:.0f}% more profit {when_en} than a year before.",
-                  f"{when_bn} কোম্পানিটি আগের বছরের চেয়ে {pct:.0f}% বেশি মুনাফা করেছে।")
+                  f"{when_bn} মুনাফা আগের বছরের চেয়ে {pct:.0f}% বেড়েছে।")
     return bi(f"It made {abs(pct):.0f}% less profit {when_en} than a year before.",
-              f"{when_bn} কোম্পানিটি আগের বছরের চেয়ে {abs(pct):.0f}% কম মুনাফা করেছে।")
+              f"{when_bn} মুনাফা আগের বছরের চেয়ে {abs(pct):.0f}% কমেছে।")
 
 
 def build_this_year(inp: dict) -> Optional[dict]:
@@ -756,12 +756,12 @@ def build_this_year(inp: dict) -> Optional[dict]:
     elif fb_year and fy_eps_prev is not None and fy_eps_prev <= 0 and fy_eps_cur is not None and fy_eps_cur > 0:
         acc = _in_accounts(fb_year)
         lead = bi(f"It is back to a profit {acc['en']}, after a loss the year before.",
-                  f"আগের বছর লোকসানের পর {acc['bn']} কোম্পানিটি আবার মুনাফায় ফিরেছে।")
+                  f"আগের বছরের লোকসান কাটিয়ে {acc['bn']} কোম্পানি আবার মুনাফায় ফিরেছে।")
     elif fy_eps_prev is not None and fy_eps_prev <= 0 and fy_eps_cur is not None and fy_eps_cur > 0:
         lead = (bi("It is back to a profit this year, after a loss the year before.",
-                   "আগের বছর লোকসানের পর এ বছর কোম্পানিটি আবার মুনাফায় ফিরেছে।") if full_year
+                   "আগের বছরের লোকসান কাটিয়ে এ বছর কোম্পানি আবার মুনাফায় ফিরেছে।") if full_year
                 else bi("It is back to a profit so far this year, after a loss in the same months a year before.",
-                        "গত বছরের একই সময়ে লোকসানের পর এ বছর এ পর্যন্ত কোম্পানিটি আবার মুনাফায় ফিরেছে।"))
+                        "গত বছরের একই সময়ের লোকসান কাটিয়ে এ বছর এখন পর্যন্ত কোম্পানি মুনাফায় আছে।"))
     elif pct is not None and fb_year:
         # The audited table, with no newer notice: name the year — BESTHLDNG
         # read "15% more profit this year" from FY2024 (audit RP4).
@@ -771,7 +771,7 @@ def build_this_year(inp: dict) -> Optional[dict]:
         lead = _profit_change_line(pct, "this year" if full_year else "so far this year",
                                    "এ বছর" if full_year else "এ বছর এ পর্যন্ত")
     else:
-        lead = bi("It is making a profit.", "কোম্পানিটি মুনাফায় চলছে।")
+        lead = bi("It is making a profit.", "কোম্পানি মুনাফায় আছে।")
     head = lead
     if both and fy_end:
         n = len(both)
@@ -798,15 +798,15 @@ def build_this_year(inp: dict) -> Optional[dict]:
     if ltp and fy_eps_cur and fy_eps_cur > 0 and fy_eps_prev and fy_eps_prev > 0 and table and table["done"] >= 4:
         if fy_eps_cur > fy_eps_prev:
             meaning.append(bi("With more profit behind each share, today's price now looks cheaper than it did on last year's profit.",
-                              "শেয়ারপ্রতি মুনাফা বেড়েছে। তাই নতুন মুনাফার হিসাবে আজকের দাম আগের চেয়ে সস্তা মনে হচ্ছে।"))
+                              "শেয়ারপ্রতি মুনাফা বেড়েছে। ফলে নতুন মুনাফার হিসাবে আজকের দাম আগের চেয়ে সস্তা দাঁড়িয়েছে।"))
         elif fy_eps_cur < fy_eps_prev:
             meaning.append(bi("With less profit behind each share, today's price now looks dearer than it did on last year's profit.",
-                              "শেয়ারপ্রতি মুনাফা কমেছে। তাই নতুন মুনাফার হিসাবে আজকের দাম আগের চেয়ে বেশি মনে হচ্ছে।"))
+                              "শেয়ারপ্রতি মুনাফা কমেছে। ফলে নতুন মুনাফার হিসাবে আজকের দাম আগের চেয়ে বেশি দাঁড়িয়েছে।"))
     if cash_ytd and cash_ytd["cur"] is not None and cash_ytd["prev"] is not None:
         c, p = cash_ytd["cur"], cash_ytd["prev"]
         if c < 0:
             meaning.append(bi("More cash went out of the business than came in. That is worth watching.",
-                              "ব্যবসায় যত নগদ টাকা এসেছে, তার চেয়ে বেশি বেরিয়ে গেছে। বিষয়টি খেয়াল রাখা দরকার।"))
+                              "ব্যবসায় যত নগদ টাকা এসেছে, বেরিয়ে গেছে তার চেয়ে বেশি। বিষয়টিতে নজর রাখা দরকার।"))
         elif p > 0 and c >= p * 1.05:
             meaning.append(bi("More real cash came into the business than a year earlier.",
                               "আগের বছরের তুলনায় এবার ব্যবসা থেকে বেশি নগদ টাকা এসেছে।"))
@@ -954,9 +954,9 @@ def build_cash(inp: dict, this_year: Optional[dict] = None) -> Optional[dict]:
     elif lat < 0:
         word, tone = bi("No", "না"), "bad"
     elif lat < CASH_WEAK_RATIO:
-        word, tone = (bi("Partly", "আংশিক"), "fair") if (usual or 0) >= CASH_STRONG_RATIO else (bi("Not much", "খুব একটা না"), "bad")
+        word, tone = (bi("Partly", "আংশিক"), "fair") if (usual or 0) >= CASH_STRONG_RATIO else (bi("Not much", "খুব একটা নয়"), "bad")
     elif lat < CASH_STRONG_RATIO:
-        word, tone = bi("Mostly", "বেশির ভাগ"), "fair"
+        word, tone = bi("Mostly", "বেশিরভাগ"), "fair"
     else:
         word, tone = bi("Yes", "হ্যাঁ"), "good"
 
@@ -966,7 +966,7 @@ def build_cash(inp: dict, this_year: Optional[dict] = None) -> Optional[dict]:
         head = bi(f"It made a loss {_in_accounts(loss_since)['en']}, so there was no profit to turn into cash. "
                   f"The last profitable year we can check is {latest['year']}.",
                   f"{_in_accounts(loss_since)['bn']} লোকসান হয়েছে, তাই নগদে রূপ নেওয়ার মতো মুনাফা ছিল না। "
-                  f"যাচাই করার মতো সর্বশেষ মুনাফার বছর {latest['year']}।")
+                  f"সর্বশেষ মুনাফার বছর ছিল {latest['year']}।")
     elif lat < 0:
         head = bi(f"{acc['en'][:1].upper()}{acc['en'][1:]}, more cash went out of the business than came in, even though it showed a profit.",
                   f"{acc['bn']} মুনাফা দেখানো হলেও ব্যবসায় যত নগদ টাকা এসেছে, তার চেয়ে বেশি বেরিয়ে গেছে।")
@@ -974,16 +974,16 @@ def build_cash(inp: dict, this_year: Optional[dict] = None) -> Optional[dict]:
         part_en, part_bn = (
             ("all of the profit it showed came in as real money", "যে মুনাফা দেখানো হয়েছে, তার পুরোটাই নগদে হাতে এসেছে") if lat >= 100
             else ("almost all of the profit it showed came in as real money", "যে মুনাফা দেখানো হয়েছে, তার প্রায় পুরোটাই নগদে হাতে এসেছে") if lat >= 80
-            else ("most of the profit it showed came in as real money", "যে মুনাফা দেখানো হয়েছে, তার বেশির ভাগই নগদে হাতে এসেছে") if lat >= 60
+            else ("most of the profit it showed came in as real money", "যে মুনাফা দেখানো হয়েছে, তার বেশিরভাগই নগদে হাতে এসেছে") if lat >= 60
             else ("about half of the profit it showed came in as real money", "যে মুনাফা দেখানো হয়েছে, তার প্রায় অর্ধেক নগদে হাতে এসেছে") if lat >= 45
             else ("less than half of the profit it showed came in as real money", "যে মুনাফা দেখানো হয়েছে, তার অর্ধেকেরও কম নগদে হাতে এসেছে") if lat >= 25
             else ("only a small part of the profit it showed came in as real money", "যে মুনাফা দেখানো হয়েছে, তার সামান্য অংশই নগদে হাতে এসেছে")
         )
         cmp_en = cmp_bn = ""
         if usual is not None and lat < usual - 10:
-            cmp_en, cmp_bn = " That is less than in its usual year.", " অন্য বছরগুলোর তুলনায় এটি কম।"
+            cmp_en, cmp_bn = " That is less than in its usual year.", " স্বাভাবিক বছরের তুলনায় এবার কম।"
         elif usual is not None and lat > usual + 10 and lat < 100:
-            cmp_en, cmp_bn = " That is better than in its usual year.", " অন্য বছরগুলোর তুলনায় এটি ভালো।"
+            cmp_en, cmp_bn = " That is better than in its usual year.", " স্বাভাবিক বছরের তুলনায় এবার ভালো।"
         head = bi(f"{acc['en'][:1].upper()}{acc['en'][1:]}, {part_en}.{cmp_en}", f"{acc['bn']} {part_bn}।{cmp_bn}")
 
     meaning = []
@@ -1014,12 +1014,12 @@ def build_cash(inp: dict, this_year: Optional[dict] = None) -> Optional[dict]:
                             qw = _quarter_words(fe, 4)
                             meaning.append(bi(
                                 f"Most of the drop came in {qw['en']}.",
-                                f"{qw['bn']} সময়েই এর বেশির ভাগ কমেছে।",
+                                f"পতনের বড় অংশ এসেছে {qw['bn']} সময়ে।",
                             ))
             elif pr > 0 and cr >= 0:
                 meaning.append(bi(
                     "Profit and the cash coming in both went up. That is a healthy sign.",
-                    "মুনাফা বেড়েছে, নগদ টাকা আসাও বেড়েছে। এটি ভালো লক্ষণ।",
+                    "মুনাফার সঙ্গে নগদ আয়ও বেড়েছে, যা ভালো লক্ষণ।",
                 ))
     if tone in ("fair", "bad"):
         meaning.append(bi(
@@ -1029,7 +1029,7 @@ def build_cash(inp: dict, this_year: Optional[dict] = None) -> Optional[dict]:
     else:
         meaning.append(bi(
             "Real cash is much harder to fake than profit on paper, so this backs up the profit it shows.",
-            "কাগজে মুনাফা দেখানো যত সহজ, নগদ টাকা সাজিয়ে দেখানো তত সহজ নয়। তাই এই নগদ টাকা দেখানো মুনাফার ওপর ভরসা দেয়।",
+            "হিসাবের খাতায় মুনাফা দেখানো যত সহজ, নগদ টাকা সাজানো তত সহজ নয়। তাই এই নগদ আয় ঘোষিত মুনাফাকে বিশ্বাসযোগ্য করে।",
         ))
 
     watch = None
@@ -1051,14 +1051,14 @@ def build_cash(inp: dict, this_year: Optional[dict] = None) -> Optional[dict]:
 
     return _section(
         "cash",
-        bi("Is the profit real?", "মুনাফা কি আসল?"),
+        bi("Is the profit real?", "মুনাফা কি নগদে আসছে?"),
         word, tone, head, bi(" · ".join(src_en), " · ".join(src_bn)),
         free_line=bi("We check whether the profit it shows comes in as real money.",
-                     "কোম্পানি যে মুনাফা দেখায়, তা সত্যিই নগদ টাকা হয়ে হাতে আসছে কি না, আমরা সেটা দেখি।"),
+                     "ঘোষিত মুনাফা নগদ টাকা হয়ে আসছে কি না, আমরা তা দেখি।"),
         inside=[
             bi(f"How much of its profit came in as real money, year by year for {len(rows)} years",
                f"গত {len(rows)} বছরের প্রতিটিতে মুনাফার কতটা নগদে হাতে এসেছে"),
-            bi("Whether this year is better or worse than usual", "এ বছরটা অন্য বছরগুলোর চেয়ে ভালো, না খারাপ"),
+            bi("Whether this year is better or worse than usual", "এ বছর স্বাভাবিকের চেয়ে ভালো, না খারাপ"),
             bi("What would make it a red flag", "কী হলে বিষয়টি বড় সতর্কতা হয়ে দাঁড়াবে"),
         ],
         meaning=meaning, watch=watch,
@@ -1128,7 +1128,7 @@ def build_core(inp: dict) -> Optional[dict]:
     if share >= CORE_YES_PCT:
         word, tone = bi("Yes", "হ্যাঁ"), "good"
     elif share >= CORE_MOSTLY_PCT:
-        word, tone = bi("Mostly", "বেশির ভাগ"), "fair"
+        word, tone = bi("Mostly", "বেশিরভাগ"), "fair"
     elif share >= CORE_PARTLY_PCT:
         word, tone = bi("Partly", "আংশিক"), "bad"
     elif share > 0:
@@ -1138,30 +1138,30 @@ def build_core(inp: dict) -> Optional[dict]:
 
     if share >= 100:
         head = bi(f"{lead_en}, its business made {op_en} before interest and tax, more than its whole profit of {np_en}.",
-                  f"{lead_bn} সুদ আর কর বাদ দেওয়ার আগে ব্যবসা থেকে আয় হয়েছে {op_bn}, যা পুরো মুনাফা {np_bn}-এর চেয়ে বেশি।")
+                  f"{lead_bn} সুদ ও কর বাদের আগে মূল ব্যবসা থেকে আয় হয়েছে {op_bn}, যা মোট মুনাফা {np_bn}-এর চেয়েও বেশি।")
     elif share > 0:
         head = bi(f"{lead_en}, its business made about ৳{share} of every ৳100 of its profit. "
                   "The rest came from other income, such as interest on its bank deposits.",
-                  f"{lead_bn} প্রতি ৳100 মুনাফার মধ্যে প্রায় ৳{share} এসেছে ব্যবসা থেকে। "
-                  "বাকিটা এসেছে অন্য আয় থেকে, যেমন ব্যাংকে রাখা টাকার সুদ।")
+                  f"{lead_bn} মুনাফার প্রায় {share}% এসেছে মূল ব্যবসা থেকে। "
+                  "বাকিটা অন্য আয়, যেমন ব্যাংক আমানতের সুদ।")
     else:
         head = bi(f"{lead_en}, its business itself lost money. Its profit of {np_en} came from other income, "
                   "such as interest on its bank deposits.",
-                  f"{lead_bn} ব্যবসা নিজেই লোকসানে ছিল। {np_bn} মুনাফা এসেছে অন্য আয় থেকে, যেমন ব্যাংকে রাখা টাকার সুদ।")
+                  f"{lead_bn} মূল ব্যবসা লোকসানে ছিল। {np_bn} মুনাফা এসেছে অন্য আয় থেকে, যেমন ব্যাংক আমানতের সুদ।")
 
     meaning = [bi("Profit from what a company sells tends to come back year after year. Interest on deposits "
                   "and one-off gains can stop when the money is spent or the gain is gone.",
-                  "কোম্পানি যা বিক্রি করে, তা থেকে আসা মুনাফা সাধারণত বছরের পর বছর ফিরে আসে। ব্যাংকের সুদ বা "
-                  "এককালীন লাভ টাকা খরচ হয়ে গেলে বা লাভটা ফুরিয়ে গেলে বন্ধ হয়ে যেতে পারে।")]
+                  "পণ্য বা সেবা বিক্রির মুনাফা সাধারণত বছরের পর বছর আসে। ব্যাংকের সুদ বা "
+                  "এককালীন লাভ টাকা খরচ হয়ে গেলে বা লাভের উৎস ফুরিয়ে গেলে বন্ধ হয়ে যেতে পারে।")]
     earlier = [r["share"] for r in rows[:-1]]
     usual = round(statistics.median(earlier)) if earlier else None
     if usual is not None and abs(usual - share) >= 20:
         if usual >= 100:
             meaning.append(bi("In its earlier years, its business made more than its whole profit.",
-                              "আগের বছরগুলোতে ব্যবসা থেকে আয় পুরো মুনাফার চেয়েও বেশি ছিল।"))
+                              "আগের বছরগুলোতে মূল ব্যবসার আয় মোট মুনাফার চেয়েও বেশি ছিল।"))
         else:
             meaning.append(bi(f"In its earlier years, its business made about ৳{max(usual, 0)} of every ৳100.",
-                              f"আগের বছরগুলোতে প্রতি ৳100 মুনাফার মধ্যে ব্যবসা থেকে আসত প্রায় ৳{max(usual, 0)}।"))
+                              f"আগের বছরগুলোতে মুনাফার প্রায় {max(usual, 0)}% আসত মূল ব্যবসা থেকে।"))
     one_off = False
     if len(rows) >= 2 and rows[-2]["year"] == y - 1:
         p0, p1 = rows[-2]["profit_cr"], latest["profit_cr"]
@@ -1171,12 +1171,12 @@ def build_core(inp: dict) -> Optional[dict]:
             one_off = True
             meaning.append(bi(f"Its profit jumped in {y} while its business made about the same, "
                               "so part of that profit is likely a one-off gain.",
-                              f"{y} সালে মুনাফা অনেক বেড়েছে, কিন্তু ব্যবসা থেকে আয় প্রায় একই ছিল। "
+                              f"{y} সালে মুনাফা অনেক বেড়েছে, কিন্তু মূল ব্যবসার আয় প্রায় একই ছিল। "
                               "তাই ওই মুনাফার একটি অংশ সম্ভবত এককালীন লাভ।"))
     watch = None
     if share < CORE_YES_PCT or one_off:
         watch = bi("Watch whether its next yearly accounts show the business itself earning more.",
-                   "পরের বার্ষিক হিসাবে ব্যবসা নিজে বেশি আয় করছে কি না, সেদিকে খেয়াল রাখুন।")
+                   "পরের বার্ষিক হিসাবে মূল ব্যবসার আয় বাড়ছে কি না, সেদিকে নজর রাখুন।")
     first = rows[0]["year"]
     src = bi(f"Audited accounts FY{first}" + (f" to FY{y}" if y != first else ""),
              f"নিরীক্ষিত বার্ষিক হিসাব {first}" + (f" থেকে {y}" if y != first else ""))
@@ -1185,10 +1185,10 @@ def build_core(inp: dict) -> Optional[dict]:
         bi("Does the profit come from its business?", "মুনাফা কি ব্যবসা থেকেই আসে?"),
         word, tone, head, src,
         free_line=bi("We check how much of its profit its own business made.",
-                     "মুনাফার কতটা কোম্পানির নিজের ব্যবসা থেকে এসেছে, আমরা সেটা দেখি।"),
+                     "মুনাফার কতটা মূল ব্যবসা থেকে এসেছে, আমরা তা দেখি।"),
         inside=[
             bi("How much of its profit its business made, and how much came from other income",
-               "মুনাফার কতটা ব্যবসা থেকে, আর কতটা অন্য আয় থেকে এসেছে"),
+               "মুনাফার কতটা মূল ব্যবসা থেকে, কতটা অন্য আয় থেকে এসেছে"),
             bi("Whether a jump in profit looks like a one-off gain", "মুনাফার হঠাৎ বৃদ্ধি এককালীন লাভ কি না"),
         ],
         meaning=meaning, watch=watch,
@@ -1214,7 +1214,7 @@ def _days_words(days: float) -> tuple[str, str]:
     if days <= 1:
         return "within a day", "এক দিনের মধ্যে"
     n = int(math.ceil(days))
-    return f"about {n} trading days", f"প্রায় {n} লেনদেনের দিন"
+    return f"about {n} trading days", f"প্রায় {n} কার্যদিবস"
 
 
 def build_liquidity(inp: dict) -> Optional[dict]:
@@ -1255,19 +1255,19 @@ def build_liquidity(inp: dict) -> Optional[dict]:
         if t_mn >= LIQ_EASY_MN:
             word, tone = bi("Easily", "সহজেই"), "good"
             head = bi(f"Yes, easily. About {day_en} of its shares trade on a normal day, so even ৳10 lakh would sell within a day.",
-                      f"হ্যাঁ, সহজেই। সাধারণ একটি দিনে প্রায় {day_bn} লেনদেন হয়, তাই ৳10 লাখের শেয়ারও এক দিনের মধ্যে বিক্রি করা যায়।")
+                      f"হ্যাঁ, সহজেই। স্বাভাবিক দিনে প্রায় {day_bn} লেনদেন হয়, তাই ৳10 লাখের শেয়ারও এক দিনের মধ্যে বিক্রি করা যায়।")
         elif t_mn >= THIN_TURNOVER_MN:
             word, tone = bi("Yes", "হ্যাঁ"), "good"
             head = bi(f"Yes. About {day_en} of its shares trade on a normal day, so you could sell ৳1 lakh within a day.",
-                      f"হ্যাঁ। সাধারণ একটি দিনে প্রায় {day_bn} লেনদেন হয়, তাই ৳1 লাখের শেয়ার এক দিনের মধ্যে বিক্রি করা যায়।")
+                      f"হ্যাঁ। স্বাভাবিক দিনে প্রায় {day_bn} লেনদেন হয়, তাই ৳1 লাখের শেয়ার এক দিনের মধ্যে বিক্রি করা যায়।")
         elif t_mn >= LIQ_SLOW_MN:
             word, tone = bi("Slowly", "ধীরে"), "fair"
             head = bi(f"Slowly. Only about {day_en} of its shares trade on a normal day, so selling ৳1 lakh could take {w1_en}.",
-                      f"ধীরে। সাধারণ একটি দিনে মাত্র প্রায় {day_bn} লেনদেন হয়, তাই ৳1 লাখের শেয়ার বিক্রি করতে {w1_bn} লাগতে পারে।")
+                      f"ধীরে। স্বাভাবিক দিনে লেনদেন হয় মাত্র {day_bn}-এর মতো, তাই ৳1 লাখের শেয়ার বিক্রি করতে {w1_bn} লাগতে পারে।")
         else:
             word, tone = bi("Hard", "কঠিন"), "bad"
             head = bi(f"It could be hard. Only about {day_en} of its shares trade on a normal day, so selling ৳1 lakh could take {w1_en}.",
-                      f"কঠিন হতে পারে। সাধারণ একটি দিনে মাত্র প্রায় {day_bn} লেনদেন হয়, তাই ৳1 লাখের শেয়ার বিক্রি করতে {w1_bn} লাগতে পারে।")
+                      f"কঠিন হতে পারে। স্বাভাবিক দিনে লেনদেন হয় মাত্র {day_bn}-এর মতো, তাই ৳1 লাখের শেয়ার বিক্রি করতে {w1_bn} লাগতে পারে।")
 
     meaning = []
     if d10 is not None and t_mn < LIQ_EASY_MN:
@@ -1285,8 +1285,8 @@ def build_liquidity(inp: dict) -> Optional[dict]:
     if d1 is not None:
         meaning.append(bi("We count a sale as no more than a tenth of a normal day's trading, so your own selling "
                           "doesn't push the price down.",
-                          "আমরা ধরে নিই, আপনি একটি দিনের মোট লেনদেনের দশ ভাগের এক ভাগের বেশি বিক্রি করবেন না, "
-                          "যাতে আপনার বিক্রির চাপে দাম না কমে।"))
+                          "হিসাবটিতে ধরা হয়েছে, আপনি এক দিনে মোট লেনদেনের 10%-এর বেশি বিক্রি করবেন না, "
+                          "যাতে বিক্রির চাপে দাম পড়ে না যায়।"))
     watch = None
     if tone != "good":
         watch = bi("If you may need this money at short notice, keep in mind that selling can take time.",
@@ -1298,7 +1298,7 @@ def build_liquidity(inp: dict) -> Optional[dict]:
         bi("Can you sell it when you want to?", "দরকারের সময় বিক্রি করতে পারবেন কি?"),
         word, tone, head, src,
         free_line=bi("We check how much of it trades on a normal day.",
-                     "সাধারণ একটি দিনে এই শেয়ারে কত টাকার লেনদেন হয়, আমরা সেটা দেখি।"),
+                     "স্বাভাবিক দিনে শেয়ারটিতে কত টাকার লেনদেন হয়, আমরা তা দেখি।"),
         inside=[bi("How long selling ৳1 lakh or ৳10 lakh would take", "৳1 লাখ বা ৳10 লাখের শেয়ার বিক্রি করতে কত দিন লাগবে"),
                 bi("How much of it is with ordinary investors", "সাধারণ বিনিয়োগকারীদের হাতে কতটা শেয়ার আছে")],
         meaning=meaning, watch=watch,
@@ -1435,19 +1435,19 @@ def build_price(inp: dict) -> Optional[dict]:
     if verdict == "unjudged":
         word, tone = bi("Can't judge", "বলা যায় না"), "neutral"
         free = bi(f"Today {money(ltp)}. It made a loss in its latest results, so there is no profit to judge the price against.",
-                  f"আজকের দাম {money(ltp)}। সর্বশেষ ফলে লোকসান হয়েছে, তাই মুনাফার তুলনায় দাম বিচার করার উপায় নেই।")
+                  f"আজকের দাম {money(ltp)}। সর্বশেষ আর্থিক ফলে লোকসান হয়েছে, তাই মুনাফার নিরিখে দাম বিচারের সুযোগ নেই।")
     elif verdict == "cheap":
         word, tone = bi("Low", "কম"), "good"
         free = bi(f"At {money(ltp)} today, we think the share costs less than the company is worth.",
-                  f"আজ শেয়ারটির দাম {money(ltp)}। আমাদের মতে, কোম্পানির আসল মূল্যের চেয়ে এই দাম কম।")
+                  f"আজকের দাম {money(ltp)}। আমাদের মূল্যায়নে দামটি কোম্পানির প্রকৃত মূল্যের চেয়ে কম।")
     elif verdict == "expensive":
         word, tone = bi("High", "বেশি"), "fair"
         free = bi(f"At {money(ltp)} today, we think the share costs more than the company is worth.",
-                  f"আজ শেয়ারটির দাম {money(ltp)}। আমাদের মতে, কোম্পানির আসল মূল্যের চেয়ে এই দাম বেশি।")
+                  f"আজকের দাম {money(ltp)}। আমাদের মূল্যায়নে দামটি কোম্পানির প্রকৃত মূল্যের চেয়ে বেশি।")
     elif verdict == "fair":
         word, tone = bi("Fair", "ন্যায্য"), "neutral"
         free = bi(f"At {money(ltp)} today, we think the price is about right for the company.",
-                  f"আজ শেয়ারটির দাম {money(ltp)}। আমাদের মতে, কোম্পানির জন্য এই দাম মোটামুটি ন্যায্য।")
+                  f"আজকের দাম {money(ltp)}। আমাদের মূল্যায়নে দামটি মোটামুটি ন্যায্য।")
     else:
         word, tone = bi("Not rated", "রেটিং নেই"), "neutral"
         free = bi(f"Today {money(ltp)}.", f"আজকের দাম {money(ltp)}।")
@@ -1537,14 +1537,14 @@ def build_price(inp: dict) -> Optional[dict]:
     # same way (range_agrees) — backs it up.
     if verdict == "unjudged" or not verdict:
         head = bi("It made no profit in its latest results, so we can't say whether the price is fair.",
-                  "সর্বশেষ ফলে কোম্পানির কোনো মুনাফা হয়নি। তাই দাম ন্যায্য কি না, তা বলা যাচ্ছে না।")
+                  "সর্বশেষ আর্থিক ফলে কোনো মুনাফা হয়নি, তাই দাম ন্যায্য কি না বলা যাচ্ছে না।")
     else:
         lead = {"cheap": bi(f"At {money(ltp)} today, the price is low for what the company earns and owns.",
-                            f"আজকের দাম {money(ltp)}, যা কোম্পানির আয় আর সম্পদের তুলনায় কম।"),
+                            f"আজকের দাম {money(ltp)}, যা কোম্পানির আয় ও সম্পদের তুলনায় কম।"),
                 "fair": bi(f"At {money(ltp)} today, the price is about right for what the company earns and owns.",
-                           f"আজকের দাম {money(ltp)}, যা কোম্পানির আয় আর সম্পদের তুলনায় মোটামুটি ঠিক আছে।"),
+                           f"আজকের দাম {money(ltp)}, যা কোম্পানির আয় ও সম্পদের তুলনায় মোটামুটি ঠিক আছে।"),
                 "expensive": bi(f"At {money(ltp)} today, the price is high for what the company earns and owns.",
-                                f"আজকের দাম {money(ltp)}, যা কোম্পানির আয় আর সম্পদের তুলনায় বেশি।")}[verdict]
+                                f"আজকের দাম {money(ltp)}, যা কোম্পানির আয় ও সম্পদের তুলনায় বেশি।")}[verdict]
         if fair:
             head = bi(f"{lead['en']} We think a fair price is between {money(fair['low'])} and {money(fair['high'])}.",
                       f"{lead['bn']} আমাদের হিসাবে ন্যায্য দাম {money(fair['low'])} থেকে {money(fair['high'])}-এর মধ্যে।")
@@ -1556,23 +1556,23 @@ def build_price(inp: dict) -> Optional[dict]:
         meaning.append(compare)
     if pe_now:
         yrs_en = f"At today's price you pay for about {pe_now:.0f} years of its profit"
-        yrs_bn = f"আজকের দামে আপনি কোম্পানির প্রায় {pe_now:.0f} বছরের মুনাফার সমান দাম দিচ্ছেন"
+        yrs_bn = f"আজকের দাম শেয়ারপ্রতি বার্ষিক মুনাফার প্রায় {pe_now:.0f} গুণ"
         if usual:
             yrs_en += f"; it usually costs about {usual:.0f} years' worth"
-            yrs_bn += f"। সাধারণত এটি থাকে প্রায় {usual:.0f} বছরের মুনাফার সমান"
-        meaning.append(bi(yrs_en + ". Fewer years means a cheaper share.", yrs_bn + "। বছর যত কম, শেয়ারটি তত সস্তা।"))
+            yrs_bn += f"; সাধারণত তা থাকে {usual:.0f} গুণের আশপাশে"
+        meaning.append(bi(yrs_en + ". Fewer years means a cheaper share.", yrs_bn + "। এই গুণিতক যত কম, শেয়ার তত সস্তা।"))
     if fv and fv.get("center") and (fv.get("estimates_disagree") or not fair):
         meaning.append(bi(
             "Our different ways of valuing it disagree for this share, so we don't show one fair price.",
-            "এই শেয়ারের মূল্য আমরা যে কয়েকভাবে হিসাব করি, সেগুলো এক জায়গায় মিলছে না। তাই কোনো একটি ন্যায্য দাম দেখাচ্ছি না।",
+            "আমাদের বিভিন্ন মূল্যায়ন পদ্ধতির ফল এই শেয়ারের ক্ষেত্রে মিলছে না, তাই একক কোনো ন্যায্য দাম দেখানো হচ্ছে না।",
         ))
     if profit_fall:
         below = ltp < profit_fall["center"]
         meaning.append(bi(
             "Even if its profit fell by a fifth, today's price would still be below what we think it is worth." if below
             else "If its profit fell by a fifth, today's price would be more than what we think it is worth.",
-            "মুনাফা পাঁচ ভাগের এক ভাগ কমে গেলেও আজকের দাম আমাদের হিসাবে কোম্পানির মূল্যের নিচেই থাকবে।" if below
-            else "মুনাফা পাঁচ ভাগের এক ভাগ কমে গেলে আজকের দাম আমাদের হিসাবে কোম্পানির মূল্যের চেয়ে বেশি হয়ে যাবে।",
+            "মুনাফা 20% কমে গেলেও আজকের দাম আমাদের হিসাবে কোম্পানির মূল্যের নিচেই থাকবে।" if below
+            else "মুনাফা 20% কমে গেলে আজকের দাম আমাদের হিসাবে কোম্পানির মূল্যকে ছাড়িয়ে যাবে।",
         ))
     if scenarios:
         meaning.append(bi(
@@ -1583,15 +1583,15 @@ def build_price(inp: dict) -> Optional[dict]:
     watch = None
     if buy_below:
         watch = (bi(f"At {money(buy_below)} or less we would call it a buy.",
-                    f"দাম {money(buy_below)} বা তার নিচে হলে আমরা একে কেনার মতো বলব।") if ltp > buy_below
+                    f"দাম {money(buy_below)} বা তার নিচে নামলে শেয়ারটিকে কেনার উপযোগী বলা যাবে।") if ltp > buy_below
                  else bi(f"Today's price is under {money(buy_below)}, the price up to which we would call it a buy.",
-                         f"আজকের দাম {money(buy_below)}-এর নিচে। এই দাম পর্যন্ত আমরা একে কেনার মতো বলি।"))
+                         f"আজকের দাম {money(buy_below)}-এর নিচে; এই দাম পর্যন্ত শেয়ারটি কেনার উপযোগী।"))
 
     inside = []
     if fair:
         n = len(methods)
         inside.append(bi(f"What we think a fair price is, worked out {n} {'way' if n == 1 else 'ways'}",
-                         f"{n}টি উপায়ে হিসাব করা ন্যায্য দাম"))
+                         f"{n}টি পদ্ধতিতে হিসাব করা ন্যায্য দাম"))
         if buy_below:
             inside.append(bi("The price we would buy under, with a one-tap alert", "কোন দামের নিচে কেনা ভালো, সঙ্গে এক ট্যাপে প্রাইস অ্যালার্ট"))
     if scenarios:
@@ -1604,7 +1604,7 @@ def build_price(inp: dict) -> Optional[dict]:
 
     years = [r["_year"] for r in fin if _f(r.get("pe_ratio_basic"))]
     src_en = (f"Its price against profit, FY{years[0]} to FY{years[-1]}" if len(years) > 1 else "Its price against profit")
-    src_bn = (f"মুনাফার তুলনায় এর দাম, {years[0]} থেকে {years[-1]}" if len(years) > 1 else "মুনাফার তুলনায় এর দাম")
+    src_bn = (f"মুনাফার তুলনায় দাম, {years[0]} থেকে {years[-1]}" if len(years) > 1 else "মুনাফার তুলনায় দাম")
     if inp.get("sector"):
         src_en += f" · the middle of the {inp['sector']} sector"
         src_bn += f" · {inp.get('sector_bn') or inp['sector']} সেক্টরের মাঝামাঝি"
@@ -1853,9 +1853,9 @@ def build_dividend(inp: dict, growth: float = 0.0) -> Optional[dict]:
     # Headline.
     safety = None
     if not cur:
-        head = (bi("It gave bonus shares, not cash, for its latest year.", "সর্বশেষ বছরের জন্য কোম্পানিটি নগদ নয়, বোনাস শেয়ার দিয়েছে।")
+        head = (bi("It gave bonus shares, not cash, for its latest year.", "সর্বশেষ বছরের জন্য নগদের বদলে বোনাস শেয়ার দিয়েছে।")
                 if stock_only else
-                bi("It paid no cash dividend for its latest year.", "সর্বশেষ বছরের জন্য কোম্পানিটি কোনো নগদ ডিভিডেন্ড দেয়নি।"))
+                bi("It paid no cash dividend for its latest year.", "সর্বশেষ বছরের জন্য কোনো নগদ ডিভিডেন্ড দেয়নি।"))
     else:
         # Plain words (2026-10-30): did the dividend go up or down, then is it
         # safe — said as a share of profit in words, never "42% payout,
@@ -1864,12 +1864,12 @@ def build_dividend(inp: dict, growth: float = 0.0) -> Optional[dict]:
         # cut its cash dividend this year".
         if prev and cur < prev * 0.98:
             change = bi(f"For {cur_y} it cut its cash dividend, from {tk2(prev)} to {tk2(cur)} a share.",
-                        f"{cur_y} সালের জন্য কোম্পানিটি নগদ ডিভিডেন্ড কমিয়ে শেয়ারপ্রতি {tk2(prev)} থেকে {tk2(cur)} করেছে।")
+                        f"{cur_y} সালের জন্য নগদ ডিভিডেন্ড শেয়ারপ্রতি {tk2(prev)} থেকে কমিয়ে {tk2(cur)} করেছে।")
         elif prev and cur > prev * 1.02:
             change = bi(f"For {cur_y} it raised its cash dividend, to {tk2(cur)} a share.",
-                        f"{cur_y} সালের জন্য কোম্পানিটি নগদ ডিভিডেন্ড বাড়িয়ে শেয়ারপ্রতি {tk2(cur)} করেছে।")
+                        f"{cur_y} সালের জন্য নগদ ডিভিডেন্ড বাড়িয়ে শেয়ারপ্রতি {tk2(cur)} করেছে।")
         else:
-            change = bi(f"For {cur_y} it paid {tk2(cur)} a share in cash.", f"{cur_y} সালের জন্য কোম্পানিটি শেয়ারপ্রতি {tk2(cur)} নগদ ডিভিডেন্ড দিয়েছে।")
+            change = bi(f"For {cur_y} it paid {tk2(cur)} a share in cash.", f"{cur_y} সালের জন্য শেয়ারপ্রতি {tk2(cur)} নগদ ডিভিডেন্ড দিয়েছে।")
         # "Is it safe?" is the dividend calendar's rule (dividend_safety), so the
         # report and the calendar never disagree (audit RP5: TITASGAS read
         # "Steady" here and "At risk: it made a loss" there; 54 such conflicts).
@@ -1893,14 +1893,14 @@ def build_dividend(inp: dict, growth: float = 0.0) -> Optional[dict]:
         if r["kept_ps"] > r["fees_ps"]:
             meaning.append(bi(
                 f"Last time, in {m_en}, the price held up after the record date, so someone who bought only for the dividend came out ahead.",
-                f"গতবার {m_bn}-এ রেকর্ড ডেটের পরেও দাম ধরে ছিল। তাই যাঁরা শুধু ডিভিডেন্ডের জন্য কিনেছিলেন, তাঁরা লাভে ছিলেন।",
+                f"গতবার {m_bn}-এ রেকর্ড ডেটের পরও দাম ধরে ছিল, ফলে শুধু ডিভিডেন্ডের জন্য যাঁরা কিনেছিলেন, তাঁরা লাভে ছিলেন।",
             ))
         else:
             meaning.append(bi(
                 f"Last time, in {m_en}, the price dropped by about as much as the dividend after the record date. "
                 "Buying just to collect the dividend did not pay once fees were counted.",
                 f"গতবার {m_bn}-এ রেকর্ড ডেটের পর দাম প্রায় ডিভিডেন্ডের সমান কমে গিয়েছিল। "
-                "লেনদেনের খরচ ধরলে শুধু ডিভিডেন্ড পাওয়ার জন্য কিনে লাভ হয়নি।",
+                "লেনদেনের খরচ ধরলে শুধু ডিভিডেন্ডের জন্য কেনায় লাভ হয়নি।",
             ))
     if next_range:
         p = next_range["_payout"] * 100
@@ -1922,7 +1922,7 @@ def build_dividend(inp: dict, growth: float = 0.0) -> Optional[dict]:
     n_paid = len([h for h in history[-10:] if h["cash_ps"] > 0])
     n_years = len(history[-10:])
     free = bi(f"It has paid a cash dividend in {n_paid} of the last {n_years} years.",
-              f"গত {n_years} বছরের মধ্যে {n_paid} বছর কোম্পানিটি নগদ ডিভিডেন্ড দিয়েছে।") if n_years else None
+              f"গত {n_years} বছরের মধ্যে {n_paid} বছর নগদ ডিভিডেন্ড দিয়েছে।") if n_years else None
 
     inside = []
     if cps:
@@ -2140,22 +2140,22 @@ def build_owners(inp: dict) -> Optional[dict]:
         if buys:
             head = bi(
                 f"The people who run it are buying. {w_en} bought more shares {m_en}" + (f", worth about {v_en}" if v else "") + ".",
-                f"কোম্পানি যাঁরা চালান, তাঁরা শেয়ার কিনছেন। {w_bn} {m_bn} আরও শেয়ার কিনেছেন" + (f", যার দাম প্রায় {v_bn}" if v else "") + "।",
+                f"পরিচালনায় যুক্ত ব্যক্তিরা শেয়ার কিনছেন। {w_bn} {m_bn} আরও শেয়ার কিনেছেন" + (f", যার মূল্য প্রায় {v_bn}" if v else "") + "।",
             )
         else:
             head = bi(
                 f"The people who run it are selling. {w_en} sold shares {m_en}" + (f", worth about {v_en}" if v else "") + ".",
-                f"কোম্পানি যাঁরা চালান, তাঁরা শেয়ার বিক্রি করছেন। {w_bn} {m_bn} শেয়ার বিক্রি করেছেন" + (f", যার দাম প্রায় {v_bn}" if v else "") + "।",
+                f"পরিচালনায় যুক্ত ব্যক্তিরা শেয়ার বিক্রি করছেন। {w_bn} {m_bn} শেয়ার বিক্রি করেছেন" + (f", যার মূল্য প্রায় {v_bn}" if v else "") + "।",
             )
     elif trades:
         head = bi("The people who run it both bought and sold shares in the last 12 months.",
-                  "গত 12 মাসে কোম্পানি যাঁরা চালান, তাঁরা শেয়ার কিনেছেনও, বিক্রিও করেছেন।")
+                  "গত 12 মাসে পরিচালনায় যুক্ত ব্যক্তিরা শেয়ার কিনেছেনও, বিক্রিও করেছেন।")
     elif spon is not None:
         head = bi(f"The people who run it did not buy or sell shares in the last 12 months. They own about {spon:.0f} of every 100 shares.",
-                  f"গত 12 মাসে কোম্পানি যাঁরা চালান, তাঁরা শেয়ার কেনেননি বা বিক্রি করেননি। কোম্পানির প্রতি 100টি শেয়ারের মধ্যে প্রায় {spon:.0f}টি তাঁদের হাতে।")
+                  f"গত 12 মাসে পরিচালনায় যুক্ত ব্যক্তিরা কোনো শেয়ার কেনাবেচা করেননি। মোট শেয়ারের প্রায় {spon:.0f}% তাঁদের হাতে।")
     else:
         head = bi("The people who run it did not buy or sell shares in the last 12 months.",
-                  "গত 12 মাসে কোম্পানি যাঁরা চালান, তাঁরা শেয়ার কেনেননি বা বিক্রি করেননি।")
+                  "গত 12 মাসে পরিচালনায় যুক্ত ব্যক্তিরা কোনো শেয়ার কেনাবেচা করেননি।")
 
     meaning = []
     lows = [t["price_low"] for t in trades if t["price_low"]]
@@ -2183,10 +2183,10 @@ def build_owners(inp: dict) -> Optional[dict]:
                               f"{f_bn}-এর পর থেকে {g['bn']} অংশের {'কিছু' if small else 'বেশ কিছু'} শেয়ার বিক্রি হয়েছে।"))
     if buys and not sells:
         meaning.append(bi("When the people who run a company buy with their own money, they usually expect it to do well.",
-                          "কোম্পানি যাঁরা চালান, তাঁরা নিজের টাকায় শেয়ার কিনলে সাধারণত ধরে নেওয়া যায় যে তাঁরা কোম্পানির ভবিষ্যৎ ভালো দেখছেন।"))
+                          "পরিচালনায় যুক্ত ব্যক্তিরা নিজের টাকায় শেয়ার কিনলে সাধারণত ধরে নেওয়া যায়, তাঁরা কোম্পানির ভবিষ্যৎ নিয়ে আশাবাদী।"))
     elif sells and not buys:
         meaning.append(bi("Insiders sell for many reasons, but a sale by the people who run a company is worth checking.",
-                          "ভেতরের লোকেরা নানা কারণে শেয়ার বিক্রি করতে পারেন। তবে কোম্পানি যাঁরা চালান, তাঁরা বিক্রি করলে বিষয়টি একবার খতিয়ে দেখা ভালো।"))
+                          "সংশ্লিষ্ট ব্যক্তিরা নানা কারণে শেয়ার বিক্রি করতে পারেন। তবে পরিচালনায় যুক্ত কেউ বিক্রি করলে বিষয়টি খতিয়ে দেখা ভালো।"))
 
     watch = None
     if rule30 and not rule30["ok"]:
@@ -2194,30 +2194,30 @@ def build_owners(inp: dict) -> Optional[dict]:
                    "নিয়ম অনুযায়ী উদ্যোক্তা-পরিচালকদের হাতে অন্তত 30% শেয়ার থাকার কথা, কিন্তু আছে তার চেয়ে কম। এটি একটি সতর্কসংকেত।")
     else:
         watch = bi("If any of the people who run it announce a sale, we show it here.",
-                   "কোম্পানি যাঁরা চালান, তাঁদের কেউ বিক্রির ঘোষণা দিলে আমরা এখানে দেখাব।")
+                   "পরিচালনায় যুক্ত কেউ শেয়ার বিক্রির ঘোষণা দিলে তা এখানে দেখানো হবে।")
 
     nb, ns = len(buys), len(sells)
     times = lambda n: "once" if n == 1 else "twice" if n == 2 else f"{n} times"  # noqa: E731
     if nb + ns == 0:
         free = bi("In the last 12 months, the people who run it did not buy or sell any shares.",
-                  "গত 12 মাসে কোম্পানি যাঁরা চালান, তাঁরা কোনো শেয়ার কেনেননি বা বিক্রি করেননি।")
+                  "গত 12 মাসে পরিচালনায় যুক্ত ব্যক্তিরা কোনো শেয়ার কেনাবেচা করেননি।")
     elif ns == 0:
         free = bi(f"In the last 12 months, the people who run it bought shares {times(nb)} and sold none.",
-                  f"গত 12 মাসে কোম্পানি যাঁরা চালান, তাঁরা {nb} বার শেয়ার কিনেছেন, একবারও বিক্রি করেননি।")
+                  f"গত 12 মাসে পরিচালনায় যুক্ত ব্যক্তিরা {nb} বার শেয়ার কিনেছেন, একবারও বিক্রি করেননি।")
     elif nb == 0:
         free = bi(f"In the last 12 months, the people who run it sold shares {times(ns)} and bought none.",
-                  f"গত 12 মাসে কোম্পানি যাঁরা চালান, তাঁরা {ns} বার শেয়ার বিক্রি করেছেন, একবারও কেনেননি।")
+                  f"গত 12 মাসে পরিচালনায় যুক্ত ব্যক্তিরা {ns} বার শেয়ার বিক্রি করেছেন, একবারও কেনেননি।")
     else:
         free = bi(f"In the last 12 months, the people who run it bought shares {times(nb)} and sold {times(ns)}.",
-                  f"গত 12 মাসে কোম্পানি যাঁরা চালান, তাঁরা {nb} বার কিনেছেন আর {ns} বার বিক্রি করেছেন।")
+                  f"গত 12 মাসে পরিচালনায় যুক্ত ব্যক্তিরা {nb} বার কিনেছেন, {ns} বার বিক্রি করেছেন।")
 
     inside = []
     if trades:
         inside.append(bi("Who bought or sold, how much, and at what price", "কে কত কিনেছেন বা বিক্রি করেছেন, আর কোন দামে"))
     if window:
         f_en, f_bn = _mon(window[0][0])
-        inside.append(bi(f"Which groups of owners bought or sold since {f_en}", f"{f_bn}-এর পর থেকে কোন ধরনের মালিক শেয়ার কিনেছেন বা বিক্রি করেছেন"))
-    inside.append(bi("What it means for someone buying today", "আজ যিনি কিনতে চান, তাঁর জন্য এর মানে কী"))
+        inside.append(bi(f"Which groups of owners bought or sold since {f_en}", f"{f_bn}-এর পর থেকে কোন শ্রেণির শেয়ারধারী শেয়ার কিনেছেন বা বিক্রি করেছেন"))
+    inside.append(bi("What it means for someone buying today", "আজকের ক্রেতার জন্য এর তাৎপর্য"))
 
     src_en, src_bn = ["DSE insider notices"], ["ডিএসইর উদ্যোক্তা-পরিচালক লেনদেনের নোটিশ"]
     if as_of:
@@ -2227,7 +2227,7 @@ def build_owners(inp: dict) -> Optional[dict]:
 
     return _section(
         "owners",
-        bi("Who owns it, and are insiders buying?", "মালিক কারা, আর কোম্পানির ভেতরের লোকেরা কি শেয়ার কিনছেন?"),
+        bi("Who owns it, and are insiders buying?", "মালিকানা কার হাতে, পরিচালনায় যুক্তরা কি শেয়ার কিনছেন?"),
         word, tone, head, bi(" · ".join(src_en), " · ".join(src_bn)),
         free_line=free, inside=inside, meaning=meaning, watch=watch,
         split=split, trade_counts={"buys": nb, "sells": ns}, trades=trades, trend=trend, rule30=rule30,
@@ -2281,16 +2281,16 @@ def build_safety(inp: dict) -> Optional[dict]:
             t = "good" if cushion >= BANK_CUSHION_SAFE else "fair" if cushion >= BANK_CUSHION_WATCH else "bad"
             bump(0 if cushion >= BANK_CUSHION_STRONG else 1 if cushion >= BANK_CUSHION_SAFE
                  else 2 if cushion >= BANK_CUSHION_WATCH else 3)
-            facts.append({"label": bi("Its own money behind its lending", "ঋণের পেছনে নিজস্ব মূলধন"),
+            facts.append({"label": bi("Its own money behind its lending", "ঋণের বিপরীতে নিজস্ব মূলধন"),
                           "value": bi(f"{cushion:.1f}% of assets", f"সম্পদের {cushion:.1f}%"), "tone": t})
             detail_bits.append((f"own money {cushion:.0f}% of assets", f"নিজস্ব মূলধন সম্পদের {cushion:.0f}%"))
             plain.append(
                 bi("It keeps a good amount of its own money behind the loans it gives.",
-                   "প্রতিষ্ঠানটি যে ঋণ দেয়, তার পেছনে যথেষ্ট নিজস্ব মূলধন রাখে।") if cushion >= BANK_CUSHION_SAFE
+                   "প্রদত্ত ঋণের বিপরীতে যথেষ্ট নিজস্ব মূলধন রয়েছে।") if cushion >= BANK_CUSHION_SAFE
                 else bi("It keeps less of its own money behind its loans than we would like.",
-                        "প্রতিষ্ঠানটি ঋণের পেছনে যতটা নিজস্ব মূলধন রাখে, তা আমাদের প্রত্যাশার চেয়ে কম।") if cushion >= BANK_CUSHION_WATCH
+                        "ঋণের বিপরীতে নিজস্ব মূলধন আমাদের প্রত্যাশার চেয়ে কম।") if cushion >= BANK_CUSHION_WATCH
                 else bi("It keeps very little of its own money behind its loans.",
-                        "প্রতিষ্ঠানটি ঋণের পেছনে খুব কম নিজস্ব মূলধন রাখে।"))
+                        "ঋণের বিপরীতে নিজস্ব মূলধন খুবই কম।"))
         else:
             bump(1)
     elif sc == "INSURANCE":
@@ -2304,7 +2304,7 @@ def build_safety(inp: dict) -> Optional[dict]:
                 measures["no_loans"] = True
                 facts.append({"label": bi("Loans", "ঋণ"), "value": bi("None", "নেই"), "tone": "good"})
                 detail_bits.append(("no loans", "কোনো ঋণ নেই"))
-                plain.append(bi("It has no loans.", "কোম্পানিটির কোনো ঋণ নেই।"))
+                plain.append(bi("It has no loans.", "কোনো ঋণ নেই।"))
             else:
                 c_en, c_bn = _crore(loan)
                 facts.append({"label": bi("Loans", "ঋণ"), "value": bi(c_en, c_bn), "tone": "neutral"})
@@ -2312,29 +2312,29 @@ def build_safety(inp: dict) -> Optional[dict]:
                     r_ = loan / res
                     measures["saved_pct"] = round(r_ * 100.0)
                     t = "good" if r_ < 0.5 else "fair" if r_ <= 1 else "bad"
-                    facts.append({"label": bi("Loans compared with money kept from past years", "আগের বছরগুলোর জমানো মুনাফার তুলনায় ঋণ"),
+                    facts.append({"label": bi("Loans compared with money kept from past years", "সঞ্চিত মুনাফার তুলনায় ঋণ"),
                                   "value": bi(f"{r_ * 100:.0f}%", f"{r_ * 100:.0f}%"), "tone": t})
-                    detail_bits.append((f"loans {r_ * 100:.0f}% of saved profit", f"ঋণ জমানো মুনাফার {r_ * 100:.0f}%"))
+                    detail_bits.append((f"loans {r_ * 100:.0f}% of saved profit", f"ঋণ সঞ্চিত মুনাফার {r_ * 100:.0f}%"))
                     plain.append(
                         bi("Its loans are tiny next to the money it has kept from past years.",
-                           "আগের বছরগুলোর জমানো মুনাফার তুলনায় কোম্পানিটির ঋণ খুবই কম।") if r_ < 0.1
+                           "সঞ্চিত মুনাফার তুলনায় ঋণ খুবই কম।") if r_ < 0.1
                         else bi("Its loans are small next to the money it has kept from past years.",
-                                "আগের বছরগুলোর জমানো মুনাফার তুলনায় কোম্পানিটির ঋণ কম।") if r_ < 0.5
+                                "সঞ্চিত মুনাফার তুলনায় ঋণ কম।") if r_ < 0.5
                         else bi("Its loans are close to all the money it has kept from past years.",
-                                "কোম্পানিটির ঋণ আগের বছরগুলোর জমানো প্রায় সব মুনাফার সমান।") if r_ <= 1
+                                "ঋণ প্রায় পুরো সঞ্চিত মুনাফার সমান।") if r_ <= 1
                         else bi("Its loans are bigger than all the money it has kept from past years.",
-                                "কোম্পানিটির ঋণ আগের বছরগুলোর জমানো সব মুনাফার চেয়েও বেশি।"))
+                                "ঋণ পুরো সঞ্চিত মুনাফাকেও ছাড়িয়ে গেছে।"))
                     bump(0 if r_ < 0.1 else 1 if r_ <= 1 else 2)
                 if mcap and mcap > 0:
                     m_ = loan / mcap
                     measures["mcap_pct"] = round(m_ * 100.0)
                     t = "good" if m_ < 0.5 else "fair" if m_ <= 1 else "bad"
-                    facts.append({"label": bi("Loans compared with the company's market value", "কোম্পানির বাজারমূল্যের তুলনায় ঋণ"),
+                    facts.append({"label": bi("Loans compared with the company's market value", "বাজার মূলধনের তুলনায় ঋণ"),
                                   "value": bi(f"{m_ * 100:.0f}%", f"{m_ * 100:.0f}%"), "tone": t})
                     if m_ > 1:
                         bump(3)
                         plain.append(bi("Its loans are bigger than the whole company is worth on the market.",
-                                        "শেয়ারবাজারে পুরো কোম্পানির যে দাম, কোম্পানিটির ঋণ তার চেয়েও বেশি।"))
+                                        "ঋণ কোম্পানির পুরো বাজার মূলধনের চেয়েও বেশি।"))
         else:
             bump(1)
         # Interest cover from the latest accounts (magnitude of the interest line).
@@ -2367,10 +2367,10 @@ def build_safety(inp: dict) -> Optional[dict]:
         detail_bits.append((f"rated {rating['long_term']}", f"রেটিং {rating['long_term']}"))
         g = rating["long_term"]
         plain.append(
-            bi(f"A rating agency gives it a top grade for paying its debts ({g}).", f"ঋণ শোধের সামর্থ্য বিচার করে একটি রেটিং এজেন্সি কোম্পানিটিকে উঁচু রেটিং দিয়েছে ({g})।") if strong
-            else bi(f"A rating agency gives it a fair grade for paying its debts ({g}).", f"ঋণ শোধের সামর্থ্য বিচার করে একটি রেটিং এজেন্সি কোম্পানিটিকে মাঝারি রেটিং দিয়েছে ({g})।") if ig
-            else bi(f"A rating agency rates its ability to pay its debts {g}.", f"ঋণ শোধের সামর্থ্য বিচার করে একটি রেটিং এজেন্সি কোম্পানিটিকে {g} রেটিং দিয়েছে।") if not known
-            else bi(f"A rating agency gives it a low grade for paying its debts ({g}).", f"ঋণ শোধের সামর্থ্য বিচার করে একটি রেটিং এজেন্সি কোম্পানিটিকে নিচের দিকের রেটিং দিয়েছে ({g})।"))
+            bi(f"A rating agency gives it a top grade for paying its debts ({g}).", f"ঋণ পরিশোধের সক্ষমতায় একটি রেটিং এজেন্সি উঁচু রেটিং ({g}) দিয়েছে।") if strong
+            else bi(f"A rating agency gives it a fair grade for paying its debts ({g}).", f"ঋণ পরিশোধের সক্ষমতায় একটি রেটিং এজেন্সি মাঝারি রেটিং ({g}) দিয়েছে।") if ig
+            else bi(f"A rating agency rates its ability to pay its debts {g}.", f"ঋণ পরিশোধের সক্ষমতায় একটি রেটিং এজেন্সি {g} রেটিং দিয়েছে।") if not known
+            else bi(f"A rating agency gives it a low grade for paying its debts ({g}).", f"ঋণ পরিশোধের সক্ষমতায় একটি রেটিং এজেন্সি নিচের দিকের রেটিং ({g}) দিয়েছে।"))
         if known and not ig:
             bump(3)
         elif known and not strong:
@@ -2399,7 +2399,7 @@ def build_safety(inp: dict) -> Optional[dict]:
         head = bi("Insurers are judged mainly on their ability to pay claims, and we have no rating for this one.",
                   "বিমা কোম্পানিকে মূলত বিমা দাবি মেটানোর সামর্থ্য দিয়ে বিচার করা হয়। এই কোম্পানির কোনো রেটিং আমাদের কাছে নেই।")
     else:
-        head = bi("We don't have enough figures on its loans.", "কোম্পানিটির ঋণ নিয়ে যথেষ্ট তথ্য আমাদের কাছে নেই।")
+        head = bi("We don't have enough figures on its loans.", "ঋণ নিয়ে যথেষ্ট তথ্য আমাদের কাছে নেই।")
     meaning = []
     if sc in _LENDERS:
         meaning.append(bi("A bank lends mostly with depositors' money. The more of its own money stands behind those loans, the safer it is when loans go bad.",
@@ -2412,12 +2412,12 @@ def build_safety(inp: dict) -> Optional[dict]:
                           "শেয়ারহোল্ডাররা মুনাফার ভাগ পাওয়ার আগে ঋণ শোধ করতে হয়। তাই ঋণ বেশি হলে শেয়ারের ঝুঁকিও বাড়ে।"))
     else:
         meaning.append(bi("Its loans are small next to what it owns and earns, so a bad year would not put it in trouble.",
-                          "যা আছে আর যা আয় করে, তার তুলনায় কোম্পানিটির ঋণ কম। তাই একটি খারাপ বছর গেলেও বড় বিপদে পড়ার কথা নয়।"))
+                          "সম্পদ ও আয়ের তুলনায় ঋণ কম, তাই একটি খারাপ বছরেও বড় বিপদের আশঙ্কা নেই।"))
     if interest_line:
         meaning.append(interest_line)
     if rating:
         meaning.append(bi(f"The grade comes from {rating['agency']}. Grades from AAA down to BBB mean the company is expected to pay its debts on time.",
-                          f"রেটিংটি দিয়েছে {rating['agency']}। AAA থেকে BBB পর্যন্ত রেটিং পাওয়া মানে, কোম্পানিটি সময়মতো ঋণ শোধ করবে বলে আশা করা হয়।"))
+                          f"রেটিংটি দিয়েছে {rating['agency']}। AAA থেকে BBB পর্যন্ত রেটিংয়ের অর্থ, সময়মতো ঋণ পরিশোধের সক্ষমতা আছে বলে ধরা হয়।"))
     watch = None
     if rating:
         nd = _d(rating["date"]) + timedelta(days=365) if _d(rating["date"]) else None
@@ -2427,13 +2427,13 @@ def build_safety(inp: dict) -> Optional[dict]:
 
     inside = []
     if sc in _LENDERS:
-        inside.append(bi("How much of its own money stands behind its lending", "ঋণের পেছনে নিজস্ব মূলধন কতটা"))
+        inside.append(bi("How much of its own money stands behind its lending", "ঋণের বিপরীতে নিজস্ব মূলধন কতটা"))
     elif any(f["label"]["en"].startswith("Loans") for f in facts):
-        inside.append(bi("How big its loans are next to what it has", "কোম্পানির সম্পদের তুলনায় এর ঋণ কত বড়"))
+        inside.append(bi("How big its loans are next to what it has", "সম্পদের তুলনায় ঋণ কত বড়"))
     if any(f["label"]["en"].startswith("Profit compared") for f in facts):
         inside.append(bi("Whether its profit pays the interest easily", "মুনাফা দিয়ে সুদ সহজে মেটে কি না"))
     inside.append(bi("Its credit rating, and what it means" if rating else "What would make it riskier",
-                     "এর ক্রেডিট রেটিং, আর তার মানে কী" if rating else "কী হলে ঝুঁকি বাড়বে"))
+                     "ক্রেডিট রেটিং ও তার তাৎপর্য" if rating else "কী হলে ঝুঁকি বাড়বে"))
 
     src_en, src_bn = ["DSE company page"], ["ডিএসইর কোম্পানি পেজ"]
     ext_years = [int(r["year"]) for r in inp.get("extended_financials") or [] if r.get("year")]
@@ -2450,7 +2450,7 @@ def build_safety(inp: dict) -> Optional[dict]:
         bi("Is it financially safe?", "কোম্পানিটি কি আর্থিকভাবে নিরাপদ?"),
         word, tone, head, bi(" · ".join(src_en), " · ".join(src_bn)),
         free_line=bi("We check its loans, how easily it can pay them, and its credit rating.",
-                     "আমরা দেখি কোম্পানিটির ঋণ কত, তা কত সহজে শোধ করতে পারে, আর এর ক্রেডিট রেটিং কেমন।"),
+                     "আমরা দেখি ঋণ কত, তা কত সহজে শোধ করা যায়, আর ক্রেডিট রেটিং কেমন।"),
         inside=inside, meaning=meaning, watch=watch,
         facts=facts,
         rating={k: rating[k] for k in ("agency", "long_term", "short_term", "outlook", "date")} if rating else None,
@@ -2538,18 +2538,18 @@ def build_quality(inp: dict) -> Optional[dict]:
             else:
                 head_en = (f"One of the strongest companies on the DSE: only {above} "
                            f"{'company scores' if above == 1 else 'companies score'} higher in our checks.")
-                head_bn = f"এটি ডিএসইর সবচেয়ে শক্তিশালী কোম্পানিগুলোর একটি। আমাদের যাচাইয়ে মাত্র {above}টি কোম্পানি এর চেয়ে এগিয়ে আছে।"
+                head_bn = f"এটি ডিএসইর সবচেয়ে শক্তিশালী কোম্পানিগুলোর একটি; আমাদের মূল্যায়নে মাত্র {above}টি কোম্পানি এগিয়ে আছে।"
         elif share <= 0.25:
-            head_en, head_bn = ("Stronger than most companies on the DSE.", "ডিএসইর বেশির ভাগ কোম্পানির চেয়ে এটি শক্তিশালী।")
+            head_en, head_bn = ("Stronger than most companies on the DSE.", "ডিএসইর বেশিরভাগ কোম্পানির চেয়ে শক্তিশালী।")
         elif share <= 0.5:
-            head_en, head_bn = ("Stronger than about half the companies on the DSE.", "ডিএসইর প্রায় অর্ধেক কোম্পানির চেয়ে এটি শক্তিশালী।")
+            head_en, head_bn = ("Stronger than about half the companies on the DSE.", "ডিএসইর প্রায় অর্ধেক কোম্পানির চেয়ে শক্তিশালী।")
         elif share <= 0.9:
-            head_en, head_bn = ("Weaker than most companies on the DSE.", "ডিএসইর বেশির ভাগ কোম্পানির চেয়ে এটি দুর্বল।")
+            head_en, head_bn = ("Weaker than most companies on the DSE.", "ডিএসইর বেশিরভাগ কোম্পানির চেয়ে দুর্বল।")
         else:
             head_en, head_bn = ("One of the weakest companies on the DSE.", "এটি ডিএসইর সবচেয়ে দুর্বল কোম্পানিগুলোর একটি।")
     else:
         head_en = f"On our checks, it is {word['en'].lower()}."
-        head_bn = f"আমাদের যাচাইয়ে এটি {word['bn']}।"
+        head_bn = f"আমাদের মূল্যায়নে কোম্পানিটি {word['bn']}।"
     if len(present) >= 2:
         best = max(present, key=lambda p: p[3])
         worst = min(present, key=lambda p: p[3])
@@ -2569,13 +2569,13 @@ def build_quality(inp: dict) -> Optional[dict]:
             head_bn += f" এর সবচেয়ে বড় শক্তি {b_bn}। সবচেয়ে কম শক্তিশালী দিক {w_bn}।"
         elif worst[3] >= WEAK_BELOW:
             head_en += f" It is fair on everything we look at; nothing stands out as strong. Its weakest area is {w_en}."
-            head_bn += f" আমরা যা যাচাই করি তার সবকিছুতেই এটি মোটামুটি; কোনোটিতেই আলাদা করে শক্তিশালী নয়। সবচেয়ে দুর্বল দিক {w_bn}।"
+            head_bn += f" সব মানদণ্ডেই মোটামুটি; কোনোটিতে আলাদা করে শক্তিশালী নয়। সবচেয়ে দুর্বল দিক {w_bn}।"
         else:
             head_en += f" Nothing we look at is strong, and {w_en} {_is(w_en)} weak."
-            head_bn += f" আমরা যা যাচাই করি তার কোনোটিতেই এটি শক্তিশালী নয়, আর {w_bn} দুর্বল।"
+            head_bn += f" কোনো মানদণ্ডেই শক্তিশালী নয়, আর {w_bn} দুর্বল।"
     meaning = [bi("The grade looks at four things: profit, finances, how strong the business is and its dividend record; the price is judged on its own. "
                   + (f"{healthy} of the {len(present)} are strong." if healthy else "None of them is strong."),
-                  f"গ্রেড চারটি বিষয় দেখে: মুনাফা, আর্থিক অবস্থা, ব্যবসা কতটা শক্তিশালী আর ডিভিডেন্ডের ধারা; দাম আলাদাভাবে বিচার করা হয়। "
+                  f"গ্রেড নির্ধারিত হয় চারটি বিষয়ে: মুনাফা, আর্থিক অবস্থা, ব্যবসার শক্তি ও ডিভিডেন্ডের ধারাবাহিকতা; দাম বিচার করা হয় আলাদাভাবে। "
                   + (f"{len(present)}টির মধ্যে {healthy}টি শক্তিশালী।" if healthy else "কোনোটিই শক্তিশালী নয়।"))]
     # How the group is decided (grade_rules), then what held it back, if anything.
     rule = _gr.GROUP_RULES.get(tier)
@@ -2595,7 +2595,7 @@ def build_quality(inp: dict) -> Optional[dict]:
             n_en, n_bn = _PILLAR_NOUN[near[0]]
             meaning.append(bi(f"It stays “{word['en']}” for now: {n_en} {_is(n_en)} right on the line, and a grade "
                               "changes only when a check moves clearly past its line.",
-                              f"আপাতত এটি “{word['bn']}”-এ আছে: এর {n_bn} ঠিক সীমার ওপর, আর কোনো যাচাই স্পষ্টভাবে "
+                              f"আপাতত গ্রেড “{word['bn']}”-ই থাকছে: {n_bn} ঠিক সীমার ওপরে, আর কোনো মানদণ্ড স্পষ্টভাবে "
                               "সীমা পার না হলে গ্রেড বদলায় না।"))
     # Watch: the one check that could move its group soon (within a point of
     # its line) — a fall first, else a rise. Not while settling holds it.
@@ -2609,16 +2609,16 @@ def build_quality(inp: dict) -> Optional[dict]:
         v = _is(n_en.lower())
         if mv is gw.get("down") and mv["from"] == "strong":
             watch = bi(f"{n_en} {v} only just strong. A small slip would move the company down to “{g_en}”.",
-                       f"এর {n_bn} কোনোমতে শক্তিশালী। একটু দুর্বল হলেই কোম্পানিটি “{g_bn}”-এ নেমে যাবে।")
+                       f"{n_bn} কোনোমতে শক্তিশালী; সামান্য দুর্বল হলেই গ্রেড নেমে “{g_bn}” হবে।")
         elif mv is gw.get("down"):
             watch = bi(f"{n_en} {v} close to weak. A small slip would move the company down to “{g_en}”.",
-                       f"এর {n_bn} দুর্বল হওয়ার কাছাকাছি। একটু খারাপ হলেই কোম্পানিটি “{g_bn}”-এ নেমে যাবে।")
+                       f"{n_bn} দুর্বল হওয়ার কাছাকাছি; সামান্য অবনতি হলেই গ্রেড নেমে “{g_bn}” হবে।")
         elif mv["to"] == "strong":
             watch = bi(f"{n_en} {v} close to strong. Getting there would move the company up to “{g_en}”.",
-                       f"এর {n_bn} শক্তিশালী হওয়ার কাছাকাছি। সেটা হলে কোম্পানিটি “{g_bn}”-এ উঠবে।")
+                       f"{n_bn} শক্তিশালী হওয়ার কাছাকাছি; সেখানে পৌঁছালে গ্রেড উঠে “{g_bn}” হবে।")
         else:
             watch = bi(f"{n_en} {v} close to no longer being weak. Getting there would move the company up to “{g_en}”.",
-                       f"এর {n_bn} দুর্বলতা কাটিয়ে ওঠার কাছাকাছি। সেটা হলে কোম্পানিটি “{g_bn}”-এ উঠবে।")
+                       f"{n_bn} দুর্বলতা কাটিয়ে ওঠার কাছাকাছি; তা হলে গ্রেড উঠে “{g_bn}” হবে।")
     hist = inp.get("score_history") or {}
     ch = (hist.get("changes") or [])[:1]
     if ch:
@@ -2627,7 +2627,7 @@ def build_quality(inp: dict) -> Optional[dict]:
         t_bn = TIER_WORDS_BN.get(c.get("to_tier"), "")
         e, b = _day(c.get("date"))
         if t_en and e:
-            meaning.append(bi(f"It last moved to “{t_en}” on {e}.", f"{b} তারিখে এটি সর্বশেষ “{t_bn}” গ্রেডে এসেছে।"))
+            meaning.append(bi(f"It last moved to “{t_en}” on {e}.", f"{b} তারিখে সর্বশেষ “{t_bn}” গ্রেডে এসেছে।"))
 
     return _section(
         "quality",
@@ -2635,10 +2635,10 @@ def build_quality(inp: dict) -> Optional[dict]:
         word, tone, bi(head_en, head_bn),
         bi("Our grade, from the audited accounts and the company's notices", "নিরীক্ষিত হিসাব আর কোম্পানির নোটিশ থেকে আমাদের গ্রেড"),
         free_line=bi("We grade four things: profit, finances, how strong the business is and the dividend record. The price is judged on its own.",
-                     "আমরা চারটি বিষয়ে গ্রেড দিই: মুনাফা, আর্থিক অবস্থা, ব্যবসা কতটা শক্তিশালী আর ডিভিডেন্ডের ধারা। দাম আলাদাভাবে বিচার করা হয়।"),
+                     "আমরা চারটি বিষয়ে গ্রেড দিই: মুনাফা, আর্থিক অবস্থা, ব্যবসার শক্তি ও ডিভিডেন্ডের ধারাবাহিকতা। দাম বিচার করা হয় আলাদাভাবে।"),
         inside=[bi("What we found on each of the four, in plain words", "চারটি বিষয়ের প্রতিটিতে আমরা কী পেয়েছি, সহজ ভাষায়"),
-                bi("Its best and weakest side", "এর সবচেয়ে ভালো আর সবচেয়ে দুর্বল দিক"),
-                bi("Whether its grade could change soon", "শিগগির এর গ্রেড বদলাতে পারে কি না")],
+                bi("Its best and weakest side", "সবচেয়ে ভালো ও সবচেয়ে দুর্বল দিক"),
+                bi("Whether its grade could change soon", "শিগগির গ্রেড বদলাতে পারে কি না")],
         meaning=meaning, watch=watch,
         score=round(score, 1), rank=rank, total=total, healthy=healthy, checks=len(present),
         _tier=tier,
@@ -2687,20 +2687,20 @@ def build_story(inp: dict) -> Optional[dict]:
                     else ("shrunk", "কমেছে"))
         se, sb = move(s_c)
         if p_c is None:
-            head = bi(f"Over {span} years its sales have {se}.", f"{span} বছরে কোম্পানিটির বিক্রি {sb}।")
+            head = bi(f"Over {span} years its sales have {se}.", f"{span} বছরে বিক্রি {sb}।")
         else:
             pe_, pb_ = move(p_c)
             if se == pe_:
                 head = bi(f"Over {span} years both its sales and its profit have {se}.",
-                          f"{span} বছরে কোম্পানিটির বিক্রি আর মুনাফা দুটোই {sb}।")
+                          f"{span} বছরে বিক্রি ও মুনাফা দুটোই {sb}।")
             elif (s_c >= 0) == (p_c >= 0):
                 head = bi(f"Over {span} years its sales have {se}, and its profit has {pe_}.",
-                          f"{span} বছরে কোম্পানিটির বিক্রি {sb}, আর মুনাফা {pb_}।")
+                          f"{span} বছরে বিক্রি {sb}, আর মুনাফা {pb_}।")
             else:
                 head = bi(f"Over {span} years its sales have {se}, but its profit has {pe_}.",
-                          f"{span} বছরে কোম্পানিটির বিক্রি {sb}, তবে মুনাফা {pb_}।")
+                          f"{span} বছরে বিক্রি {sb}, তবে মুনাফা {pb_}।")
     else:
-        head = bi(f"Sales in {last['year']}: {la_en}.", f"{last['year']} সালে কোম্পানিটির বিক্রি ছিল {la_bn}।")
+        head = bi(f"Sales in {last['year']}: {la_en}.", f"{last['year']} সালে বিক্রি ছিল {la_bn}।")
     meaning = []
     m0 = next((r["margin_pct"] for r in rows if r["margin_pct"] is not None), None)
     m1 = last["margin_pct"]
@@ -2722,10 +2722,10 @@ def build_story(inp: dict) -> Optional[dict]:
         losses_now += 1
     if losses_now >= 2:
         meaning.insert(0, bi(f"It has made a loss in each of its last {losses_now} years.",
-                             f"শেষ {losses_now} বছরের প্রতিটিতেই কোম্পানিটির লোকসান হয়েছে।"))
+                             f"শেষ {losses_now} বছরের প্রতিটিতেই লোকসান হয়েছে।"))
     elif losses_now == 1:
         meaning.insert(0, bi(f"It made a loss in {prof[-1][0]}, its latest year.",
-                             f"সর্বশেষ বছর, {prof[-1][0]} সালে, কোম্পানিটির লোকসান হয়েছে।"))
+                             f"সর্বশেষ বছর, {prof[-1][0]} সালে, লোকসান হয়েছে।"))
     if len(prof) >= 3:
         best = max(prof, key=lambda c: c[1])
         worst = min(prof, key=lambda c: c[1])
@@ -2743,7 +2743,7 @@ def build_story(inp: dict) -> Optional[dict]:
         word, tone, head,
         bi(f"Audited accounts FY{rows[0]['year']} to FY{rows[-1]['year']}", f"{rows[0]['year']} থেকে {rows[-1]['year']} অর্থবছরের নিরীক্ষিত বার্ষিক হিসাব"),
         free_line=bi("Its sales and profit for every year we have.",
-                     "যত বছরের হিসাব আমাদের কাছে আছে, তার প্রতিটি বছরের বিক্রি আর মুনাফা।"),
+                     "আমাদের কাছে থাকা প্রতিটি বছরের বিক্রি ও মুনাফা।"),
         inside=[bi(f"What changed over {n} years, in plain words", f"{n} বছরে কী বদলেছে, সহজ ভাষায়"),
                 bi("Its most and least profitable year", "কোন বছর মুনাফা সবচেয়ে বেশি আর কোন বছর সবচেয়ে কম"),
                 bi("Whether it keeps more of each sale than before", "প্রতিটি বিক্রি থেকে আগের চেয়ে বেশি মুনাফা থাকছে কি না")],
@@ -2801,7 +2801,7 @@ def build_sector(inp: dict) -> Optional[dict]:
     if code in pe:
         r, n = rank_by(pe, desc=False)
         ranks.append({"label": bi("Cheapest for its profit", "মুনাফার তুলনায় সস্তা"), "rank": r, "of": n,
-                      "value": bi(f"{pe[code]:.0f} years of profit", f"{pe[code]:.0f} বছরের মুনাফা")})
+                      "value": bi(f"{pe[code]:.0f} years of profit", f"মুনাফার {pe[code]:.0f} গুণ")})
     if code in score:
         r, n = rank_by(score)
         ranks.append({"label": bi("Our score", "আমাদের স্কোর"), "rank": r, "of": n,
@@ -2836,16 +2836,16 @@ def build_sector(inp: dict) -> Optional[dict]:
         )
         mr = next(x for x in ranks if x["label"]["en"] == "Profit kept from sales")
         if mr["rank"] == 1:
-            m_en, m_bn = "It keeps more profit from each sale than any of them.", "প্রতিটি বিক্রি থেকে এর মুনাফা অন্য সবার চেয়ে বেশি থাকে।"
+            m_en, m_bn = "It keeps more profit from each sale than any of them.", "বিক্রির তুলনায় মুনাফা অন্য সবার চেয়ে বেশি।"
         elif mr["rank"] <= math.ceil(mr["of"] / 2):
-            m_en, m_bn = "It keeps more profit from each sale than most of them.", "প্রতিটি বিক্রি থেকে এর মুনাফা বেশির ভাগ কোম্পানির চেয়ে বেশি থাকে।"
+            m_en, m_bn = "It keeps more profit from each sale than most of them.", "বিক্রির তুলনায় মুনাফা বেশিরভাগ কোম্পানির চেয়ে বেশি।"
         else:
-            m_en, m_bn = "But it keeps less profit from each sale than most of them.", "তবে প্রতিটি বিক্রি থেকে এর মুনাফা বেশির ভাগ কোম্পানির চেয়ে কম থাকে।"
+            m_en, m_bn = "But it keeps less profit from each sale than most of them.", "তবে বিক্রির তুলনায় মুনাফা বেশিরভাগ কোম্পানির চেয়ে কম।"
         head = bi(f"{size_en}. {m_en}", f"এটি {size_bn}। {m_bn}")
         size = bi(size_en, size_bn)
     elif sr:
         head = bi(f"In our checks it comes {_ordinal(sr['rank'])} of the {sr['of']} companies in the {sector} sector.",
-                  f"আমাদের যাচাইয়ে {sector_bn} সেক্টরের {sr['of']}টি কোম্পানির মধ্যে এর অবস্থান {sr['rank']} নম্বরে।")
+                  f"আমাদের মূল্যায়নে {sector_bn} সেক্টরের {sr['of']}টি কোম্পানির মধ্যে অবস্থান {sr['rank']} নম্বরে।")
     else:
         head = bi(f"Where it stands among {n_peers} companies in the {sector} sector.", f"{sector_bn} সেক্টরের {n_peers}টি কোম্পানির মধ্যে এর অবস্থান।")
     meaning = []
@@ -2853,15 +2853,15 @@ def build_sector(inp: dict) -> Optional[dict]:
     mr_ = next((x for x in ranks if x["label"]["en"] == "Profit kept from sales"), None)
     if sales_rank and mr_ and sales_rank[0] <= 3 and mr_["rank"] <= math.ceil(mr_["of"] / 2):
         meaning.append(bi("A big company that keeps a good share of each sale as profit is hard for rivals to push aside.",
-                          "বড় কোম্পানি যদি প্রতিটি বিক্রি থেকে ভালো মুনাফাও রাখে, প্রতিযোগীরা তাকে সহজে পেছনে ফেলতে পারে না।"))
+                          "আকারে বড় এবং বিক্রির তুলনায় ভালো মুনাফা থাকলে প্রতিযোগীরা সহজে পেছনে ফেলতে পারে না।"))
     elif sales_rank and mr_:
         meaning.append(bi("A smaller company, or one that keeps less of each sale, is easier for rivals to hurt.",
-                          "কোম্পানি ছোট হলে, বা প্রতিটি বিক্রি থেকে কম মুনাফা থাকলে, প্রতিযোগীদের চাপে সহজেই ক্ষতির মুখে পড়তে পারে।"))
+                          "ছোট কোম্পানি, কিংবা বিক্রির তুলনায় মুনাফা কম এমন কোম্পানি, প্রতিযোগিতার চাপে সহজে ক্ষতিগ্রস্ত হয়।"))
     if sr:
         meaning.append(
-            bi("In our checks it comes top of its sector.", "আমাদের যাচাইয়ে এটি নিজের সেক্টরে সবার ওপরে।") if sr["rank"] == 1
+            bi("In our checks it comes top of its sector.", "আমাদের মূল্যায়নে নিজের সেক্টরে সবার ওপরে।") if sr["rank"] == 1
             else bi(f"In our checks it comes {_ordinal(sr['rank'])} of {sr['of']} in its sector.",
-                    f"আমাদের যাচাইয়ে নিজের সেক্টরের {sr['of']}টি কোম্পানির মধ্যে এটি {sr['rank']} নম্বরে।"))
+                    f"আমাদের মূল্যায়নে নিজের সেক্টরের {sr['of']}টি কোম্পানির মধ্যে {sr['rank']} নম্বরে।"))
     return _section(
         "sector",
         bi("Where does it stand in its sector?", "নিজের সেক্টরে এর অবস্থান কোথায়?"),
@@ -2869,7 +2869,7 @@ def build_sector(inp: dict) -> Optional[dict]:
         bi(f"{sector} companies on DSE · latest audited accounts · today's prices",
            f"ডিএসইর {sector_bn} সেক্টরের কোম্পানি · সর্বশেষ নিরীক্ষিত হিসাব · আজকের দাম"),
         free_line=bi(f"Where it ranks among the {n_peers} companies in its sector.", f"নিজের সেক্টরের {n_peers}টি কোম্পানির মধ্যে এর অবস্থান।"),
-        inside=[bi("What its place in its sector means for you", "সেক্টরে এর অবস্থান আপনার জন্য কী বোঝায়"),
+        inside=[bi("What its place in its sector means for you", "সেক্টরে অবস্থানের তাৎপর্য আপনার জন্য"),
                 bi("How we grade the whole company, explained", "পুরো কোম্পানিকে আমরা কীভাবে গ্রেড দিই, তার ব্যাখ্যা")],
         meaning=meaning, watch=None,
         sector=sector, peers=n_peers, ranks=ranks,
@@ -2914,7 +2914,7 @@ def build_alternatives(inp: dict) -> Optional[dict]:
             g_en, g_bn = f"In the same group as {code}, but stronger", f"এটিও {code}-এর গ্রেডেই আছে, তবে আরও শক্তিশালী"
         if my_pe and my_pe > 0:
             ch_en, ch_bn = ("much cheaper", "অনেক সস্তা") if pe <= my_pe * 0.7 else ("cheaper", "সস্তা")
-            why = bi(f"{g_en}, and {ch_en} for the profit it makes.", f"{g_bn}। মুনাফার তুলনায় এর দামও {ch_bn}।")
+            why = bi(f"{g_en}, and {ch_en} for the profit it makes.", f"{g_bn}। মুনাফার তুলনায় দামও {ch_bn}।")
         else:
             why = bi(f"{g_en}, and it makes a profit.", f"{g_bn}। কোম্পানিটি মুনাফাও করছে।")
         items.append({"code": c, "name": names.get(c), "score": round(s, 1), "pe": round(pe, 2), "why": why})
@@ -3026,7 +3026,7 @@ def rally_warning(r: dict, *, score: Optional[float], category: Optional[str],
     if tier in ("weak", "average"):
         red = True
         lines.append(bi(f"On our checks, the company itself is {TIER_WORDS[tier].lower()}.",
-                        f"আমাদের যাচাইয়ে কোম্পানিটির গ্রেড “{TIER_WORDS_BN[tier]}”।"))
+                        f"আমাদের মূল্যায়নে কোম্পানিটির গ্রেড “{TIER_WORDS_BN[tier]}”।"))
     if cat == "Z":
         red = True
         lines.append(bi("It is in category Z, where DSE puts companies that missed a dividend or an AGM.",
@@ -3034,7 +3034,7 @@ def rally_warning(r: dict, *, score: Optional[float], category: Optional[str],
     if pub is not None and pub < FREE_FLOAT_LOW_PCT:
         red = True
         lines.append(bi("Few of its shares are with ordinary investors, so a handful of buyers can push the price around.",
-                        "সাধারণ বিনিয়োগকারীদের হাতে এর শেয়ার কম। তাই অল্প কয়েকজন ক্রেতাই দাম অনেকটা ওঠানামা করাতে পারেন।"))
+                        "সাধারণ বিনিয়োগকারীদের হাতে শেয়ার কম, তাই অল্প কয়েকজন ক্রেতাই দাম অনেকটা ওঠানামা করাতে পারেন।"))
     lines.append(bi("A price that rises this fast without news often falls back just as fast. Checking the company's own figures first is the safer choice.",
                     "কোনো খবর ছাড়া এত দ্রুত দাম বাড়লে অনেক সময় তা আবার তত দ্রুতই নেমে যায়। তাই আগে কোম্পানির নিজের হিসাব দেখে নেওয়াই নিরাপদ।"))
     return {
@@ -3094,7 +3094,7 @@ def audit_line(op: dict) -> tuple[str, str]:
 
     if op.get("going_concern"):
         return (f"The auditor doubts the business can keep running, in {yr_en}.",
-                f"{yr_bn}ে নিরীক্ষক সন্দেহ প্রকাশ করেছেন যে ব্যবসা চালিয়ে যেতে পারবে কি না।")
+                f"{yr_bn}ে ব্যবসা চালু রাখার সক্ষমতা নিয়ে নিরীক্ষক সন্দেহ প্রকাশ করেছেন।")
     keys = op.get("reasons") or []
     if op.get("severity") == "serious" and keys:
         m_en, m_bn = more(keys)
@@ -3183,10 +3183,10 @@ def build_red_flags(inp: dict, *, cash: Optional[dict] = None, dividend: Optiona
             "ডিভিডেন্ড না দেওয়ায় বা এজিএম না করায় ডিএসই শেয়ারটিকে Z ক্যাটাগরিতে রেখেছে।")
     elif cat == "B":
         add("category", "DSE category", "ডিএসই ক্যাটাগরি", "amber", "DSE puts it in category B because its last dividend was small.",
-            "সর্বশেষ ডিভিডেন্ড কম হওয়ায় ডিএসই একে B ক্যাটাগরিতে রেখেছে।")
+            "সর্বশেষ ডিভিডেন্ড কম হওয়ায় ডিএসই শেয়ারটিকে B ক্যাটাগরিতে রেখেছে।")
     elif cat:
         add("category", "DSE category", "ডিএসই ক্যাটাগরি", "pass", "DSE puts it in category A, the best group." if cat == "A" else f"DSE puts it in category {cat}.",
-            "শেয়ারটি A ক্যাটাগরিতে, যা ডিএসইর সবচেয়ে ভালো ক্যাটাগরি।" if cat == "A" else f"ডিএসই একে {cat} ক্যাটাগরিতে রেখেছে।")
+            "শেয়ারটি A ক্যাটাগরিতে, যা ডিএসইর সবচেয়ে ভালো ক্যাটাগরি।" if cat == "A" else f"ডিএসই শেয়ারটিকে {cat} ক্যাটাগরিতে রেখেছে।")
 
     # 4 · DSE price query (red during a rally)
     if notices_ok:
@@ -3200,7 +3200,7 @@ def build_red_flags(inp: dict, *, cash: Optional[dict] = None, dividend: Optiona
                 ev(qs[0].get("title") or "Query Response", qs[0]["post_date"]))
         else:
             add("dse_query", "DSE questions about the price", "দাম নিয়ে ডিএসইর প্রশ্ন", "pass", "DSE has not questioned its price in the last year.",
-                "গত এক বছরে এর দাম নিয়ে ডিএসই কোনো প্রশ্ন করেনি।")
+                "গত এক বছরে দাম নিয়ে ডিএসই কোনো প্রশ্ন তোলেনি।")
 
     # 5 · the 30% rule
     rule = (owners or {}).get("rule30")
@@ -3221,19 +3221,19 @@ def build_red_flags(inp: dict, *, cash: Optional[dict] = None, dividend: Optiona
         res = _f(inp.get("reserve_mn"))
         if lvl == "over_mcap":
             add("loans", "Loans", "ঋণ", "red", "Its loans are bigger than the whole company is worth on the market.",
-                "কোম্পানির ঋণ বাজারে পুরো কোম্পানির দামের চেয়েও বেশি।")
+                "ঋণ কোম্পানির পুরো বাজার মূলধনের চেয়েও বেশি।")
         elif lvl == "over_reserve":
             add("loans", "Loans", "ঋণ", "amber", "Its loans are bigger than all the money it has kept from past years.",
-                "আগের বছরগুলোতে জমানো সব টাকার চেয়েও কোম্পানির ঋণ বেশি।")
+                "ঋণ পুরো সঞ্চিত মুনাফাকেও ছাড়িয়ে গেছে।")
         elif loan is not None:
             if loan <= 0:
-                add("loans", "Loans", "ঋণ", "pass", "It has no loans.", "কোম্পানির কোনো ঋণ নেই।")
+                add("loans", "Loans", "ঋণ", "pass", "It has no loans.", "কোনো ঋণ নেই।")
             elif res and res > 0:
                 add("loans", "Loans", "ঋণ", "pass",
                     "Its loans are small next to the money it has kept from past years." if loan / res < 0.5
                     else "Its loans are less than the money it has kept from past years.",
-                    "আগের বছরগুলোতে জমানো টাকার তুলনায় কোম্পানির ঋণ অনেক কম।" if loan / res < 0.5
-                    else "আগের বছরগুলোতে জমানো টাকার চেয়ে কোম্পানির ঋণ কম।")
+                    "সঞ্চিত মুনাফার তুলনায় ঋণ অনেক কম।" if loan / res < 0.5
+                    else "ঋণ সঞ্চিত মুনাফার চেয়ে কম।")
             elif res is not None and res <= 0:
                 # Loans while losses have used up everything it saved (audit
                 # RP7: BDSERVICE owed ৳908 crore on a −৳2,734 crore reserve and
@@ -3241,7 +3241,7 @@ def build_red_flags(inp: dict, *, cash: Optional[dict] = None, dividend: Optiona
                 l_en, l_bn = _crore(loan)
                 add("loans", "Loans", "ঋণ", "red",
                     f"Its losses have used up all the profit it had saved, and it still owes {l_en}.",
-                    f"লোকসানে জমানো সব মুনাফা শেষ হয়ে গেছে, তবু কোম্পানির ঋণ {l_bn}।")
+                    f"লোকসানে সব সঞ্চিত মুনাফা শেষ হয়ে গেছে, তবু ঋণ রয়েছে {l_bn}।")
 
     # 6b · making a loss, results overdue, losses bigger than the shareholders'
     # money (audit RP7: HEIDELBCEM, a loss-maker, read "Nothing wrong. All 15
@@ -3249,10 +3249,10 @@ def build_red_flags(inp: dict, *, cash: Optional[dict] = None, dividend: Optiona
     eps_now = _f(row.get("eps"))
     if eps_now is not None and eps_now <= 0:
         add("loss", "Making a profit", "মুনাফা", "amber", "It made a loss in its latest results.",
-            "সর্বশেষ ফলে কোম্পানির লোকসান হয়েছে।")
+            "সর্বশেষ আর্থিক ফলে লোকসান হয়েছে।")
     elif eps_now is not None:
         add("loss", "Making a profit", "মুনাফা", "pass", "It made a profit in its latest results.",
-            "সর্বশেষ ফলে কোম্পানি মুনাফা করেছে।")
+            "সর্বশেষ আর্থিক ফলে মুনাফা হয়েছে।")
     zr = _z_risk(inp, row)
     for r in (zr or {}).get("reasons") or []:
         if r["key"] == "late_year":
@@ -3269,10 +3269,10 @@ def build_red_flags(inp: dict, *, cash: Optional[dict] = None, dividend: Optiona
         y = last_year or newest
         add("stale", "Up-to-date accounts", "হালনাগাদ হিসাব", "red",
             f"Its latest yearly accounts are from {y}, more than two years old." if y else "Its yearly accounts are more than two years old.",
-            f"কোম্পানির সর্বশেষ বার্ষিক হিসাব {y} সালের, যা দুই বছরেরও বেশি পুরোনো।" if y else "কোম্পানির বার্ষিক হিসাব দুই বছরেরও বেশি পুরোনো।")
+            f"সর্বশেষ বার্ষিক হিসাব {y} সালের, যা দুই বছরেরও বেশি পুরোনো।" if y else "বার্ষিক হিসাব দুই বছরেরও বেশি পুরোনো।")
     elif newest:
         add("stale", "Up-to-date accounts", "হালনাগাদ হিসাব", "pass", "Its yearly accounts are up to date.",
-            "কোম্পানির বার্ষিক হিসাব হালনাগাদ আছে।")
+            "বার্ষিক হিসাব হালনাগাদ আছে।")
 
     # 8 · meetings
     if "agm_postponed" in gov or "board_postponed" in gov:
@@ -3299,10 +3299,10 @@ def build_red_flags(inp: dict, *, cash: Optional[dict] = None, dividend: Optiona
             who_bn = (t or {}).get("role", {}).get("bn", "একজন সংশ্লিষ্ট ব্যক্তি")
             add("owner_selling", "Founders selling", "উদ্যোক্তা-পরিচালকদের বিক্রি", "amber",
                 f"{who_en} announced a plan to sell shares." if t else "Some of the people who run it sold shares in the last 12 months.",
-                f"{who_bn} শেয়ার বিক্রির ঘোষণা দিয়েছেন।" if t else "গত 12 মাসে কোম্পানি যাঁরা চালান, তাঁদের কেউ কেউ শেয়ার বিক্রি করেছেন।")
+                f"{who_bn} শেয়ার বিক্রির ঘোষণা দিয়েছেন।" if t else "গত 12 মাসে পরিচালনায় যুক্ত কয়েকজন শেয়ার বিক্রি করেছেন।")
         else:
             add("owner_selling", "Founders selling", "উদ্যোক্তা-পরিচালকদের বিক্রি", "pass", "None of the people who run it are selling.",
-                "কোম্পানি যাঁরা চালান, তাঁদের কেউ শেয়ার বিক্রি করছেন না।")
+                "পরিচালনায় যুক্ত কেউ শেয়ার বিক্রি করছেন না।")
 
     # 11 · cash backs the profit (not for lenders / insurers)
     if sc not in _FINANCIALS and cash:
@@ -3323,7 +3323,7 @@ def build_red_flags(inp: dict, *, cash: Optional[dict] = None, dividend: Optiona
         else:
             add("cash", "Profit backed by cash", "নগদে আসা মুনাফা", "pass",
                 "Most of its profit comes in as real cash.",
-                "মুনাফার বেশির ভাগই নগদে হাতে আসে।")
+                "মুনাফার বেশিরভাগই নগদে হাতে আসে।")
 
     # 11b · the profit comes from its business (audit N2; not for lenders / insurers)
     if core:
@@ -3331,11 +3331,11 @@ def build_red_flags(inp: dict, *, cash: Optional[dict] = None, dividend: Optiona
         if core["share"] < CORE_MOSTLY_PCT:
             add("core", "Profit from its business", "ব্যবসা থেকে মুনাফা", "amber",
                 f"In its {y_en} accounts, most of its profit came from outside its business, such as interest on deposits.",
-                f"{y_bn} সালের হিসাবে মুনাফার বেশির ভাগ এসেছে ব্যবসার বাইরে থেকে, যেমন ব্যাংকে রাখা টাকার সুদ।")
+                f"{y_bn} সালের হিসাবে মুনাফার বেশিরভাগ এসেছে মূল ব্যবসার বাইরে থেকে, যেমন ব্যাংক আমানতের সুদ।")
         else:
             add("core", "Profit from its business", "ব্যবসা থেকে মুনাফা", "pass",
                 "Most of its profit comes from its own business.",
-                "মুনাফার বেশির ভাগ আসে কোম্পানির নিজের ব্যবসা থেকে।")
+                "মুনাফার বেশিরভাগ আসে মূল ব্যবসা থেকে।")
 
     # 12 · dividend paid from profit
     eps_now = _f((inp.get("score_row") or {}).get("eps"))
@@ -3345,16 +3345,16 @@ def build_red_flags(inp: dict, *, cash: Optional[dict] = None, dividend: Optiona
         # paid out of a loss was never flagged (audit RP5).
         add("payout", "Dividend paid from profit", "মুনাফা থেকে ডিভিডেন্ড", "amber",
             "It made a loss in its latest results, so its dividend comes out of past savings.",
-            "সর্বশেষ ফলে লোকসান হয়েছে, তাই ডিভিডেন্ড আসছে আগের জমানো টাকা থেকে।")
+            "সর্বশেষ আর্থিক ফলে লোকসান হয়েছে, তাই ডিভিডেন্ড যাচ্ছে আগের সঞ্চিত মুনাফা থেকে।")
     elif dividend and dividend.get("payout_pct") is not None:
         p = dividend["payout_pct"]
         if p > 100:
             add("payout", "Dividend paid from profit", "মুনাফা থেকে ডিভিডেন্ড", "amber",
                 "It paid more in dividends than it earned.",
-                "কোম্পানি যত মুনাফা করেছে, তার চেয়ে বেশি ডিভিডেন্ড দিয়েছে।")
+                "অর্জিত মুনাফার চেয়ে বেশি ডিভিডেন্ড দিয়েছে।")
         else:
             add("payout", "Dividend paid from profit", "মুনাফা থেকে ডিভিডেন্ড", "pass", "It pays its dividend out of its profit.",
-                "কোম্পানি নিজের মুনাফা থেকেই ডিভিডেন্ড দেয়।")
+                "মুনাফা থেকেই ডিভিডেন্ড দেয়।")
 
     # 13 · trading
     t_mn = _turnover_mn(inp)
@@ -3362,7 +3362,7 @@ def build_red_flags(inp: dict, *, cash: Optional[dict] = None, dividend: Optiona
         c_en, c_bn = _crore(t_mn)
         if t_mn < THIN_TURNOVER_MN:
             add("trading", "Easy to sell", "সহজে কেনাবেচা", "amber", f"Few of its shares trade each day (about {c_en}), so selling can take time.",
-                f"এই শেয়ারে প্রতিদিন লেনদেন কম হয়, গড়ে প্রায় {c_bn}। তাই বিক্রি করতে সময় লাগতে পারে।")
+                f"দৈনিক গড় লেনদেন মাত্র {c_bn}-এর মতো, তাই বিক্রি করতে সময় লাগতে পারে।")
         else:
             add("trading", "Easy to sell", "সহজে কেনাবেচা", "pass", f"It is easy to buy and sell: about {c_en} of its shares trade each day.",
                 f"প্রতিদিন গড়ে প্রায় {c_bn} লেনদেন হয়, তাই সহজেই কেনাবেচা করা যায়।")
@@ -3378,17 +3378,17 @@ def build_red_flags(inp: dict, *, cash: Optional[dict] = None, dividend: Optiona
         if rk is not None and rk > ig_last:
             add("rating", "Credit grade", "ক্রেডিট রেটিং", "amber",
                 f"A rating agency gives it a low grade for paying its debts ({r0['long_term']}).",
-                f"ঋণ শোধের সামর্থ্য বিচার করে একটি রেটিং এজেন্সি কোম্পানিকে নিচের দিকের রেটিং দিয়েছে: {r0['long_term']}।",
+                f"ঋণ পরিশোধের সক্ষমতা বিচারে একটি রেটিং এজেন্সি নিচের দিকের রেটিং দিয়েছে: {r0['long_term']}।",
                 ev(f"Credit Rating Result", r0["date"]))
         elif rk is not None and prev_rk is not None and rk > prev_rk:
             add("rating", "Credit grade", "ক্রেডিট রেটিং", "amber",
                 f"Its grade for paying its debts was lowered in {m_en}, from {rs[1]['long_term']} to {r0['long_term']}.",
-                f"{m_bn}-এ কোম্পানির ক্রেডিট রেটিং {rs[1]['long_term']} থেকে নেমে {r0['long_term']} হয়েছে।",
+                f"{m_bn}-এ ক্রেডিট রেটিং {rs[1]['long_term']} থেকে নেমে {r0['long_term']} হয়েছে।",
                 ev("Credit Rating Result", r0["date"]))
         else:
             add("rating", "Credit grade", "ক্রেডিট রেটিং", "pass",
                 f"A rating agency gives it a sound grade for paying its debts ({r0['long_term']}).",
-                f"ঋণ শোধের সামর্থ্য বিচার করে একটি রেটিং এজেন্সি কোম্পানিকে ভালো রেটিং দিয়েছে: {r0['long_term']}।", ev("Credit Rating Result", r0["date"]))
+                f"ঋণ পরিশোধের সক্ষমতা বিচারে একটি রেটিং এজেন্সি ভালো রেটিং দিয়েছে: {r0['long_term']}।", ev("Credit Rating Result", r0["date"]))
 
     # 15 · big investors leaving
     rows = _owner_rows(inp.get("holdings") or [])
@@ -3426,7 +3426,7 @@ def build_red_flags(inp: dict, *, cash: Optional[dict] = None, dividend: Optiona
                 warning["headline"]["en"], warning["headline"]["bn"])
     else:
         add("rally", "Price jump with no news", "খবর ছাড়া দাম বাড়া", "pass", "Its price has not jumped without news.",
-            "খবর ছাড়া এর দাম অস্বাভাবিকভাবে বাড়েনি।")
+            "খবর ছাড়া দাম অস্বাভাবিকভাবে বাড়েনি।")
 
     checks = checks[:16]
     order = {"red": 0, "amber": 1, "pass": 2}
@@ -3462,7 +3462,7 @@ def build_red_flags(inp: dict, *, cash: Optional[dict] = None, dividend: Optiona
         free = bi(f"We checked {n} things that can go wrong. Nothing serious, and {smaller_en}.",
                   f"সমস্যা হতে পারে এমন {n}টি বিষয় আমরা যাচাই করেছি। গুরুতর কিছু পাইনি, তবে {smaller_bn} আছে।")
     else:
-        head = bi(f"Nothing wrong. All {n} things we check look fine.", f"কোনো সমস্যা নেই। আমরা যে {n}টি বিষয় দেখি, সবই ঠিক আছে।")
+        head = bi(f"Nothing wrong. All {n} things we check look fine.", f"কোনো সমস্যা নেই। আমাদের {n}টি মানদণ্ডের সবগুলোতেই উত্তীর্ণ।")
         free = bi(f"We checked {n} things that can go wrong. All look fine.",
                   f"সমস্যা হতে পারে এমন {n}টি বিষয় আমরা যাচাই করেছি। সবই ঠিক আছে।")
 
@@ -3483,7 +3483,7 @@ def build_red_flags(inp: dict, *, cash: Optional[dict] = None, dividend: Optiona
         meaning=[bi("A serious problem can hurt the share price for a long time. The smaller things are worth checking before you buy.",
                     "গুরুতর সমস্যা অনেক দিন শেয়ারের দামের ক্ষতি করতে পারে। ছোট বিষয়গুলো কেনার আগে একবার দেখে নেওয়া ভালো।")],
         watch=bi("If a new red flag appears, we show it here, and Premium readers who follow the share get a notification.",
-                 "নতুন কোনো বড় সতর্কতা দেখা দিলে আমরা এখানে দেখাব। শেয়ারটি যেসব প্রিমিয়াম পাঠক অনুসরণ করেন, তাঁরা নোটিফিকেশনও পাবেন।"),
+                 "নতুন কোনো বড় সতর্কতা দেখা দিলে এখানে দেখানো হবে। শেয়ারটি যাঁদের ওয়াচলিস্টে আছে, সেই প্রিমিয়াম পাঠকেরা নোটিফিকেশনও পাবেন।"),
         checks=checks, counts={"checks": n, "red": red, "amber": amber, "pass": passed},
     )
 
@@ -3528,7 +3528,7 @@ def build_next(inp: dict, this_year: Optional[dict], dividend: Optional[dict], s
         if nd >= today:
             items.append({"date": nd.isoformat(), "approx": True, "kind": "rating", "label": bi("New credit grade due", "নতুন ক্রেডিট রেটিং আসার কথা"),
                           "expect": bi(f"Last time {rating['agency']} gave it {rating['long_term']}.",
-                                       f"গতবার {rating['agency']} একে {rating['long_term']} রেটিং দিয়েছিল।")})
+                                       f"গতবার {rating['agency']} {rating['long_term']} রেটিং দিয়েছিল।")})
     for m in (inp.get("notices") or {}).get("board_meetings") or []:
         md = _d((m or {}).get("meeting_date"))
         if md and md >= today and (m.get("purpose") or "other") == "other" and not m.get("postponed"):
@@ -3573,7 +3573,7 @@ _TRIGGERS = {
     "cash": ("If less than half of its profit comes in as cash again next year, this becomes a serious problem.",
              "আগামী বছরও মুনাফার অর্ধেকের কম নগদে এলে বিষয়টি গুরুতর হয়ে উঠবে।"),
     "payout": ("If the next dividend is again more than the profit, it is being paid from savings.",
-               "পরের ডিভিডেন্ডও মুনাফার চেয়ে বেশি হলে বুঝতে হবে, তা আগের জমানো টাকা থেকে দেওয়া হচ্ছে।"),
+               "পরের ডিভিডেন্ডও মুনাফার চেয়ে বেশি হলে বোঝা যাবে, তা দেওয়া হচ্ছে সঞ্চিত মুনাফা থেকে।"),
     "loans": ("If loans keep rising faster than profit, the risk grows.",
               "মুনাফার চেয়ে দ্রুত ঋণ বাড়তে থাকলে ঝুঁকি বাড়বে।"),
     "investors": ("If they keep selling for another two reports, it is worth finding out why.",
@@ -3613,7 +3613,7 @@ def build_risks(inp: dict, red_flags: dict) -> Optional[dict]:
         bi("What could go wrong?", "কী কী ঝুঁকি আছে?"),
         bi(f"{n} {'risk' if n == 1 else 'risks'}", f"{n}টি ঝুঁকি"), "fair" if n else "neutral",
         items[0]["text"],
-        bi("Our checks on its accounts, notices and price", "কোম্পানির হিসাব, নোটিশ ও দাম নিয়ে আমাদের যাচাই"),
+        bi("Our checks on its accounts, notices and price", "কোম্পানির হিসাব, নোটিশ ও দামের পর্যালোচনা"),
         free_line=bi(f"We found {n} {'thing' if n == 1 else 'things'} that could hurt this share, and what would change our view.",
                      f"এই শেয়ারের জন্য ক্ষতিকর হতে পারে এমন {n}টি বিষয় পেয়েছি। কী হলে আমাদের মত বদলাবে, তা-ও বলেছি।"),
         inside=[bi(f"The {n} biggest {'risk' if n == 1 else 'risks'}, in plain words", f"সবচেয়ে বড় {n}টি ঝুঁকি, সহজ ভাষায়"),
@@ -3644,13 +3644,13 @@ def build_scorecard(sections: dict, inp: dict) -> list[dict]:
         elif c["amber"]:
             rf_detail = bi(f"{c['amber']} {'thing' if c['amber'] == 1 else 'things'} to watch", f"{c['amber']}টি নজরে রাখার মতো")
         else:
-            rf_detail = bi(f"All {c['checks']} checks passed", f"{c['checks']}টি যাচাইয়েই উতরেছে")
+            rf_detail = bi(f"All {c['checks']} checks passed", f"{c['checks']}টি মানদণ্ডেই উত্তীর্ণ")
     pr = sections.get("price")
     pr_detail = None
     if pr and pr["pe"]["now"]:
         pe = pr["pe"]
         pr_detail = bi(f"{pe['now']:.0f} years of profit" + (f", usually {pe['usual']:.0f}" if pe["usual"] else ""),
-                       f"মুনাফার {pe['now']:.0f} বছরের দাম" + (f", সাধারণত {pe['usual']:.0f} বছরের" if pe["usual"] else ""))
+                       f"মুনাফার {pe['now']:.0f} গুণ" + (f", সাধারণত {pe['usual']:.0f} গুণ" if pe["usual"] else ""))
     elif pr and pr.get("fair"):
         pr_detail = bi(f"{'Below' if pr['gap_pct'] < 0 else 'Above'} what we think it is worth",
                        f"আমাদের হিসাবের ন্যায্য দামের চেয়ে {'কম' if pr['gap_pct'] < 0 else 'বেশি'}")
@@ -3695,7 +3695,7 @@ def build_scorecard(sections: dict, inp: dict) -> list[dict]:
         r_ = last["ratio"]
         ca_detail = (bi("More cash went out than came in", "যত নগদ এসেছে তার চেয়ে বেশি বেরিয়ে গেছে") if r_ < 0
                      else bi("Almost all of the profit came in as cash", "মুনাফার প্রায় পুরোটাই নগদে এসেছে") if r_ >= CASH_STRONG_RATIO
-                     else bi("Most of the profit came in as cash", "মুনাফার বেশির ভাগ নগদে এসেছে") if r_ >= 60
+                     else bi("Most of the profit came in as cash", "মুনাফার বেশিরভাগ নগদে এসেছে") if r_ >= 60
                      else bi("About half of the profit came in as cash", "মুনাফার প্রায় অর্ধেক নগদে এসেছে") if r_ >= 45
                      else bi("Little of the profit came in as cash", "মুনাফার সামান্যই নগদে এসেছে"))
     sf = sections.get("safety")
@@ -3708,7 +3708,7 @@ def build_scorecard(sections: dict, inp: dict) -> list[dict]:
     ql_detail = None
     if ql:
         ql_detail = bi(f"{ql['healthy']} of the {ql['checks']} things we look at are strong",
-                       f"আমরা যে {ql['checks']}টি বিষয় দেখি, তার {ql['healthy']}টি শক্তিশালী")
+                       f"{ql['checks']}টি মানদণ্ডের {ql['healthy']}টিতে শক্তিশালী")
 
     cash_na = None
     if sc in _LENDERS:
@@ -3721,7 +3721,7 @@ def build_scorecard(sections: dict, inp: dict) -> list[dict]:
         check("dividend", bi("Dividend", "ডিভিডেন্ড"), dv, dv_detail),
         check("this_year", bi("This year", "এ বছর"), ty, ty_detail),
         check("owners", bi("Owners", "মালিকপক্ষ"), ow, ow_detail),
-        check("cash", bi("Is the profit real?", "মুনাফা কি আসল?"), ca, ca_detail, na=cash_na),
+        check("cash", bi("Is the profit real?", "মুনাফা কি নগদে আসছে?"), ca, ca_detail, na=cash_na),
         check("safety", bi("Debt and safety", "ঋণ ও নিরাপত্তা"), sf, sf_detail),
         check("quality", bi("Company quality", "কোম্পানির মান"), ql, ql_detail),
     ]
@@ -3759,10 +3759,10 @@ def build_summary(sections: dict, inp: dict) -> list[dict]:
         best = max(present, key=lambda p: p[2]) if present else None
         if best and best[2] >= 6:
             strength = bi(f"Its strongest point is {best[0].lower()}, at {best[2]:.1f} out of 10 in our checks.",
-                          f"এর সবচেয়ে ভালো দিক {best[1]}, আমাদের যাচাইয়ে 10-এর মধ্যে {best[2]:.1f}।")
+                          f"সবচেয়ে ভালো দিক {best[1]}, আমাদের মূল্যায়নে 10-এর মধ্যে {best[2]:.1f}।")
         elif present:
             strength = bi("We found no clear strength: each of our five checks scores under 6 out of 10.",
-                          "স্পষ্ট কোনো শক্তির দিক পাইনি: আমাদের পাঁচটি যাচাইয়ের প্রতিটিই 10-এর মধ্যে 6-এর কম।")
+                          "স্পষ্ট কোনো শক্তির দিক পাওয়া যায়নি: পাঁচটি মানদণ্ডের প্রতিটিতেই স্কোর 10-এর মধ্যে 6-এর কম।")
     if strength:
         out.append(strength)
     # 2 · a price read
@@ -3777,8 +3777,8 @@ def build_summary(sections: dict, inp: dict) -> list[dict]:
                 f"At {money(ltp)} it costs {_x(pe['now'])} times its profit"
                 + (f", {rel_en} its usual {_x(pe['usual'])}" if pe["usual"] else "")
                 + f". Our fair range is {money(f['low'])} to {money(f['high'])}.",
-                f"{money(ltp)} দামে শেয়ারটির দাম মুনাফার {_x(pe['now'])} গুণ"
-                + (f", যা এর স্বাভাবিক {_x(pe['usual'])} গুণের চেয়ে {rel_bn}" if pe["usual"] else "")
+                f"{money(ltp)} দরে শেয়ারটি মুনাফার {_x(pe['now'])} গুণে লেনদেন হচ্ছে"
+                + (f", যা স্বাভাবিক {_x(pe['usual'])} গুণের চেয়ে {rel_bn}" if pe["usual"] else "")
                 + f"। আমাদের হিসাবে ন্যায্য দাম {money(f['low'])} থেকে {money(f['high'])}।",
             ))
         else:
@@ -3799,10 +3799,10 @@ def build_summary(sections: dict, inp: dict) -> list[dict]:
         if nxt and nxt.get("date"):
             d_en, d_bn = _day_short(nxt["date"])
             out.append(bi(f"Nothing serious to watch right now. The next check is the results around {d_en}.",
-                          f"এখন নজরে রাখার মতো গুরুতর কিছু নেই। পরের যাচাই {d_bn} নাগাদ ফল প্রকাশের সময়।"))
+                          f"এখন নজরে রাখার মতো গুরুতর কিছু নেই। পরের পর্যালোচনা {d_bn} নাগাদ, ফল প্রকাশের সময়।"))
         else:
             out.append(bi("Nothing serious to watch right now in our 16 checks.",
-                          "আমাদের যাচাইয়ে এখন নজরে রাখার মতো গুরুতর কিছু নেই।"))
+                          "আমাদের 16টি মানদণ্ডে এখন নজরে রাখার মতো গুরুতর কিছু নেই।"))
     return out[:3]
 
 
@@ -3812,11 +3812,11 @@ _SHORT_WATCH = {
     "owner_selling": ("an insider declared a sale", "একজন উদ্যোক্তা-পরিচালক বিক্রির ঘোষণা দিয়েছেন"),
     "payout": ("the dividend was more than the profit", "ডিভিডেন্ড মুনাফার চেয়ে বেশি"),
     "trading": ("trading is thin", "লেনদেন কম"),
-    "loans": ("loans are larger than its saved profit", "ঋণ জমা মুনাফার চেয়ে বেশি"),
-    "category": ("it is in category B", "এটি B ক্যাটাগরিতে"),
+    "loans": ("loans are larger than its saved profit", "ঋণ সঞ্চিত মুনাফার চেয়ে বেশি"),
+    "category": ("it is in category B", "শেয়ারটি B ক্যাটাগরিতে"),
     "meetings": ("a board meeting or AGM was postponed", "পর্ষদ সভা বা এজিএম স্থগিত হয়েছে"),
     "regulator": ("the regulator took a step against it", "নিয়ন্ত্রক সংস্থা পদক্ষেপ নিয়েছে"),
-    "rating": ("its credit rating is weak", "এর ক্রেডিট রেটিং দুর্বল"),
+    "rating": ("its credit rating is weak", "ক্রেডিট রেটিং দুর্বল"),
     "audit": ("the auditor added a note worth reading", "নিরীক্ষক একটি নোট দিয়েছেন"),
     "dse_query": ("DSE asked about an unusual price move", "ডিএসই অস্বাভাবিক দাম নিয়ে জানতে চেয়েছে"),
     "rally": ("the price ran up without news", "খবর ছাড়াই দাম বেড়েছে"),
@@ -3835,7 +3835,7 @@ def build_offer(sections: dict) -> list[dict]:
     """What Premium shows on THIS share, in plain words, from counts — never
     the answers (2026-10-30: the three-line summary left the page)."""
     # 2026-11-24: the stock page is analysis only — no lights, no buy price.
-    out = [bi("What's good about it and what to watch, in plain words", "এর ভালো দিক কী আর কী খেয়াল রাখবেন, সহজ ভাষায়")]
+    out = [bi("What's good about it and what to watch, in plain words", "ভালো দিক ও সতর্কতার বিষয়, সহজ ভাষায়")]
     rf = sections.get("red_flags")
     if rf:
         a = rf["counts"]["amber"]
@@ -3845,13 +3845,13 @@ def build_offer(sections: dict) -> list[dict]:
     ow = sections.get("owners")
     if ow and (ow["trade_counts"]["buys"] or ow["trade_counts"]["sells"]):
         out.append(bi("Who among the people who run it bought or sold, and at what price",
-                      "কোম্পানি যাঁরা চালান, তাঁদের মধ্যে কে কোন দামে কিনেছেন বা বিক্রি করেছেন"))
+                      "পরিচালনায় যুক্তদের মধ্যে কে কোন দামে কিনেছেন বা বিক্রি করেছেন"))
     pr = sections.get("price")
     if pr and pr.get("fair"):
         out.append(bi("What we think a fair price is, and where today's price sits against it",
                       "আমাদের হিসাবে ন্যায্য দাম কত, আর আজকের দাম তার তুলনায় কোথায়"))
     elif pr:
-        out.append(bi("How its price compares with its past and with similar companies", "আগের বছরগুলো আর একই ধরনের কোম্পানির তুলনায় এর দাম কেমন"))
+        out.append(bi("How its price compares with its past and with similar companies", "অতীত ও একই ধরনের কোম্পানির তুলনায় দাম কেমন"))
     dv = sections.get("dividend")
     cps = ((dv or {}).get("latest") or {}).get("cash_ps") or (dv or {}).get("_cur")
     if dv and cps:
@@ -3957,16 +3957,16 @@ _RISK_BLOCKS = {
                          bi("it has not published yearly accounts for years", "কোম্পানিটি কয়েক বছর ধরে বার্ষিক হিসাব প্রকাশ করেনি")),
     "thin_trading": (bi("Hard to sell", "বিক্রি করা কঠিন"),
                      bi("few of its shares trade each day, so selling can be hard",
-                        "শেয়ারটি প্রতিদিন কম লেনদেন হয়, তাই বিক্রি করা কঠিন হতে পারে")),
+                        "শেয়ারটির দৈনিক লেনদেন কম, তাই বিক্রি করা কঠিন হতে পারে")),
     "earnings_dropped": (bi("Profit fell", "মুনাফা কমেছে"),
                          bi("profit fell sharply in the latest results", "সর্বশেষ ফলে মুনাফা অনেক কমেছে")),
     "profit_slipping": (bi("Profit fell", "মুনাফা কমেছে"),
                         bi("profit fell in the latest results", "সর্বশেষ ফলে মুনাফা কমেছে")),
     "far_under": (bi("Cheap for a reason?", "কম দামের কারণ আছে?"),
                   bi("its price is far under what it looks worth while profit is not growing",
-                     "দাম দেখতে ন্যায্য দামের চেয়ে অনেক কম, অথচ মুনাফা বাড়ছে না")),
+                     "দাম ন্যায্য মূল্যের চেয়ে অনেক কম, অথচ মুনাফা বাড়ছে না")),
     "heavy_debt": (bi("Heavy loans", "বেশি ঋণ"),
-                   bi("its loans are larger than the whole company's value", "কোম্পানির ঋণ তার পুরো বাজারমূল্যের চেয়েও বেশি")),
+                   bi("its loans are larger than the whole company's value", "ঋণ কোম্পানির পুরো বাজার মূলধনের চেয়েও বেশি")),
     "red_flag": (bi("Red flag", "বড় সতর্কতা"),
                  bi("we found a serious warning in its notices", "কোম্পানির নোটিশে একটি গুরুতর সতর্কতা পেয়েছি")),
 }
@@ -3982,7 +3982,7 @@ _PROBLEM_SHORT = {
     "going_concern": ("auditor's doubt", "নিরীক্ষকের সন্দেহ"),
     "audit_serious": ("auditor's objection", "নিরীক্ষকের আপত্তি"),
     "factory": ("factory closed", "কারখানা বন্ধ"),
-    "loans": ("loans over its value", "মূল্যের চেয়ে বেশি ঋণ"),
+    "loans": ("loans over its value", "বাজার মূলধনের চেয়ে বেশি ঋণ"),
     "loss": ("a loss now", "এখন লোকসান"),
     "old_accounts": ("old accounts", "পুরোনো হিসাব"),
     "z_category": ("Z category", "জেড ক্যাটাগরি"),
@@ -4028,10 +4028,10 @@ def checks_line(row: dict) -> Optional[dict]:
     n = len(vals)
     if len(strong) == n:
         en.append("Strong on all four business checks" if n == 4 else "Strong on every check we can measure")
-        bn_.append("ব্যবসার চারটি যাচাইয়েই শক্তিশালী" if n == 4 else "যেসব যাচাই করা যায়, তার সবগুলোতেই শক্তিশালী")
+        bn_.append("ব্যবসার চারটি মানদণ্ডেই শক্তিশালী" if n == 4 else "পরিমাপযোগ্য সব মানদণ্ডেই শক্তিশালী")
     elif len(weak) == n:
         en.append("Weak on all four business checks" if n == 4 else "Weak on every check we can measure")
-        bn_.append("ব্যবসার চারটি যাচাইয়েই দুর্বল" if n == 4 else "যেসব যাচাই করা যায়, তার সবগুলোতেই দুর্বল")
+        bn_.append("ব্যবসার চারটি মানদণ্ডেই দুর্বল" if n == 4 else "পরিমাপযোগ্য সব মানদণ্ডেই দুর্বল")
     else:
         if strong:
             en.append(f"Strong: {join(strong, 0)}")
@@ -4041,7 +4041,7 @@ def checks_line(row: dict) -> Optional[dict]:
             bn_.append(f"দুর্বল: {join(weak, 1)}")
         if not strong and not weak:
             en.append("Fair on every check")
-            bn_.append("সব যাচাইয়েই মোটামুটি")
+            bn_.append("সব মানদণ্ডেই মোটামুটি")
     if held:
         en.append(f"Held back: {join(held, 0, _PROBLEM_SHORT)}")
         bn_.append(f"আটকে রেখেছে: {join(held, 1, _PROBLEM_SHORT)}")
@@ -4131,7 +4131,7 @@ def build_answer(inp: dict, sections: dict) -> dict:
     elif tier == "average":
         decision, word, tone, blocker = "no_reason", bi("No reason to buy", "কেনার কারণ নেই"), "neutral", "company"
         line = bi("A mixed company on our checks. Nothing stands out enough to buy it.",
-                  "আমাদের যাচাইয়ে কোম্পানিটির ফল মিশ্র। কেনার মতো বিশেষ কিছু চোখে পড়ে না।")
+                  "আমাদের মূল্যায়নে কোম্পানিটি মিশ্র; কেনার মতো বিশেষ কিছু চোখে পড়ে না।")
     elif signal == "buy" and not block:
         decision, tone = "buy", "good"
         word = bi("Buy", "কেনা যায়")
@@ -4199,15 +4199,15 @@ def answer_buy_price(decision: Optional[str], blocker: Optional[str],
 # report plan https://claude.ai/artifact/1TuJ9dvifeXTLzs5wVwk2Q): the data put
 # together, two or three plain sentences per chapter, Premium.
 _PROFIT_LEAD = {
-    "Growing": ("Its profit is growing", "কোম্পানির মুনাফা বাড়ছে"),
-    "Flat": ("Its profit is about the same as a year ago", "কোম্পানির মুনাফা আগের বছরের মতোই আছে"),
-    "Slipping": ("Its profit is falling", "কোম্পানির মুনাফা কমছে"),
+    "Growing": ("Its profit is growing", "মুনাফা বাড়ছে"),
+    "Flat": ("Its profit is about the same as a year ago", "মুনাফা আগের বছরের মতোই আছে"),
+    "Slipping": ("Its profit is falling", "মুনাফা কমছে"),
 }
 _LOANS_LINE = {
-    "Easily": ("It can pay its loans easily.", "ঋণ শোধ করা কোম্পানির জন্য সহজ।"),
-    "Yes": ("It can handle its loans.", "ঋণ সামলানোর সামর্থ্য কোম্পানির আছে।"),
+    "Easily": ("It can pay its loans easily.", "সহজেই ঋণ পরিশোধ করতে পারে।"),
+    "Yes": ("It can handle its loans.", "ঋণ নিয়ন্ত্রণযোগ্য পর্যায়ে আছে।"),
     "Watch this": ("Its loans are worth watching.", "ঋণের দিকে নজর রাখা দরকার।"),
-    "Risky": ("Its loans are a real risk.", "ঋণের পরিমাণ সত্যিই ঝুঁকির কারণ।"),
+    "Risky": ("Its loans are a real risk.", "ঋণের পরিমাণ বড় ঝুঁকি তৈরি করছে।"),
 }
 _CUSHION_LINE = {
     "Easily": ("strong", "শক্ত"), "Yes": ("good", "ভালো"), "Watch this": ("thin", "কম"), "Risky": ("very thin", "খুব কম"),
@@ -4232,7 +4232,7 @@ def _profit_cash_line(ty: Optional[dict], ca: Optional[dict]) -> Optional[dict]:
     if tyw == "Loss":
         if caw == "Yes":
             return bi("It is making a loss right now, though money is still coming into the business.",
-                      "কোম্পানিটি এখন লোকসানে চলছে, তবে ব্যবসায় এখনো নগদ টাকা আসছে।")
+                      "কোম্পানি এখন লোকসানে, তবে ব্যবসায় এখনো নগদ আসছে।")
         return bi("It is making a loss right now.", "কোম্পানিটি এখন লোকসানে চলছে।")
     lead = _PROFIT_LEAD.get(tyw or "")
     if not lead:
@@ -4241,19 +4241,19 @@ def _profit_cash_line(ty: Optional[dict], ca: Optional[dict]) -> Optional[dict]:
     if caw == "Yes":
         if tyw == "Growing":
             tail = (", and it comes in as real money, so the growth looks real.",
-                    "। মুনাফার টাকা নগদেই হাতে আসছে, তাই এই বৃদ্ধি সত্যিকারের বলেই মনে হয়।")
+                    "। মুনাফা নগদেই আসছে, তাই এই প্রবৃদ্ধি বাস্তব বলে মনে হয়।")
         elif tyw == "Slipping":
-            tail = (", but what it earns still comes in as real money.", ", তবে যা আয় হচ্ছে, তা নগদেই হাতে আসছে।")
+            tail = (", but what it earns still comes in as real money.", ", তবে যা আয় হচ্ছে, তা নগদেই আসছে।")
         else:
-            tail = (", and it comes in as real money.", ", আর সেই মুনাফা নগদেই হাতে আসছে।")
+            tail = (", and it comes in as real money.", ", আর সেই মুনাফা নগদেই আসছে।")
     elif caw == "Mostly":
-        tail = (", and most of it comes in as real money.", ", আর এর বেশির ভাগই নগদে হাতে আসছে।")
+        tail = (", and most of it comes in as real money.", ", আর তার বেশিরভাগই নগদে আসছে।")
     elif caw == "No":
         if tyw == "Growing":
             tail = (", but little of it comes in as real money, so check that the growth is real.",
-                    ", তবে এর সামান্যই নগদে হাতে আসছে। তাই এই বৃদ্ধি কতটা সত্যিকারের, তা দেখে নেওয়া দরকার।")
+                    ", তবে তার সামান্যই নগদে আসছে। তাই প্রবৃদ্ধি কতটা বাস্তব, তা যাচাই করে নেওয়া দরকার।")
         else:
-            tail = (", and little of it comes in as real money.", ", আর এর সামান্যই নগদে হাতে আসছে।")
+            tail = (", and little of it comes in as real money.", ", আর তার সামান্যই নগদে আসছে।")
     else:
         tail = (".", "।")
     return bi(en + tail[0], bn_ + tail[1])
@@ -4263,12 +4263,12 @@ def _loans_line(sa: Optional[dict], sector_class: str) -> Optional[dict]:
     if not sa:
         return None
     if (sa.get("measures") or {}).get("no_loans"):
-        return bi("It has no loans.", "কোম্পানির কোনো ঋণ নেই।")
+        return bi("It has no loans.", "কোনো ঋণ নেই।")
     w = _word(sa)
     if sector_class in _LENDERS and w in _CUSHION_LINE:
         c_en, c_bn = _CUSHION_LINE[w]
         return bi(f"It keeps a {c_en} cushion of its own money behind what it lends.",
-                  f"যা ধার দেয়, তার পেছনে প্রতিষ্ঠানটির নিজস্ব মূলধনের সুরক্ষা {c_bn}।")
+                  f"প্রদত্ত ঋণের বিপরীতে নিজস্ব মূলধনের সুরক্ষা {c_bn}।")
     line = _LOANS_LINE.get(w or "")
     return bi(*line) if line else None
 
@@ -4299,13 +4299,13 @@ def build_reads(inp: dict, sections: dict) -> dict:
         now, usual = _f(pe.get("now")), _f(pe.get("usual"))
         if now and now > 0 and usual and usual > 0:
             years = bi(f"You pay for about {now:.0f} years of its profit today; it usually costs about {usual:.0f}.",
-                       f"আজকের দামে আপনি কোম্পানির প্রায় {now:.0f} বছরের মুনাফার সমান দাম দিচ্ছেন। সাধারণত এটি প্রায় {usual:.0f} বছরের মুনাফার সমান থাকে।")
+                       f"আজকের দাম শেয়ারপ্রতি মুনাফার প্রায় {now:.0f} গুণ; সাধারণত তা থাকে {usual:.0f} গুণের আশপাশে।")
         elif now and now > 0:
             years = bi(f"You pay for about {now:.0f} years of its profit today.",
-                       f"আজকের দামে আপনি কোম্পানির প্রায় {now:.0f} বছরের মুনাফার সমান দাম দিচ্ছেন।")
+                       f"আজকের দাম শেয়ারপ্রতি মুনাফার প্রায় {now:.0f} গুণ।")
         else:
             years = bi("It made no profit in its latest results, so its price can't be judged on profit.",
-                       "সর্বশেষ ফলে কোনো মুনাফা হয়নি, তাই মুনাফার হিসাবে এর দাম বিচার করা যায় না।")
+                       "সর্বশেষ আর্থিক ফলে কোনো মুনাফা হয়নি, তাই মুনাফার নিরিখে দাম বিচার করা যায় না।")
         fair = pr.get("fair")
         fair_line = buy_line = None
         if fair and ltp:
@@ -4317,10 +4317,10 @@ def build_reads(inp: dict, sections: dict) -> dict:
         bb = _f(pr.get("buy_below"))
         if bb and ltp:
             buy_line = (bi(f"At {money(bb)} or less we would call it a buy.",
-                           f"দাম {money(bb)} বা তার নিচে হলে আমরা একে কেনার মতো বলব।")
+                           f"দাম {money(bb)} বা তার নিচে নামলে শেয়ারটিকে কেনার উপযোগী বলা যাবে।")
                         if ltp > bb else
                         bi(f"That is already under {money(bb)}, the price up to which we would call it a buy.",
-                           f"আজকের দাম এরই মধ্যে {money(bb)}-এর নিচে, যে দাম পর্যন্ত আমরা একে কেনার মতো বলি।"))
+                           f"আজকের দাম এরই মধ্যে {money(bb)}-এর নিচে, যে দাম পর্যন্ত শেয়ারটি কেনার উপযোগী।"))
         yld = _f((((dv or {}).get("latest")) or {}).get("yield_pct"))
         div_line = (bi(f"It also pays about {yld:.1f}% a year in cash on today's price.",
                        f"আজকের দামের হিসাবে শেয়ারটি বছরে প্রায় {yld:.1f}% নগদ ডিভিডেন্ডও দেয়।") if yld and yld > 0 else None)
@@ -4342,7 +4342,7 @@ def build_reads(inp: dict, sections: dict) -> dict:
             parts.append(bi("Nothing is seriously wrong. The main thing to check: " + _lc(d0["en"]).rstrip(".") + ".",
                             "গুরুতর কোনো সমস্যা নেই। তবে একটি বিষয় দেখে নেওয়া ভালো: " + d0["bn"].rstrip("।") + "।"))
         elif rf:
-            parts.append(bi("Nothing is wrong in any of the things we check.", "আমরা যেসব বিষয় যাচাই করি, তার কোনোটিতেই সমস্যা পাইনি।"))
+            parts.append(bi("Nothing is wrong in any of the things we check.", "আমাদের কোনো মানদণ্ডেই সমস্যা ধরা পড়েনি।"))
         # What would make the named problem worse (or end it): only the first
         # item's, so "this" points at the thing the sentence before named.
         trig = (((ri or {}).get("items") or [{}])[0]).get("trigger") if (reds or ambers) else None
@@ -4353,16 +4353,16 @@ def build_reads(inp: dict, sections: dict) -> dict:
             r30 = ow.get("rule30") or {}
             if w == "Buying":
                 parts.append(bi("The people who run it have been buying its shares, which is a good sign.",
-                                "কোম্পানি যাঁরা চালান, তাঁরা নিজেরাই শেয়ার কিনছেন। এটি ভালো লক্ষণ।"))
+                                "পরিচালনায় যুক্ত ব্যক্তিরা নিজেরাই শেয়ার কিনছেন, যা ভালো লক্ষণ।"))
             elif w == "Selling":
                 parts.append(bi("The people who run it have been selling shares, which is worth checking.",
-                                "কোম্পানি যাঁরা চালান, তাঁরা শেয়ার বিক্রি করছেন। কারণটা খতিয়ে দেখা ভালো।"))
+                                "পরিচালনায় যুক্ত ব্যক্তিরা শেয়ার বিক্রি করছেন; কারণটা খতিয়ে দেখা ভালো।"))
             elif r30 and r30.get("ok") is False:
                 parts.append(bi("The founders own less than the rules ask them to keep.",
                                 "নিয়ম অনুযায়ী উদ্যোক্তা-পরিচালকদের যত শেয়ার রাখার কথা, তাঁদের হাতে আছে তার চেয়ে কম।"))
             else:
                 parts.append(bi("The people who run it have not bought or sold shares this year.",
-                                "কোম্পানি যাঁরা চালান, তাঁরা এ বছর কোনো শেয়ার কেনেননি, বিক্রিও করেননি।"))
+                                "পরিচালনায় যুক্ত ব্যক্তিরা এ বছর কোনো শেয়ার কেনাবেচা করেননি।"))
         out["ch-risks"] = _sentences(parts)
 
     # What's next: the next dates, and what the first one needs to show.
@@ -4380,14 +4380,14 @@ def build_reads(inp: dict, sections: dict) -> dict:
 # What would end each "not yet", in plain words (the signal's own blockers).
 _VIEW_FIX = {
     "z_category": bi("If it moves out of category Z, after paying a dividend and holding its yearly meeting.",
-                     "ডিভিডেন্ড দিয়ে আর এজিএম করে কোম্পানি Z ক্যাটাগরি থেকে বেরিয়ে এলে।"),
+                     "ডিভিডেন্ড দিয়ে ও এজিএম করে Z ক্যাটাগরি থেকে বেরিয়ে এলে।"),
     "stale_financials": bi("When it publishes up-to-date yearly accounts.", "হালনাগাদ বার্ষিক হিসাব প্রকাশ করলে।"),
     "thin_trading": bi("If more of its shares start trading each day.", "প্রতিদিন আরও বেশি শেয়ার লেনদেন হতে শুরু করলে।"),
     "earnings_dropped": bi("If its next results show profit recovering.", "পরের ফলে মুনাফা আবার বাড়তে দেখা গেলে।"),
     "profit_slipping": bi("If its next results show profit holding up.", "পরের ফলে মুনাফা স্থির থাকতে দেখা গেলে।"),
     "far_under": bi("If its next results show profit growing again.", "পরের ফলে মুনাফা আবার বাড়তে দেখা গেলে।"),
     "heavy_debt": bi("If it pays its loans down below what the whole company is worth on the market.",
-                     "কোম্পানি তার ঋণ কমিয়ে পুরো বাজারমূল্যের নিচে নামিয়ে আনলে।"),
+                     "ঋণ কমিয়ে বাজার মূলধনের নিচে নামিয়ে আনলে।"),
     "red_flag": bi("If the serious problem we found is resolved.", "যে গুরুতর সমস্যা পেয়েছি, তা মিটে গেলে।"),
 }
 
@@ -4417,9 +4417,9 @@ def build_view(inp: dict, sections: dict, answer: dict) -> dict:
     tier = (answer.get("lights") or [{}])[0].get("word", {}).get("en")
     if tier == TIER_WORDS["excellent"]:
         pros.append(bi("The business is strong all round on our checks, one of the strongest on the DSE.",
-                       "আমাদের যাচাইয়ে ব্যবসাটি সব দিকে শক্তিশালী। এটি ডিএসইর সবচেয়ে শক্তিশালী কোম্পানিগুলোর একটি।"))
+                       "ব্যবসাটি সব দিকে শক্তিশালী; ডিএসইর সবচেয়ে শক্তিশালী কোম্পানিগুলোর একটি।"))
     elif tier == TIER_WORDS["weak"]:
-        cons.append(bi("The business is mostly weak on our checks.", "আমাদের যাচাইয়ে ব্যবসাটি বেশিরভাগ দিকে দুর্বল।"))
+        cons.append(bi("The business is mostly weak on our checks.", "আমাদের মূল্যায়নে ব্যবসাটি বেশিরভাগ দিকে দুর্বল।"))
     pc = _profit_cash_line(ty, ca)
     if pc and _word(ty) == "Growing" and _word(ca) != "No":
         pros.append(pc)
@@ -4441,13 +4441,13 @@ def build_view(inp: dict, sections: dict, answer: dict) -> dict:
     elif _word(dv) in ("Rising", "Steady") and ds_level in (None, "safe"):
         # The word reads the last two years only, so never "every year".
         pros.append(bi("It has raised its cash dividend." if _word(dv) == "Rising" else "It has kept its cash dividend steady.",
-                       "কোম্পানি নগদ ডিভিডেন্ড বাড়িয়েছে।" if _word(dv) == "Rising" else "কোম্পানি নগদ ডিভিডেন্ড আগের মতোই রেখেছে।"))
+                       "নগদ ডিভিডেন্ড বাড়িয়েছে।" if _word(dv) == "Rising" else "নগদ ডিভিডেন্ড আগের মতোই রেখেছে।"))
     elif _word(dv) in ("Cut", "Falling"):
-        cons.append(bi("It has cut its cash dividend.", "কোম্পানি নগদ ডিভিডেন্ড কমিয়েছে।"))
+        cons.append(bi("It has cut its cash dividend.", "নগদ ডিভিডেন্ড কমিয়েছে।"))
     if _word(ow) == "Buying":
-        pros.append(bi("The people who run it are buying its shares.", "কোম্পানি যাঁরা চালান, তাঁরা নিজেরাই শেয়ার কিনছেন।"))
+        pros.append(bi("The people who run it are buying its shares.", "পরিচালনায় যুক্ত ব্যক্তিরা নিজেরাই শেয়ার কিনছেন।"))
     elif _word(ow) == "Selling":
-        cons.append(bi("The people who run it are selling shares.", "কোম্পানি যাঁরা চালান, তাঁরা শেয়ার বিক্রি করছেন।"))
+        cons.append(bi("The people who run it are selling shares.", "পরিচালনায় যুক্ত ব্যক্তিরা শেয়ার বিক্রি করছেন।"))
     if _word(se) == "Top 3" and _size_line(se):
         pros.append(_size_line(se))
     ambers = [c for c in checks if c["level"] == "amber"]
@@ -4471,10 +4471,10 @@ def build_view(inp: dict, sections: dict, answer: dict) -> dict:
         leave = leave_price_for(inp.get("score_row") or {})
         if leave and ltp and ltp < leave and (not top or leave < top):
             change.append(bi(f"If the price climbs past {money(leave)}, it is no longer low enough for us to call it a Buy.",
-                             f"দাম {money(leave)} ছাড়ালে তা আর কেনার মতো কম থাকবে না। তখন আমরা আর একে কেনার মতো বলব না।"))
+                             f"দাম {money(leave)} ছাড়ালে আর যথেষ্ট কম থাকবে না, তখন শেয়ারটিকে কেনার উপযোগী বলা যাবে না।"))
         elif top and ltp and ltp < top:
             change.append(bi(f"If the price climbs past {money(top)}, it is near its highest this year, and we would stop calling it a Buy.",
-                             f"দাম {money(top)} ছাড়ালে তা এ বছরের সর্বোচ্চের কাছে চলে যাবে। তখন আমরা আর একে কেনার মতো বলব না।"))
+                             f"দাম {money(top)} ছাড়ালে তা এ বছরের সর্বোচ্চের কাছাকাছি পৌঁছাবে; তখন আর কেনার উপযোগী বলা যাবে না।"))
         change.append(bi("If its next results show profit down by more than 15% from a year earlier.",
                          "পরের ফলে মুনাফা আগের বছরের একই সময়ের চেয়ে 15%-এর বেশি কমে গেলে।"))
         change.append(bi("If a serious problem turns up in its notices.", "কোম্পানির নোটিশে কোনো গুরুতর সমস্যা ধরা পড়লে।"))
@@ -4492,7 +4492,7 @@ def build_view(inp: dict, sections: dict, answer: dict) -> dict:
                              "মুনাফা বাড়তে থাকলে সেই মুনাফার হিসাবে আজকের দাম কম মনে হবে।"))
     elif decision == "no_reason":
         change.append(bi("If the business improves enough to be “Mostly strong” on our checks.",
-                         "ব্যবসার এতটা উন্নতি হলে, যাতে আমাদের যাচাইয়ে এটি “বেশিরভাগ দিকে শক্তিশালী” গ্রেডে ওঠে।"))
+                         "ব্যবসার উন্নতিতে গ্রেড “বেশিরভাগ দিকে শক্তিশালী”-তে উঠলে।"))
         if _word(pr) != "Low":
             change.append(bi("Even then, we would want a lower price for the profit it makes.",
                              "তখনও আমরা মুনাফার তুলনায় আরও কম দাম চাইব।"))
@@ -4549,20 +4549,20 @@ def build_deposit(inp: dict, dividend: Optional[dict]) -> Optional[dict]:
     if profit is not None and cash is not None:
         first = bi(f"For every ৳100 you pay today, the company earns about ৳{_per100(profit)} of profit a year "
                    f"and pays you about ৳{_per100(cash)} in cash after tax.",
-                   f"আজকের দামে প্রতি ৳100-এর বিপরীতে কোম্পানি বছরে প্রায় ৳{_per100(profit)} মুনাফা করে, "
-                   f"আর কর বাদে আপনাকে নগদ দেয় প্রায় ৳{_per100(cash)}।")
+                   f"আজকের দামে বিনিয়োগ করলে কোম্পানির বার্ষিক মুনাফা দাঁড়ায় বিনিয়োগের প্রায় {_per100(profit)}%, "
+                   f"আর কর বাদে নগদ ডিভিডেন্ড আসে প্রায় {_per100(cash)}%।")
     elif profit is not None:
         first = bi(f"For every ৳100 you pay today, the company earns about ৳{_per100(profit)} of profit a year.",
-                   f"আজকের দামে প্রতি ৳100-এর বিপরীতে কোম্পানি বছরে প্রায় ৳{_per100(profit)} মুনাফা করে।")
+                   f"আজকের দামে বিনিয়োগ করলে কোম্পানির বার্ষিক মুনাফা দাঁড়ায় বিনিয়োগের প্রায় {_per100(profit)}%।")
     else:
         first = bi(f"For every ৳100 you pay today, it pays you about ৳{_per100(cash)} a year in cash after tax, "
                    "although it made a loss.",
-                   f"আজকের দামে প্রতি ৳100-এর বিপরীতে কোম্পানি বছরে কর বাদে প্রায় ৳{_per100(cash)} নগদ দেয়, "
-                   "যদিও এর লোকসান হয়েছে।")
+                   f"আজকের দামে বিনিয়োগ করলে কর বাদে বছরে নগদ ডিভিডেন্ড আসে বিনিয়োগের প্রায় {_per100(cash)}%, "
+                   "যদিও কোম্পানি লোকসান করেছে।")
     second = bi(f"A one-year bank deposit pays about ৳{_per100(fdr_net)} after tax. "
                 "The deposit's interest stays the same; a company's profit can grow or shrink.",
-                f"এক বছরের ব্যাংক এফডিআরে কর বাদে পাওয়া যায় প্রায় ৳{_per100(fdr_net)}। "
-                "এফডিআরের সুদ একই থাকে; কোম্পানির মুনাফা বাড়তেও পারে, কমতেও পারে।")
+                f"এক বছরের ব্যাংক এফডিআরে কর বাদে পাওয়া যায় প্রায় {_per100(fdr_net)}%। "
+                "এফডিআরের সুদ নির্দিষ্ট; কোম্পানির মুনাফা বাড়তেও পারে, কমতেও পারে।")
     return {
         "profit_per_100": round(profit, 1) if profit is not None else None,
         "cash_per_100": round(cash, 1) if cash is not None else None,
@@ -4616,7 +4616,7 @@ def answer_since(days: list[dict], decision: Optional[str], word: Optional[dict]
                   f"{s_bn} থেকে আমাদের উত্তর “{w_bn}”।" + (f" এর আগে ছিল “{before['bn']}”।" if before else ""))
     if changes >= ANSWER_FLIPS_NOTE:
         line = bi(line["en"] + f" It changed {changes} times in the last month, because the price sits close to our line.",
-                  line["bn"] + f" গত এক মাসে এটি {changes} বার বদলেছে, কারণ দাম আমাদের সীমার খুব কাছে আছে।")
+                  line["bn"] + f" গত এক মাসে উত্তরটি {changes} বার বদলেছে, কারণ দাম আমাদের সীমার খুব কাছাকাছি।")
     return {"since": since.isoformat(), "before": before, "first_record": first.isoformat() if first else None,
             "changes": changes, "line": line}
 

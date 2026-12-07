@@ -10,7 +10,7 @@ const STEPS = [
     titleBn: "ঘোষণা",
     body:
       "The board announces the dividend: a cash percentage of face value, a bonus share percentage, or neither.",
-    bodyBn: "কোম্পানির বোর্ড ডিভিডেন্ড ঘোষণা করে: ফেস ভ্যালুর ওপর নগদ শতাংশ, বোনাস শেয়ারের শতাংশ, অথবা কোনোটিই নয়।",
+    bodyBn: "কোম্পানির পর্ষদ ডিভিডেন্ড ঘোষণা করে: অভিহিত মূল্যের ওপর নগদের শতাংশ, বোনাস শেয়ারের শতাংশ, অথবা কোনোটিই নয়।",
   },
   {
     n: 2,
@@ -26,7 +26,7 @@ const STEPS = [
     titleBn: "এজিএম",
     body:
       "Shareholders vote to approve a final dividend. An interim dividend skips this step, because the board pays it directly.",
-    bodyBn: "শেয়ারহোল্ডাররা ভোট দিয়ে চূড়ান্ত ডিভিডেন্ড অনুমোদন করেন। অন্তর্বর্তী ডিভিডেন্ডে এই ধাপ লাগে না, বোর্ড সরাসরি তা দেয়।",
+    bodyBn: "শেয়ারহোল্ডাররা ভোট দিয়ে চূড়ান্ত ডিভিডেন্ড অনুমোদন করেন। অন্তর্বর্তী ডিভিডেন্ডে এই ধাপ লাগে না, পর্ষদ সরাসরি তা দেয়।",
   },
   {
     n: 4,
@@ -81,7 +81,7 @@ export default function HowDividendsWork({ data }: { data: DividendCalendarData 
           <details>
             <summary>
               <h3>
-                <T en="If I buy today, do I get the dividend?" bn="আজ কিনলে কি ডিভিডেন্ড পাব?" />
+                <T en="If I buy today, do I get the dividend?" bn="আজ কিনলে কি ডিভিডেন্ড পাওয়া যাবে?" />
               </h3>
             </summary>
             <p>
@@ -100,7 +100,7 @@ export default function HowDividendsWork({ data }: { data: DividendCalendarData 
             <p>
               <T
                 en="A 25% cash dividend on a ৳10 face value pays ৳2.50 per share, whatever the market price is. A 25% bonus gives you 25 extra shares for every 100 you hold, and no money; the price adjusts down for the new shares. Cash dividends are taxed at 10% with a TIN, and 15% without one."
-                bn="৳10 ফেস ভ্যালুর শেয়ারে 25% নগদ ডিভিডেন্ড মানে প্রতি শেয়ারে ৳2.50, বাজারদাম যা-ই হোক। 25% বোনাস মানে প্রতি 100টি শেয়ারে 25টি নতুন শেয়ার, কোনো টাকা নয়; নতুন শেয়ারের হিসাবে দাম কমে সমন্বয় হয়। নগদ ডিভিডেন্ডে টিআইএন থাকলে 10% আর না থাকলে 15% কর কাটা হয়।"
+                bn="৳10 অভিহিত মূল্যের শেয়ারে 25% নগদ ডিভিডেন্ড মানে প্রতি শেয়ারে ৳2.50, বাজারদাম যা-ই হোক। 25% বোনাস মানে প্রতি 100টি শেয়ারে 25টি নতুন শেয়ার, কোনো টাকা নয়; নতুন শেয়ারের হিসাবে দাম কমে সমন্বয় হয়। নগদ ডিভিডেন্ডে টিআইএন থাকলে 10% আর না থাকলে 15% কর কাটা হয়।"
               />
             </p>
           </details>

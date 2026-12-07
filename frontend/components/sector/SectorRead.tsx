@@ -44,7 +44,7 @@ export default function SectorRead({ data }: { data: SectorDetailData }) {
         title={{ en: "Every figure on this sector is free. Here is what it leaves open.", bn: "এই সেক্টরের সব সংখ্যা ফ্রি। তবু কিছু প্রশ্ন থেকে যায়।" }}
         lead={{
           en: "Premium answers these here, in three plain sentences, each month.",
-          bn: "প্রিমিয়ামে এর উত্তর এখানেই, প্রতি মাসে তিনটি সহজ বাক্যে।",
+          bn: "প্রিমিয়ামে উত্তর মিলবে এখানেই, প্রতি মাসে তিনটি সহজ বাক্যে।",
         }}
         rows={sectorQuestions(data, read)}
         label={{ en: `Our read of ${s.sector}`, bn: `${sectorBn(s.sector)} সেক্টরের মূল্যায়ন` }}
@@ -83,7 +83,7 @@ function sectorQuestions(data: SectorDetailData, read: Read): PageQuestion[] {
       key: "profit",
       fact: { en: `${read.reported} recent reports`, bn: `সাম্প্রতিক ${read.reported}টি প্রতিবেদন` },
       ask: { en: "Is profit rising or falling across the sector?", bn: "পুরো সেক্টরে মুনাফা বাড়ছে না কমছে?" },
-      hint: { en: "How many did better than a year ago, and how many did worse.", bn: "কতটি এক বছর আগের চেয়ে ভালো করেছে, কতটি খারাপ।" },
+      hint: { en: "How many did better than a year ago, and how many did worse.", bn: "কয়টি কোম্পানি এক বছর আগের চেয়ে ভালো করেছে, কয়টি খারাপ।" },
     });
   }
   if (read.flow) {
@@ -98,10 +98,10 @@ function sectorQuestions(data: SectorDetailData, read: Read): PageQuestion[] {
   if (read.best && goodPlus > 0) {
     rows.push({
       key: "best",
-      fact: { en: `${goodPlus} mostly strong or better`, bn: `${goodPlus}টি বেশিরভাগ দিকে শক্তিশালী বা তার বেশি` },
+      fact: { en: `${goodPlus} mostly strong or better`, bn: `${goodPlus}টি বেশিরভাগ দিকে শক্তিশালী বা তার ওপরে` },
       tone: "good",
       ask: { en: "Which one is the best value today?", bn: "আজ কোনটি সবচেয়ে ভালো দামে?" },
-      hint: { en: "The strongest company at a low price for its profit.", bn: "মুনাফার তুলনায় কম দামে থাকা সবচেয়ে শক্তিশালী কোম্পানি।" },
+      hint: { en: "The strongest company at a low price for its profit.", bn: "কম পিইতে থাকা সবচেয়ে শক্তিশালী কোম্পানি।" },
     });
   }
   if (read.lines.some((l) => l.key === "price")) {
@@ -109,7 +109,7 @@ function sectorQuestions(data: SectorDetailData, read: Read): PageQuestion[] {
       key: "price",
       fact: { en: "Price against the market", bn: "বাজারের সঙ্গে দামের তুলনা" },
       ask: { en: "Is the sector cheap or dear right now?", bn: "সেক্টরটি এখন সস্তা না দামি?" },
-      hint: { en: "In years of profit, against the whole market.", bn: "বছরের মুনাফার হিসাবে, পুরো বাজারের তুলনায়।" },
+      hint: { en: "In years of profit, against the whole market.", bn: "পিইর হিসাবে, পুরো বাজারের তুলনায়।" },
     });
   }
   return rows;

@@ -199,7 +199,7 @@ export default function SurveyFlow({
           type="button"
           className="sv-icon-btn"
           onClick={() => close(screen === THANKS ? "done" : "later")}
-          aria-label={screen === THANKS ? L("Close", "বন্ধ করুন") : L("Finish later", "পরে শেষ করব")}
+          aria-label={screen === THANKS ? L("Close", "বন্ধ করুন") : L("Finish later", "পরে শেষ করুন")}
         >
           <IconClose size={20} />
         </button>
@@ -226,23 +226,23 @@ export default function SurveyFlow({
               {resumable ? (
                 <T en="Pick up where you left off" bn="যেখানে থেমেছিলেন, সেখান থেকে শুরু করুন" />
               ) : (
-                <T en="Help us make TopStockBD better for you" bn="TopStockBD-কে আপনার জন্য আরও ভালো করতে একটু সাহায্য করবেন?" />
+                <T en="Help us make TopStockBD better for you" bn="TopStockBD-কে আপনার জন্য আরও উপযোগী করতে সাহায্য করুন" />
               )}
             </h2>
             <p className="sv-lead">
               <T
                 en="We are a small team. What we build next comes from what readers like you tell us: what helps, what gets in the way, and what is worth paying for."
-                bn="আমরা ছোট একটা দল। এরপর কী বানাব, তা ঠিক করি আপনাদের কথা শুনেই: কোনটা কাজে লাগছে, কোথায় আটকে যাচ্ছেন, আর কোনটার জন্য টাকা দিতে রাজি।"
+                bn="আমরা একটি ছোট দল। এরপর কী তৈরি হবে, তা ঠিক হয় আপনাদের মতামত থেকেই: কোনটি কাজে লাগছে, কোথায় আটকে যাচ্ছেন এবং কোন সুবিধার জন্য টাকা দিতে রাজি।"
               />
             </p>
             <ul className="sv-ticks">
-              <li><IconCheck size={16} /><T en={`About 2 minutes, ${SCREENS} short screens`} bn={`মোটামুটি 2 মিনিট, ${SCREENS}টি ছোট প্রশ্ন`} /></li>
+              <li><IconCheck size={16} /><T en={`About 2 minutes, ${SCREENS} short screens`} bn={`প্রায় 2 মিনিট, ${SCREENS}টি ছোট ধাপ`} /></li>
               <li><IconCheck size={16} /><T en="Skip any question you like" bn="যেকোনো প্রশ্ন বাদ দিতে পারেন" /></li>
               <li><IconCheck size={16} /><T en="We read every answer ourselves. Nothing is shown publicly or shared." bn="প্রতিটি উত্তর আমরা নিজেরা পড়ি। কোনো উত্তর প্রকাশ করা বা কারও সঙ্গে শেয়ার করা হয় না।" /></li>
             </ul>
             <div className="sv-actions">
               <Button type="button" variant="primary" size="lg" block onClick={() => go(resumable ? Math.min(Math.max(state.step, 1), SCREENS) : 1)}>
-                {resumable ? <T en="Continue" bn="চালিয়ে যাই" /> : <T en="Start" bn="শুরু করি" />}
+                {resumable ? <T en="Continue" bn="চালিয়ে যান" /> : <T en="Start" bn="শুরু করুন" />}
               </Button>
               {mode === "popup" && (
                 <>
@@ -282,7 +282,7 @@ export default function SurveyFlow({
             <p className="sv-lead">
               <T
                 en="We will read your answers this week. When we change something because of what readers told us, we will let you know."
-                bn="এই সপ্তাহেই আপনার উত্তর পড়ব। আপনাদের কথা শুনে কিছু বদলালে আপনাকে জানাব।"
+                bn="এই সপ্তাহেই আপনার উত্তর আমরা পড়ব। পাঠকদের মতামতের ভিত্তিতে কিছু বদলালে আপনাকে জানাব।"
               />
             </p>
             <label className="sv-check" htmlFor="sv-contact">
@@ -304,7 +304,7 @@ export default function SurveyFlow({
                 <span>
                   <T
                     en={`You said you would renew. ${plan.name} is ৳${plan.amount.toLocaleString("en-IN")} and starts after the days you have left.`}
-                    bn={`আপনি রিনিউ করবেন বলেছেন। ${plan.bn} ৳${plan.amount.toLocaleString("en-IN")}, বর্তমান মেয়াদ শেষ হওয়ার পর থেকে শুরু হবে।`}
+                    bn={`আপনি রিনিউ করবেন বলেছেন। ${plan.bn} ৳${plan.amount.toLocaleString("en-IN")}, বর্তমান মেয়াদ শেষ হওয়ার পর থেকে এটি শুরু হবে।`}
                   />
                 </span>
                 <Link href={`/premium?plan=${plan.key}&src=survey#pay`} onClick={() => onClose?.("done")}>
@@ -315,15 +315,15 @@ export default function SurveyFlow({
             <div className="sv-actions">
               {mode === "popup" ? (
                 <Button type="button" variant="primary" size="lg" block onClick={() => close("done")}>
-                  <T en="Back to TopStockBD" bn="TopStockBD-এ ফিরে যাই" />
+                  <T en="Back to TopStockBD" bn="TopStockBD-এ ফিরে যান" />
                 </Button>
               ) : (
                 <>
                   <Link href="/" className="btn-primary btn-lg btn-block">
-                    <T en="Back to TopStockBD" bn="TopStockBD-এ ফিরে যাই" />
+                    <T en="Back to TopStockBD" bn="TopStockBD-এ ফিরে যান" />
                   </Link>
                   <Button type="button" variant="quiet" size="lg" block onClick={() => setScreen(1)}>
-                    <T en="Change my answers" bn="উত্তর বদলাতে চাই" />
+                    <T en="Change my answers" bn="উত্তর বদলান" />
                   </Button>
                 </>
               )}
@@ -379,13 +379,13 @@ export default function SurveyFlow({
             <IconInfo size={16} />
             <T
               en="We note your phone or computer and the page you came from, so you don't have to."
-              bn="আপনার ফোন বা কম্পিউটার আর কোন পেজ থেকে এসেছেন, তা আমরা নিজেরাই দেখে নিই।"
+              bn="আপনি ফোন না কম্পিউটার ব্যবহার করছেন এবং কোন পেজ থেকে এসেছেন, তা আমরা নিজেরাই জেনে নিই।"
             />
           </p>
         )}
         {screen === 9 && (
           <p className="sv-note sv-note--box">
-            <T en="There is no right answer, and it won't change what you pay." bn="ঠিক-ভুল কোনো উত্তর নেই। এতে আপনার দামও বদলাবে না।" />
+            <T en="There is no right answer, and it won't change what you pay." bn="ঠিক-ভুল কোনো উত্তর নেই। আপনার উত্তরে আপনার দেওয়া দাম বদলাবে না।" />
           </p>
         )}
         {error && <p className="sv-err" role="alert">{error}</p>}
@@ -411,7 +411,7 @@ export default function SurveyFlow({
           onClick={() => (last ? finish() : go(screen + 1))}
         >
           {last ? (
-            finishing ? <T en="Saving…" bn="সেভ হচ্ছে…" /> : <T en="Finish" bn="শেষ করি" />
+            finishing ? <T en="Saving…" bn="সেভ হচ্ছে…" /> : <T en="Finish" bn="শেষ করুন" />
           ) : (
             <T en="Next" bn="পরের প্রশ্ন" />
           )}

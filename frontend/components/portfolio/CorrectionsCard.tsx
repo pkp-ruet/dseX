@@ -63,7 +63,7 @@ export default function CorrectionsCard({
 
       note={L(
         "We add them to your holdings, so a bonus issue never looks like a loss.",
-        "এগুলো আপনার হিসাবে যোগ হয়, তাই বোনাস শেয়ারকে কখনো লোকসান মনে হয় না।",
+        "এগুলো আপনার হিসাবে যোগ হয়, তাই বোনাস শেয়ারের কারণে কখনো লোকসান দেখায় না।",
       )}
       lang={lang}
       dataCard="corrections"
@@ -80,7 +80,7 @@ export default function CorrectionsCard({
             <p className="mt-1 text-sm leading-relaxed text-text-muted">
               {L(
                 "If you already changed your share count by hand, tap “Not mine” so it isn't added twice.",
-                "শেয়ারের সংখ্যা আগেই নিজে ঠিক করে থাকলে “আমার না” চাপুন, যাতে দুবার যোগ না হয়।",
+                "শেয়ারের সংখ্যা আগেই নিজে ঠিক করে থাকলে “আমার নয়” ট্যাপ করুন, যাতে দুবার যোগ না হয়।",
               )}
             </p>
             <ul className="pf-rows mt-2">
@@ -104,7 +104,7 @@ export default function CorrectionsCard({
                           <>
                             {L("About ", "প্রায় ")}
                             <span className="pv nums font-semibold">{takaGroup(qty * (s.cash_ps ?? 0))}</span>
-                            {L(" before tax", " (কর বাদের আগে)")}
+                            {L(" before tax", " (কর কাটার আগে)")}
                           </>
                         )}
                       </p>
@@ -118,7 +118,7 @@ export default function CorrectionsCard({
                           {busy === s.id + "apply" ? "…" : L("Add it", "যোগ করুন")}
                         </Button>
                         <Button type="button" variant="quiet" disabled={busy != null} onClick={() => run("dismiss", s.id)}>
-                          {L("Not mine", "আমার না")}
+                          {L("Not mine", "আমার নয়")}
                         </Button>
                       </div>
                     )}
@@ -171,7 +171,7 @@ export default function CorrectionsCard({
             <p className="pf-fine">
               {L(
                 "We add these when a record date passes for a stock you had in the app before it. Undo if you bought too late.",
-                "রেকর্ড ডেটের আগে থেকে শেয়ারটি অ্যাপে থাকলে আমরা এগুলো যোগ করি। দেরিতে কিনে থাকলে বাতিল করুন।",
+                "রেকর্ড ডেটের আগে থেকে শেয়ারটি অ্যাপে থাকলে এগুলো নিজে থেকেই যোগ হয়। পরে কিনে থাকলে বাতিল করুন।",
               )}
             </p>
           </div>

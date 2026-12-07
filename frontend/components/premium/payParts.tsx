@@ -18,5 +18,5 @@ export function PaidFrom({ p }: { p: PremiumPayment }): ReactNode {
   if (p.method !== "bank") return p.sender;
   const how = TRANSFER_LABEL[p.transfer ?? ""] ?? "";
   const last4 = p.account_last4 ?? "";
-  return <T en={`${how} · account ending ${last4}`} bn={`${how} · অ্যাকাউন্টের শেষ 4 সংখ্যা ${last4}`} />;
+  return <T en={`${how} · account ending ${last4}`} bn={`${how} · অ্যাকাউন্টের শেষ 4টি সংখ্যা ${last4}`} />;
 }

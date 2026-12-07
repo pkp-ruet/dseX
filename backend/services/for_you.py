@@ -68,9 +68,9 @@ _FINANCIAL = {"BANK", "NBFI", "INSURANCE"}
 # ---------------------------------------------------------------------------
 
 REL = {
-    "own": ("which you own", "আপনার কেনা"),
-    "follow": ("which you follow", "আপনার ফলো করা"),
-    "read": ("which you looked at", "আপনার দেখা"),
+    "own": ("which you own", "আপনার পোর্টফোলিওর"),
+    "follow": ("which you follow", "আপনার ওয়াচলিস্টের"),
+    "read": ("which you looked at", "আপনার সম্প্রতি দেখা"),
 }
 
 # The four business checks: (English name, Bengali name, Bengali locative, chip en, chip bn).
@@ -86,11 +86,11 @@ _CHECK = {
 # Only the chip words are shown since 2026-11-18 (the sentence names the share).
 _TRAITS = [
     ("big", "trading", 2, "is a big company", "বড় কোম্পানি", "Big company", "বড় কোম্পানি"),
-    ("high_cash", "dividends", 2, "pays 4% or more in cash every year", "প্রতি বছর 4% বা বেশি নগদ দেয়",
+    ("high_cash", "dividends", 2, "pays 4% or more in cash every year", "প্রতি বছর 4% বা বেশি নগদ ডিভিডেন্ড দেয়",
      "4%+ cash a year", "বছরে 4%+ নগদ"),
-    ("every_year", "dividends", 1, "has paid cash every year for 5 years", "গত 5 বছর প্রতি বছর নগদ দিয়েছে",
+    ("every_year", "dividends", 1, "has paid cash every year for 5 years", "টানা 5 বছর নগদ ডিভিডেন্ড দিয়েছে",
      "Cash every year", "প্রতি বছর নগদ"),
-    ("no_loans", "safety", 2, "has almost no loans", "প্রায় কোনো ঋণ নেই", "Almost no loans", "প্রায় ঋণমুক্ত"),
+    ("no_loans", "safety", 2, "has almost no loans", "ঋণ নেই বললেই চলে", "Almost no loans", "প্রায় ঋণমুক্ত"),
     ("growing", "growth", 2, "makes more profit than 5 years ago", "5 বছর আগের চেয়ে বেশি মুনাফা করে",
      "Profit rising", "মুনাফা বাড়ছে"),
 ]
@@ -135,8 +135,8 @@ def _we_grade(code: str, c: Optional[dict]) -> tuple[str, str]:
     """ "We grade ACI mostly weak" / "We don't grade ACI yet" (no full stop)."""
     w = group_words(c)
     if w is None:
-        return f"We don't grade {code} yet", f"{code}-এর গ্রেড আমাদের কাছে এখনো নেই"
-    return f"We grade {code} {w[0]}", f"আমাদের গ্রেডে {code} {w[1]}"
+        return f"We don't grade {code} yet", f"{code}-এর গ্রেড এখনো দেওয়া হয়নি"
+    return f"We grade {code} {w[0]}", f"গ্রেড অনুযায়ী {code} {w[1]}"
 
 
 _TRAIT_ORDER = [t[0] for t in _TRAITS]
@@ -370,17 +370,17 @@ def group_line(g: dict, facts: dict[str, dict]) -> dict:
         if g["key"] == "new_business":
             pct = _r(g["pct"], 0)
             sec_bn = rc._sector_bn_name(g["sector"])
-            head = ((f"All of your money is in the {g['sector']} sector. ", f"আপনার সব টাকা {sec_bn} সেক্টরে। ")
+            head = ((f"All of your money is in the {g['sector']} sector. ", f"আপনার পুরো বিনিয়োগ {sec_bn} সেক্টরে। ")
                     if g["pct"] >= 99.5
                     else (f"{pct}% of your money is in the {g['sector']} sector. ",
-                          f"আপনার টাকার {pct}% {sec_bn} সেক্টরে। "))
+                          f"আপনার বিনিয়োগের {pct}% {sec_bn} সেক্টরে। "))
             return _pt(head[0] + f"We found {total} strong {_companies(total)} in a business you don't own yet.",
-                       head[1] + f"যে ব্যবসায় আপনার কোনো শেয়ার নেই, সেখানে {total}টি শক্তিশালী কোম্পানি পেয়েছি।")
+                       head[1] + f"যে ব্যবসায় আপনার কোনো শেয়ার নেই, সেখানে {total}টি শক্তিশালী কোম্পানি পাওয়া গেছে।")
         k = g["n_held"]
         return _pt(f"None of your {k} shares has paid a cash dividend in each of the last 5 years. "
                    f"We found {total} strong {_companies(total)} that {'has' if total == 1 else 'have'}.",
-                   f"আপনার {k}টি শেয়ারের কোনোটিই গত 5 বছরের প্রতি বছর নগদ ডিভিডেন্ড দেয়নি। "
-                   f"এমন {total}টি শক্তিশালী কোম্পানি পেয়েছি, যারা দিয়েছে।")
+                   f"আপনার {k}টি শেয়ারের কোনোটিই গত 5 বছর টানা নগদ ডিভিডেন্ড দেয়নি। "
+                   f"টানা দিয়েছে এমন {total}টি শক্তিশালী কোম্পানি পাওয়া গেছে।")
 
     code = g["anchor"]
     a = facts.get(code) or {}
@@ -393,21 +393,21 @@ def group_line(g: dict, facts: dict[str, dict]) -> dict:
         else:
             grade = (f"{w_en}. ", f"{w_bn}। ")
         found = (f"We found {total} stronger {_companies(total)} in the same business.",
-                 f"একই ব্যবসায় এর চেয়ে শক্তিশালী {total}টি কোম্পানি পেয়েছি।")
+                 f"একই ব্যবসায় আরও শক্তিশালী {total}টি কোম্পানি পাওয়া গেছে।")
     else:
         grade = (f"{w_en}. ", f"{w_bn}। ")
         same, other = kinds.count("like"), kinds.count("like_other")
         if same and other:
             found = (f"We found {total} companies like it: {same} in the same business and {other} in "
                      f"{'another business' if other == 1 else 'other businesses'}.",
-                     f"এর মতো {total}টি কোম্পানি পেয়েছি: {same}টি একই ব্যবসায়, {other}টি অন্য ব্যবসায়।")
+                     f"এর মতো {total}টি কোম্পানি পাওয়া গেছে: {same}টি একই ব্যবসায়, {other}টি অন্য ব্যবসায়।")
         elif same:
             found = (f"We found {total} {_companies(total)} like it in the same business.",
-                     f"একই ব্যবসায় এর মতো {total}টি কোম্পানি পেয়েছি।")
+                     f"একই ব্যবসায় এর মতো {total}টি কোম্পানি পাওয়া গেছে।")
         else:
             found = (f"We found {total} {_companies(total)} like it in "
                      f"{'another business' if total == 1 else 'other businesses'}.",
-                     f"অন্য ব্যবসায় এর মতো {total}টি কোম্পানি পেয়েছি।")
+                     f"অন্য ব্যবসায় এর মতো {total}টি কোম্পানি পাওয়া গেছে।")
     # The page's heading already says which share and how ("Because you
     # looked at RENATA on 3 days"); the line says what we found.
     return _pt(grade[0] + found[0], grade[1] + found[1])
@@ -454,33 +454,33 @@ def pick_words(t: dict, g: dict, c: dict, facts: dict[str, dict], lv: Optional[d
                 why = (f"Same business as {a}, {rel_en}.", f"{rel_bn} {a}-এর একই ব্যবসা।")
             else:
                 why = (f"Same business as {a}, {rel_en}, and we grade {code} {p_en}.",
-                       f"{rel_bn} {a}-এর একই ব্যবসা, আর আমাদের গ্রেডে {code} {p_bn}।")
+                       f"{rel_bn} {a}-এর একই ব্যবসা, আর গ্রেড অনুযায়ী {code} {p_bn}।")
         else:
             sec = c.get("sector") or ""
             sec_bn = c.get("sector_bn") or rc._sector_bn_name(sec)
             why = (f"Like {a}, {rel_en}, in a different business: {sec}.",
-                   f"{rel_bn} {a}-এর মতো, তবে ভিন্ন ব্যবসা: {sec_bn}।")
+                   f"{rel_bn} {a}-এর মতো, তবে ব্যবসা ভিন্ন: {sec_bn}।")
         chips = _trait_chips(shared)[:3]
         if chips:
-            label = _pt(f"In common with {a}", f"{a}-এর সাথে মিল")
+            label = _pt(f"In common with {a}", f"{a}-এর সঙ্গে মিল")
     elif kind == "new_business":
         sec = c.get("sector") or ""
         sec_bn = c.get("sector_bn") or rc._sector_bn_name(sec)
         tag = ("New business for you", "আপনার জন্য নতুন ব্যবসা")
         why = (f"A business none of your shares are in: {sec}. We grade {code} {p_en}.",
-               f"এমন ব্যবসা, যেখানে আপনার কোনো শেয়ার নেই: {sec_bn}। আমাদের গ্রেডে {code} {p_bn}।")
+               f"এমন ব্যবসা, যেখানে আপনার কোনো শেয়ার নেই: {sec_bn}। গ্রেড অনুযায়ী {code} {p_bn}।")
         chips = _trait_chips(traits(lv))[:3]
         if chips:
             label = _pt("What stands out", "যা চোখে পড়ে")
     else:  # steady_payer
         y = _n(c.get("div_yield_pct"))
-        tag = ("Pays cash every year", "প্রতি বছর নগদ দেয়")
+        tag = ("Pays cash every year", "প্রতি বছর নগদ ডিভিডেন্ড")
         if y:
             why = (f"{code} has paid a cash dividend in each of the last 5 years, about {_r(y)}% a year on today's price.",
-                   f"{code} গত 5 বছরের প্রতি বছর নগদ ডিভিডেন্ড দিয়েছে, আজকের দামে বছরে প্রায় {_r(y)}%।")
+                   f"{code} টানা 5 বছর নগদ ডিভিডেন্ড দিয়েছে, আজকের দামে বছরে প্রায় {_r(y)}%।")
         else:
             why = (f"{code} has paid a cash dividend in each of the last 5 years.",
-                   f"{code} গত 5 বছরের প্রতি বছর নগদ ডিভিডেন্ড দিয়েছে।")
+                   f"{code} টানা 5 বছর নগদ ডিভিডেন্ড দিয়েছে।")
         chips = []
     return {"tag_en": tag[0], "tag_bn": tag[1], "why_en": why[0], "why_bn": why[1], "chips": chips,
             "chips_label": label}

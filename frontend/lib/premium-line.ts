@@ -18,7 +18,7 @@ export type Area = { layer: Layer; free: Shape; n: number | null; per: Period };
 
 export const LINE_RULE = {
   en: "The market is free to look at. Your shares and our judgement are Premium.",
-  bn: "বাজার দেখা ফ্রি। আপনার শেয়ার আর আমাদের বিচার প্রিমিয়ামে।",
+  bn: "বাজার দেখা ফ্রি। আপনার শেয়ারের নজরদারি ও আমাদের বিচার প্রিমিয়ামে।",
 };
 
 export const LAYER_WORDS: Record<Layer, { en: string; bn: string }> = {

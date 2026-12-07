@@ -32,14 +32,14 @@ _DIGEST_PROJECTION = {
 
 # Round portfolio-value levels worth celebrating, largest first.
 _MILESTONE_LEVELS = [
-    (10_000_000, "৳১ কোটি", "Tk 1 crore"),
-    (5_000_000, "৳৫০ লাখ", "Tk 50 lakh"),
-    (2_500_000, "৳২৫ লাখ", "Tk 25 lakh"),
-    (1_000_000, "৳১০ লাখ", "Tk 10 lakh"),
-    (500_000, "৳৫ লাখ", "Tk 5 lakh"),
-    (200_000, "৳২ লাখ", "Tk 2 lakh"),
-    (100_000, "৳১ লাখ", "Tk 1 lakh"),
-    (50_000, "৳৫০ হাজার", "Tk 50,000"),
+    (10_000_000, "৳1 কোটি", "Tk 1 crore"),
+    (5_000_000, "৳50 লাখ", "Tk 50 lakh"),
+    (2_500_000, "৳25 লাখ", "Tk 25 lakh"),
+    (1_000_000, "৳10 লাখ", "Tk 10 lakh"),
+    (500_000, "৳5 লাখ", "Tk 5 lakh"),
+    (200_000, "৳2 লাখ", "Tk 2 lakh"),
+    (100_000, "৳1 লাখ", "Tk 1 lakh"),
+    (50_000, "৳50 হাজার", "Tk 50,000"),
 ]
 
 _MONTHS_BN = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন",
@@ -219,8 +219,8 @@ def _near_alert_angle(ctx: dict, user: dict, lang: str) -> Optional[dict]:
     code, ltp, target, gap = best["code"], best["ltp"], best["target"], best["gap"]
     return {
         "v": "near-alert", "url": f"/stock/{code}", "_alert_nudge": best["id"],
-        "title": "টার্গেটের খুব কাছে 🎯" if bn else "Almost at your target 🎯",
-        "body": (f"{code} এখন ৳{ltp:g} — আপনার ৳{target:g} টার্গেট থেকে মাত্র {gap:.1f}% দূরে" if bn
+        "title": "লক্ষ্যমূল্যের কাছাকাছি 🎯" if bn else "Almost at your target 🎯",
+        "body": (f"{code} এখন ৳{ltp:g}, আপনার লক্ষ্যমূল্য ৳{target:g} থেকে মাত্র {gap:.1f}% দূরে।" if bn
                  else f"{code} is at ৳{ltp:g} — just {gap:.1f}% from your ৳{target:g} target"),
     }
 
@@ -246,7 +246,7 @@ def _portfolio_angle(
                 return {
                     "v": "milestone",
                     "title": "নতুন মাইলফলক 🎉" if bn else "New milestone 🎉",
-                    "body": (f"আপনার পোর্টফোলিও {label_bn} ছাড়িয়ে গেছে — দেখে নিন" if bn
+                    "body": (f"আপনার পোর্টফোলিওর মূল্য {label_bn} ছাড়িয়েছে।" if bn
                              else f"Your portfolio just crossed {label_en} — take a look"),
                     "url": "/portfolio",
                 }
@@ -259,8 +259,8 @@ def _portfolio_angle(
         if ev["kind"] == "div":
             pct = ev.get("pct")
             if bn:
-                body = (f"{code} আজ {pct}% ডিভিডেন্ড ঘোষণা করেছে — স্টকটা আপনার কাছে আছে" if pct
-                        else f"{code} আজ ডিভিডেন্ড ঘোষণা করেছে — স্টকটা আপনার কাছে আছে")
+                body = (f"{code} আজ {pct}% ডিভিডেন্ড ঘোষণা করেছে। শেয়ারটি আপনার পোর্টফোলিওতে আছে।" if pct
+                        else f"{code} আজ ডিভিডেন্ড ঘোষণা করেছে। শেয়ারটি আপনার পোর্টফোলিওতে আছে।")
             else:
                 body = (f"{code} declared a {pct}% dividend today — you hold it" if pct
                         else f"{code} declared a dividend today — you hold it")
@@ -269,9 +269,9 @@ def _portfolio_angle(
         hi = ev["kind"] == "52wh"
         return {
             "v": "event-52w", "url": f"/stock/{code}",
-            "title": ("৫২-সপ্তাহের চূড়া 📈" if hi else "৫২-সপ্তাহের তলানি 📉") if bn
+            "title": ("52 সপ্তাহের সর্বোচ্চ 📈" if hi else "52 সপ্তাহের সর্বনিম্ন 📉") if bn
                      else ("52-week high 📈" if hi else "52-week low 📉"),
-            "body": (f"আপনার {code} আজ ৫২ সপ্তাহের {'সর্বোচ্চ' if hi else 'সর্বনিম্ন'} দামে" if bn
+            "body": (f"আপনার পোর্টফোলিওর {code} আজ 52 সপ্তাহের {'সর্বোচ্চ' if hi else 'সর্বনিম্ন'} দরে পৌঁছেছে।" if bn
                      else f"{code} in your portfolio hit a new 52-week {'high' if hi else 'low'}"),
         }
 
@@ -283,8 +283,8 @@ def _portfolio_angle(
         tk = _fmt_tk(day_pnl)
         return {
             "v": "best-day", "url": "/portfolio",
-            "title": "এই মাসের সেরা দিন 🚀" if bn else "Your best day this month 🚀",
-            "body": (f"আজ +{tk} — এই মাসে আপনার সেরা দিন! কোন স্টক এগিয়ে দিল দেখুন" if bn
+            "title": "এ মাসের সেরা দিন 🚀" if bn else "Your best day this month 🚀",
+            "body": (f"আজ +{tk}, এ মাসে আপনার সেরা দিন। কোন শেয়ার এগিয়ে রাখল, দেখে নিন।" if bn
                      else f"Up {tk} today — your best day this month. See which stock led"),
         }
 
@@ -292,15 +292,15 @@ def _portfolio_angle(
     mkt = _daily_market_pct(ctx)
     if mkt is not None and mkt <= -0.2 and day_pnl is not None and day_pnl >= 0:
         if bn:
-            body = (f"DSEX আজ {abs(mkt):.1f}% পড়েছে — আপনার পোর্টফোলিও উল্টো বেড়েছে {_fmt_tk(day_pnl)}"
+            body = (f"DSEX আজ {abs(mkt):.1f}% কমেছে, তবু আপনার পোর্টফোলিও বেড়েছে {_fmt_tk(day_pnl)}।"
                     if day_pnl > 0 else
-                    f"DSEX আজ {abs(mkt):.1f}% পড়েছে, কিন্তু আপনার পোর্টফোলিও পড়েনি")
+                    f"DSEX আজ {abs(mkt):.1f}% কমেছে, কিন্তু আপনার পোর্টফোলিও কমেনি।")
         else:
             body = (f"DSEX fell {abs(mkt):.1f}% today — your portfolio rose {_fmt_tk(day_pnl)} anyway"
                     if day_pnl > 0 else
                     f"DSEX fell {abs(mkt):.1f}% today — your portfolio held its ground")
         return {"v": "beat-market", "url": "/portfolio", "body": body,
-                "title": "বাজারকে হারিয়েছেন 💪" if bn else "You beat the market 💪"}
+                "title": "বাজারের চেয়ে এগিয়ে 💪" if bn else "You beat the market 💪"}
 
     # 5) Quiet day → look forward: a record date coming up on a held/watched stock.
     if day_pct is not None and abs(day_pct) < 0.25:
@@ -310,7 +310,7 @@ def _portfolio_angle(
             return {
                 "v": "upcoming-div", "url": f"/stock/{code}",
                 "title": "সামনে ডিভিডেন্ড 💸" if bn else "Dividend coming up 💸",
-                "body": (f"{code}-এর রেকর্ড ডেট {rd.day} {_MONTHS_BN[rd.month - 1]} — মিস করবেন না" if bn
+                "body": (f"{code}-এর রেকর্ড ডেট {rd.day} {_MONTHS_BN[rd.month - 1]}। সময়মতো খেয়াল রাখুন।" if bn
                          else f"{code}'s record date is {rd.day} {rd.strftime('%b')} — don't miss it"),
             }
 
@@ -320,7 +320,7 @@ def _portfolio_angle(
         tk = _fmt_tk(day_pnl)
         concentrated = (pf.get("biggest_share") or 0) >= 0.6 and abs(day_pnl) >= 200
         if bn:
-            body = (f"পোর্টফোলিও আজ {'+' if up else '−'}{tk} — একটা স্টকই বেশিরভাগটা {'এনেছে' if up else 'কমিয়েছে'}। কোনটা?"
+            body = (f"পোর্টফোলিও আজ {'+' if up else '−'}{tk}। {'বৃদ্ধির' if up else 'পতনের'} বেশিরভাগই একটি শেয়ারের কারণে। কোনটি?"
                     if concentrated else
                     f"আপনার পোর্টফোলিও আজ {'বেড়েছে' if up else 'কমেছে'} {tk}")
         else:
@@ -328,15 +328,15 @@ def _portfolio_angle(
                     if concentrated else
                     f"Your portfolio is {'up' if up else 'down'} {tk} today")
         return {"v": "pnl", "url": "/portfolio", "body": body,
-                "title": "আপনার টাকার খবর 💰" if bn else "Your money today 💰"}
+                "title": "আজকের পোর্টফোলিও 💰" if bn else "Your money today 💰"}
 
     # No change_pct data at all → honest all-time line instead of a fake "today".
     total = pf["total_pnl"]
     up = total >= 0
     return {
         "v": "pnl-total", "url": "/portfolio",
-        "title": "আপনার টাকার খবর 💰" if bn else "Your money today 💰",
-        "body": (f"আপনার পোর্টফোলিও এখন মোট {'লাভে' if up else 'লসে'} {_fmt_tk(total)}" if bn
+        "title": "আজকের পোর্টফোলিও 💰" if bn else "Your money today 💰",
+        "body": (f"আপনার পোর্টফোলিও এখন মোট {'লাভে' if up else 'লোকসানে'} আছে: {_fmt_tk(total)}।" if bn
                  else f"Your portfolio is {'up' if up else 'down'} {_fmt_tk(total)} overall"),
     }
 
@@ -353,21 +353,21 @@ def _watchlist_angle(ctx: dict, codes: list[str], lang: str) -> Optional[dict]:
     ndown = sum(1 for r in rows if r["change_pct"] <= -2)
     nhigh = sum(1 for r in rows if r.get("badge_kind") == "high")
     top = rows[0]
-    title = "আপনার ওয়াচলিস্ট 📊" if bn else "Your watchlist today 📊"
+    title = "আজ আপনার ওয়াচলিস্ট 📊" if bn else "Your watchlist today 📊"
 
     if nup + ndown >= 2:
         parts = []
         if nup:
-            parts.append(f"{nup}টা স্টক আজ বেড়েছে" if bn else f"{nup} jumped")
+            parts.append(f"{nup}টি শেয়ারের দর বেড়েছে" if bn else f"{nup} jumped")
         if ndown:
-            parts.append(f"{ndown}টা পড়েছে" if bn else f"{ndown} fell")
+            parts.append(f"{ndown}টির কমেছে" if bn else f"{ndown} fell")
         if nhigh:
-            parts.append(f"{nhigh}টা ৫২-সপ্তাহ চূড়ার কাছে" if bn else f"{nhigh} near a 52w high")
-        body = " · ".join(parts) + (" — কোনগুলো দেখুন" if bn else " — see which")
+            parts.append(f"{nhigh}টি 52 সপ্তাহের সর্বোচ্চের কাছে" if bn else f"{nhigh} near a 52w high")
+        body = " · ".join(parts) + ("। কোনগুলো, দেখে নিন।" if bn else " — see which")
         return {"v": "watch-counts", "title": title, "body": body, "url": "/watchlist"}
 
     if abs(top["change_pct"]) >= 1.5:
-        body = (f"{top['code']} আজ {top['change_pct']:+.1f}% — লিস্টের বাকিগুলোও দেখুন" if bn
+        body = (f"{top['code']} আজ {top['change_pct']:+.1f}%। তালিকার বাকি শেয়ারগুলোও দেখে নিন।" if bn
                 else f"{top['code']} {top['change_pct']:+.1f}% today — check the rest of your list")
         return {"v": "watch-mover", "title": title, "body": body, "url": "/watchlist"}
 
@@ -375,9 +375,9 @@ def _watchlist_angle(ctx: dict, codes: list[str], lang: str) -> Optional[dict]:
     if badge:
         code, kind = badge["code"], badge.get("badge_kind")
         if bn:
-            body = {"high": f"{code} ৫২-সপ্তাহের চূড়ার খুব কাছে",
-                    "div": f"{code}-এর ডিভিডেন্ড রেকর্ড ডেট কাছেই",
-                    "tier": f"{code} এখন সেরা রেটিং তালিকায়"}.get(kind, f"{code}: {badge['badge_text']}")
+            body = {"high": f"{code} 52 সপ্তাহের সর্বোচ্চ দরের খুব কাছে",
+                    "div": f"{code}-এর ডিভিডেন্ডের রেকর্ড ডেট ঘনিয়ে এসেছে",
+                    "tier": f"{code} এখন শীর্ষ মানের কোম্পানির তালিকায়"}.get(kind, f"{code}: {badge['badge_text']}")
         else:
             body = f"{code}: {badge['badge_text']}"
         return {"v": "watch-badge", "title": title, "body": body, "url": f"/stock/{code}"}
@@ -388,7 +388,7 @@ def _watchlist_angle(ctx: dict, codes: list[str], lang: str) -> Optional[dict]:
         return {
             "v": "upcoming-div", "url": f"/stock/{code}",
             "title": "সামনে ডিভিডেন্ড 💸" if bn else "Dividend coming up 💸",
-            "body": (f"{code}-এর রেকর্ড ডেট {rd.day} {_MONTHS_BN[rd.month - 1]} — মিস করবেন না" if bn
+            "body": (f"{code}-এর রেকর্ড ডেট {rd.day} {_MONTHS_BN[rd.month - 1]}। সময়মতো খেয়াল রাখুন।" if bn
                      else f"{code}'s record date is {rd.day} {rd.strftime('%b')} — don't miss it"),
         }
 
@@ -402,7 +402,7 @@ def _cold_angle(ctx: dict, lang: str) -> dict:
     line. This is the segment most likely to churn; give them a reason to come."""
     bn = lang == "bn"
     mkt = _daily_market_pct(ctx)
-    tease = ("আজকের সবচেয়ে শক্তিশালী কোম্পানির তালিকা তৈরি — দেখে নিন" if bn
+    tease = ("আজকের শক্তিশালী কোম্পানির র‍্যাঙ্কিং প্রকাশিত হয়েছে, দেখে নিন" if bn
              else "today's strongest companies are ranked — take a look")
     body = f"DSEX আজ {mkt:+.1f}% · {tease}" if (bn and mkt is not None) else \
            f"DSEX {mkt:+.1f}% today · {tease}" if mkt is not None else tease

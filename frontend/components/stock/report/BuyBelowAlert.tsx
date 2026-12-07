@@ -60,7 +60,7 @@ export default function BuyBelowAlert({
       ) : (
         <Button type="button" variant="quiet" size="md" active={armedHere} onClick={onClick}>
           <IconBell size={16} />
-          {armedHere ? <T en="Alert set" bn="অ্যালার্ট দেওয়া আছে" /> : label ?? <T en="Alert me" bn="অ্যালার্ট দিন" />}
+          {armedHere ? <T en="Alert set" bn="অ্যালার্ট সেট আছে" /> : label ?? <T en="Alert me" bn="অ্যালার্ট সেট করুন" />}
         </Button>
       )}
       {open && (

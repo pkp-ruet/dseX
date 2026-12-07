@@ -78,7 +78,7 @@ export default function CompareStart({ options, limit, onPick }: Props) {
           </span>
           <div className="min-w-0">
             <h2 id="cmp-mine-t">
-              <T en="Compare your own shares" bn="নিজের শেয়ারগুলো তুলনা করুন" />
+              <T en="Compare your own shares" bn="আপনার শেয়ারগুলো তুলনা করুন" />
             </h2>
             <p>
               {(() => {
@@ -87,8 +87,8 @@ export default function CompareStart({ options, limit, onPick }: Props) {
                   mine.from === "held"
                     ? { en: "the biggest in your portfolio", bn: "আপনার পোর্টফোলিওর সবচেয়ে বড়গুলো" }
                     : mine.from === "watched"
-                      ? { en: "shares you follow", bn: "যে শেয়ারগুলো আপনি অনুসরণ করেন" }
-                      : { en: "from your portfolio and the shares you follow", bn: "আপনার পোর্টফোলিও আর অনুসরণ করা শেয়ার থেকে" };
+                      ? { en: "shares you follow", bn: "আপনার ওয়াচলিস্টের শেয়ার" }
+                      : { en: "from your portfolio and the shares you follow", bn: "আপনার পোর্টফোলিও ও ওয়াচলিস্ট থেকে" };
                 return <T en={`${joinEn(ns)}: ${from.en}.`} bn={`${joinBn(ns)}: ${from.bn}।`} />;
               })()}
             </p>

@@ -52,7 +52,7 @@ export default function PriceMoves({ moves }: { moves: Moves | null | undefined 
       <p className="st-lead">
         <T
           en="How much its price went up or down, next to the whole market, and the news around it."
-          bn="এর দাম কতটা বাড়ল বা কমল, পুরো বাজারের পাশে রেখে, আর সে সময়ের খবর।"
+          bn="সার্বিক বাজারের তুলনায় শেয়ারটির দাম কতটা বেড়েছে বা কমেছে, সঙ্গে সে সময়ের খবর।"
         />
       </p>
       <div className="st-chips" role="group" aria-label="Period">

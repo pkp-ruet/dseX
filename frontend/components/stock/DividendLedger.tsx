@@ -170,7 +170,7 @@ export default function DividendLedger({ rows, face, initial = 6 }: Props) {
       <p className="px-4 sm:px-3 py-2.5 text-xs leading-snug" style={{ ...MUTED, borderTop: "1px solid var(--border)" }}>
         <T
           en={`Cash is a % of the ৳${face % 1 === 0 ? face.toFixed(0) : face.toFixed(2)} face value, not of the share price. A bonus is the number of extra shares you get for every 100 you hold.`}
-          bn={`নগদ ডিভিডেন্ড ৳${face % 1 === 0 ? face.toFixed(0) : face.toFixed(2)} অভিহিত মূল্যের শতাংশ, শেয়ারের দামের নয়। বোনাস মানে প্রতি 100 শেয়ারে কতটি বাড়তি শেয়ার পাবেন।`}
+          bn={`নগদ ডিভিডেন্ডের হার ৳${face % 1 === 0 ? face.toFixed(0) : face.toFixed(2)} অভিহিত মূল্যের ওপর, শেয়ারের বাজারদরের ওপর নয়। বোনাসের হার বোঝায় প্রতি 100 শেয়ারে কতটি অতিরিক্ত শেয়ার পাওয়া যাবে।`}
         />
       </p>
     </Card>

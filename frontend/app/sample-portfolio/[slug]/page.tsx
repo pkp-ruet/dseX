@@ -159,7 +159,7 @@ export default async function SamplePortfolioPage({ params }: Props) {
       <p className="smp-note" role="note">
         <T
           en="A made-up portfolio, checked with today's prices. Every part of the full check is open on this page, so you can see what TopStockBD does with your own shares."
-          bn="এটি একটি বানানো পোর্টফোলিও, আজকের দামে যাচাই করা। পূর্ণ যাচাইয়ের প্রতিটি অংশ এই পেজে খোলা, যাতে দেখতে পারেন আপনার নিজের শেয়ার নিয়ে টপস্টকবিডি কী করে।"
+          bn="এটি একটি কাল্পনিক পোর্টফোলিও, আজকের দামে যাচাই করা। পূর্ণ মূল্যায়নের প্রতিটি অংশ এই পেজে খোলা, যাতে বুঝতে পারেন আপনার নিজের শেয়ার নিয়ে টপস্টকবিডি কী বিশ্লেষণ দেয়।"
         />
       </p>
 
@@ -196,7 +196,7 @@ export default async function SamplePortfolioPage({ params }: Props) {
         <p className="text-base text-text-main">
           <T
             en="Add your shares for free and see your money, how many of our 5 checks look fine and what needs a look. Premium opens every answer and checks your shares again after every close."
-            bn="ফ্রিতে আপনার শেয়ার যোগ করুন, দেখুন আপনার টাকা, আমাদের 5টি যাচাইয়ের কয়টি ঠিক আছে আর কী দেখা দরকার। প্রিমিয়াম প্রতিটি উত্তর খুলে দেয়, আর প্রতিদিন বাজার বন্ধের পর আবার যাচাই করে।"
+            bn="বিনা খরচে শেয়ার যোগ করুন; দেখুন আপনার বিনিয়োগের অবস্থা, 5টি মানদণ্ডের কয়টিতে অবস্থা ভালো আর কোথায় নজর দেওয়া দরকার। প্রিমিয়াম প্রতিটি উত্তর খুলে দেয়, আর প্রতিদিন বাজার বন্ধের পর আবার যাচাই করে।"
           />
         </p>
         <div className="smp-cta-actions">
@@ -218,7 +218,7 @@ export default async function SamplePortfolioPage({ params }: Props) {
       <p className="pf-disclaimer">
         <T
           en="A sample for learning, not advice. Always do your own research before making investment decisions."
-          bn="শেখার জন্য একটি নমুনা, পরামর্শ নয়। বিনিয়োগের সিদ্ধান্ত নেওয়ার আগে সবসময় নিজে যাচাই করুন।"
+          bn="এটি শেখার জন্য একটি নমুনা, পরামর্শ নয়। বিনিয়োগের সিদ্ধান্ত নেওয়ার আগে সবসময় নিজে যাচাই করুন।"
         />
       </p>
     </div>

@@ -14,7 +14,7 @@ export default function Top20Deck({ items }: Props) {
       <div className="py-16 text-center text-text-muted">
         <T
           en="There is not enough recent market data to build the trending list right now. Please check back after the next trading day."
-          bn="ট্রেন্ডিং তালিকা তৈরির মতো যথেষ্ট সাম্প্রতিক তথ্য এখন নেই। পরের লেনদেনের দিনের পর আবার দেখুন।"
+          bn="ট্রেন্ডিং তালিকা তৈরির মতো যথেষ্ট সাম্প্রতিক তথ্য এখন নেই। পরবর্তী কার্যদিবস শেষে আবার দেখুন।"
         />
       </div>
     );

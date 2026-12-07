@@ -38,7 +38,7 @@ export default function AlmostThere({
       <p className="text-sm text-text-main">
         <T
           en={`${near.length} more ${near.length === 1 ? "share misses" : "shares miss"} by one filter that a price fall of ${NEAR_FALL_PCT}% or less would fix. Set an alert at the price that brings it in.`}
-          bn={`আরও ${near.length}টি শেয়ার মাত্র একটি ফিল্টারে মেলেনি, যা দাম ${NEAR_FALL_PCT}% বা কম কমলেই মিলে যাবে। যে দামে মিলবে, সেখানে অ্যালার্ট দিন।`}
+          bn={`আরও ${near.length}টি শেয়ার মাত্র একটি ফিল্টারে মেলেনি; দাম ${NEAR_FALL_PCT}% বা তার কম কমলেই মিলে যাবে। যে দামে মিলবে, সেখানে অ্যালার্ট দিন।`}
         />
       </p>
       <ul className="scr-near-list">

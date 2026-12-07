@@ -85,7 +85,7 @@ export default function PriceAlertModal({ code, ltp, w52High, w52Low, existing, 
       }
       const at = `৳${target.toFixed(1)}`;
       toast({
-        message: <T en={`We will alert you when ${code} reaches ${at}`} bn={`${code} ${at}-এ পৌঁছালে আমরা জানাব`} />,
+        message: <T en={`We will alert you when ${code} reaches ${at}`} bn={`${code}-এর দাম ${at}-এ পৌঁছালে জানিয়ে দেওয়া হবে`} />,
         tone: "success",
       });
       onClose();
@@ -117,7 +117,7 @@ export default function PriceAlertModal({ code, ltp, w52High, w52Low, existing, 
         existing ? (
           <T en={`Change the ${code} price alert`} bn={`${code}-এর প্রাইস অ্যালার্ট বদলান`} />
         ) : (
-          <T en={`Set a price alert for ${code}`} bn={`${code}-এর জন্য প্রাইস অ্যালার্ট দিন`} />
+          <T en={`Set a price alert for ${code}`} bn={`${code}-এর প্রাইস অ্যালার্ট সেট করুন`} />
         )
       }
       dismissible={!submitting}
@@ -126,7 +126,7 @@ export default function PriceAlertModal({ code, ltp, w52High, w52Low, existing, 
         {ltp != null && (
           <div className="pa-current">
             <span>
-              <T en="Price now" bn="এখনকার দাম" />
+              <T en="Price now" bn="বর্তমান দাম" />
             </span>
             <b>৳{ltp.toFixed(1)}</b>
           </div>
@@ -167,17 +167,17 @@ export default function PriceAlertModal({ code, ltp, w52High, w52Low, existing, 
             {direction == null ? (
               <T
                 en={<>We will tell you when <b>{code}</b> reaches <b>{t}</b>.</>}
-                bn={<><b>{code}</b> <b>{t}</b>-এ পৌঁছালে আমরা আপনাকে জানাব।</>}
+                bn={<><b>{code}</b>-এর দাম <b>{t}</b>-এ পৌঁছালে আপনাকে জানানো হবে।</>}
               />
             ) : direction === "above" ? (
               <T
                 en={<>We will tell you when <b>{code}</b> rises to <b>{t}</b>.</>}
-                bn={<><b>{code}</b>-এর দাম বেড়ে <b>{t}</b> হলে আমরা আপনাকে জানাব।</>}
+                bn={<><b>{code}</b>-এর দাম বেড়ে <b>{t}</b> হলে আপনাকে জানানো হবে।</>}
               />
             ) : (
               <T
                 en={<>We will tell you when <b>{code}</b> falls to <b>{t}</b>.</>}
-                bn={<><b>{code}</b>-এর দাম কমে <b>{t}</b> হলে আমরা আপনাকে জানাব।</>}
+                bn={<><b>{code}</b>-এর দাম কমে <b>{t}</b> হলে আপনাকে জানানো হবে।</>}
               />
             )}
           </p>
@@ -190,7 +190,7 @@ export default function PriceAlertModal({ code, ltp, w52High, w52Low, existing, 
             card
             count={0}
             lock="Price alerts: limit"
-            title={{ en: "You have 3 price alerts, the free limit. Premium sets up to 50.", bn: "আপনার 3টি প্রাইস অ্যালার্ট আছে, যা ফ্রি সীমা। প্রিমিয়ামে 50টি পর্যন্ত।" }}
+            title={{ en: "You have 3 price alerts, the free limit. Premium sets up to 50.", bn: "ফ্রি সীমার 3টি প্রাইস অ্যালার্টই ব্যবহার হয়ে গেছে। প্রিমিয়ামে 50টি পর্যন্ত সেট করা যায়।" }}
           />
         )}
 
@@ -210,7 +210,7 @@ export default function PriceAlertModal({ code, ltp, w52High, w52Low, existing, 
             ) : existing ? (
               <T en="Save changes" bn="পরিবর্তন সেভ করুন" />
             ) : (
-              <T en="Set alert" bn="অ্যালার্ট দিন" />
+              <T en="Set alert" bn="অ্যালার্ট সেট করুন" />
             )}
           </Button>
         </div>

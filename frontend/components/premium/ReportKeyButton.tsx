@@ -46,7 +46,7 @@ export default function ReportKeyButton({ code, className = "" }: { code: string
     return (
       <div className={className}>
         <Button href={authHref("/register", `/stock/${code}`)} variant="quiet" block>
-          <T en={`Sign up free and read ${FREE_ANALYSES} full analyses a month`} bn={`ফ্রি সাইন আপ করে মাসে ${FREE_ANALYSES}টি পূর্ণ বিশ্লেষণ পড়ুন`} />
+          <T en={`Sign up free and read ${FREE_ANALYSES} full analyses a month`} bn={`ফ্রি অ্যাকাউন্ট খুলে মাসে ${FREE_ANALYSES}টি পূর্ণ বিশ্লেষণ পড়ুন`} />
         </Button>
       </div>
     );
@@ -61,7 +61,7 @@ export default function ReportKeyButton({ code, className = "" }: { code: string
       <p className={`text-sm text-text-muted ${className}`.trim()}>
         <T
           en={`You have read this month's ${per} free analyses. ${per} more come on ${back.en}.`}
-          bn={`এ মাসের ${per}টি ফ্রি বিশ্লেষণ পড়া হয়ে গেছে। ${back.bn} আবার ${per}টি পাবেন।`}
+          bn={`এ মাসের ${per}টি ফ্রি বিশ্লেষণ পড়া শেষ। ${back.bn} থেকে আবার ${per}টি পাবেন।`}
         />
       </p>
     );
@@ -90,7 +90,7 @@ export default function ReportKeyButton({ code, className = "" }: { code: string
         message: isLimitError(err) ? (
           <T en="This month's free analyses are used up." bn="এ মাসের ফ্রি বিশ্লেষণ শেষ।" />
         ) : (
-          <T en="That didn't work. Please try again." bn="হয়নি। আবার চেষ্টা করুন।" />
+          <T en="That didn't work. Please try again." bn="খোলা গেল না। আবার চেষ্টা করুন।" />
         ),
       });
     } finally {
@@ -109,7 +109,7 @@ export default function ReportKeyButton({ code, className = "" }: { code: string
       <p className="mt-1 text-xs text-text-muted">
         <T
           en={`Every free account reads ${per} full analyses a month. The first ${per} shares you open each month open by themselves.`}
-          bn={`প্রতিটি ফ্রি অ্যাকাউন্টে মাসে ${per}টি পূর্ণ বিশ্লেষণ পড়া যায়। মাসে প্রথম যে ${per}টি শেয়ার খুলবেন, সেগুলো নিজে থেকেই খুলে যায়।`}
+          bn={`প্রতিটি ফ্রি অ্যাকাউন্টে মাসে ${per}টি পূর্ণ বিশ্লেষণ পড়া যায়। মাসে প্রথম যে ${per}টি শেয়ার খুলবেন, সেগুলোর বিশ্লেষণ স্বয়ংক্রিয়ভাবে খুলে যায়।`}
         />
       </p>
     </div>

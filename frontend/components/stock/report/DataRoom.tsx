@@ -82,7 +82,7 @@ export default function DataRoom({ panels }: { panels: RoomPanel[] }) {
         lead={
           <T
             en="The key figures, straight from DSE and the company's accounts. Tap a tab to see them."
-            bn="মূল সংখ্যাগুলো, সরাসরি ডিএসই আর কোম্পানির হিসাব থেকে। দেখতে একটি ট্যাবে চাপুন।"
+            bn="মূল সংখ্যাগুলো সরাসরি ডিএসই ও কোম্পানির আর্থিক হিসাব থেকে নেওয়া। দেখতে একটি ট্যাবে ট্যাপ করুন।"
           />
         }
       />

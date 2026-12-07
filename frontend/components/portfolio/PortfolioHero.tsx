@@ -95,7 +95,7 @@ export default function PortfolioHero({
           <div className="pf-money-top">
             <p className="pf-money-label">
               {!hasValue
-                ? L("You have put in", "আপনি দিয়েছেন")
+                ? L("You have put in", "আপনার বিনিয়োগ")
                 : name
                   ? L(`${name} is worth`, `${name}-এর মূল্য`)
                   : L("Your portfolio is worth", "আপনার পোর্টফোলিওর মূল্য")}
@@ -120,7 +120,7 @@ export default function PortfolioHero({
           <p className="pf-money-meta">
             {hasValue ? (
               <>
-                {L("You put in ", "আপনি দিয়েছেন ")}
+                {L("You put in ", "বিনিয়োগ ")}
                 <span className="pf-money-strong pv">{takaGroup(totalInvested)}</span>
                 {L(
                   ` · ${holdingsCount} share${holdingsCount === 1 ? "" : "s"}`,

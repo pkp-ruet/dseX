@@ -103,7 +103,7 @@ def price_changes(snaps: list[dict]) -> list[dict]:
             out.append({
                 "date": _day(r["date"]), "kind": "price", "tone": _PRICE_TONE.get(w["en"], "fair"),
                 "text": bi(f"Our view of its price moved from “{settled['en']}” to “{w['en']}”.",
-                           f"এর দাম নিয়ে আমাদের মত “{settled['bn']}” থেকে “{w['bn']}” হয়েছে।"),
+                           f"দাম নিয়ে আমাদের মূল্যায়ন “{settled['bn']}” থেকে বদলে “{w['bn']}” হয়েছে।"),
             })
             settled = w
     return out
@@ -165,7 +165,7 @@ def group_changes(history: Optional[dict]) -> list[dict]:
         out.append({
             "date": _day(ch.get("date")), "kind": "group", "tone": "good" if up else "bad",
             "text": bi(f"Its group moved {'up' if up else 'down'} from “{_GROUP[a][0]}” to “{_GROUP[b][0]}”.",
-                       f"এর গ্রুপ “{_GROUP[a][1]}” থেকে “{_GROUP[b][1]}”-তে {'উঠেছে' if up else 'নেমেছে'}।"),
+                       f"গ্রুপ “{_GROUP[a][1]}” থেকে “{_GROUP[b][1]}”-তে {'উঠেছে' if up else 'নেমেছে'}।"),
         })
     return out
 
@@ -297,7 +297,7 @@ def dividend_changes(ledger: list[dict], face_value: Optional[float]) -> list[di
             tone = "good"
         elif stock > 0:
             en = f"Declared {stock:g}% bonus shares and no cash"
-            bn = f"{stock:g}% বোনাস শেয়ার ঘোষণা করেছে, নগদ কিছু নয়"
+            bn = f"{stock:g}% বোনাস শেয়ার ঘোষণা করেছে, কোনো নগদ ডিভিডেন্ড নেই"
             tone = "neutral"
         else:
             en = "Declared no dividend for the year"

@@ -157,10 +157,10 @@ def ownership_caption(sh: Optional[dict]) -> Optional[dict]:
     gov_bn = f" সরকারেরও {round(govt)}% শেয়ার আছে।" if govt >= 5 else ""
     if spon >= 50:
         en, bn = (f"Sponsors and directors own {r}% of the shares. Much of their own money depends on the company doing well.",
-                  f"উদ্যোক্তা-পরিচালকদের হাতে {r}% শেয়ার। কোম্পানির সাফল্যের ওপর তাঁদের নিজের অনেক টাকা নির্ভর করছে।")
+                  f"উদ্যোক্তা-পরিচালকদের হাতে {r}% শেয়ার। কোম্পানির সাফল্যের সঙ্গে তাঁদের বড় অঙ্কের বিনিয়োগ জড়িত।")
     elif spon >= 30:
         en, bn = (f"Sponsors and directors own {r}% of the shares, a healthy stake in their own company.",
-                  f"উদ্যোক্তা-পরিচালকদের হাতে {r}% শেয়ার, নিজেদের কোম্পানিতে এটি ভালো অংশ।")
+                  f"উদ্যোক্তা-পরিচালকদের হাতে {r}% শেয়ার, যা নিজেদের কোম্পানিতে ভালো অংশীদারত্ব।")
     elif spon >= 20 or govt + spon >= 30:
         en, bn = (f"Sponsors and directors own {r}% of the shares. This is on the low side.",
                   f"উদ্যোক্তা-পরিচালকদের হাতে {r}% শেয়ার। এটি তুলনামূলক কম।")
@@ -191,7 +191,7 @@ def ownership_change(sh: Optional[dict], prev: Optional[dict],
 
     spon = move("sponsor_director_pct")
     others = [(k, w_en, w_bn, move(k)) for k, w_en, w_bn in (
-        ("institute_pct", "institutions", "প্রতিষ্ঠানগুলো"),
+        ("institute_pct", "institutions", "প্রাতিষ্ঠানিক বিনিয়োগকারীরা"),
         ("foreign_pct", "foreign investors", "বিদেশি বিনিয়োগকারীরা"),
     )]
     others = [(k, e, b, m) for k, e, b, m in others if m and abs(m[2]) >= OWNERSHIP_MOVE_PP]
@@ -205,18 +205,18 @@ def ownership_change(sh: Optional[dict], prev: Optional[dict],
                           f"a change of {D} points. A move this large is often a change in how holders are grouped, "
                           f"not real buying, so read the company's notice before treating it as a good sign.",
                     "bn": f"এটি যাচাই করে নিন। {since_bn}উদ্যোক্তা-পরিচালকদের শেয়ার {A}% থেকে {B}% হয়েছে, {D} পয়েন্টের পরিবর্তন। "
-                          f"এত বড় পরিবর্তন অনেক সময় আসল কেনাবেচা নয়, শেয়ারধারীদের শ্রেণি বদল। ভালো লক্ষণ ধরার আগে কোম্পানির ঘোষণাটি পড়ে নিন।"}
+                          f"এত বড় পরিবর্তন অনেক সময় প্রকৃত কেনাবেচা নয়, শেয়ারধারীদের শ্রেণি বদল মাত্র। ভালো লক্ষণ ধরে নেওয়ার আগে কোম্পানির ঘোষণাটি পড়ে নিন।"}
         if d > 0:
             return {"tone": "positive", "key": "sponsor_up",
                     "en": f"Sponsors and directors raised their holding from {A}% to {B}%{since_en}. "
                           f"The people who run the company are buying more of it, which is a good sign.",
                     "bn": f"{since_bn}উদ্যোক্তা-পরিচালকরা তাঁদের অংশ {A}% থেকে বাড়িয়ে {B}% করেছেন। "
-                          f"কোম্পানি যাঁরা চালান তাঁরাই আরও কিনছেন, যা ভালো লক্ষণ।"}
+                          f"পরিচালনায় যুক্তরাই আরও শেয়ার কিনছেন, যা ভালো লক্ষণ।"}
         tail_en = tail_bn = ""
         up = next(((e, bn, m) for _, e, bn, m in others if m[2] > 0), None)
         if up:
             tail_en = f" Over the same time, {up[0]} raised theirs to {_r(up[2][1])}%."
-            tail_bn = f" একই সময়ে {up[1]} তাঁদের অংশ বাড়িয়ে {_r(up[2][1])}% করেছে।"
+            tail_bn = f" একই সময়ে {up[1]} তাঁদের অংশ বাড়িয়ে {_r(up[2][1])}% করেছেন।"
         return {"tone": "watch", "key": "sponsor_down",
                 "en": f"Sponsors and directors lowered their holding from {A}% to {B}%{since_en}. "
                       f"It is worth finding out why.{tail_en}",
@@ -230,10 +230,10 @@ def ownership_change(sh: Optional[dict], prev: Optional[dict],
     if d > 0:
         return {"tone": "positive", "key": f"{k}_up",
                 "en": f"{w_en[0].upper() + w_en[1:]} raised their holding from {A}% to {B}%{since_en}, which is a good sign.",
-                "bn": f"{since_bn}{w_bn} তাঁদের অংশ {A}% থেকে বাড়িয়ে {B}% করেছে, যা ভালো লক্ষণ।"}
+                "bn": f"{since_bn}{w_bn} তাঁদের অংশ {A}% থেকে বাড়িয়ে {B}% করেছেন, যা ভালো লক্ষণ।"}
     return {"tone": "watch", "key": f"{k}_down",
             "en": f"{w_en[0].upper() + w_en[1:]} lowered their holding from {A}% to {B}%{since_en}. It is worth finding out why.",
-            "bn": f"{since_bn}{w_bn} তাঁদের অংশ {A}% থেকে কমিয়ে {B}% করেছে। কেন কমাল, তা জেনে নেওয়া ভালো।"}
+            "bn": f"{since_bn}{w_bn} তাঁদের অংশ {A}% থেকে কমিয়ে {B}% করেছেন। কেন কমালেন, তা জেনে নেওয়া ভালো।"}
 
 
 # ---------------------------------------------------------------------------
@@ -253,7 +253,7 @@ _GOVERNANCE_RULES = [
     ("going_concern",
      re.compile(r"going\s+concern", re.IGNORECASE),
      "The auditor raised doubts about whether the business can keep running.",
-     "ব্যবসা চালিয়ে যেতে পারবে কি না, তা নিয়ে নিরীক্ষক সন্দেহ প্রকাশ করেছেন।"),
+     "ব্যবসা চালু রাখার সক্ষমতা নিয়ে নিরীক্ষক সন্দেহ প্রকাশ করেছেন।"),
     # A company-specific step by the regulator — "pursuant to the direction of the
     # BSEC ... postponed" (NAVANAPHAR), "BSEC ... decided to reject" (AL-HAJTEX),
     # an enquiry committee (MITHUNKNIT). Routine consents and citations of a
@@ -266,7 +266,7 @@ _GOVERNANCE_RULES = [
          r"froze|frozen|penali[sz]ed|fined|show[- ]cause|enquiry\s+committee|inquiry\s+committee|investigat\w+)"
      ), re.IGNORECASE),
      "The market regulator, BSEC, gave the company an instruction or turned down one of its requests.",
-     "নিয়ন্ত্রক সংস্থা বিএসইসি কোম্পানিটিকে নির্দেশনা দিয়েছে বা এর কোনো আবেদন নাকচ করেছে।"),
+     "নিয়ন্ত্রক সংস্থা বিএসইসি কোম্পানিকে নির্দেশনা দিয়েছে বা কোনো আবেদন নাকচ করেছে।"),
     ("board_postponed",
      re.compile(r"(?:board\s+meetings?|meetings?\s+of\s+the\s+board)[^.]{0,160}?postpone\w*"
                 r"|postpone\w*\s+of\s+board\s+meeting", re.IGNORECASE),
@@ -400,13 +400,13 @@ def health_overrides(score_row: dict, financials: list[dict], sector_class: str)
                 "fair", "Profit is shrinking", "It makes a profit every year, but the profit is getting smaller.",
                 "The company has not made a loss, but it now earns less for each share than it used to. It is worth watching whether profit recovers.",
                 "মুনাফা কমছে", "প্রতি বছর মুনাফা করে, তবে মুনাফা কমে আসছে।",
-                "কোম্পানিটি লোকসান করেনি, তবে আগের চেয়ে শেয়ারপ্রতি আয় কম। মুনাফা আবার বাড়ে কি না, তা দেখার বিষয়।")
+                "লোকসান হয়নি, তবে শেয়ারপ্রতি আয় আগের চেয়ে কম। মুনাফা আবার বাড়ে কি না, সেদিকে নজর রাখা দরকার।")
         else:
             out["p1_biz"] = _row(
                 "fair", "Uneven profit", "It makes a profit every year, but the amount changes a lot.",
                 "The company has made a profit every year, but the amount changes a lot from year to year. It is worth watching the next year or two before investing a large amount.",
                 "অসমান মুনাফা", "প্রতি বছর মুনাফা করে, তবে অঙ্কটা অনেক ওঠানামা করে।",
-                "কোম্পানিটি প্রতি বছর মুনাফা করেছে, তবে অঙ্কটা বছর বছর অনেক বদলায়। বড় অঙ্কে বিনিয়োগের আগে আগামী এক-দুই বছর দেখে নেওয়া ভালো।")
+                "প্রতি বছর মুনাফা হয়েছে, তবে অঙ্কটা বছরভেদে অনেক ওঠানামা করে। বড় অঙ্কে বিনিয়োগের আগে আগামী এক-দুই বছর পর্যবেক্ষণ করা ভালো।")
 
     # p2 — lenders are judged on their capital cushion, not loans.
     p2 = _f(sr.get("p2_health"))
@@ -415,20 +415,20 @@ def health_overrides(score_row: dict, financials: list[dict], sector_class: str)
             out["p2_health"] = _row(
                 "strong", "Strong capital", "It lends with plenty of its own money behind it.",
                 "For a bank or finance company, borrowing is part of the business. What matters is how much of its own money stands behind the loans it gives, and here that amount is healthy.",
-                "মূলধন শক্ত", "ঋণের পেছনে যথেষ্ট নিজস্ব টাকা আছে।",
-                "ব্যাংক বা আর্থিক প্রতিষ্ঠানের জন্য ধার নেওয়া ব্যবসারই অংশ। আসল বিষয় হলো দেওয়া ঋণের পেছনে নিজের কতটা টাকা আছে, আর এখানে তা যথেষ্ট।")
+                "মূলধন শক্ত", "ঋণের বিপরীতে যথেষ্ট নিজস্ব মূলধন আছে।",
+                "ব্যাংক বা আর্থিক প্রতিষ্ঠানের জন্য ধার নেওয়া ব্যবসারই অংশ। মূল বিষয় হলো প্রদত্ত ঋণের বিপরীতে কতটা নিজস্ব মূলধন আছে; এখানে তা যথেষ্ট।")
         elif p2 >= 4:
             out["p2_health"] = _row(
                 "fair", "Adequate capital", "Its own money behind its loans is enough, but not large.",
                 "The bank has enough of its own money behind its loans, but not much extra room if many loans go bad.",
-                "মূলধন চলনসই", "ঋণের পেছনে নিজস্ব টাকা যথেষ্ট, তবে বেশি নয়।",
-                "ঋণের পেছনে ব্যাংকের নিজস্ব টাকা যথেষ্ট, তবে অনেক ঋণ খেলাপি হলে বাড়তি জায়গা কম।")
+                "মূলধন চলনসই", "ঋণের বিপরীতে নিজস্ব মূলধন যথেষ্ট, তবে বেশি নয়।",
+                "ঋণের বিপরীতে ব্যাংকের নিজস্ব মূলধন যথেষ্ট, তবে অনেক ঋণ খেলাপি হলে বাড়তি সুরক্ষা কম।")
         else:
             out["p2_health"] = _row(
                 "weak", "Thin capital", "Little of its own money stands behind its loans.",
                 "Only a small amount of the bank's own money stands behind its loans, so bad loans can quickly hurt shareholders.",
-                "মূলধন দুর্বল", "ঋণের পেছনে নিজস্ব টাকা কম।",
-                "ঋণের পেছনে ব্যাংকের নিজস্ব টাকা সামান্য, তাই খেলাপি ঋণ দ্রুত শেয়ারহোল্ডারদের ক্ষতি করতে পারে।")
+                "মূলধন দুর্বল", "ঋণের বিপরীতে নিজস্ব মূলধন কম।",
+                "ঋণের বিপরীতে ব্যাংকের নিজস্ব মূলধন সামান্য, তাই খেলাপি ঋণ দ্রুত শেয়ারহোল্ডারদের ক্ষতি করতে পারে।")
     elif p2 is not None:
         level = sr.get("debt_level")
         neg_cash = (_f(sr.get("interim_nocfps")) or 0) < 0
@@ -436,20 +436,20 @@ def health_overrides(score_row: dict, financials: list[dict], sector_class: str)
             out["p2_health"] = _row(
                 "weak", "Too much debt", "Its loans are larger than the value of the whole company.",
                 "The company owes more than the stock market says the whole company is worth. Heavy loans make a company fragile when business slows or interest rates rise.",
-                "ঋণ অনেক বেশি", "ঋণ পুরো কোম্পানির বাজারমূল্যের চেয়েও বেশি।",
-                "শেয়ারবাজারে পুরো কোম্পানির যে মূল্য, কোম্পানির দেনা তার চেয়েও বেশি। ব্যবসা কমলে বা সুদের হার বাড়লে বেশি ঋণ কোম্পানিকে নাজুক করে তোলে।")
+                "ঋণ অনেক বেশি", "ঋণ কোম্পানির পুরো বাজার মূলধনের চেয়েও বেশি।",
+                "দেনা কোম্পানির পুরো বাজার মূলধনের চেয়েও বেশি। ব্যবসা কমলে বা সুদের হার বাড়লে বড় ঋণ কোম্পানিকে নাজুক করে তোলে।")
         elif level == "over_reserve":
             out["p2_health"] = _row(
                 "fair", "High debt", "Its loans are larger than the profit it has saved over the years.",
                 "The company can pay its bills, but its loans are larger than the profit it has kept from past years. That leaves less room if business slows.",
-                "ঋণ বেশি", "বছরের পর বছর জমানো মুনাফার চেয়ে ঋণ বেশি।",
-                "কোম্পানি তার খরচ মেটাতে পারে, তবে আগের বছরগুলোর জমানো মুনাফার চেয়ে ঋণ বেশি। ব্যবসা কমলে হাতে জায়গা কম থাকবে।")
+                "ঋণ বেশি", "সঞ্চিত মুনাফার চেয়ে ঋণ বেশি।",
+                "খরচ মেটানোর সামর্থ্য আছে, তবে ঋণ সঞ্চিত মুনাফার চেয়ে বেশি। ব্যবসায় মন্দা এলে সামলানোর সুযোগ কম থাকবে।")
         elif p2 >= 7 and neg_cash:
             out["p2_health"] = _row(
                 "fair", "Low debt, less cash", "Debt is low, but the business spent more cash than it brought in this year.",
                 "The company owes little, but so far this year its day-to-day business has spent more cash than it brought in. It is worth watching whether that changes.",
                 "ঋণ কম, নগদ কমছে", "ঋণ কম, তবে এ বছর ব্যবসায় যত নগদ এসেছে তার চেয়ে বেশি খরচ হয়েছে।",
-                "কোম্পানির ঋণ কম, তবে এ বছর এ পর্যন্ত দৈনন্দিন ব্যবসায় যত নগদ এসেছে তার চেয়ে বেশি খরচ হয়েছে। পরিস্থিতি বদলায় কি না, তা দেখার বিষয়।")
+                "ঋণ কম, তবে এ বছর এ পর্যন্ত দৈনন্দিন ব্যবসায় যত নগদ এসেছে, খরচ হয়েছে তার চেয়ে বেশি। পরিস্থিতি বদলায় কি না, সেদিকে নজর রাখা দরকার।")
 
     # p5 — "Strong Dividend" must mean a real amount, not just reliability.
     p5 = _f(sr.get("p5_div"))
@@ -459,7 +459,7 @@ def health_overrides(score_row: dict, financials: list[dict], sector_class: str)
             "fair", "Steady but small dividend", f"It pays every year, but only about {_r(dy)}% of the price.",
             "The company pays a dividend reliably, but at today's price the yearly cash is small. It suits investors who value steadiness more than income.",
             "নিয়মিত, তবে কম ডিভিডেন্ড", f"প্রতি বছর দেয়, তবে দামের তুলনায় মাত্র {_r(dy)}%।",
-            "কোম্পানিটি নিয়মিত ডিভিডেন্ড দেয়, তবে আজকের দামে বছরের নগদ অঙ্ক কম। আয়ের চেয়ে স্থিরতাকে যাঁরা বেশি গুরুত্ব দেন, তাঁদের জন্য উপযোগী।")
+            "নিয়মিত ডিভিডেন্ড দেয়, তবে আজকের দামে বার্ষিক নগদ অঙ্ক কম। আয়ের চেয়ে স্থিতিশীলতাকে যাঁরা বেশি গুরুত্ব দেন, তাঁদের জন্য উপযোগী।")
     return out
 
 
@@ -533,7 +533,7 @@ def build_items(score_row: Optional[dict], holdings: list[dict], financials: lis
                         f"এ বছর ব্যবসায় যত নগদ এসেছে তার চেয়ে বেশি খরচ হয়েছে (শেয়ারপ্রতি {_taka(nocf)}, {lab_bn or 'সর্বশেষ প্রতিবেদন'}{prev_bn})।"))
     elif (_f(sr.get("p2_cfo")) or 0) >= 4 and not is_lender:
         out.append(item("cash_from_business", "good", "Its day-to-day business brings in real cash.",
-                        "দৈনন্দিন ব্যবসা থেকে সত্যিকারের নগদ টাকা আসে।"))
+                        "দৈনন্দিন ব্যবসা থেকে নিয়মিত নগদ আসে।"))
 
     # ---- Dividend --------------------------------------------------------
     if (_f(sr.get("p5_consist")) or 0) >= 7:
@@ -543,7 +543,7 @@ def build_items(score_row: Optional[dict], holdings: list[dict], financials: lis
     if payout is not None and payout > 100:
         out.append(item("paid_more_than_earned", "watch",
                         f"Last year it paid more in dividends than it earned ({_r(payout, 0)}% of profit). The extra came from savings.",
-                        f"গত বছর আয়ের চেয়ে বেশি ডিভিডেন্ড দিয়েছে (মুনাফার {_r(payout, 0)}%)। বাড়তি অংশ এসেছে জমানো টাকা থেকে।"))
+                        f"গত বছর আয়ের চেয়ে বেশি ডিভিডেন্ড দিয়েছে (মুনাফার {_r(payout, 0)}%)। বাড়তি অংশ গেছে সঞ্চিত মুনাফা থেকে।"))
     elif payout is not None and payout > 90:
         out.append(item("high_payout", "watch",
                         f"It pays out {_r(payout, 0)}% of its profit as dividends. That may be hard to keep up.",
@@ -563,11 +563,11 @@ def build_items(score_row: Optional[dict], holdings: list[dict], financials: lis
         if cur_pe < own_pe * 0.9 and verdict != "expensive":
             out.append(item("cheap_vs_history", "good",
                             f"Its price is low compared with its own past: you pay about {cur_pe:.0f} years of its profit, against {own_pe:.0f} at its {hist_en}.",
-                            f"নিজের অতীতের তুলনায় দাম কম: এখন প্রায় {cur_pe:.0f} বছরের মুনাফার সমান দাম, যা এর {hist_bn}-এ ছিল {own_pe:.0f} বছর।"))
+                            f"নিজের অতীতের তুলনায় দাম কম: এখন মুনাফার প্রায় {cur_pe:.0f} গুণ, যেখানে {hist_bn} {own_pe:.0f} গুণ।"))
         elif cur_pe > own_pe * 1.3 and verdict != "cheap" and score_row:
             out.append(item("pricey_vs_history", "watch",
                             f"Its price is high compared with its own past: you pay about {cur_pe:.0f} years of its profit, against {own_pe:.0f} at its {hist_en}.",
-                            f"নিজের অতীতের তুলনায় দাম বেশি: এখন প্রায় {cur_pe:.0f} বছরের মুনাফার সমান দাম, যা এর {hist_bn}-এ ছিল {own_pe:.0f} বছর।"))
+                            f"নিজের অতীতের তুলনায় দাম বেশি: এখন মুনাফার প্রায় {cur_pe:.0f} গুণ, যেখানে {hist_bn} {own_pe:.0f} গুণ।"))
 
     # ---- Ownership -------------------------------------------------------
     sh = holdings[0] if holdings else None
@@ -602,11 +602,11 @@ def build_items(score_row: Optional[dict], holdings: list[dict], financials: lis
         if level == "over_mcap" and loan is not None and mcap:
             out.append(item("loan_over_mcap", "watch",
                             f"Its loans (৳{_crore(loan)} crore) are larger than the value of the whole company (৳{_crore(mcap)} crore).",
-                            f"এর ঋণ (৳{_crore(loan)} কোটি) পুরো কোম্পানির বাজারমূল্যের (৳{_crore(mcap)} কোটি) চেয়েও বেশি।"))
+                            f"ঋণ (৳{_crore(loan)} কোটি) কোম্পানির পুরো বাজার মূলধনের (৳{_crore(mcap)} কোটি) চেয়েও বেশি।"))
         elif level == "over_reserve" and loan is not None and res:
             out.append(item("loan_over_reserve", "watch",
                             f"Its loans (৳{_crore(loan)} crore) are larger than the profit it has kept over the years (৳{_crore(res)} crore).",
-                            f"এর ঋণ (৳{_crore(loan)} কোটি) বছরের পর বছর জমানো মুনাফার (৳{_crore(res)} কোটি) চেয়ে বেশি।"))
+                            f"ঋণ (৳{_crore(loan)} কোটি) সঞ্চিত মুনাফার (৳{_crore(res)} কোটি) চেয়ে বেশি।"))
 
     # ---- Category, governance, data freshness ----------------------------
     cat = (company.get("market_category") or "").strip()
@@ -614,7 +614,7 @@ def build_items(score_row: Optional[dict], holdings: list[dict], financials: lis
     if cat and cat != "-" and cat.upper() != "A":
         out.append(item("category_not_a", "watch",
                         f"It is in category {cat}, not the top category (A).",
-                        f"এটি {cat} ক্যাটাগরিতে আছে, সবচেয়ে ভালো A ক্যাটাগরিতে নয়।"))
+                        f"শেয়ারটি {cat} ক্যাটাগরিতে, সবচেয়ে ভালো A ক্যাটাগরিতে নয়।"))
     out.extend(governance_items(news or [], now=now))
     nfy = _year(sr.get("newer_dividend_fy"))
     have = _year(sr.get("fy_eps_year"))

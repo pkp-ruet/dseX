@@ -16,7 +16,7 @@ export default function BuilderWall({ open, onClose }: { open: boolean; onClose:
     <Sheet
       open={open}
       onClose={onClose}
-      title={<T en="You've used your free plan" bn="ফ্রি পরিকল্পনা ব্যবহার করেছেন" />}
+      title={<T en="You've used your free plan" bn="ফ্রি পরিকল্পনাটি ব্যবহার করা হয়ে গেছে" />}
       footer={
         <Button variant="quiet" size="lg" block onClick={onClose}>
           <T en="Keep my plan" bn="আমার পরিকল্পনাই থাক" />
@@ -34,7 +34,7 @@ export default function BuilderWall({ open, onClose }: { open: boolean; onClose:
         lead={
           <T
             en="Your free plan stays yours. With Premium you can start over as often as you like."
-            bn="আপনার ফ্রি পরিকল্পনা আপনারই থাকবে। প্রিমিয়ামে যতবার ইচ্ছা নতুন করে শুরু করতে পারবেন।"
+            bn="বিনা খরচের পরিকল্পনাটি আপনারই থাকবে। প্রিমিয়ামে যতবার ইচ্ছা নতুন করে শুরু করতে পারবেন।"
           />
         }
         cta={{ en: "Build again with Premium", bn: "প্রিমিয়ামে আবার বানান" }}
@@ -46,9 +46,9 @@ export default function BuilderWall({ open, onClose }: { open: boolean; onClose:
         <PremiumTicks
           items={[
             { en: "Build again, as many times as you want", bn: "যতবার চান, আবার বানান" },
-            { en: "Try another amount, purpose or kind of company", bn: "অন্য টাকা, অন্য লক্ষ্য বা অন্য ধরনের কোম্পানি দিয়ে দেখুন" },
+            { en: "Try another amount, purpose or kind of company", bn: "অন্য অঙ্ক, অন্য লক্ষ্য বা অন্য ধরনের কোম্পানি দিয়ে চেষ্টা করুন" },
             { en: "Swap any share you don't want", bn: "যে শেয়ার পছন্দ নয়, বদলে নিন" },
-            { en: "Your last 10 plans kept", bn: "শেষ 10টি পরিকল্পনা জমা থাকে" },
+            { en: "Your last 10 plans kept", bn: "শেষ 10টি পরিকল্পনা সংরক্ষিত থাকে" },
           ]}
         />
       </PremiumCard>

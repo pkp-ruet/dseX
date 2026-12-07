@@ -103,7 +103,7 @@ export default function RegisterForm() {
         lead={
           <T
             en="An account is free. Your watchlist and portfolio stay with you on every device."
-            bn="অ্যাকাউন্ট খোলা ফ্রি। আপনার ওয়াচলিস্ট আর পোর্টফোলিও সব ডিভাইসে একসঙ্গে থাকবে।"
+            bn="অ্যাকাউন্ট খুলতে কোনো খরচ নেই। আপনার ওয়াচলিস্ট ও পোর্টফোলিও সব ডিভাইসে একই রকম পাবেন।"
           />
         }
       />
@@ -172,7 +172,7 @@ export default function RegisterForm() {
             <label htmlFor="login-2" className="text-sm font-medium text-text-main">
               <T en="Name" bn="নাম" />{" "}
               <span className="text-text-muted font-normal">
-                <T en="(optional)" bn="(না দিলেও চলবে)" />
+                <T en="(optional)" bn="(ঐচ্ছিক)" />
               </span>
             </label>
             <input id="login-2"
@@ -253,7 +253,7 @@ export default function RegisterForm() {
         </form>
 
         <p className="mt-5 text-sm text-center text-text-muted">
-          <T en="Already have an account?" bn="অ্যাকাউন্ট আছে?" />{" "}
+          <T en="Already have an account?" bn="আগেই অ্যাকাউন্ট খুলেছেন?" />{" "}
           <Link href={authHref("/login", searchParams.get("next"))} className="text-primary hover:underline font-medium">
             <T en="Sign in" bn="সাইন ইন" />
           </Link>

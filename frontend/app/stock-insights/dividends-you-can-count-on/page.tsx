@@ -55,7 +55,7 @@ export default async function DividendsYouCanCountOnPage() {
             }}
             lead={{
               en: "A high yield means nothing if the dividend stops. We read five years of each company's dividends and check whether the next one is safe.",
-              bn: "ডিভিডেন্ড বন্ধ হয়ে গেলে উঁচু ইল্ডের কোনো মানে নেই। প্রতিটি কোম্পানির পাঁচ বছরের ডিভিডেন্ড পড়ে আমরা দেখি, পরেরটি নিরাপদ কি না।",
+              bn: "ডিভিডেন্ড বন্ধ হয়ে গেলে উঁচু ইল্ডের কোনো মানে নেই। প্রতিটি কোম্পানির পাঁচ বছরের ডিভিডেন্ড বিশ্লেষণ করে দেখা হয়েছে, পরেরটি নিরাপদ কি না।",
             }}
             taste={
               ex ? (
@@ -70,7 +70,7 @@ export default async function DividendsYouCanCountOnPage() {
                     <p className="rr-co-line">
                       <T
                         en={`Paid cash every year for ${ex.n_years} years${ex.yield_after_tax ? `, about ${ex.yield_after_tax}% a year after tax` : ""}. Our safety check: ${ex.safety?.word_en ?? "steady"}.`}
-                        bn={`টানা ${ex.n_years} বছর নগদ দিয়েছে${ex.yield_after_tax ? `, কর বাদে বছরে প্রায় ${ex.yield_after_tax}%` : ""}। আমাদের নিরাপত্তা যাচাই: ${ex.safety?.word_bn ?? "স্থিতিশীল"}।`}
+                        bn={`টানা ${ex.n_years} বছর নগদ দিয়েছে${ex.yield_after_tax ? `, করের পর বছরে প্রায় ${ex.yield_after_tax}%` : ""}। নিরাপত্তার মূল্যায়ন: ${ex.safety?.word_bn ?? "স্থিতিশীল"}।`}
                       />
                     </p>
                   </div>
@@ -78,9 +78,9 @@ export default async function DividendsYouCanCountOnPage() {
               ) : null
             }
             gets={[
-              { en: "Every steady payer, with its yield after tax", bn: "প্রতিটি নিয়মিত দাতা, কর বাদে ইল্ডসহ" },
+              { en: "Every steady payer, with its yield after tax", bn: "নিয়মিত ডিভিডেন্ড দেওয়া প্রতিটি কোম্পানি, করের পর ইল্ডসহ" },
               { en: "Dividends at risk next time, and why", bn: "পরের বার ঝুঁকিতে থাকা ডিভিডেন্ড, আর কেন" },
-              { en: "Who cut or stopped this year", bn: "এ বছর কে কমাল বা বন্ধ করল" },
+              { en: "Who cut or stopped this year", bn: "এ বছর কারা কমিয়েছে বা বন্ধ করেছে" },
               { en: "Bonus shares handed out instead of cash", bn: "নগদের বদলে দেওয়া বোনাস শেয়ার" },
             ]}
           />
@@ -92,11 +92,11 @@ export default async function DividendsYouCanCountOnPage() {
           },
           {
             en: "\"Is it safe?\" is the same check the stock page uses: a loss, paying out more than it earned, falling profit or cash, or a thin record all count against it.",
-            bn: "\"নিরাপদ কি না\" স্টক পেজের একই যাচাই: লোকসান, আয়ের চেয়ে বেশি দেওয়া, কমতে থাকা মুনাফা বা নগদ, কিংবা কম বছরের রেকর্ড, সবই এর বিপক্ষে যায়।",
+            bn: "\"নিরাপদ কি না\" মূল্যায়নটি স্টক পেজের মতোই: লোকসান, আয়ের চেয়ে বেশি দেওয়া, কমতে থাকা মুনাফা বা নগদ, কিংবা কম বছরের রেকর্ড, সবই এর বিপক্ষে যায়।",
           },
           {
             en: "Yield is the latest year's cash on today's price, after the 10% dividend tax (15% without a TIN).",
-            bn: "ইল্ড মানে আজকের দামে সর্বশেষ বছরের নগদ, 10% ডিভিডেন্ড কর বাদে (টিআইএন না থাকলে 15%)।",
+            bn: "ইল্ড মানে আজকের দামের তুলনায় সর্বশেষ বছরের নগদ ডিভিডেন্ড, 10% কর কাটার পর (টিআইএন না থাকলে 15%)।",
           },
           {
             en: "Only companies with at least three years of record reaching this year or last are included.",

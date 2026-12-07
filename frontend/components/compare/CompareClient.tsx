@@ -136,7 +136,7 @@ export default function CompareClient({ options }: { options: PickOption[] }) {
       if (codes.length >= limit) {
         if (isPremium) {
           toast({
-            message: <T en={`You can compare up to ${MAX_COMPARE} shares at once.`} bn={`একসাথে ${MAX_COMPARE}টি পর্যন্ত শেয়ার তুলনা করা যায়।`} />,
+            message: <T en={`You can compare up to ${MAX_COMPARE} shares at once.`} bn={`একসঙ্গে ${MAX_COMPARE}টি পর্যন্ত শেয়ার তুলনা করা যায়।`} />,
           });
           return;
         }

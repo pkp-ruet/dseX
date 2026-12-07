@@ -71,9 +71,9 @@ def plan_events(plan_id: str, plan: dict, day: str, closes: dict[str, float], po
                 out.append({**base, "plan_kind": "out", "level": "watch",
                             "id": f"plan-out-{plan_id}-{code}",
                             "title_en": f"{code}, in your portfolio plan, no longer passes our checks",
-                            "title_bn": f"আপনার পোর্টফোলিও পরিকল্পনার {code} এখন আমাদের যাচাইয়ে টেকে না",
+                            "title_bn": f"আপনার পোর্টফোলিও পরিকল্পনার {code} আর আমাদের মানদণ্ডে টিকছে না",
                             "body_en": f"{why['en']}. We would not put it in a new plan today.",
-                            "body_bn": f"{why['bn']}। আজ নতুন পরিকল্পনায় আমরা এটি রাখতাম না।",
+                            "body_bn": f"{why['bn']}। আজ নতুন পরিকল্পনা করলে শেয়ারটি তাতে থাকবে না।",
                             "url": f"/stock/{code}?src=plan-watch#ch-analysis"})
             continue  # a share that no longer passes is never "time to buy"
 
@@ -83,11 +83,11 @@ def plan_events(plan_id: str, plan: dict, day: str, closes: dict[str, float], po
             out.append({**base, "plan_kind": "price", "level": "good",
                         "id": f"plan-price-{plan_id}-{code}",
                         "title_en": f"{code} reached the price your plan waits for",
-                        "title_bn": f"আপনার পরিকল্পনার {code} অপেক্ষার দামে নেমেছে",
+                        "title_bn": f"আপনার পরিকল্পনার {code} কেনার নির্ধারিত দামে নেমেছে",
                         "body_en": f"It closed at {_px(close)}, at or under {_px(wait)}. "
                                    f"Your plan keeps {_taka(amount)} for {qty} shares.",
-                        "body_bn": f"দিন শেষে দাম {_px(close)}, {_px(wait)} বা তার নিচে। "
-                                   f"আপনার পরিকল্পনায় এর {qty}টি শেয়ারের জন্য {_taka(amount)} রাখা আছে।",
+                        "body_bn": f"সমাপনী দর {_px(close)}, যা {_px(wait)} বা তার নিচে। "
+                                   f"পরিকল্পনায় {qty}টি শেয়ার কেনার জন্য {_taka(amount)} আলাদা রাখা আছে।",
                         "url": f"/portfolio-builder?plan={plan_id}&src=plan-watch#pb-{code}"})
     return out
 
@@ -103,7 +103,7 @@ def change_tags(events: list[dict]) -> dict[str, dict]:
         if k == "red":
             en, bn = "New serious problem", "নতুন গুরুতর সমস্যা"
         elif k == "out":
-            en, bn = "No longer passes our checks", "আমাদের যাচাইয়ে আর টেকে না"
+            en, bn = "No longer passes our checks", "আমাদের মানদণ্ডে আর টিকছে না"
         else:
             en, bn = "Reached the price to buy", "কেনার দামে পৌঁছেছে"
         tags[code] = {"kind": k, "level": e.get("level"), "day": e.get("day"), "en": en, "bn": bn,

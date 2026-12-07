@@ -138,7 +138,7 @@ export default function PushOptInPrompt() {
                     bn={
                       <>
                         আইফোনে অ্যালার্ট চালু করতে <span className="font-semibold">Share</span>, তারপর{" "}
-                        <span className="font-semibold">Add to Home Screen</span> চাপুন। এরপর সেখান থেকে
+                        <span className="font-semibold">Add to Home Screen</span> ট্যাপ করুন। এরপর সেখান থেকে
                         TopStockBD খুলুন।
                       </>
                     }

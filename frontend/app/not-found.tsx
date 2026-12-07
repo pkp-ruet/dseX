@@ -27,7 +27,7 @@ export default function NotFound() {
           <T en="Home" bn="হোম" />
         </Link>
         <Link href="/dsestockranking" className="btn-quiet">
-          <T en="Stock rankings" bn="শেয়ার র‍্যাঙ্কিং" />
+          <T en="Stock rankings" bn="কোম্পানির র‍্যাঙ্কিং" />
         </Link>
       </div>
     </div>

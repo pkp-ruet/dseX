@@ -53,24 +53,24 @@ export const PILLAR_NAMES: Record<string, { en: string; bn: string }> = {
 const PILLAR_SUBS: Record<string, { key: string; en: string; bn: string }[]> = {
   p1_biz: [
     { key: "p1_eps_consist", en: "Years with a profit", bn: "যত বছর মুনাফা হয়েছে" },
-    { key: "p1_eps_cagr", en: "Profit growing over the years", bn: "বছরে বছরে মুনাফা বৃদ্ধি" },
+    { key: "p1_eps_cagr", en: "Profit growing over the years", bn: "মুনাফার প্রবৃদ্ধি" },
     { key: "p1_roe", en: "Profit on the owners' money", bn: "নিজস্ব মূলধনে মুনাফা" },
-    { key: "p1_npm_trend", en: "Keeping more of each sale", bn: "প্রতি বিক্রিতে বেশি মুনাফা থাকা" },
+    { key: "p1_npm_trend", en: "Keeping more of each sale", bn: "মুনাফার হারে উন্নতি" },
   ],
   p2_health: [
     // p2_de is null for banks / NBFIs and p2_capital is null for everyone else,
     // so exactly one leverage bar renders per company (rows with null hide).
     { key: "p2_de", en: "Few loans", bn: "কম ঋণ" },
     { key: "p2_capital", en: "Its own money", bn: "নিজস্ব মূলধন" },
-    { key: "p2_ic", en: "Can pay its interest", bn: "সুদ দেওয়ার সামর্থ্য" },
-    { key: "p2_cfo", en: "Profit coming in as cash", bn: "মুনাফার টাকা হাতে আসা" },
+    { key: "p2_ic", en: "Can pay its interest", bn: "সুদ পরিশোধের সামর্থ্য" },
+    { key: "p2_cfo", en: "Profit coming in as cash", bn: "মুনাফা নগদে আসা" },
     { key: "p2_cash", en: "Cash in hand", bn: "হাতে নগদ" },
   ],
   p3_moat: [
-    { key: "p3_margin", en: "Profit kept from sales", bn: "বিক্রি থেকে যে মুনাফা থাকে" },
+    { key: "p3_margin", en: "Profit kept from sales", bn: "মুনাফার হার" },
     { key: "p3_rev_vol", en: "Steady sales", bn: "স্থিতিশীল বিক্রি" },
     { key: "p3_sector_rank", en: "Size in its sector", bn: "সেক্টরে কোম্পানির আকার" },
-    { key: "p3_capex", en: "Spending on growth", bn: "ব্যবসা বাড়াতে খরচ" },
+    { key: "p3_capex", en: "Spending on growth", bn: "সম্প্রসারণে বিনিয়োগ" },
   ],
   p4_val: [
     { key: "p4_pe", en: "Price compared with profit", bn: "মুনাফার তুলনায় দাম" },
@@ -118,11 +118,11 @@ function pillarNumbers(pillarKey: string, detail: CompanyDetail): Fig[] {
         const de = last ? debtToEquity(last.total_debt, last.total_equity) : null;
         const ic = last ? interestCoverage(last.ebit, last.interest_expense) : null;
         push("Loans for every ৳100 of the owners' money", "নিজস্ব মূলধনের প্রতি ৳100-এর বিপরীতে ঋণ", de == null ? null : `৳${(de * 100).toFixed(0)}`);
-        push("Times its profit could pay the interest", "মুনাফা দিয়ে সুদ কতবার দেওয়া যায়", ic == null ? null : `${ic.toFixed(1)}`);
+        push("Times its profit could pay the interest", "মুনাফা দিয়ে কতবার সুদ পরিশোধ সম্ভব", ic == null ? null : `${ic.toFixed(1)}`);
       }
       {
         const cq = last ? cashFlowQuality(last.operating_cf, last.net_profit) : null;
-        push("Cash that came in for every ৳100 of profit", "প্রতি ৳100 মুনাফায় যত নগদ হাতে এসেছে", cq == null ? null : `৳${(cq * 100).toFixed(0)}`);
+        push("Cash that came in for every ৳100 of profit", "প্রতি ৳100 মুনাফায় যত নগদ এসেছে", cq == null ? null : `৳${(cq * 100).toFixed(0)}`);
       }
       break;
     }
@@ -140,7 +140,7 @@ function pillarNumbers(pillarKey: string, detail: CompanyDetail): Fig[] {
       // "Years of its profit you pay for" is how the page says P/E (2026-10-30).
       void basis;
       void pb;
-      push("Years of its profit you pay for today", "আজকের দামে কত বছরের মুনাফার দাম দিচ্ছেন", pe != null ? `${pe.toFixed(0)}` : null);
+      push("Years of its profit you pay for today", "আজকের দামে পিই", pe != null ? `${pe.toFixed(0)}` : null);
       push(
         avg ? `Usually, ${avg.en}` : "Usually",
         avg ? `সাধারণত, ${avg.bn}` : "সাধারণত",
@@ -153,7 +153,7 @@ function pillarNumbers(pillarKey: string, detail: CompanyDetail): Fig[] {
         const y = toNum(sr.div_yield_pct as number | null);
         return y == null ? null : `৳${y.toFixed(1)}`;
       })());
-      push("Paid out of every ৳100 of profit", "প্রতি ৳100 মুনাফা থেকে যত দিয়েছে", (() => {
+      push("Paid out of every ৳100 of profit", "প্রতি ৳100 মুনাফা থেকে বিতরণ করা ডিভিডেন্ড", (() => {
         const p = toNum(sr.payout_pct as number | null);
         return p == null ? null : `৳${p.toFixed(0)}`;
       })());

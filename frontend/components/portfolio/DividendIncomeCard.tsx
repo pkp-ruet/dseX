@@ -145,7 +145,7 @@ export default function DividendIncomeCard({
     <PfCard
       title={L("Dividend income", "ডিভিডেন্ড আয়")}
 
-      note={L("Cash your stocks pay you, on top of any price gains.", "দামের লাভের বাইরে, আপনার শেয়ার আপনাকে যে নগদ টাকা দেয়।")}
+      note={L("Cash your stocks pay you, on top of any price gains.", "দাম বাড়ার লাভের বাইরে শেয়ার থেকে যে নগদ আয় আসে।")}
       lang={lang}
       dataCard="dividend-income"
     >
@@ -160,12 +160,12 @@ export default function DividendIncomeCard({
                 <span className="ml-1 text-base font-semibold text-text-muted">{L("/ year", "/ বছর")}</span>
               </span>
             }
-            label={L("A rough yearly estimate", "বছরে মোটামুটি যত আসতে পারে")}
+            label={L("A rough yearly estimate", "বছরে আনুমানিক আয়")}
           />
           <p className="pf-fine">
             {L(
               `From ${payers} of your ${n} stock${n === 1 ? "" : "s"}, at today's dividend rates and prices. What you really get depends on what each company declares.`,
-              `আপনার ${n}টি শেয়ারের মধ্যে ${payers}টির আজকের ডিভিডেন্ড হার ও দাম ধরে হিসাব। আসলে কত পাবেন, তা নির্ভর করে প্রতিটি কোম্পানি কত ঘোষণা করে তার ওপর।`,
+              `আপনার ${n}টি শেয়ারের ${payers}টির বর্তমান ডিভিডেন্ড হার ও দাম ধরে হিসাব। প্রকৃত আয় নির্ভর করবে প্রতিটি কোম্পানির ঘোষণার ওপর।`,
             )}
           </p>
         </div>
@@ -227,7 +227,7 @@ export default function DividendIncomeCard({
             <p className={`pf-fine ${bnText}`} lang={bn ? "bn" : undefined}>
               {L(
                 "Cash amounts are before tax. To get them, you must still hold the shares on the record date.",
-                "নগদ টাকার হিসাব কর কাটার আগের। পেতে হলে রেকর্ড ডেটে শেয়ারগুলো আপনার কাছে থাকতে হবে।",
+                "নগদের হিসাব কর কাটার আগের। ডিভিডেন্ড পেতে রেকর্ড ডেটে শেয়ারগুলো আপনার কাছে থাকতে হবে।",
               )}
             </p>
           )}

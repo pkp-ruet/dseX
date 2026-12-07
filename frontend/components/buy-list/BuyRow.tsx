@@ -31,7 +31,7 @@ export function PriceDots({ item, bare = false }: { item: BuyListItem; bare?: bo
   if (!rulers.length) return null;
   const { cheap, dear, read } = voteCounts(item);
   const en = `Price: ${cheap} of ${read} checks say cheap${dear ? `, ${dear} high` : ""}`;
-  const bn = `দাম: ${read}টি যাচাইয়ের ${cheap}টিতে সস্তা${dear ? `, ${dear}টিতে বেশি` : ""}`;
+  const bn = `দাম: ${read}টি মানদণ্ডের ${cheap}টিতে সস্তা${dear ? `, ${dear}টিতে বেশি` : ""}`;
   return (
     <span className="blx-dots">
       <span className="blx-dots-row" aria-hidden="true">
@@ -309,7 +309,7 @@ export default function BuyRow({
         <PriceDots item={item} />
         {!isStatic && (
           <span className="blx-why">
-            {open ? <T en="Hide" bn="লুকান" /> : <T en="See why" bn="কেন দেখুন" />}
+            {open ? <T en="Hide" bn="লুকান" /> : <T en="See why" bn="কারণ দেখুন" />}
             <span className="blx-why-ic">
               <IconChevronDown size={16} />
             </span>

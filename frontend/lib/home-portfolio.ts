@@ -65,7 +65,7 @@ export function portfolioGlance(
     const w = tierWords("weak");
     out.push({
       en: `${weak} of your ${total} shares ${weak === 1 ? "is in a company" : "are in companies"} we grade “${w.en}”.`,
-      bn: `আপনার ${total}টির মধ্যে ${weak}টি শেয়ার এমন কোম্পানির, যাকে আমরা “${w.bn}” বলি।`,
+      bn: `আপনার ${total}টি শেয়ারের ${weak}টি এমন কোম্পানির, যেগুলো আমাদের মূল্যায়নে “${w.bn}”।`,
     });
   }
 
@@ -74,7 +74,7 @@ export function portfolioGlance(
   if (down > 0) {
     out.push({
       en: `${down} ${down === 1 ? "share is" : "shares are"} more than ${LOSS_PCT}% below what you paid.`,
-      bn: `${down}টি শেয়ার কেনা দামের চেয়ে ${LOSS_PCT}%-এর বেশি নিচে।`,
+      bn: `${down}টি শেয়ারের দাম কেনা দামের চেয়ে ${LOSS_PCT}%-এর বেশি কম।`,
     });
   }
 
@@ -84,15 +84,15 @@ export function portfolioGlance(
   const fin = a.holdings.filter((h) => isFinancialSector(h.sector)).reduce((s, h) => s + h.weightPct, 0);
   if (top > ONE_SHARE_FAIR_PCT && total > 1) {
     const p = Math.round(top);
-    out.push({ en: `One share holds ${p}% of your money.`, bn: `একটি শেয়ারেই আপনার টাকার ${p}%।` });
+    out.push({ en: `One share holds ${p}% of your money.`, bn: `একটি শেয়ারেই রয়েছে আপনার টাকার ${p}%।` });
   } else if (sector > SECTOR_FAIR_PCT && total > 1) {
     const p = Math.round(sector);
-    out.push({ en: `${p}% of your money is in one business.`, bn: `আপনার টাকার ${p}% একটি ব্যবসায়।` });
+    out.push({ en: `${p}% of your money is in one business.`, bn: `আপনার টাকার ${p}% একটি ব্যবসায় রয়েছে।` });
   } else if (fin > FIN_HEAVY_PCT) {
     const p = Math.round(fin);
     out.push({
       en: `${p}% of your money is in banks, finance and insurers.`,
-      bn: `আপনার টাকার ${p}% ব্যাংক, ফাইন্যান্স আর বিমায়।`,
+      bn: `আপনার টাকার ${p}% রয়েছে ব্যাংক, আর্থিক প্রতিষ্ঠান ও বিমায়।`,
     });
   }
 
@@ -100,7 +100,7 @@ export function portfolioGlance(
   if (total < MIN_SHARES) {
     out.push({
       en: `You hold ${total} ${total === 1 ? "share" : "shares"}, so each one weighs a lot.`,
-      bn: `আপনার মাত্র ${total}টি শেয়ার, তাই প্রতিটির ভার অনেক।`,
+      bn: `আপনার শেয়ার মাত্র ${total}টি, তাই প্রতিটির ওপর নির্ভরতা অনেক বেশি।`,
     });
   }
 

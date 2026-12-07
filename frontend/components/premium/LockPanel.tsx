@@ -119,7 +119,7 @@ function Panel({
   // Your own stocks matter most: they take the last tile.
   const shown = mineTile ? [...tiles.slice(0, 2), mineTile] : tiles.slice(0, 3);
   const mineLine: Pair | null =
-    mine > 0 ? { en: mine === 1 ? "1 is your stock" : `${mine} are your stocks`, bn: `এর ${mine}টি আপনার শেয়ার` } : null;
+    mine > 0 ? { en: mine === 1 ? "1 is your stock" : `${mine} are your stocks`, bn: `এর মধ্যে ${mine}টি আপনার শেয়ার` } : null;
 
   useEffect(() => {
     const el = ref.current;

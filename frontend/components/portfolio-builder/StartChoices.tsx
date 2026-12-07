@@ -40,7 +40,7 @@ export default function StartChoices({
         <p className="pf-start-d">
           <T
             en="Add them once. We check them after every close and tell you what to do."
-            bn="একবার যোগ করুন। প্রতিদিন বাজার বন্ধের পর আমরা সেগুলো দেখি আর কী করবেন জানাই।"
+            bn="একবার যোগ করুন। প্রতিদিন বাজার বন্ধের পর আমরা সেগুলো যাচাই করে করণীয় জানাই।"
           />
         </p>
         {onAdd ? (
@@ -64,7 +64,7 @@ export default function StartChoices({
         <p className="pf-start-d">
           <T
             en="Tell us how much. We split it across strong companies, with how many of each to buy."
-            bn="কত টাকা বলুন। আমরা তা শক্তিশালী কোম্পানিতে ভাগ করে দেব, কোনটি কয়টি কিনবেন তাসহ।"
+            bn="টাকার অঙ্ক জানান। আমরা তা শক্তিশালী কোম্পানিগুলোতে ভাগ করে দেব, কোনটি কয়টি কিনবেন তাসহ।"
           />
         </p>
         <Button href={`${BUILDER_PATH}?src=${encodeURIComponent(from)}`} variant="primary" size="lg" block>

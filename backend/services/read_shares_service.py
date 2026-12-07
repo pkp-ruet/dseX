@@ -219,7 +219,7 @@ def run_read_notes(now: datetime, day: str, push_ok: bool) -> int:
                 continue
             e = {**e, "read": True,
                  "title_en": f"Our view of {code}'s price changed, a share you read: now {ch['to']['en']}",
-                 "title_bn": f"আপনার পড়া শেয়ার {code}: দাম নিয়ে আমাদের মত বদলেছে, এখন {ch['to'].get('bn') or ch['to']['en']}"}
+                 "title_bn": f"আপনার পড়া শেয়ার {code}: দাম নিয়ে আমাদের মূল্যায়ন বদলেছে, এখন {ch['to'].get('bn') or ch['to']['en']}"}
             res = events_col.update_one({"user_id": uid, "id": e["id"]},
                                         {"$setOnInsert": {**e, "user_id": uid, "created_at": now}}, upsert=True)
             if res.upserted_id is not None:

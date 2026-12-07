@@ -46,7 +46,7 @@ export default function MoneyMadeCard({
   const parts: { key: string; label: string; sub: string; value: number | null; tone: Tone }[] = [
     {
       key: "paper",
-      label: L("On paper", "কাগজে-কলমে"),
+      label: L("On paper", "হিসাবের খাতায়"),
       sub: L("Shares you still hold", "যে শেয়ার এখনো আছে"),
       value: made.onPaper,
       tone: tone(made.onPaper),
@@ -74,7 +74,7 @@ export default function MoneyMadeCard({
     <PfCard
       title={L("Money you've made so far", "এ পর্যন্ত আপনার আয়")}
 
-      note={L("On paper, from sales and from dividends, added up.", "কাগজে-কলমে, বিক্রি থেকে আর ডিভিডেন্ড থেকে, সব মিলিয়ে।")}
+      note={L("On paper, from sales and from dividends, added up.", "হিসাবের খাতার লাভ, বিক্রি থেকে আয় আর ডিভিডেন্ড, সব মিলিয়ে।")}
       lang={lang}
       dataCard="money-made"
     >
@@ -83,7 +83,7 @@ export default function MoneyMadeCard({
           size="xl"
           value={<span className="pv">{signed(made.total)}</span>}
           tone={tone(made.total)}
-          label={L("In total, before fees and tax", "মোট, খরচ ও কর বাদ দেওয়ার আগে")}
+          label={L("In total, before fees and tax", "মোট, খরচ ও কর কাটার আগে")}
         />
       </div>
 
@@ -107,7 +107,7 @@ export default function MoneyMadeCard({
         <p className="mt-1 text-sm leading-relaxed text-text-muted">
           {L(
             `After about ${takaGroup(made.net.fees)} in brokerage fees (${settings.fee_pct}% each way, counting a sale of what you hold today) and ${takaGroup(made.net.tax)} dividend tax (${settings.div_tax_pct}%).`,
-            `প্রায় ${takaGroup(made.net.fees)} ব্রোকারেজ খরচ (প্রতি লেনদেনে ${settings.fee_pct}%, আজ সব বিক্রি ধরে) আর ${takaGroup(made.net.tax)} ডিভিডেন্ড কর (${settings.div_tax_pct}%) বাদে।`,
+            `প্রায় ${takaGroup(made.net.fees)} ব্রোকারেজ খরচ (প্রতি লেনদেনে ${settings.fee_pct}%, আজ সব বিক্রি ধরে) আর ${takaGroup(made.net.tax)} ডিভিডেন্ড কর (${settings.div_tax_pct}%) বাদ দিয়ে।`,
           )}
         </p>
         <button type="button" className="pf-link" onClick={onEditSettings}>

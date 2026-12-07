@@ -128,7 +128,7 @@ export default function LearnHub({ lang }: { lang: Lang }) {
             <p className="lh-path-note">
               {say(
                 "The start of every post is free to read. The full post comes with Premium.",
-                "প্রতিটি লেখার শুরুটা সবাই পড়তে পারবেন। পুরো লেখা প্রিমিয়ামে।",
+                "প্রতিটি লেখার প্রথম অংশ সবার জন্য খোলা। পুরো লেখা পড়া যাবে প্রিমিয়ামে।",
               )}
             </p>
           ) : null}
@@ -188,7 +188,7 @@ export default function LearnHub({ lang }: { lang: Lang }) {
         title={say("Learn the share market, step by step", "ধাপে ধাপে শেয়ার বাজার শিখুন")}
         lead={say(
           "Start with three steps to your first share. Then learn to invest with a plan, in plain words.",
-          "প্রথম শেয়ার পর্যন্ত তিনটি ধাপ দিয়ে শুরু করুন। তারপর সহজ ভাষায় শিখুন পরিকল্পনা করে বিনিয়োগ।",
+          "তিন ধাপে প্রথম শেয়ার কেনা পর্যন্ত পৌঁছান। তারপর সহজ ভাষায় শিখুন, কীভাবে পরিকল্পনা করে বিনিয়োগ করতে হয়।",
         )}
       />
 
@@ -240,7 +240,7 @@ export default function LearnHub({ lang }: { lang: Lang }) {
       <p className="lh-fine">
         {say(
           "These posts are for learning, not investment advice. Fees and rules change, so check today's figures with your broker.",
-          "এই লেখাগুলো শেখার জন্য, বিনিয়োগের পরামর্শ নয়। ফি আর নিয়ম বদলায়, তাই বর্তমান হিসাব ব্রোকারের কাছে জেনে নিন।",
+          "এই লেখাগুলো শেখার জন্য, বিনিয়োগের পরামর্শ হিসেবে নয়। ফি ও নিয়ম সময়ের সঙ্গে বদলায়; সর্বশেষ হিসাব আপনার ব্রোকারের কাছ থেকে জেনে নিন।",
         )}
       </p>
     </div>

@@ -46,12 +46,12 @@ LABELS = {
     "backed": (bi("Backed by cash", "নগদে সমর্থিত"),
                bi("Almost all of its profit came in as cash.", "মুনাফার প্রায় পুরোটাই নগদে এসেছে।")),
     "partly": (bi("Partly backed", "আংশিক সমর্থিত"),
-               bi("Some of its profit came in as cash, some stayed on paper.", "মুনাফার কিছু নগদে এসেছে, কিছু কাগজে রয়ে গেছে।")),
-    "paper": (bi("Mostly on paper", "বেশির ভাগই কাগজে"),
+               bi("Some of its profit came in as cash, some stayed on paper.", "মুনাফার একাংশ নগদে এসেছে, বাকিটা শুধু হিসাবের খাতায়।")),
+    "paper": (bi("Mostly on paper", "বেশিরভাগই হিসাবের মুনাফা"),
               bi("Less than half of its profit came in as cash.", "মুনাফার অর্ধেকেরও কম নগদে এসেছে।")),
     "none": (bi("No cash came in", "নগদ আসেনি"),
              bi("It showed a profit, but its business paid out more cash than it took in.",
-                "কাগজে মুনাফা দেখিয়েছে, কিন্তু ব্যবসায় যত নগদ এসেছে, খরচ হয়েছে তার বেশি।")),
+                "হিসাবে মুনাফা দেখালেও ব্যবসায় যত নগদ এসেছে, খরচ হয়েছে তার চেয়ে বেশি।")),
 }
 LABEL_ORDER = ["backed", "partly", "paper", "none"]
 

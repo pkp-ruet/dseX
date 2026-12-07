@@ -135,7 +135,7 @@ export default function HomeHeader({
           <span className="hm-money-txt">
             <span className="hm-money-add">{bn ? "আপনার শেয়ার যোগ করুন" : "Add your shares"}</span>
             <span className="hm-money-l2">
-              {bn ? "আপনার টাকা আর তার আজকের ওঠানামা এখানে দেখবেন" : "See your money and today's move here"}
+              {bn ? "আপনার বিনিয়োগের মূল্য ও আজকের ওঠানামা এখানে দেখা যাবে" : "See your money and today's move here"}
             </span>
           </span>
           <span className="hm-money-chev" aria-hidden>

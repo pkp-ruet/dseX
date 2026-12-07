@@ -76,11 +76,11 @@ export default async function BuyListPage() {
           ) : (
             <section className="bl-list">
               <EmptyState
-                title={<T en="No share passes all three questions today" bn="আজ কোনো শেয়ার তিনটি প্রশ্নে পাস করেনি" />}
+                title={<T en="No share passes all three questions today" bn="আজ কোনো শেয়ার তিনটি মানদণ্ডে উত্তীর্ণ হয়নি" />}
                 message={
                   <T
                     en="We never lower the bar to fill the list. The strong companies that came closest are below."
-                    bn="তালিকা ভরাতে আমরা কখনো মান নামাই না। যারা সবচেয়ে কাছে এসেছিল, সেই শক্তিশালী কোম্পানিগুলো নিচে আছে।"
+                    bn="তালিকা ভরাতে কখনো মানদণ্ড শিথিল করা হয় না। যেসব শক্তিশালী কোম্পানি সবচেয়ে কাছাকাছি ছিল, সেগুলো নিচে দেওয়া আছে।"
                   />
                 }
               />
@@ -97,7 +97,7 @@ export default async function BuyListPage() {
 
       {/* 2026-11-23: the Buy List says which shares; the builder says how to split your money. */}
       <p className="bl-advice">
-        <T en="Want your money split across strong companies? " bn="টাকা শক্তিশালী কোম্পানিগুলোতে ভাগ করে রাখতে চান? " />
+        <T en="Want your money split across strong companies? " bn="শক্তিশালী কয়েকটি কোম্পানিতে বিনিয়োগ ভাগ করে রাখতে চান? " />
         <Link href="/portfolio-builder" className="font-semibold text-primary">
           <T en="Build a portfolio" bn="পোর্টফোলিও বানান" />
         </Link>

@@ -101,7 +101,7 @@ def _record_dates() -> dict[str, dict]:
 RED_LABELS = {
     "category": {"en": "Z category", "bn": "Z ক্যাটাগরি"},
     "audit": {"en": "Auditor's warning", "bn": "নিরীক্ষকের সতর্কতা"},
-    "loans": {"en": "Loans over its value", "bn": "ঋণ মূল্যের চেয়ে বেশি"},
+    "loans": {"en": "Loans over its value", "bn": "ঋণ বাজার মূলধনের চেয়ে বেশি"},
     "stale": {"en": "Accounts 2+ years old", "bn": "হিসাব 2 বছরের বেশি পুরোনো"},
 }
 

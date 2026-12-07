@@ -50,9 +50,9 @@ CLASS_NOTES: dict[str, dict[str, str]] = {
             "is skipped, because a bank's balance sheet is mostly deposits, not spare cash."
         ),
         "bn": (
-            "ব্যাংকের স্কোর ঋণদাতাদের জন্য তৈরি নিয়মে হয়। ঋণ আর সুদ পরিশোধের সক্ষমতার বদলে আমরা দেখি, "
-            "মোট সম্পদের পেছনে ব্যাংকের নিজের মূলধন কতটা আছে। গ্রস মার্জিনের জায়গায় সুদের মার্জিন ধরা হয়, "
-            "আর নগদ ও সম্পদের অনুপাত বাদ দেওয়া হয়, কারণ ব্যাংকের হিসাবের বেশির ভাগই আমানত, বাড়তি নগদ নয়।"
+            "ব্যাংকের স্কোর ঋণদাতা প্রতিষ্ঠানের জন্য আলাদা নিয়মে হিসাব করা হয়। ঋণ ও সুদ পরিশোধের সক্ষমতার বদলে দেখা হয়, "
+            "মোট সম্পদের বিপরীতে ব্যাংকের নিজস্ব মূলধন কতটা। গ্রস মার্জিনের জায়গায় সুদের মার্জিন ধরা হয়; "
+            "নগদ ও সম্পদের অনুপাত বাদ থাকে, কারণ ব্যাংকের হিসাবের বেশিরভাগই আমানত, বাড়তি নগদ নয়।"
         ),
     },
     "NBFI": {
@@ -65,9 +65,9 @@ CLASS_NOTES: dict[str, dict[str, str]] = {
             "missing, cash from the business is used instead."
         ),
         "bn": (
-            "ডিএসই এদের আর্থিক প্রতিষ্ঠান হিসেবে তালিকাভুক্ত করে। এদের স্কোরও ব্যাংকের মতো একই নিয়মে হয়: "
-            "ঋণ আর সুদ পরিশোধের সক্ষমতার বদলে সম্পদের তুলনায় নিজের মূলধন, আর গ্রস মার্জিনের বদলে সুদের মার্জিন। "
-            "স্বাভাবিক হিসাবগুলো না থাকলে ব্যবসা থেকে আসা নগদ দেখা হয়।"
+            "ডিএসই এগুলোকে আর্থিক প্রতিষ্ঠান হিসেবে তালিকাভুক্ত করে। স্কোরও ব্যাংকের নিয়মেই হিসাব করা হয়: "
+            "ঋণ ও সুদ পরিশোধের সক্ষমতার বদলে সম্পদের তুলনায় নিজস্ব মূলধন, আর গ্রস মার্জিনের বদলে সুদের মার্জিন। "
+            "স্বাভাবিক হিসাবগুলো না থাকলে ব্যবসা থেকে আসা নগদ প্রবাহ দেখা হয়।"
         ),
     },
     "INSURANCE": {
@@ -80,9 +80,9 @@ CLASS_NOTES: dict[str, dict[str, str]] = {
             "score is worked out from what the company did report."
         ),
         "bn": (
-            "বিমা কোম্পানির হিসাবে গ্রস মুনাফা থাকে না, তাই নেট মার্জিন ব্যবহার করা হয়, আর নগদ ও সম্পদের "
-            "অনুপাত বাদ দেওয়া হয়। ডিএসইতে এটিই সবচেয়ে বড় কোম্পানির দল, আর এখানেই তথ্য সবচেয়ে বেশি অনুপস্থিত থাকে। "
-            "কোনো তথ্য না থাকলে কোম্পানি যা প্রকাশ করেছে, তা দিয়েই স্কোর হিসাব করা হয়।"
+            "বিমা কোম্পানির হিসাবে গ্রস মুনাফা থাকে না, তাই নিট মার্জিন ব্যবহার করা হয় এবং নগদ ও সম্পদের "
+            "অনুপাত বাদ থাকে। ডিএসইতে এটিই কোম্পানির সবচেয়ে বড় দল, আর তথ্যের ঘাটতিও এখানেই সবচেয়ে বেশি। "
+            "কোনো তথ্য না থাকলে কোম্পানির প্রকাশিত তথ্য দিয়েই স্কোর হিসাব করা হয়।"
         ),
     },
     "GENERAL": {
@@ -94,8 +94,8 @@ CLASS_NOTES: dict[str, dict[str, str]] = {
             "and how regularly it pays dividends."
         ),
         "bn": (
-            "পাঁচটি যাচাইয়েই স্কোর হয়: মুনাফা কতটা বেড়েছে ও কতটা স্থির, ঋণ ও সুদ পরিশোধের সক্ষমতা, "
-            "মার্জিন ও নতুন সম্পদে খরচ, একই ধরনের কোম্পানির তুলনায় দাম, আর কত নিয়মিত ডিভিডেন্ড দেয়।"
+            "পাঁচটি মানদণ্ডেই স্কোর হিসাব করা হয়: মুনাফার প্রবৃদ্ধি ও স্থিতিশীলতা, ঋণ ও সুদ পরিশোধের সক্ষমতা, "
+            "মার্জিন ও নতুন সম্পদে বিনিয়োগ, সমজাতীয় কোম্পানির তুলনায় দাম, এবং ডিভিডেন্ডের নিয়মিততা।"
         ),
     },
 }
@@ -346,7 +346,7 @@ def _years(v: float) -> str:
 _PRICE_TAIL = {
     "cheaper": ("so the sector is cheaper than the market", "তাই সেক্টরটি বাজারের চেয়ে সস্তা"),
     "dearer": ("so the sector costs more than the market", "তাই সেক্টরটির দাম বাজারের চেয়ে বেশি"),
-    "same": ("about the same as the market", "বাজারের প্রায় সমান"),
+    "same": ("about the same as the market", "অর্থাৎ বাজারের প্রায় সমান"),
 }
 
 
@@ -366,7 +366,7 @@ def sector_read(summary: dict, market: dict, stocks: list[dict], results: dict[s
         lines.append({
             "key": "price", "tone": "good" if word == "cheaper" else "fair" if word == "dearer" else "neutral",
             "en": f"At the middle, its shares cost about {_years(spe)} years of profit, against {_years(mpe)} for the whole market, {en_tail}.",
-            "bn": f"মাঝামাঝি হিসাবে এর শেয়ারের দাম প্রায় {_years(spe)} বছরের মুনাফার সমান, পুরো বাজারে {_years(mpe)} বছর, {bn_tail}।",
+            "bn": f"সেক্টরের মধ্যমা পিই প্রায় {_years(spe)}, পুরো বাজারের {_years(mpe)}; {bn_tail}।",
         })
 
     # 2 · Profit: what its companies' latest reports said.
@@ -382,22 +382,22 @@ def sector_read(summary: dict, market: dict, stocks: list[dict], results: dict[s
         lines.append({
             "key": "profit", "tone": tone,
             "en": f"{en_w}: of the {n} companies with a recent report, {up} did better than a year ago and {down} did worse.",
-            "bn": f"{bn_w}: সাম্প্রতিক প্রতিবেদন দেওয়া {n}টি কোম্পানির মধ্যে {up}টি এক বছর আগের চেয়ে ভালো করেছে, {down}টি খারাপ।",
+            "bn": f"{bn_w}: সাম্প্রতিক আর্থিক ফল প্রকাশ করা {n}টি কোম্পানির মধ্যে এক বছর আগের তুলনায় {up}টি ভালো করেছে, {down}টি খারাপ করেছে।",
         })
 
     # 3 · Money: its share of DSE turnover, last 4 weeks against the 4 before.
     if flow:
         if flow["word"] == "in":
-            tone, en_w, bn_w = "good", "Money is moving in", "টাকা ঢুকছে"
+            tone, en_w, bn_w = "good", "Money is moving in", "বিনিয়োগ আসছে"
         elif flow["word"] == "out":
-            tone, en_w, bn_w = "fair", "Money is moving out", "টাকা বেরিয়ে যাচ্ছে"
+            tone, en_w, bn_w = "fair", "Money is moving out", "বিনিয়োগ কমছে"
         else:
             tone, en_w, bn_w = "neutral", "Trading is steady", "লেনদেন স্থির"
         sn, sb = flow["share_now"], flow["share_before"]
         lines.append({
             "key": "money", "tone": tone,
             "en": f"{en_w}: it took {sn:.1f}% of all DSE trading in the last 4 weeks, against {sb:.1f}% in the 4 weeks before.",
-            "bn": f"{bn_w}: গত 4 সপ্তাহে ডিএসইর মোট লেনদেনের {sn:.1f}% হয়েছে এই সেক্টরে, তার আগের 4 সপ্তাহে {sb:.1f}%।",
+            "bn": f"{bn_w}: গত 4 সপ্তাহে ডিএসইর মোট লেনদেনের {sn:.1f}% হয়েছে এ সেক্টরে, আগের 4 সপ্তাহে যা ছিল {sb:.1f}%।",
         })
 
     # The best value today: the highest graded Good-or-better company whose
@@ -413,7 +413,7 @@ def sector_read(summary: dict, market: dict, stocks: list[dict], results: dict[s
             "tier": best.get("tier"),
             "ltp": best.get("ltp"),
             "en": f"The best value in it today is {nm}: {TIER_WORDS[best['tier']].lower()} on our checks, at a low price for its profit.",
-            "bn": f"আজ এই সেক্টরে সবচেয়ে ভালো দামে আছে {nm}: আমাদের যাচাইয়ে {TIER_WORDS_BN[best['tier']]}, মুনাফার তুলনায় দাম কম।",
+            "bn": f"আজ এ সেক্টরে সবচেয়ে আকর্ষণীয় দামে আছে {nm}: কোম্পানিটি {TIER_WORDS_BN[best['tier']]}, মুনাফার তুলনায় দামও কম।",
         }
     return {"lines": lines, "best": best_out, "flow": flow, "reported": len(levels)}
 

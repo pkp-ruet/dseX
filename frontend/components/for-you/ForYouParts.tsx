@@ -24,7 +24,7 @@ import { IconEye } from "@/components/ui/icons";
  *  to the Buy List was confusing. */
 const NOTE = {
   en: "These companies are like the shares you chose. Read about them and follow the ones you like.",
-  bn: "এগুলো আপনার বেছে নেওয়া শেয়ারের মতো কোম্পানি। পড়ে দেখুন, ভালো লাগলে ফলো করুন।",
+  bn: "আপনার বেছে নেওয়া শেয়ারের মতো কোম্পানি। বিশ্লেষণ পড়ে দেখুন, পছন্দ হলে ওয়াচলিস্টে রাখুন।",
 };
 
 /** "Worth a look · Updated after the close, 18 Nov 2026". */
@@ -87,7 +87,7 @@ export function ForYouIntro({
                 bn={`আপনার ${anchors}টি শেয়ার থেকে`}
               />
             ) : (
-              <T en="From your money" bn="আপনার টাকার হিসাব থেকে" />
+              <T en="From your money" bn="আপনার পোর্টফোলিও থেকে" />
             )}
             {fresh > 0 && (
               <span className="fu-new-dot">
@@ -97,7 +97,7 @@ export function ForYouIntro({
           </p>
           <ul className="fu-chips-row">
             {groups.map((g) => {
-              const label = g.anchor ? g.anchor : <T en="Your money" bn="আপনার টাকা" />;
+              const label = g.anchor ? g.anchor : <T en="Your money" bn="আপনার পোর্টফোলিও" />;
               return (
                 <li key={g.key}>
                   {linkGroups ? (

@@ -19,8 +19,8 @@ const COPY = {
   yourMoneyToday: ["Your money today", "আজ আপনার টাকা"],
   today: ["today", "আজ"],
   updatingLive: ["Prices update through the day", "সারা দিন দাম হালনাগাদ হচ্ছে"],
-  asOfClose: ["As of the {date} close", "{date} বাজার বন্ধের হিসাবে"],
-  latestPrices: ["Latest prices we have", "আমাদের কাছে থাকা সর্বশেষ দাম"],
+  asOfClose: ["As of the {date} close", "{date}-এর সমাপনী দামে"],
+  latestPrices: ["Latest prices we have", "আমাদের কাছে থাকা সর্বশেষ দর"],
   trackingDsex: ["In line with DSEX today", "আজ DSEX-এর সঙ্গে সমান তালে"],
   beatingDsex: ["Ahead of DSEX by {n}%", "DSEX-এর চেয়ে {n}% এগিয়ে"],
   trailingDsex: ["Behind DSEX by {n}%", "DSEX-এর চেয়ে {n}% পিছিয়ে"],
@@ -29,7 +29,7 @@ const COPY = {
   seeYourMoneyHere: ["See your money here", "এখানে আপনার টাকার হিসাব দেখুন"],
   ghostBlurb: [
     "Add the shares you own to follow your profit or loss each day and see how many of our 5 checks look fine.",
-    "আপনার কেনা শেয়ারগুলো যোগ করুন। প্রতিদিনের মুনাফা বা লোকসান দেখতে পাবেন, আর জানবেন আমাদের 5টি যাচাইয়ের কয়টি ঠিক আছে।",
+    "আপনার কেনা শেয়ারগুলো যোগ করুন। প্রতিদিনের মুনাফা বা লোকসান দেখতে পাবেন, আর জানবেন আমাদের 5টি মানদণ্ডের কয়টিতে পোর্টফোলিও ভালো অবস্থায় আছে।",
   ],
   addHoldings: ["Add your shares", "আপনার শেয়ার যোগ করুন"],
   gradeExcellent: ["Excellent", "চমৎকার"],
@@ -57,11 +57,11 @@ const COPY = {
   goodLabel: ["Going well", "ভালো দিক"],
   badLabel: ["Needs attention", "মনোযোগ দরকার"],
   considerLabel: ["Worth considering", "ভেবে দেখার মতো"],
-  cashComing: ["Dividends coming to you", "আপনার কাছে ডিভিডেন্ড আসছে"],
+  cashComing: ["Dividends coming to you", "আপনার প্রাপ্য ডিভিডেন্ড"],
   cashComingSub: ["{n} dividends in the next month", "আগামী এক মাসে {n}টি ডিভিডেন্ড"],
   cashComingOne: ["1 dividend in the next month", "আগামী এক মাসে 1টি ডিভিডেন্ড"],
   noCashSoon: ["No dividend is due in the next month", "আগামী এক মাসে কোনো ডিভিডেন্ড নেই"],
-  spread: ["Where your money sits", "আপনার টাকা কোথায় আছে"],
+  spread: ["Where your money sits", "আপনার বিনিয়োগের বণ্টন"],
   fullAnalysis: ["Full analysis", "পূর্ণ বিশ্লেষণ"],
   others: ["Others", "অন্যান্য"],
 
@@ -121,7 +121,7 @@ const COPY = {
   allTips: ["All tips", "সব টিপস"],
 
   // Plain "kind" words (DiscoverRail rows)
-  kindYouFollow: ["You follow this", "আপনি এটি অনুসরণ করেন"],
+  kindYouFollow: ["You follow this", "আপনার ওয়াচলিস্টে আছে"],
   kindMatched: ["Fits what you like", "আপনার পছন্দের সঙ্গে মেলে"],
   kindGoodPrice: ["Good price now", "এখন দাম ভালো"],
   kindStrongBuy: ["Very good price now", "এখন দাম খুবই ভালো"],
@@ -136,10 +136,10 @@ const COPY = {
 
   // Dividend board
   divBoardTitle: ["Record dates, next 2 weeks", "আগামী 2 সপ্তাহের রেকর্ড ডেট"],
-  divLead: ["{n} companies pay a dividend with a record date in the next 2 weeks.", "আগামী 2 সপ্তাহে রেকর্ড ডেট, ডিভিডেন্ড দিচ্ছে {n}টি কোম্পানি।"],
-  divLeadOne: ["1 company pays a dividend with a record date in the next 2 weeks.", "আগামী 2 সপ্তাহে রেকর্ড ডেট, ডিভিডেন্ড দিচ্ছে 1টি কোম্পানি।"],
-  divLeadMine: ["{n} of them are your stocks.", "এর {n}টি আপনার শেয়ার।"],
-  divLeadMineOne: ["1 of them is your stock.", "এর 1টি আপনার শেয়ার।"],
+  divLead: ["{n} companies pay a dividend with a record date in the next 2 weeks.", "আগামী 2 সপ্তাহে {n}টি কোম্পানির ডিভিডেন্ডের রেকর্ড ডেট।"],
+  divLeadOne: ["1 company pays a dividend with a record date in the next 2 weeks.", "আগামী 2 সপ্তাহে 1টি কোম্পানির ডিভিডেন্ডের রেকর্ড ডেট।"],
+  divLeadMine: ["{n} of them are your stocks.", "এর মধ্যে {n}টি আপনার শেয়ার।"],
+  divLeadMineOne: ["1 of them is your stock.", "এর মধ্যে 1টি আপনার শেয়ার।"],
   fullCalendar: ["Full calendar", "পুরো ক্যালেন্ডার"],
   justDeclared: ["Just declared", "সদ্য ঘোষিত"],
   noDividendSoon: ["No record dates in the next two weeks.", "আগামী দুই সপ্তাহে কোনো রেকর্ড ডেট নেই।"],

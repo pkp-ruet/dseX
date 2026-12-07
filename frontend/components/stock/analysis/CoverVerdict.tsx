@@ -64,7 +64,7 @@ export default function CoverVerdict({ rows, score }: { rows: VerdictRow[] | nul
           label: { en: "The company", bn: "কোম্পানি" },
           word: { en: "Not graded yet", bn: "এখনো গ্রেড দেওয়া হয়নি" },
           tone: "neutral",
-          line: { en: "We grade a company once it has enough audited accounts", bn: "যথেষ্ট নিরীক্ষিত হিসাব থাকলে তবেই আমরা গ্রেড দিই" },
+          line: { en: "We grade a company once it has enough audited accounts", bn: "যথেষ্ট নিরীক্ষিত হিসাব পাওয়া গেলেই গ্রেড দেওয়া হয়" },
         }
       : { key: "company", label: { en: "The company", bn: "কোম্পানি" }, word: { en: TIER_LABELS[tier], bn: TIER_LABELS_BN[tier] }, tone: "neutral", line: null });
   const rest = (rows ?? []).filter((r) => r.key !== "company");

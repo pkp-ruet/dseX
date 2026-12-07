@@ -101,7 +101,7 @@ export default function ContactPage() {
                 }
                 bn={
                   <>
-                    <strong className="text-text-main">তথ্যে সমস্যা:</strong> শেয়ারের কোড আর কোন তথ্য ভুল মনে হচ্ছে।
+                    <strong className="text-text-main">তথ্যে সমস্যা:</strong> শেয়ারের কোড এবং কোন তথ্য ভুল মনে হচ্ছে।
                   </>
                 }
               />
@@ -162,7 +162,7 @@ export default function ContactPage() {
               }
               bn={
                 <>
-                  প্রকল্পটি আর আমরা কীভাবে কোম্পানির স্কোর দিই, তা জানতে দেখুন{" "}
+                  প্রকল্প সম্পর্কে এবং আমরা কীভাবে কোম্পানির স্কোর দিই, তা জানতে দেখুন{" "}
                   <Link href="/about" className="font-medium text-primary hover:underline">
                     TopStockBD সম্পর্কে
                   </Link>

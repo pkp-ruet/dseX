@@ -72,17 +72,17 @@ _LABELS_TODAY = {
     "book_own": "Its usual price compared with assets, in today's market",
 }
 _LABELS_TODAY_BN = {
-    "own_history_pe": "আজকের বাজারে, মুনাফার তুলনায় এর স্বাভাবিক দাম",
-    "book_own": "আজকের বাজারে, সম্পদের তুলনায় এর স্বাভাবিক দাম",
+    "own_history_pe": "আজকের বাজারে মুনাফার তুলনায় স্বাভাবিক দাম",
+    "book_own": "আজকের বাজারে সম্পদের তুলনায় স্বাভাবিক দাম",
 }
 
 # Everyday-Bengali mirror of each label (Western digits, plain words).
 _LABELS_BN = {
-    "own_history_pe": "মুনাফার তুলনায় এর স্বাভাবিক দাম",
-    "peer_pe": "মুনাফার তুলনায় একই ধরনের কোম্পানির দাম",
-    "book_own": "সম্পদের তুলনায় এর স্বাভাবিক দাম",
-    "book_peer": "সম্পদের তুলনায় একই ধরনের কোম্পানির দাম",
-    "dividend_yield": "এর দেওয়া ডিভিডেন্ড",
+    "own_history_pe": "মুনাফার তুলনায় স্বাভাবিক দাম",
+    "peer_pe": "মুনাফার তুলনায় সমজাতীয় কোম্পানির দাম",
+    "book_own": "সম্পদের তুলনায় স্বাভাবিক দাম",
+    "book_peer": "সম্পদের তুলনায় সমজাতীয় কোম্পানির দাম",
+    "dividend_yield": "কোম্পানির দেওয়া ডিভিডেন্ড",
 }
 
 
@@ -382,18 +382,18 @@ def estimate_fair_value(
     uses_bn: list[str] = []
     if "own_history_pe" in methods:
         uses_en.append("its own past prices")
-        uses_bn.append("এর নিজের আগের দাম")
+        uses_bn.append("শেয়ারটির নিজের অতীত দাম")
     if "peer_pe" in methods:
         uses_en.append("what similar companies trade at")
-        uses_bn.append("একই ধরনের কোম্পানির দাম")
+        uses_bn.append("সমজাতীয় কোম্পানির দাম")
     if "book_own" in methods or "book_peer" in methods:
         uses_en.append("the value of what it owns")
-        uses_bn.append("এর সম্পদের মূল্য")
+        uses_bn.append("কোম্পানির সম্পদের মূল্য")
     if "dividend_yield" in methods:
         uses_en.append("the dividend it pays")
-        uses_bn.append("এর দেওয়া ডিভিডেন্ড")
+        uses_bn.append("দেওয়া ডিভিডেন্ড")
     basis_en = "Worked out from " + _join_en(uses_en) + "."
-    basis_bn = _join_bn(uses_bn) + " থেকে হিসাব করা।"
+    basis_bn = _join_bn(uses_bn) + "-এর ভিত্তিতে হিসাব করা।"
 
     return {
         "low": _round_price(low),

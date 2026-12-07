@@ -183,11 +183,11 @@ type SortKey = "value" | "today" | "gain" | "az" | "price" | "qty" | "paid";
 
 /** The sort menu on phones and tablets (from 900px the table headers sort too). */
 const SORT_MENU: { key: SortKey; dir: "asc" | "desc"; en: string; bn: string }[] = [
-  { key: "value", dir: "desc", en: "Biggest value", bn: "বেশি মূল্য" },
-  { key: "today", dir: "desc", en: "Rose most today", bn: "আজ বেশি বেড়েছে" },
-  { key: "today", dir: "asc", en: "Fell most today", bn: "আজ বেশি কমেছে" },
-  { key: "gain", dir: "desc", en: "Most gain", bn: "বেশি লাভ" },
-  { key: "gain", dir: "asc", en: "Most loss", bn: "বেশি লোকসান" },
+  { key: "value", dir: "desc", en: "Biggest value", bn: "মূল্যে সবচেয়ে বড়" },
+  { key: "today", dir: "desc", en: "Rose most today", bn: "আজ সবচেয়ে বেশি বেড়েছে" },
+  { key: "today", dir: "asc", en: "Fell most today", bn: "আজ সবচেয়ে বেশি কমেছে" },
+  { key: "gain", dir: "desc", en: "Most gain", bn: "সবচেয়ে বেশি লাভ" },
+  { key: "gain", dir: "asc", en: "Most loss", bn: "সবচেয়ে বেশি লোকসান" },
   { key: "az", dir: "asc", en: "A to Z", bn: "নাম অনুযায়ী" },
 ];
 
@@ -825,7 +825,7 @@ export default function PortfolioClient() {
     trackEvent("premium_nudge", { area: "portfolio", why: "third_holding" });
     toast({
       message: lang === "bn"
-        ? `আপনার পোর্টফোলিওতে এখন ${n}টি শেয়ার। প্রিমিয়াম প্রতিদিন সবগুলোর ওপর নজর রাখে।`
+        ? `আপনার পোর্টফোলিওতে এখন ${n}টি শেয়ার। প্রিমিয়াম প্রতিদিন প্রতিটির ওপর নজর রাখে।`
         : `You now have ${n} shares in your portfolio. Premium keeps an eye on every one of them each day.`,
       duration: 8000,
       action: {
@@ -833,7 +833,7 @@ export default function PortfolioClient() {
         onClick: () => {
           savePremiumContext({
             from: "portfolio",
-            label: lang === "bn" ? "আপনার প্রতিটি শেয়ারের ওপর নজর" : "A daily check on every share you own",
+            label: lang === "bn" ? "প্রতিটি শেয়ারের ওপর প্রতিদিনের নজরদারি" : "A daily check on every share you own",
             stakes: proStakes,
           });
           window.location.href = PREMIUM_PATH;
@@ -865,7 +865,7 @@ export default function PortfolioClient() {
           message: (
             <T
               en="This bonus can't be undone here, because the share count has changed since. Edit the holding's share count and price instead."
-              bn="এই বোনাস এখানে ফেরানো যাবে না, কারণ এরপর শেয়ারের সংখ্যা বদলেছে। এর বদলে শেয়ারের সংখ্যা আর দাম সম্পাদনা করুন।"
+              bn="এরপর শেয়ারের সংখ্যা বদলে যাওয়ায় এই বোনাস এখান থেকে ফেরানো যাবে না। এর বদলে শেয়ারের সংখ্যা ও দাম সম্পাদনা করুন।"
             />
           ),
           tone: "error",
@@ -1158,7 +1158,7 @@ export default function PortfolioClient() {
         <p className="pf-empty-text">
           <T
             en="Your shares, your profit or loss and your dividends, all in one place."
-            bn="আপনার শেয়ার, মুনাফা বা লোকসান আর ডিভিডেন্ড, সব এক জায়গায়।"
+            bn="আপনার শেয়ার, মুনাফা-লোকসান আর ডিভিডেন্ড, সবকিছু এক জায়গায় দেখুন।"
           />
         </p>
         <div className="pf-empty-actions">
@@ -1181,7 +1181,7 @@ export default function PortfolioClient() {
     return (
       <ErrorState
         size="inline"
-        title={<T en="We couldn't load your portfolio" bn="আপনার পোর্টফোলিও এখন লোড করা যাচ্ছে না" />}
+        title={<T en="We couldn't load your portfolio" bn="পোর্টফোলিও এখন লোড করা যাচ্ছে না" />}
         reload
         className="mt-4"
       />
@@ -1344,7 +1344,7 @@ export default function PortfolioClient() {
         <p className="pf-setup-text">
           {L(
             "Add every share you own, and we check the whole portfolio: how strong the companies are, how your money is spread and what to watch. On one or two shares, almost every answer would be a warning.",
-            "আপনার সব শেয়ার যোগ করুন, আমরা পুরো পোর্টফোলিও যাচাই করব: কোম্পানিগুলো কতটা শক্তিশালী, টাকা কীভাবে ছড়ানো, কী খেয়াল রাখবেন। মাত্র এক-দুটি শেয়ারে প্রায় সব উত্তরই সতর্কতা হতো।",
+            "সব শেয়ার যোগ করুন, আমরা পুরো পোর্টফোলিও যাচাই করব: কোম্পানিগুলো কতটা শক্তিশালী, বিনিয়োগ কীভাবে ছড়ানো, কোন দিকে খেয়াল রাখবেন। মাত্র এক-দুটি শেয়ার দিয়ে যাচাই করলে প্রায় সব উত্তরই সতর্কতা হয়ে দাঁড়ায়।",
           )}
         </p>
         <div className="pf-setup-actions">
@@ -1417,7 +1417,7 @@ export default function PortfolioClient() {
         </ul>
         {tradeMode === "buy" && (
           <p className="pft-pick-note">
-            {L("Bought a share you don't have here yet? ", "নতুন কোনো শেয়ার কিনেছেন? ")}
+            {L("Bought a share you don't have here yet? ", "এখানে নেই এমন শেয়ার কিনেছেন? ")}
             <button
               type="button"
               className="pft-pick-link"
@@ -1475,7 +1475,7 @@ export default function PortfolioClient() {
               size="sm"
               onClick={() => sheetFor((r) => openShareByCode(r.holding.trading_code))}
             >
-              {L("Our view of it, in Check", "এ নিয়ে আমাদের মত, যাচাই-এ")}
+              {L("Our view of it, in Check", "আমাদের মূল্যায়ন দেখুন যাচাই ট্যাবে")}
               <IconChevronRight size={16} />
             </Button>
             <Button href={`/stock/${actRow.holding.trading_code}`} variant="link" size="sm">
@@ -1515,7 +1515,7 @@ export default function PortfolioClient() {
           <p className={`pf-note-text ${bnCls}`}>
             {L(
               "This extra portfolio is read-only now. Premium lets you change it again.",
-              "এই বাড়তি পোর্টফোলিওটি এখন শুধু দেখা যাবে। বদলাতে প্রিমিয়াম লাগবে।",
+              "এই বাড়তি পোর্টফোলিওটি এখন শুধু দেখা যাবে; কোনো পরিবর্তন করতে প্রিমিয়াম প্রয়োজন।",
             )}
           </p>
         </div>
@@ -1533,7 +1533,7 @@ export default function PortfolioClient() {
               <p className="pf-empty-text">
                 {L(
                   "After that, this page shows your profit and loss, dividends, news and what to do with each share, every day.",
-                  "এরপর প্রতিদিন এই পেজে আপনার লাভ-লোকসান, ডিভিডেন্ড, খবর আর প্রতিটি শেয়ার নিয়ে কী করবেন, তা দেখবেন।",
+                  "এরপর প্রতিদিন এই পেজে দেখবেন আপনার লাভ-লোকসান, ডিভিডেন্ড, খবর আর প্রতিটি শেয়ারের করণীয়।",
                 )}
               </p>
               <StartChoices onAdd={openAdd} from="portfolio" />
@@ -1550,14 +1550,14 @@ export default function PortfolioClient() {
             <p className="pf-empty-text">
               {L(
                 "Add the shares you own once. After that, this page shows your profit and loss, dividends, news and what to do with each share, every day.",
-                "আপনার শেয়ারগুলো একবার যোগ করুন। এরপর প্রতিদিন এই পেজে আপনার লাভ-লোকসান, ডিভিডেন্ড, খবর আর প্রতিটি শেয়ার নিয়ে কী করবেন, তা দেখবেন।",
+                "শেয়ারগুলো একবার যোগ করুন। এরপর প্রতিদিন এই পেজে দেখবেন আপনার লাভ-লোকসান, ডিভিডেন্ড, খবর আর প্রতিটি শেয়ারের করণীয়।",
               )}
             </p>
             <ol className="pf-steps">
               {[
                 [L("Find your share", "শেয়ার খুঁজুন"), L("Type the code, such as GP or BATBC.", "কোড লিখুন, যেমন GP বা BATBC।")],
                 [L("Enter the price and number", "দাম ও সংখ্যা দিন"), L("What you paid, and how many shares you bought.", "কত দামে কিনেছেন, আর কতগুলো শেয়ার।")],
-                [L("See how your portfolio is doing", "দেখুন পোর্টফোলিও কেমন আছে"), L("Your profit, how many of our 5 checks look fine, and what needs a look, after every close.", "আপনার লাভ, আমাদের 5টি যাচাইয়ের কয়টি ঠিক আছে, আর কী দেখা দরকার, প্রতিদিন বাজার বন্ধের পর।")],
+                [L("See how your portfolio is doing", "পোর্টফোলিওর অবস্থা দেখুন"), L("Your profit, how many of our 5 checks look fine, and what needs a look, after every close.", "প্রতিদিন বাজার বন্ধের পর আপনার মুনাফা, 5টি মানদণ্ডের কয়টিতে অবস্থা ভালো, আর কোথায় নজর দেওয়া দরকার।")],
               ].map(([t, d], i) => (
                 <li key={i} className="pf-step">
                   <span className="pf-step-n">{i + 1}</span>
@@ -1664,7 +1664,7 @@ export default function PortfolioClient() {
                   <button type="button" className={`pf-act ${bnCls}`} data-kind="buy" onClick={() => openAdd("buy")}>
                     <span className="pf-act-ic" aria-hidden="true"><IconPlus size={20} /></span>
                     <span className="pf-act-t">{L("Buy", "কিনেছি")}</span>
-                    <span className="pf-act-d">{L("A new share, or more of one you own", "নতুন শেয়ার, বা আপনার শেয়ার আরও")}</span>
+                    <span className="pf-act-d">{L("A new share, or more of one you own", "নতুন শেয়ার, বা আগের শেয়ার আরও")}</span>
                   </button>
                   <button type="button" className={`pf-act ${bnCls}`} data-kind="sell" onClick={() => startTrade("sell")}>
                     <span className="pf-act-ic" aria-hidden="true"><IconArrowUp size={20} /></span>
@@ -1772,7 +1772,7 @@ export default function PortfolioClient() {
               {!readOnly && holdings.length > 1 && (
                 <div className="pf-hold-foot">
                   <Button type="button" onClick={openEditPicker} variant="link" size="sm">
-                    {L("Edit portfolio", "পোর্টফোলিও বদলান")}
+                    {L("Edit portfolio", "পোর্টফোলিও সম্পাদনা")}
                   </Button>
                 </div>
               )}
@@ -1804,15 +1804,15 @@ export default function PortfolioClient() {
                     </span>
                     <b>
                       {guide.look === 0
-                        ? L(`All ${guide.questions.length || 5} checks look fine`, `${guide.questions.length || 5}টি যাচাই-ই ঠিক আছে`)
+                        ? L(`All ${guide.questions.length || 5} checks look fine`, `${guide.questions.length || 5}টি মানদণ্ডেই অবস্থা ভালো`)
                         : L(
                             `${guide.fine} of ${guide.questions.length || 5} checks look fine`,
-                            `${guide.questions.length || 5}টির মধ্যে ${guide.fine}টি যাচাই ঠিক আছে`,
+                            `${guide.questions.length || 5}টি মানদণ্ডের ${guide.fine}টিতে অবস্থা ভালো`,
                           )}
                     </b>
                     <span>
                       {[
-                        guide.lookMoney > 0 ? L(`${takaGroup(guide.lookMoney)} needs a look`, `${takaGroup(guide.lookMoney)} দেখা দরকার`) : null,
+                        guide.lookMoney > 0 ? L(`${takaGroup(guide.lookMoney)} needs a look`, `${takaGroup(guide.lookMoney)}-এ নজর দেওয়া দরকার`) : null,
                         !reportOpen
                           ? null
                           : guide.attention.length > 0
@@ -1827,7 +1827,7 @@ export default function PortfolioClient() {
                                 )
                               : guide.lookMoney > 0
                                 ? null
-                                : L("Nothing needs your attention", "আলাদা মনোযোগের কিছু নেই"),
+                                : L("Nothing needs your attention", "আলাদা মনোযোগের মতো কিছু নেই"),
                       ]
                         .filter(Boolean)
                         .join(" · ")}
@@ -1850,7 +1850,7 @@ export default function PortfolioClient() {
                   ) : (
                     <>
                       <IconCrown size={16} />
-                      {L("See why, with Premium", "কেন, তা দেখুন প্রিমিয়ামে")}
+                      {L("See why, with Premium", "কারণ দেখুন প্রিমিয়ামে")}
                     </>
                   )}
                 </span>
@@ -1971,7 +1971,7 @@ export default function PortfolioClient() {
               <PfShareUpdates items={heldUpdates} />
               <PfCard
                 title={L("News on your shares", "আপনার শেয়ারের খবর")}
-                note={L("Announcements from the companies you own.", "আপনার কোম্পানিগুলোর ঘোষণা।")}
+                note={L("Announcements from the companies you own.", "আপনার কোম্পানিগুলোর প্রকাশিত ঘোষণা।")}
                 lang={lang}
                 dataCard="news"
               >
@@ -2062,7 +2062,7 @@ export default function PortfolioClient() {
           <p className="text-sm text-text-muted">
             {L(
               "Fixing a mistake? Change it here. If you bought or sold shares, use “Bought more” or “Sold” instead, so your history stays right.",
-              "ভুল ঠিক করছেন? এখানে বদলান। শেয়ার কিনলে বা বেচলে “আরও কিনেছি” বা “বিক্রি করেছি” ব্যবহার করুন, তাহলে ইতিহাস ঠিক থাকবে।",
+              "ভুল সংশোধন করতে এখানে বদলান। শেয়ার কিনে বা বিক্রি করে থাকলে “আরও কিনেছি” বা “বিক্রি করেছি” ব্যবহার করুন, তাতে লেনদেনের ইতিহাস ঠিক থাকবে।",
             )}
           </p>
           <div className="grid grid-cols-2 gap-3">
@@ -2102,7 +2102,7 @@ export default function PortfolioClient() {
         open={editPickerOpen}
         onClose={() => setEditPickerOpen(false)}
         dismissible={!pickerSaving}
-        title={L("Edit your shares", "আপনার শেয়ার বদলান")}
+        title={L("Edit your shares", "শেয়ারের তথ্য সম্পাদনা")}
 
         footer={
           <div className="flex flex-col gap-2">
@@ -2192,7 +2192,7 @@ export default function PortfolioClient() {
         <p className={`text-sm text-text-main ${bnCls}`}>
           {L(
             `${holdings.find((x) => x.id === confirmDeleteId)?.trading_code ?? "This stock"} comes off your portfolio. This can’t be undone. If you sold the shares, use “Sold” instead so the profit is kept.`,
-            `${holdings.find((x) => x.id === confirmDeleteId)?.trading_code ?? "এই শেয়ার"} আপনার পোর্টফোলিও থেকে সরে যাবে, ফেরানো যাবে না। শেয়ার বিক্রি করে থাকলে “বিক্রি করেছি” ব্যবহার করুন, তাহলে লাভ হিসাবে থাকবে।`,
+            `${holdings.find((x) => x.id === confirmDeleteId)?.trading_code ?? "এই শেয়ার"} আপনার পোর্টফোলিও থেকে সরে যাবে, আর তা ফেরানো যাবে না। শেয়ার বিক্রি করে থাকলে “বিক্রি করেছি” ব্যবহার করুন, তাতে মুনাফার হিসাব থেকে যাবে।`,
           )}
         </p>
       </Sheet>

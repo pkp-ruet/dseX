@@ -14,7 +14,7 @@ const LOCKED_ROWS = 5;
 
 const TICKS = [
   { en: "Every company in order, from the strongest business down", bn: "সবচেয়ে শক্তিশালী ব্যবসা থেকে শুরু করে ক্রম অনুযায়ী প্রতিটি কোম্পানি" },
-  { en: "Its group and the four checks behind it: profit, finances, business, dividend", bn: "এর গ্রুপ আর তার পেছনের চারটি যাচাই: মুনাফা, আর্থিক অবস্থা, ব্যবসা, ডিভিডেন্ড" },
+  { en: "Its group and the four checks behind it: profit, finances, business, dividend", bn: "প্রতিটির গ্রুপ ও তার ভিত্তি চারটি মানদণ্ড: মুনাফা, আর্থিক অবস্থা, ব্যবসা, ডিভিডেন্ড" },
   { en: "Search and sort by sector, and which strong companies are on the Buy List", bn: "সেক্টর ধরে খোঁজা, আর কোন শক্তিশালী কোম্পানি কেনার তালিকায় আছে" },
 ];
 
@@ -38,13 +38,13 @@ export default function RankingPromo({ counts, total }: { counts: Record<TierKey
       title={
         <T
           en={`We ranked all ${total} DSE companies by how strong their business is`}
-          bn={`ব্যবসা কতটা শক্তিশালী, সেই অনুযায়ী আমরা ডিএসইর ${total}টি কোম্পানিকে সাজিয়েছি`}
+          bn={`ব্যবসার শক্তি অনুযায়ী ডিএসইর ${total}টি কোম্পানির ক্রম`}
         />
       }
       lead={
         <T
           en="From four checks on each company's own accounts, after every close. Premium shows the whole order."
-          bn="প্রতিটি কোম্পানির নিজের হিসাবের চারটি যাচাই থেকে, প্রতিদিন বাজার বন্ধের পর। পুরো ক্রমটি প্রিমিয়ামে দেখা যায়।"
+          bn="প্রতিটি কোম্পানির নিজস্ব হিসাবের চারটি মানদণ্ডে, প্রতিদিন লেনদেন শেষে হালনাগাদ। পুরো ক্রম দেখা যায় প্রিমিয়ামে।"
         />
       }
       cta={{ en: "See the whole ranking", bn: "পুরো র‍্যাঙ্কিং দেখুন" }}

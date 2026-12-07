@@ -118,20 +118,20 @@ def forecast_row(*, code: str, name: Optional[str], last: dict, face_value: floa
     # When we expect it, in words.
     if meeting is not None and meeting == today:
         when_en = "The board meets today on its yearly results. Dividends are declared at that meeting."
-        when_bn = "বার্ষিক ফল নিয়ে আজ পর্ষদ সভা। ডিভিডেন্ড সেই সভাতেই ঘোষণা হয়।"
+        when_bn = "বার্ষিক আর্থিক ফল অনুমোদনে আজ পর্ষদ সভা। ডিভিডেন্ড সাধারণত এই সভাতেই ঘোষণা করা হয়।"
     elif meeting is not None:
         when_en = f"The board meets on {_en(meeting)} on its yearly results. Dividends are declared at that meeting."
-        when_bn = f"বার্ষিক ফল নিয়ে পর্ষদ সভা {_bn(meeting)}। ডিভিডেন্ড সেই সভাতেই ঘোষণা হয়।"
+        when_bn = f"বার্ষিক আর্থিক ফল অনুমোদনে পর্ষদ সভা হবে {_bn(meeting)}। ডিভিডেন্ড সাধারণত এই সভাতেই ঘোষণা করা হয়।"
     elif late:
         when_en = f"Later than last year: it declared on {_en(decl)} then, and has not yet this year."
-        when_bn = f"গত বছরের চেয়ে দেরি: তখন {_bn(decl)} ঘোষণা করেছিল, এ বছর এখনো করেনি।"
+        when_bn = f"গত বছরের তুলনায় দেরি হচ্ছে: গত বছর ঘোষণা এসেছিল {_bn(decl)}, এ বছর এখনো আসেনি।"
     else:
         when_en = f"Around {_en(start)} to {_en(end)}, since it declared on {_en(decl)} last year."
-        when_bn = f"{_bn(start)} থেকে {_bn(end)}-এর মধ্যে, কারণ গত বছর {_bn(decl)} ঘোষণা করেছিল।"
+        when_bn = f"সম্ভাব্য সময় {_bn(start)} থেকে {_bn(end)}, কারণ গত বছর ঘোষণা এসেছিল {_bn(decl)}।"
 
     # How much we expect, and why.
     last_en = f"Last year it paid {_pct_word(cash_pct)} ({_tk(cash_ps)} a share)"
-    last_bn = f"গত বছর দিয়েছিল {_pct_word(cash_pct)} (শেয়ারপ্রতি {_tk(cash_ps)})"
+    last_bn = f"গত বছর ডিভিডেন্ড ছিল {_pct_word(cash_pct)} (শেয়ারপ্রতি {_tk(cash_ps)})"
     kind = exp["kind"]
     if kind == "estimate":
         ch = exp["change_pct"]
@@ -146,11 +146,11 @@ def forecast_row(*, code: str, name: Optional[str], last: dict, face_value: floa
         if exp.get("capped"):
             rule_en = ("so we expect about {x}: boards seldom raise a dividend as fast as profit grows"
                        if (ch or 0) > 0 else "so we expect about {x}: boards seldom cut a dividend as fast as profit falls")
-            rule_bn = ("তাই আমরা আশা করি প্রায় {x}: মুনাফা যত দ্রুত বাড়ে, বোর্ড সাধারণত ডিভিডেন্ড তত বাড়ায় না"
-                       if (ch or 0) > 0 else "তাই আমরা আশা করি প্রায় {x}: মুনাফা যত দ্রুত কমে, বোর্ড সাধারণত ডিভিডেন্ড তত কমায় না")
+            rule_bn = ("তাই প্রত্যাশা প্রায় {x}। মুনাফা যত দ্রুত বাড়ে, পর্ষদ সাধারণত ডিভিডেন্ড তত দ্রুত বাড়ায় না"
+                       if (ch or 0) > 0 else "তাই প্রত্যাশা প্রায় {x}। মুনাফা যত দ্রুত কমে, পর্ষদ সাধারণত ডিভিডেন্ড তত দ্রুত কমায় না")
         else:
             rule_en = "so at the same share of profit we expect about {x}"
-            rule_bn = "মুনাফার একই অংশ দিলে আমরা আশা করি প্রায় {x}"
+            rule_bn = "মুনাফার একই অংশ বিতরণ করলে প্রত্যাশা প্রায় {x}"
         x_en = f"{_pct_word(exp['pct'])} ({_tk(exp_ps)} a share)"
         x_bn = f"{_pct_word(exp['pct'])} (শেয়ারপ্রতি {_tk(exp_ps)})"
         why_en = (f"{last_en} on profit of {_tk(base_eps)} a share. Profit over {span_en} is "
@@ -159,27 +159,27 @@ def forecast_row(*, code: str, name: Optional[str], last: dict, face_value: floa
             mid_bn = "সেই বছরের প্রায় সমান"
         else:
             mid_bn = f"সেই বছরের চেয়ে {move_bn}"
-        why_bn = (f"{last_bn}, তখন শেয়ারপ্রতি মুনাফা ছিল {_tk(base_eps)}। {span_bn} মুনাফা শেয়ারপ্রতি "
+        why_bn = (f"{last_bn}; তখন শেয়ারপ্রতি মুনাফা ছিল {_tk(base_eps)}। {span_bn} শেয়ারপ্রতি মুনাফা "
                   f"{_tk(now_eps)}, {mid_bn}। " + rule_bn.format(x=x_bn) + "।")
         word_en, word_bn = f"About {_pct_word(exp['pct'])}", f"প্রায় {_pct_word(exp['pct'])}"
         tone = "good" if (ch or 0) >= 3 else "bad" if (ch or 0) <= -25 else "neutral"
     elif kind == "same":
         why_en = (f"{last_en}. There are no results newer than that year yet, so we expect about "
                   f"the same: {_pct_word(exp['pct'])}.")
-        why_bn = (f"{last_bn}। সেই বছরের পরের কোনো ফল এখনো আসেনি, তাই আমরা প্রায় একই আশা করি: "
+        why_bn = (f"{last_bn}। এরপর নতুন কোনো আর্থিক ফল এখনো প্রকাশিত হয়নি, তাই প্রত্যাশা প্রায় একই: "
                   f"{_pct_word(exp['pct'])}।")
         word_en, word_bn = f"About {_pct_word(exp['pct'])}", f"প্রায় {_pct_word(exp['pct'])}"
         tone = "neutral"
     elif kind == "may_skip":
         why_en = (f"{last_en}. Profit over the last 12 months turned to a loss of "
                   f"{_tk(abs(now_eps))} a share, so it may pay less or skip the dividend.")
-        why_bn = (f"{last_bn}। গত 12 মাসে শেয়ারপ্রতি {_tk(abs(now_eps))} লোকসান হয়েছে, তাই কম দিতে পারে "
-                  f"বা ডিভিডেন্ড না-ও দিতে পারে।")
+        why_bn = (f"{last_bn}। গত 12 মাসে শেয়ারপ্রতি {_tk(abs(now_eps))} লোকসান হয়েছে, তাই ডিভিডেন্ড কমতে পারে, "
+                  f"এমনকি বন্ধও থাকতে পারে।")
         word_en, word_bn = "May skip", "না-ও দিতে পারে"
         tone = "bad"
     else:
         why_en = f"{last_en}. We can't compare this year's profit with that year's, so we make no estimate."
-        why_bn = f"{last_bn}। এ বছরের মুনাফা সেই বছরের সঙ্গে মেলানো যাচ্ছে না, তাই অনুমান দিচ্ছি না।"
+        why_bn = f"{last_bn}। এ বছরের মুনাফা সেই বছরের সঙ্গে তুলনীয় নয়, তাই কোনো অনুমান দেওয়া হচ্ছে না।"
         word_en, word_bn = "No estimate", "অনুমান নেই"
         tone = "neutral"
 
@@ -248,11 +248,11 @@ def capture(past: list[dict], cash_now: float, price_now: Optional[float]) -> Op
     cash_then = sum(p["cash"] for p in events) / n
     gave_back = drop / cash_then if cash_then else 0.0
     if gave_back >= 1.0:
-        level, word_en, word_bn = "bad", "Price fell by more", "দাম বেশি কমেছে"
+        level, word_en, word_bn = "bad", "Price fell by more", "দর ডিভিডেন্ডের চেয়ে বেশি কমেছে"
     elif gave_back >= 0.5:
-        level, word_en, word_bn = "watch", "Price gave most of it back", "দাম বেশিরভাগই ফেরত নিয়েছে"
+        level, word_en, word_bn = "watch", "Price gave most of it back", "দরপতনে ডিভিডেন্ডের বেশিরভাগ গেছে"
     else:
-        level, word_en, word_bn = "good", "Price mostly held", "দাম মোটামুটি ধরে ছিল"
+        level, word_en, word_bn = "good", "Price mostly held", "দর মোটামুটি টিকে ছিল"
 
     if n == 1:
         lead_en, lead_bn = "On its last record date", "শেষ রেকর্ড ডেটে"
@@ -262,25 +262,25 @@ def capture(past: list[dict], cash_now: float, price_now: Optional[float]) -> Op
     avg_bn = "" if n == 1 else " গড়ে"
     if drop > 0:
         move_en = f"the price fell {_tk(drop)}{avg_en}"
-        move_bn = f"দাম{avg_bn} {_tk(drop)} কমেছে"
+        move_bn = f"দর{avg_bn} {_tk(drop)} কমেছে"
     elif drop < 0:
         move_en = f"the price rose {_tk(-drop)}{avg_en}"
-        move_bn = f"দাম{avg_bn} {_tk(-drop)} বেড়েছে"
+        move_bn = f"দর{avg_bn} {_tk(-drop)} বেড়েছে"
     else:
-        move_en, move_bn = "the price did not move", "দাম বদলায়নি"
+        move_en, move_bn = "the price did not move", "দর অপরিবর্তিত ছিল"
     if drop >= cash_then:
         cmp_en, cmp_bn = f"more than the {_tk(cash_then)} cash", f"যা {_tk(cash_then)} নগদের চেয়ে বেশি"
     elif drop > 0:
-        cmp_en, cmp_bn = f"against {_tk(cash_then)} of cash", f"আর নগদ ছিল {_tk(cash_then)}"
+        cmp_en, cmp_bn = f"against {_tk(cash_then)} of cash", f"যেখানে নগদ ডিভিডেন্ড ছিল {_tk(cash_then)}"
     else:
-        cmp_en, cmp_bn = f"and it paid {_tk(cash_then)} of cash", f"আর নগদ দিয়েছিল {_tk(cash_then)}"
+        cmp_en, cmp_bn = f"and it paid {_tk(cash_then)} of cash", f"আর নগদ ডিভিডেন্ড ছিল {_tk(cash_then)}"
     keep = cash_now * (1 - DIVIDEND_TAX) - (2 * FEE_PER_SIDE * price_now if price_now else 0.0)
     if keep > 0:
         keep_en = f"Of today's {_tk(cash_now)} you keep about {_tk(keep)} after 10% tax and fees."
-        keep_bn = f"আজকের {_tk(cash_now)}-এর মধ্যে 10% কর আর খরচের পর থাকে প্রায় {_tk(keep)}।"
+        keep_bn = f"আজকের {_tk(cash_now)}-এর মধ্যে 10% কর ও লেনদেন খরচ বাদে হাতে থাকে প্রায় {_tk(keep)}।"
     else:
         keep_en = f"Of today's {_tk(cash_now)}, 10% tax and the fees of buying and selling take it all."
-        keep_bn = f"আজকের {_tk(cash_now)}-এর পুরোটাই 10% কর আর কেনাবেচার খরচে চলে যায়।"
+        keep_bn = f"আজকের {_tk(cash_now)}-এর পুরোটাই 10% কর ও লেনদেন খরচে চলে যায়।"
     return {
         "events": n,
         "avg_drop": round(drop, 2),

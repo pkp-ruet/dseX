@@ -9,7 +9,7 @@ import { SORT_NAME, SORT_PRICE, asTier, withQuote, type ListRow, type ListSort, 
 import { RrSection } from "./parts";
 
 const SORTS: ListSort[] = [
-  { id: "yield", label: { en: "Highest yield after tax", bn: "কর বাদে সবচেয়ে বেশি আয়" }, dir: "desc" },
+  { id: "yield", label: { en: "Highest yield after tax", bn: "করের পর সবচেয়ে বেশি ইল্ড" }, dir: "desc" },
   { id: "years", label: { en: "Paid most years", bn: "সবচেয়ে বেশি বছর দিয়েছে" }, dir: "desc" },
   SORT_PRICE,
   SORT_NAME,
@@ -22,7 +22,7 @@ const LISTS: { key: ListKey; title: { en: string; bn: string }; lead: { en: stri
     title: { en: "Pays every year, looks safe", bn: "প্রতি বছর দেয়, নিরাপদ মনে হচ্ছে" },
     lead: {
       en: "Cash every year for 5 years, a dividend our safety check calls steady, no cut this year, and (where we can tell) profit that came in as cash. Highest yield after tax first.",
-      bn: "টানা 5 বছর নগদ, আমাদের নিরাপত্তা যাচাইয়ে স্থিতিশীল, এ বছর কমায়নি, আর (যেখানে বোঝা যায়) মুনাফা নগদে এসেছে। কর বাদে সবচেয়ে বেশি ইল্ড আগে।",
+      bn: "টানা 5 বছর নগদ ডিভিডেন্ড দিয়েছে, নিরাপত্তার মূল্যায়নে স্থিতিশীল, এ বছর কমায়নি, আর (যেখানে মাপা যায়) মুনাফা নগদে এসেছে। করের পর সবচেয়ে বেশি ইল্ড আগে।",
     },
   },
   {
@@ -30,7 +30,7 @@ const LISTS: { key: ListKey; title: { en: string; bn: string }; lead: { en: stri
     title: { en: "May pay less next time", bn: "পরের বার কম দিতে পারে" },
     lead: {
       en: "They paid cash this year, but our safety check says the next one is at risk. The reason is under each.",
-      bn: "এ বছর নগদ দিয়েছে, কিন্তু আমাদের নিরাপত্তা যাচাই বলছে পরেরটি ঝুঁকিতে। কারণ প্রতিটির নিচে।",
+      bn: "এ বছর নগদ ডিভিডেন্ড দিয়েছে, কিন্তু নিরাপত্তার মূল্যায়ন বলছে পরেরটি ঝুঁকিতে। প্রতিটির নিচে কারণ দেওয়া আছে।",
     },
   },
   {
@@ -38,7 +38,7 @@ const LISTS: { key: ListKey; title: { en: string; bn: string }; lead: { en: stri
     title: { en: "Paid less this year", bn: "এ বছর কম দিয়েছে" },
     lead: {
       en: "Paid less cash a share than the year before. Biggest cut first.",
-      bn: "আগের বছরের চেয়ে শেয়ারপ্রতি কম নগদ দিয়েছে। সবচেয়ে বেশি কমানো আগে।",
+      bn: "আগের বছরের চেয়ে শেয়ারপ্রতি কম নগদ দিয়েছে। সবচেয়ে বেশি কমানো কোম্পানি আগে।",
     },
   },
   {
@@ -54,7 +54,7 @@ const LISTS: { key: ListKey; title: { en: string; bn: string }; lead: { en: stri
     title: { en: "Gave shares instead of cash", bn: "নগদের বদলে শেয়ার দিয়েছে" },
     lead: {
       en: "Cash a share is lower than three years ago, while it handed out bonus shares. We show what one share held from the start paid then and now, so you can see if the cash really shrank.",
-      bn: "শেয়ারপ্রতি নগদ তিন বছর আগের চেয়ে কম, অথচ বোনাস শেয়ার দিয়েছে। শুরু থেকে রাখা একটি শেয়ারে তখন আর এখন কত এসেছে, দেখাচ্ছি, যাতে বোঝা যায় নগদ আসলে কমেছে কি না।",
+      bn: "শেয়ারপ্রতি নগদ তিন বছর আগের চেয়ে কম, অথচ বোনাস শেয়ার দিয়েছে। শুরু থেকে ধরে রাখা একটি শেয়ারে তখন ও এখন কত নগদ এসেছে, তা দেখানো হয়েছে; এতে বোঝা যায় নগদ প্রকৃতপক্ষে কমেছে কি না।",
     },
   },
   {
@@ -62,7 +62,7 @@ const LISTS: { key: ListKey; title: { en: string; bn: string }; lead: { en: stri
     title: { en: "Paid more this year", bn: "এ বছর বেশি দিয়েছে" },
     lead: {
       en: "Paid more cash a share than the year before. Biggest rise first.",
-      bn: "আগের বছরের চেয়ে শেয়ারপ্রতি বেশি নগদ দিয়েছে। সবচেয়ে বেশি বাড়ানো আগে।",
+      bn: "আগের বছরের চেয়ে শেয়ারপ্রতি বেশি নগদ দিয়েছে। সবচেয়ে বেশি বাড়ানো কোম্পানি আগে।",
     },
   },
 ];
@@ -114,7 +114,7 @@ function Inner({ data, quotes }: { data: DividendReliability; quotes?: Quotes | 
         lead={
           <T
             en={`${data.universe} graded companies with at least 3 years of dividend history reaching this year or last.`}
-            bn={`রেটিং পাওয়া ${data.universe}টি কোম্পানি, যাদের অন্তত 3 বছরের ডিভিডেন্ড ইতিহাস এ বছর বা গত বছর পর্যন্ত আছে।`}
+            bn={`রেটিং পাওয়া ${data.universe}টি কোম্পানি, যাদের এ বছর বা গত বছর পর্যন্ত অন্তত 3 বছরের ডিভিডেন্ডের রেকর্ড আছে।`}
           />
         }
       >
@@ -143,7 +143,7 @@ function Inner({ data, quotes }: { data: DividendReliability; quotes?: Quotes | 
         lead={
           <T
             en={`Cash a year after ${data.tax_pct}% tax on today's price, highest first. The chips pick out who looks steady, who may pay less, who cut, stopped, raised, or gave shares instead.`}
-            bn={`আজকের দামে ${data.tax_pct}% কর বাদে বছরে নগদ, সবচেয়ে বেশিটি আগে। চিপগুলো আলাদা করে কারা স্থিতিশীল, কারা কম দিতে পারে, কারা কমিয়েছে, বন্ধ করেছে, বাড়িয়েছে বা নগদের বদলে শেয়ার দিয়েছে।`}
+            bn={`আজকের দামে ${data.tax_pct}% কর কাটার পর বছরে নগদ আয়, সবচেয়ে বেশিটি আগে। চিপ দিয়ে আলাদা করে দেখা যায় কোনগুলো স্থিতিশীল, কোনগুলো কম দিতে পারে, আর কোনগুলো কমিয়েছে, বন্ধ করেছে, বাড়িয়েছে বা নগদের বদলে শেয়ার দিয়েছে।`}
           />
         }
       >
@@ -151,7 +151,7 @@ function Inner({ data, quotes }: { data: DividendReliability; quotes?: Quotes | 
           id="dividends"
           track="report-dividends"
           rows={rows}
-          figHead={{ en: "A year, after tax", bn: "বছরে, কর বাদে" }}
+          figHead={{ en: "A year, after tax", bn: "বছরে, করের পর" }}
           sorts={SORTS}
           defaultSort="yield"
           chips={LISTS.filter((l) => data.lists[l.key].length > 0).map((l) => ({ id: l.key, label: l.title }))}
@@ -163,7 +163,7 @@ function Inner({ data, quotes }: { data: DividendReliability; quotes?: Quotes | 
             title: { en: "No company here", bn: "এখানে কোনো কোম্পানি নেই" },
             message: {
               en: "Not in this report, or not with these choices: too little dividend history, or not graded.",
-              bn: "এই প্রতিবেদনে নেই, বা এই বাছাইয়ে মেলেনি: ডিভিডেন্ডের ইতিহাস খুব কম, বা রেটিং নেই।",
+              bn: "এই প্রতিবেদনে নেই, অথবা এই বাছাইয়ে মেলেনি; হয় ডিভিডেন্ডের রেকর্ড খুব সংক্ষিপ্ত, নয়তো রেটিং নেই।",
             },
           }}
         />
@@ -208,7 +208,7 @@ function DivLines({ i, showOriginal }: { i: DividendItem; showOriginal?: boolean
       <span className="rr-rec-row">
         <RecordBars rec={i.record} />
         <span className="rr-rec-text">
-          <T en={`Cash as % of the share's face value. ${recEn}`} bn={`নগদ, শেয়ারের অভিহিত মূল্যের %। ${recBn}`} />
+          <T en={`Cash as % of the share's face value. ${recEn}`} bn={`নগদ ডিভিডেন্ড, অভিহিত মূল্যের শতাংশে। ${recBn}`} />
         </span>
       </span>
         {i.safety && (

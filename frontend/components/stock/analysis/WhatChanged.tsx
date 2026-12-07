@@ -42,7 +42,7 @@ export function SinceLooked({ code, changes }: { code: string; changes: Analysis
       <p className="an-since-h">
         <T
           en={`Since you last looked at it on ${d.en}, ${fresh.length} ${fresh.length === 1 ? "thing has" : "things have"} changed`}
-          bn={`${d.bn} শেষ দেখার পর ${fresh.length}টি বিষয় বদলেছে`}
+          bn={`${d.bn} শেষবার দেখার পর ${fresh.length}টি পরিবর্তন এসেছে`}
         />
       </p>
       <ul className="an-ch">
@@ -78,7 +78,7 @@ export default function WhatChanged({ changes }: { changes: AnalysisChange[] | u
       <p className="an-sec-sub">
         <T
           en="The last four months, newest first. Our view moves when the company's figures or its price move."
-          bn="গত চার মাস, নতুনটি আগে। কোম্পানির হিসাব বা দাম বদলালে আমাদের মতও বদলায়।"
+          bn="গত চার মাসের পরিবর্তন, সাম্প্রতিকটি আগে। কোম্পানির হিসাব বা দাম বদলালে আমাদের মূল্যায়নও বদলায়।"
         />
       </p>
       <ul className="an-ch">

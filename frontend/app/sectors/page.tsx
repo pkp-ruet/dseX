@@ -126,7 +126,7 @@ export default async function SectorsPage() {
         <p className="text-sm font-semibold text-text-main">
           <T
             en="Compare whole industries before you pick a company. Every figure below is the middle value of the companies in that sector, so one very large company cannot pull the number up or down."
-            bn="কোম্পানি বাছার আগে পুরো সেক্টরের তুলনা করে নিন। নিচের প্রতিটি সংখ্যা সেই সেক্টরের কোম্পানিগুলোর মধ্যম মান, তাই একটি খুব বড় কোম্পানি সংখ্যাটিকে টেনে বাড়াতে বা কমাতে পারে না।"
+            bn="কোম্পানি বাছাইয়ের আগে পুরো সেক্টরের সঙ্গে তুলনা করে নিন। নিচের প্রতিটি সংখ্যা সেক্টরের কোম্পানিগুলোর মধ্যম মান, তাই কোনো একটি বড় কোম্পানি সংখ্যাটিকে প্রভাবিত করতে পারে না।"
           />
         </p>
 
@@ -162,7 +162,7 @@ export default async function SectorsPage() {
       <p className="mb-8 text-xs text-text-muted">
         <T
           en="Sectors with fewer than three scored companies are left out, because the middle value of one or two companies says very little. Mutual funds are not scored, so they have no sector page. Looking for one company instead? "
-          bn="তিনটির কম স্কোর পাওয়া কোম্পানির সেক্টর এখানে রাখা হয়নি, কারণ এক বা দুটি কোম্পানির মধ্যম মান তেমন কিছু বলে না। মিউচুয়াল ফান্ডের স্কোর হয় না, তাই সেগুলোর সেক্টর পেজ নেই। একটি কোম্পানি খুঁজছেন? "
+          bn="স্কোর পাওয়া কোম্পানি তিনটির কম, এমন সেক্টর এখানে রাখা হয়নি; এক বা দুটি কোম্পানির মধ্যম মান থেকে তেমন কিছু বোঝা যায় না। মিউচুয়াল ফান্ডের স্কোর হয় না, তাই সেগুলোর সেক্টর পেজ নেই। নির্দিষ্ট কোনো কোম্পানি খুঁজছেন? "
         />
         <Link href="/stocks" className="text-primary underline">
           <T en="Browse all shares A to Z" bn="A থেকে Z সব শেয়ার দেখুন" />
@@ -221,7 +221,7 @@ export default async function SectorsPage() {
           <>
             প্রতিটি সংখ্যা <b>মধ্যম মান</b>, গড় নয়: মাঝের কোম্পানির পিই, ডিভিডেন্ড ইল্ড, মূলধনে মুনাফার হার আর
             স্কোর। গ্রামীণফোনের মতো একটি বড় কোম্পানি বা একটি লোকসানি কোম্পানি মধ্যম মানকে টেনে সরাতে পারে না,
-            তাই এটি সেক্টরের সাধারণ কোম্পানির ছবি দেখায়।{" "}
+            ফলে সংখ্যাটি সেক্টরের সাধারণ কোম্পানির চিত্র তুলে ধরে।{" "}
             {largest ? (
               <>
                 এখন বাজার মূলধনে সবচেয়ে বড় সেক্টর <b>{sectorBn(largest.sector)}</b>
@@ -261,20 +261,20 @@ export default async function SectorsPage() {
               : "Sector sizes change with prices; the cards above list every scored sector, largest first by combined market value.",
             qBn: "ডিএসইর সবচেয়ে বড় সেক্টর কোনটি?",
             aBn: largest
-              ? `মোট বাজার মূলধনে এটি ${sectorBn(largest.sector)}${largest.total_mcap_mn != null ? `, প্রায় ${croreBn(largest.total_mcap_mn)}` : ""}, যেখানে স্কোর পাওয়া কোম্পানি ${largest.company_count}টি। দামের সঙ্গে এই ক্রম বদলায়, তাই ওপরের কার্ডগুলোই এখনকার ক্রম দেখায়।`
-              : "দামের সঙ্গে সেক্টরের আকার বদলায়। ওপরের কার্ডগুলোতে স্কোর পাওয়া সব সেক্টর আছে, মোট বাজার মূলধনে বড়টি আগে।",
+              ? `মোট বাজার মূলধনে সবচেয়ে বড় ${sectorBn(largest.sector)} সেক্টর${largest.total_mcap_mn != null ? `, প্রায় ${croreBn(largest.total_mcap_mn)}` : ""}; এতে স্কোর পাওয়া কোম্পানি ${largest.company_count}টি। দামের সঙ্গে এই ক্রম বদলায়, তাই হালনাগাদ ক্রম ওপরের কার্ডগুলোতে দেখুন।`
+              : "দামের সঙ্গে সেক্টরের আকার বদলায়। ওপরের কার্ডগুলোতে স্কোর পাওয়া সব সেক্টর আছে, মোট বাজার মূলধনে বড় সেক্টর আগে।",
           },
           {
             q: "What does the sector P/E tell me?",
             a: `The median price-to-earnings ratio of the sector's companies: how many taka investors pay for one taka of annual profit. Compare it with the market P/E${market.median_pe != null ? ` (${market.median_pe.toFixed(1)} today)` : ""}. A sector far below it is either expected to have trouble or overlooked; a sector far above it is priced for growth.`,
             qBn: "সেক্টরের পিই কী বলে?",
-            aBn: `এটি সেক্টরের কোম্পানিগুলোর মধ্যম পিই: বছরে এক টাকা মুনাফার জন্য বিনিয়োগকারীরা কত টাকা দিচ্ছেন। এটিকে বাজারের পিইর${market.median_pe != null ? ` (আজ ${market.median_pe.toFixed(1)})` : ""} সঙ্গে মিলিয়ে দেখুন। অনেক কম হলে হয় সেক্টরটি নিয়ে দুশ্চিন্তা আছে, নয়তো সেটি চোখ এড়িয়ে গেছে; অনেক বেশি হলে দামে বাড়তির আশা ধরা আছে।`,
+            aBn: `এটি সেক্টরের কোম্পানিগুলোর মধ্যম পিই, অর্থাৎ বছরে এক টাকা মুনাফার জন্য বিনিয়োগকারীরা কত টাকা দিচ্ছেন। বাজারের পিইর${market.median_pe != null ? ` (আজ ${market.median_pe.toFixed(1)})` : ""} সঙ্গে মিলিয়ে দেখুন। অনেক কম হলে হয় সেক্টরটি নিয়ে বিনিয়োগকারীদের উদ্বেগ আছে, নয়তো সেক্টরটি তাঁদের নজর এড়িয়ে গেছে; অনেক বেশি হলে দামে প্রবৃদ্ধির প্রত্যাশা যুক্ত আছে।`,
           },
           {
             q: "Why are banks and insurance companies scored differently?",
             a: "A bank borrows to lend, so debt-to-equity and interest cover mean nothing for it; TopStockBD scores banks and NBFIs on their capital cushion and net interest margin instead. Insurers have no gross profit line, so net margin stands in. Each sector page states which rule set was used.",
             qBn: "ব্যাংক আর বিমা কোম্পানির স্কোর আলাদাভাবে হয় কেন?",
-            aBn: "ব্যাংক ঋণ নিয়ে ঋণ দেয়, তাই ঋণ-মূলধন অনুপাত বা সুদ পরিশোধের ক্ষমতা তার ক্ষেত্রে কিছু বোঝায় না। তাই TopStockBD ব্যাংক আর আর্থিক প্রতিষ্ঠানকে নিজের মূলধনের জোর আর সুদের মার্জিন দিয়ে মাপে। বিমা কোম্পানির হিসাবে গ্রস মুনাফা থাকে না, তাই নেট মার্জিন ধরা হয়। কোন নিয়ম খাটানো হয়েছে, প্রতিটি সেক্টর পেজে তা লেখা আছে।",
+            aBn: "ব্যাংক আমানত ও ধার নিয়ে ঋণ দেয়, তাই ঋণ-মূলধন অনুপাত বা সুদ পরিশোধের সক্ষমতা দিয়ে ব্যাংককে মাপা যায় না। এ কারণে TopStockBD ব্যাংক ও আর্থিক প্রতিষ্ঠানকে মাপে নিজস্ব মূলধনের জোর ও সুদের মার্জিন দিয়ে। বিমা কোম্পানির হিসাবে গ্রস মুনাফা থাকে না, তাই নেট মার্জিন ধরা হয়। কোন নিয়ম প্রযোজ্য, তা প্রতিটি সেক্টর পেজে লেখা আছে।",
           },
         ]}
       />

@@ -84,7 +84,7 @@ export default function WatchButton({
         aria-label={
           bn
             ? watched
-              ? `${up}-এ নজর রাখছেন। কী জানাব বদলান`
+              ? `${up}-এ নজর রাখছেন। কী জানানো হবে, বদলাতে ট্যাপ করুন`
               : `${up}-এ নজর রাখুন`
             : watched
               ? `You're watching ${up}. Change what we tell you`

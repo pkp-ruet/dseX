@@ -195,12 +195,12 @@ def _email_html(letter: dict, lang: str, user_id: str, premium: bool) -> tuple[s
             f'<table role="presentation" width="100%" style="border-collapse:collapse">{rows}</table>'
         )
     if not premium:
-        more = ("প্রিমিয়ামে আরও 3টি অংশ: পাঁচ লাইনে বাজার, এ সপ্তাহের গুরুতর সমস্যা, আর আগামী সপ্তাহে আপনার শেয়ার।"
+        more = ("প্রিমিয়ামে থাকছে আরও 3টি অংশ: পাঁচ লাইনে বাজার, এ সপ্তাহের গুরুতর সমস্যা এবং আগামী সপ্তাহে আপনার শেয়ার।"
                 if bn else "3 more parts come with Premium: the market in five lines, serious problems this week, and next week on your shares.")
         blocks.append(f'<p style="font-size:14px;color:#16202D;margin:16px 0 0">{more}</p>')
     button = "পুরো চিঠি পড়ুন" if bn else "Read the full letter"
     unsub = "ইমেইল বন্ধ করুন" if bn else "Stop these emails"
-    lead = ("প্রতি শুক্রবার, আপনার শেয়ারের সপ্তাহ এক জায়গায়।" if bn
+    lead = ("প্রতি শুক্রবার এক জায়গায় আপনার শেয়ারের সাপ্তাহিক চিত্র।" if bn
             else "Every Friday, your shares' week in one place.")
     body = (
         '<div style="background:#F1F4F8;padding:24px 16px;font-family:Inter,Arial,sans-serif">'

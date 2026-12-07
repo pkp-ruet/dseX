@@ -137,7 +137,7 @@ export default function NotificationSettings() {
           <T en="Notifications" bn="নোটিফিকেশন" />
         </span>
         <p className="text-text-muted text-sm mt-2">
-          <T en="This browser does not support web notifications." bn="এই ব্রাউজারে ওয়েব নোটিফিকেশন চলে না।" />
+          <T en="This browser does not support web notifications." bn="এই ব্রাউজার ওয়েব নোটিফিকেশন সমর্থন করে না।" />
         </p>
       </div>
     );

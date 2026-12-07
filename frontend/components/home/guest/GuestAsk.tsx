@@ -40,7 +40,7 @@ export function GuestAsk() {
       </div>
       {error && <p className="form-error">{error}</p>}
       <p className="hm-g-small">
-        <T en="Free. No card. About 30 seconds." bn="ফ্রি। কার্ড লাগবে না। লাগে প্রায় 30 সেকেন্ড।" />
+        <T en="Free. No card. About 30 seconds." bn="বিনা খরচে। কোনো কার্ড লাগবে না, সময় লাগবে মাত্র 30 সেকেন্ড।" />
       </p>
     </div>
   );

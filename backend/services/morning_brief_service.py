@@ -200,7 +200,7 @@ def _email_html(items: list[dict], lang: str, user_id: str) -> tuple[str, str]:
 
     bn = lang != "en"
     k = "title_bn" if bn else "title_en"
-    subject = (f"বাজার খোলার আগে: আপনার শেয়ারে {len(items)}টি খবর" if bn
+    subject = (f"বাজার খোলার আগে: আপনার শেয়ারে {len(items)}টি আপডেট" if bn
                else f"Before the bell: {len(items)} thing{'s' if len(items) != 1 else ''} on your shares")
     rows = "".join(
         f'<tr><td style="padding:10px 0;border-top:1px solid #D5DDE8;font-size:15px;color:#16202D">'
@@ -209,7 +209,7 @@ def _email_html(items: list[dict], lang: str, user_id: str) -> tuple[str, str]:
         for i in items
     )
     head = "বাজার খোলার আগে" if bn else "Before the bell"
-    lead = ("ডিএসই খোলার আগে আপনার শেয়ারের খবর।" if bn
+    lead = ("লেনদেন শুরুর আগে আপনার শেয়ারের হালনাগাদ খবর।" if bn
             else "What to know about your shares before DSE opens at 10 AM.")
     unsub = "ইমেইল বন্ধ করুন" if bn else "Stop these emails"
     body = (
@@ -221,7 +221,7 @@ def _email_html(items: list[dict], lang: str, user_id: str) -> tuple[str, str]:
         f'<table role="presentation" width="100%" style="border-collapse:collapse">{rows}</table>'
         f'<p style="margin:20px 0 0"><a href="{html.escape(SITE_URL + "/?src=brief-email")}" '
         'style="display:inline-block;background:#1E5BB0;color:#FFFFFF;padding:10px 16px;border-radius:10px;'
-        f'text-decoration:none;font-weight:600">{"আপনার দিন দেখুন" if bn else "Open your day"}</a></p>'
+        f'text-decoration:none;font-weight:600">{"আজকের আপডেট দেখুন" if bn else "Open your day"}</a></p>'
         f'<p style="font-size:12px;color:#435064;margin:20px 0 0"><a href="{html.escape(_unsub_url(user_id))}" '
         f'style="color:#435064">{unsub}</a></p>'
         '</div></div>'

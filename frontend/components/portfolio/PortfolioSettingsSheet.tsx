@@ -87,7 +87,7 @@ export default function PortfolioSettingsSheet({
           <p className="text-sm text-text-muted">
             <T
               en="Your broker's commission plus CDBL and BSEC charges. Most DSE accounts pay 0.3% to 0.5% on each buy and each sale."
-              bn="ব্রোকারের কমিশন আর সিডিবিএল ও বিএসইসির চার্জ মিলিয়ে। বেশির ভাগ ডিএসই অ্যাকাউন্টে প্রতিটি কেনা ও বেচায় 0.3% থেকে 0.5% লাগে।"
+              bn="ব্রোকারের কমিশন এবং সিডিবিএল ও বিএসইসির চার্জ মিলিয়ে। বেশিরভাগ ডিএসই অ্যাকাউন্টে প্রতিটি কেনা ও বিক্রিতে 0.3% থেকে 0.5% লাগে।"
             />
           </p>
         </div>
@@ -113,7 +113,7 @@ export default function PortfolioSettingsSheet({
           <p className="text-sm text-text-muted">
             <T
               en="The company takes this off before the cash reaches your account. Please check your own dividend slips. This is an estimate, not tax advice."
-              bn="টাকা আপনার অ্যাকাউন্টে আসার আগেই কোম্পানি এটি কেটে রাখে। নিজের ডিভিডেন্ড স্লিপ মিলিয়ে দেখুন। এটি একটি আনুমানিক হিসাব, কর পরামর্শ নয়।"
+              bn="ডিভিডেন্ড অ্যাকাউন্টে আসার আগেই কোম্পানি এই কর কেটে রাখে। নিজের ডিভিডেন্ড স্লিপের সঙ্গে মিলিয়ে দেখুন। এটি আনুমানিক হিসাব, কর পরামর্শ নয়।"
             />
           </p>
         </div>

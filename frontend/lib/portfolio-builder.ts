@@ -64,12 +64,12 @@ export const PURPOSE_WORDS: Record<Purpose, { name: Bi; line: Bi; chip: Bi }> = 
   },
   safe: {
     name: { en: "Keep it safe", bn: "নিরাপদে রাখুন" },
-    line: { en: "Big, steady companies with few loans", bn: "বড়, স্থির কোম্পানি, ঋণ কম" },
+    line: { en: "Big, steady companies with few loans", bn: "বড়, স্থিতিশীল কোম্পানি, ঋণ কম" },
     chip: { en: "Keep it safe", bn: "নিরাপদে রাখুন" },
   },
   mix: {
     name: { en: "A bit of everything", bn: "সবকিছু একটু করে" },
-    line: { en: "Some of each. A good place to start.", bn: "প্রতিটি থেকে কিছুটা। শুরুর জন্য ভালো।" },
+    line: { en: "Some of each. A good place to start.", bn: "প্রতিটি ধরন থেকে কিছুটা। শুরুর জন্য উপযুক্ত।" },
     chip: { en: "A bit of everything", bn: "সবকিছু একটু করে" },
   },
 };
@@ -82,7 +82,7 @@ export const HORIZON_WORDS: Record<Horizon, Bi> = {
 
 export const LIKE_WORDS: Record<Like, Bi> = {
   big: { en: "Big and well known", bn: "বড়, পরিচিত কোম্পানি" },
-  cash: { en: "Pays cash every year", bn: "প্রতি বছর নগদ দেয়" },
+  cash: { en: "Pays cash every year", bn: "প্রতি বছর নগদ ডিভিডেন্ড দেয়" },
   no_loans: { en: "Almost no loans", bn: "প্রায় কোনো ঋণ নেই" },
   growing: { en: "Profit going up", bn: "মুনাফা বাড়ছে" },
   low_price: { en: "Low price for its profit", bn: "মুনাফার তুলনায় দাম কম" },

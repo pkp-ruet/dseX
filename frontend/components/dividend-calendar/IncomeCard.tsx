@@ -101,7 +101,7 @@ export default function IncomeCard({ months }: { months: Month[] }) {
       lead={
         <T
           en="The cash coming to the shares in your portfolio, month by month, after 10% tax."
-          bn="আপনার পোর্টফোলিওর শেয়ারে মাসে মাসে যে নগদ টাকা আসছে, 10% কর কাটার পর।"
+          bn="আপনার পোর্টফোলিওর শেয়ার থেকে মাসভিত্তিক নগদ ডিভিডেন্ড, 10% কর কাটার পর।"
         />
       }
     />
@@ -119,7 +119,7 @@ export default function IncomeCard({ months }: { months: Month[] }) {
           <p className="dc-income-lead">
             <T
               en={`Coming to ${shares} of your shares over the next ${months.length} ${months.length === 1 ? "month" : "months"}, after 10% tax.${expected > 0 ? ` About ${money(expected)} of it is for dividends not declared yet, counted at last year's amount.` : ""}`}
-              bn={`সামনের ${months.length} মাসে আপনার ${shares}টি শেয়ারে আসছে, 10% কর কাটার পর।${expected > 0 ? ` এর মধ্যে প্রায় ${money(expected)} এখনো ঘোষণা না হওয়া ডিভিডেন্ডের, গত বছরের পরিমাণে ধরা।` : ""}`}
+              bn={`সামনের ${months.length} মাসে আপনার ${shares}টি শেয়ারে আসছে, 10% কর কাটার পর।${expected > 0 ? ` এর মধ্যে প্রায় ${money(expected)} এখনো ঘোষণা হয়নি; গত বছরের পরিমাণ ধরে হিসাব করা।` : ""}`}
             />
           </p>
           <ul className="dc-income-list">

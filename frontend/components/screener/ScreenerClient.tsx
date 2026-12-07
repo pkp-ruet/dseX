@@ -260,7 +260,7 @@ function ScreenerInner({ data, head }: { data: ScreenerUniverse; head?: ReactNod
       toast({
         message: t(
           `This screen was made in the old screener. ${l.dropped.map((d) => d.en).join(", ")} has no filter here, so it was left out.`,
-          `স্ক্রিনটি পুরোনো স্ক্রিনারে বানানো। ${l.dropped.map((d) => d.bn).join(", ")}-এর কোনো ফিল্টার এখানে নেই, তাই বাদ গেছে।`,
+          `স্ক্রিনটি পুরোনো স্ক্রিনারে তৈরি। ${l.dropped.map((d) => d.bn).join(", ")}-এর ফিল্টার এখানে না থাকায় সেগুলো বাদ পড়েছে।`,
         ),
         tone: "neutral",
       });
@@ -527,7 +527,7 @@ function ScreenerInner({ data, head }: { data: ScreenerUniverse; head?: ReactNod
     }
     if (mineInResult.length) {
       const m = mineInResult.length;
-      out.push({ en: `${m} ${m === 1 ? "is a share" : "are shares"} you own or follow`, bn: `${m}টি আপনার নিজের বা নজরে রাখা শেয়ার` });
+      out.push({ en: `${m} ${m === 1 ? "is a share" : "are shares"} you own or follow`, bn: `${m}টি আপনার কেনা বা ওয়াচলিস্টের শেয়ার` });
     }
     return out;
   }, [open, result, sectorValue, sectorDef, defs, keyFig, mineInResult]);
@@ -579,7 +579,7 @@ function ScreenerInner({ data, head }: { data: ScreenerUniverse; head?: ReactNod
       }
       toast({
         message: t(`Watching “${watchName}”. After every close we tell you when a share joins it.`,
-                   `“${watchName}” নজরে রাখা হলো। প্রতিদিন বাজার বন্ধের পর কোনো শেয়ার যোগ হলে জানাব।`),
+                   `“${watchName}” নজরে রাখা হচ্ছে। প্রতিদিন লেনদেন শেষে নতুন কোনো শেয়ার যোগ হলে আপনাকে জানানো হবে।`),
         tone: "success",
       });
     } catch (err) {
@@ -595,7 +595,7 @@ function ScreenerInner({ data, head }: { data: ScreenerUniverse; head?: ReactNod
       setSaved((xs) => xs?.map((x) => (x.id === doc.id ? { ...x, alerts: false } : x)) ?? xs);
       trackEvent("screener_unwatch", { id: listId ?? "every" });
       toast({
-        message: t(`Stopped watching “${doc.name}”.`, `“${doc.name}” থেকে নজর সরানো হলো।`),
+        message: t(`Stopped watching “${doc.name}”.`, `“${doc.name}”-এর ওপর নজর রাখা বন্ধ হয়েছে।`),
         tone: "neutral",
         action: {
           label: <T en="Undo" bn="ফিরিয়ে আনুন" />,
@@ -607,7 +607,7 @@ function ScreenerInner({ data, head }: { data: ScreenerUniverse; head?: ReactNod
         },
       });
     } catch {
-      toast({ message: t("We couldn't change that. Please try again.", "বদলানো যায়নি। আবার চেষ্টা করুন।"), tone: "error" });
+      toast({ message: t("We couldn't change that. Please try again.", "পরিবর্তন করা যায়নি। আবার চেষ্টা করুন।"), tone: "error" });
     } finally {
       setWatchBusy(false);
     }
@@ -654,7 +654,7 @@ function ScreenerInner({ data, head }: { data: ScreenerUniverse; head?: ReactNod
       {newInResult > 0 && (
         <span className="scl-sub-new">{tt(` · ${newInResult} new this week`, ` · এ সপ্তাহে ${newInResult}টি নতুন`)}</span>
       )}
-      {data.as_of && tt(` · after the close on ${formatDate(data.as_of)}`, ` · ${formatDate(data.as_of)}-এর ক্লোজিংয়ের পর`)}
+      {data.as_of && tt(` · after the close on ${formatDate(data.as_of)}`, ` · ${formatDate(data.as_of)}-এর লেনদেন শেষের হিসাবে`)}
     </span>
   );
   const shares = (
@@ -702,7 +702,7 @@ function ScreenerInner({ data, head }: { data: ScreenerUniverse; head?: ReactNod
         <section className="ls-sec xp-step" id="wants" data-stop="wants" aria-labelledby="ls-want-h">
           {head ?? (
             <h2 id="ls-want-h" className="ls-h">
-              {tt("What do you want from a share?", "শেয়ারে আপনি কী চান?")}
+              {tt("What do you want from a share?", "শেয়ার থেকে আপনার প্রত্যাশা কী?")}
             </h2>
           )}
           <ul className="xp-wants">
@@ -724,9 +724,9 @@ function ScreenerInner({ data, head }: { data: ScreenerUniverse; head?: ReactNod
                     <span className="xp-want-top">
                       <span className="xp-want-ic" aria-hidden="true"><Icon size={20} /></span>
                       {watched && (
-                        <span className="xp-want-watch" title={t("You watch a list here", "এখানের একটি তালিকা আপনার নজরে")}>
+                        <span className="xp-want-watch" title={t("You watch a list here", "এখানকার একটি তালিকা আপনার নজরে আছে")}>
                           <IconBell size={16} />
-                          <span className="sr-only">{t("You watch a list here", "এখানের একটি তালিকা আপনার নজরে")}</span>
+                          <span className="sr-only">{t("You watch a list here", "এখানকার একটি তালিকা আপনার নজরে আছে")}</span>
                         </span>
                       )}
                     </span>
@@ -766,9 +766,9 @@ function ScreenerInner({ data, head }: { data: ScreenerUniverse; head?: ReactNod
         >
           {myCodes.length === 0 ? (
             <EmptyState
-              title={tt("No shares to check yet", "যাচাই করার মতো শেয়ার এখনো নেই")}
+              title={tt("No shares to check yet", "মিলিয়ে দেখার মতো শেয়ার এখনো নেই")}
               message={tt("Add the shares you own or watch to your watchlist, and this shows which of our lists each one is on.",
-                          "ওয়াচলিস্টে আপনার কেনা বা নজরে রাখা শেয়ার যোগ করুন, তখন এখানে দেখবেন কোনটি আমাদের কোন তালিকায় আছে।")}
+                          "আপনার কেনা বা নজরে রাখা শেয়ার ওয়াচলিস্টে যোগ করুন। তখন এখানে দেখা যাবে কোনটি আমাদের কোন তালিকায় আছে।")}
               actions={[{ href: "/my", label: tt("Go to your watchlist", "ওয়াচলিস্টে যান") }]}
             />
           ) : isPremium ? (
@@ -778,11 +778,11 @@ function ScreenerInner({ data, head }: { data: ScreenerUniverse; head?: ReactNod
                   <div className="scm-head">
                     <span className="scm-name">{row?.name ?? code}</span>
                     <span className="scm-code">{code}</span>
-                    <span className="scm-tag">{ownedSet.has(code) ? tt("You own it", "আপনার আছে") : tt("You follow it", "নজরে রেখেছেন")}</span>
+                    <span className="scm-tag">{ownedSet.has(code) ? tt("You own it", "আপনার আছে") : tt("You follow it", "ওয়াচলিস্টে আছে")}</span>
                   </div>
                   {!row ? (
                     <p className="scm-none">{tt("We don't check this share: it has no grade or hardly trades.",
-                                                "এই শেয়ারটি আমরা যাচাই করি না: এর গ্রেড নেই বা লেনদেন প্রায় হয় না।")}</p>
+                                                "এই শেয়ারের মূল্যায়ন আমরা করি না: গ্রেড নেই, অথবা লেনদেন প্রায় হয়ই না।")}</p>
                   ) : (
                     <>
                       {on.length > 0 ? (
@@ -818,7 +818,7 @@ function ScreenerInner({ data, head }: { data: ScreenerUniverse; head?: ReactNod
             <div className="space-y-4">
               <p className="scl-blurb">
                 {tt(`${mineOnAny} of the ${myCodes.length} shares you own or follow are on at least one of our lists today.`,
-                    `আপনার নিজের বা নজরে রাখা ${myCodes.length}টি শেয়ারের মধ্যে ${mineOnAny}টি আজ অন্তত একটি তালিকায় আছে।`)}
+                    `আপনার কেনা ও ওয়াচলিস্টের ${myCodes.length}টি শেয়ারের মধ্যে ${mineOnAny}টি আজ অন্তত একটি তালিকায় আছে।`)}
               </p>
               <ScreenerPremium count={myCodes.length} variant="mine" />
             </div>
@@ -849,11 +849,11 @@ function ScreenerInner({ data, head }: { data: ScreenerUniverse; head?: ReactNod
                 {list
                   ? tt(list.blurb_en, list.blurb_bn)
                   : tt("Every share we check, biggest first. Narrow it by sector or price.",
-                       "আমরা যাচাই করি এমন সব শেয়ার, বড়টি আগে। সেক্টর বা দাম দিয়ে আরও বাছাই করুন।")}
+                       "আমাদের মূল্যায়ন করা সব শেয়ার, বড় কোম্পানি আগে। সেক্টর বা দাম দিয়ে আরও বাছাই করুন।")}
               </p>
               {canWatch && (watching && watchDoc ? (
                 <Button variant="quiet" size="sm" active onClick={() => unwatch(watchDoc)} disabled={watchBusy}
-                  aria-label={t(`Watching “${watchName}”. Tap to stop.`, `“${watchName}” নজরে আছে। বন্ধ করতে চাপুন।`)}>
+                  aria-label={t(`Watching “${watchName}”. Tap to stop.`, `“${watchName}” নজরে আছে। বন্ধ করতে ট্যাপ করুন।`)}>
                   <IconCheck size={16} />
                   {tt("Watching", "নজরে আছে")}
                 </Button>
@@ -873,14 +873,14 @@ function ScreenerInner({ data, head }: { data: ScreenerUniverse; head?: ReactNod
                     <span key={r.code}>
                       {i > 0 && " · "}
                       <b>{r.code}</b>
-                      {ownedSet.has(r.code) ? tt(" (you own it)", " (আপনার আছে)") : tt(" (you follow it)", " (নজরে রেখেছেন)")}
+                      {ownedSet.has(r.code) ? tt(" (you own it)", " (আপনার আছে)") : tt(" (you follow it)", " (ওয়াচলিস্টে)")}
                     </span>
                   ))}
                 </p>
               ) : (
                 <p className="scl-mine">
                   {tt(`${mineInResult.length} of the shares you own or follow ${mineInResult.length === 1 ? "is" : "are"} on this list. Premium shows which.`,
-                      `আপনার নিজের বা নজরে রাখা ${mineInResult.length}টি শেয়ার এই তালিকায় আছে। কোনগুলো, তা প্রিমিয়ামে দেখবেন।`)}
+                      `আপনার কেনা বা ওয়াচলিস্টের ${mineInResult.length}টি শেয়ার এই তালিকায় আছে। কোনগুলো, তা প্রিমিয়ামে দেখা যাবে।`)}
                 </p>
               )
             )}
@@ -941,7 +941,7 @@ function ScreenerInner({ data, head }: { data: ScreenerUniverse; head?: ReactNod
             {n === 0 ? (
               <EmptyState
                 title={tt("No share fits right now", "এই মুহূর্তে কোনো শেয়ার মেলেনি")}
-                message={tt("Try another sector or price, or another list.", "অন্য সেক্টর বা দাম, অথবা অন্য তালিকা বাছুন।")}
+                message={tt("Try another sector or price, or another list.", "অন্য সেক্টর, দাম বা তালিকা বেছে দেখুন।")}
               />
             ) : judged ? (
               <PageGate anchor={SCREENER_ANCHOR} promo={maskedPreview}>
@@ -984,8 +984,8 @@ function ScreenerInner({ data, head }: { data: ScreenerUniverse; head?: ReactNod
             <details className="scl-how">
               <summary>
                 {list && want && want.lists.length > 1
-                  ? tt(`How we pick “${list.title_en}”`, `“${list.title_bn}” কীভাবে বাছাই করি`)
-                  : tt("How we pick this list", "এই তালিকা কীভাবে বাছাই করি")}
+                  ? tt(`How we pick “${list.title_en}”`, `“${list.title_bn}” যেভাবে বাছাই করা হয়`)
+                  : tt("How we pick this list", "তালিকাটি যেভাবে বাছাই করা হয়")}
               </summary>
               <ul>
                 {(list?.spec.filters ?? []).map((f) => {
@@ -996,13 +996,13 @@ function ScreenerInner({ data, head }: { data: ScreenerUniverse; head?: ReactNod
                 })}
                 <li>
                   {tt("We leave out Z-category shares and shares that trade under ৳10 lakh a day.",
-                      "Z ক্যাটাগরির শেয়ার আর দিনে ৳10 লাখের কম লেনদেন হওয়া শেয়ার বাদ থাকে।")}
+                      "Z ক্যাটাগরির শেয়ার এবং দিনে ৳10 লাখের কম লেনদেনের শেয়ার বাদ রাখা হয়।")}
                 </li>
               </ul>
             </details>
             <p className="scl-note">
               {tt("A list is a starting point for your own research, not advice to buy.",
-                  "তালিকা আপনার নিজের যাচাইয়ের শুরু মাত্র, কেনার পরামর্শ নয়।")}
+                  "তালিকা আপনার নিজস্ব বিশ্লেষণের সূচনামাত্র, কেনার পরামর্শ নয়।")}
             </p>
           </div>
         </Sheet>

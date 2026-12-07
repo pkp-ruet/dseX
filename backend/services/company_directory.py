@@ -20,21 +20,21 @@ WARN_ORDER = ("z_category", "going_concern", "loss", "no_dividend")
 WARN_WORDS = {
     "z_category": ("Z category", "জেড ক্যাটাগরি"),
     "going_concern": ("Auditor doubts it can keep running",
-                      "নিরীক্ষকের সন্দেহ: ব্যবসা চালু থাকবে কি না"),
-    "loss": ("Made a loss in its latest results", "সর্বশেষ ফলে লোকসান"),
-    "no_dividend": ("No cash dividend in 3 years", "3 বছর কোনো নগদ ডিভিডেন্ড নেই"),
+                      "ব্যবসা চালু থাকা নিয়ে নিরীক্ষকের সংশয়"),
+    "loss": ("Made a loss in its latest results", "সর্বশেষ আর্থিক ফলে লোকসান"),
+    "no_dividend": ("No cash dividend in 3 years", "3 বছর নগদ ডিভিডেন্ড নেই"),
 }
 
 # What each warning means, said once on the page.
 WARN_LINES = {
     "z_category": ("DSE puts a company in Z when it skips its AGM, pays no dividend or stops running normally.",
-                   "এজিএম না করলে, ডিভিডেন্ড না দিলে বা ব্যবসা স্বাভাবিকভাবে না চললে ডিএসই কোম্পানিকে জেড ক্যাটাগরিতে রাখে।"),
+                   "এজিএম না করলে, ডিভিডেন্ড না দিলে বা ব্যবসা স্বাভাবিকভাবে না চললে ডিএসই কোম্পানিকে জেড ক্যাটাগরিতে নামিয়ে দেয়।"),
     "going_concern": ("Its auditor wrote that the business may not be able to keep running.",
-                      "এর নিরীক্ষক লিখেছেন, ব্যবসাটি হয়তো চালু রাখা যাবে না।"),
+                      "ব্যবসা চালু রাখা সম্ভব কি না, তা নিয়ে নিরীক্ষক সংশয় প্রকাশ করেছেন।"),
     "loss": ("Its latest results, a quarter or a full year, show a loss.",
-             "এর সর্বশেষ ফলে, প্রান্তিক হোক বা পুরো বছর, লোকসান দেখা যাচ্ছে।"),
+             "সর্বশেষ আর্থিক ফলে (প্রান্তিক বা পুরো বছর) কোম্পানি লোকসান করেছে।"),
     "no_dividend": ("It paid no cash dividend in any of its last 3 years of accounts.",
-                    "এর শেষ 3 বছরের হিসাবে একবারও নগদ ডিভিডেন্ড নেই।"),
+                    "শেষ 3 বছরের হিসাবে একবারও নগদ ডিভিডেন্ড দেয়নি।"),
 }
 
 NO_DIVIDEND_YEARS = 3

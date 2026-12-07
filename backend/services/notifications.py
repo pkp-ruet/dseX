@@ -124,9 +124,9 @@ def alert_row(a: dict) -> Optional[dict]:
         "level": "watch",
         "at": _iso(at),
         "title_en": f"{code} reached your price of {target}",
-        "title_bn": f"{code} আপনার ঠিক করা দাম {target} {'ছুঁয়েছে' if up else 'নেমে ছুঁয়েছে'}",
+        "title_bn": f"{code} আপনার নির্ধারিত দাম {target} {'ছুঁয়েছে' if up else 'নেমে ছুঁয়েছে'}",
         "body_en": f"It closed at {hit}." if hit else None,
-        "body_bn": f"দিন শেষে দাম ছিল {hit}।" if hit else None,
+        "body_bn": f"সমাপনী দর ছিল {hit}।" if hit else None,
         "url": f"/stock/{code}",
     }
 
@@ -145,7 +145,7 @@ def brief_row(doc: dict) -> Optional[dict]:
         "at": _iso(doc.get("created_at")),
         "title_en": "Before the bell: " + (items[0]["title_en"] if n == 1 else f"{n} things on your shares today"),
         "title_bn": "বাজার খোলার আগে: " + ((items[0].get("title_bn") or items[0]["title_en"]) if n == 1
-                                           else f"আজ আপনার শেয়ারে {n}টি বিষয়"),
+                                           else f"আজ আপনার শেয়ারে {n}টি আপডেট"),
         "body_en": None,
         "body_bn": None,
         "url": items[0].get("url") or "/",

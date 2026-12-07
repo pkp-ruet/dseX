@@ -390,7 +390,7 @@ def p4_on_fair(price, centre, half_width, eps_now=None, eps_used=None, dps=None,
 CONF_WORDS = {
     "high": ("We are fairly sure of this range", "এই সীমা নিয়ে আমরা বেশ নিশ্চিত"),
     "medium": ("We are reasonably sure of this range", "এই সীমা নিয়ে আমরা মোটামুটি নিশ্চিত"),
-    "low": ("We are less sure of this range, so it is wider", "এই সীমা নিয়ে আমরা কম নিশ্চিত, তাই সীমাটি চওড়া"),
+    "low": ("We are less sure of this range, so it is wider", "এই সীমা নিয়ে আমাদের নিশ্চয়তা কম, তাই সীমাটি চওড়া"),
 }
 CONF_SHORT = {
     "high": ("Fairly sure", "বেশ নিশ্চিত"),
@@ -399,17 +399,17 @@ CONF_SHORT = {
 }
 # Each reason as a clause, good ones first in each list.
 CONF_REASONS = {
-    "methods_agree": ("our ways of working it out agree", "আমাদের হিসাবের উপায়গুলো একমত"),
-    "methods_close": ("our ways of working it out mostly agree", "আমাদের হিসাবের উপায়গুলো মোটামুটি একমত"),
-    "long_history": ("it has years of its own prices to go on", "এর নিজের কয়েক বছরের দামের হিসাব আছে"),
-    "steady_profit": ("its profit has been steady", "এর মুনাফা স্থির ছিল"),
-    "methods_apart": ("our ways of working it out point some way apart", "আমাদের হিসাবের উপায়গুলো কিছুটা আলাদা দিকে দেখায়"),
-    "no_own_history": ("it has too little price history of its own", "এর নিজের দামের ইতিহাস কম"),
-    "unsteady_profit": ("its profit has swung a lot", "এর মুনাফা অনেক ওঠানামা করেছে"),
+    "methods_agree": ("our ways of working it out agree", "বিভিন্ন মূল্যায়ন পদ্ধতির ফল একই রকম"),
+    "methods_close": ("our ways of working it out mostly agree", "বিভিন্ন মূল্যায়ন পদ্ধতির ফল প্রায় কাছাকাছি"),
+    "long_history": ("it has years of its own prices to go on", "কয়েক বছরের নিজস্ব দামের রেকর্ড আছে"),
+    "steady_profit": ("its profit has been steady", "মুনাফা স্থিতিশীল ছিল"),
+    "methods_apart": ("our ways of working it out point some way apart", "বিভিন্ন মূল্যায়ন পদ্ধতির ফলে কিছুটা পার্থক্য আছে"),
+    "no_own_history": ("it has too little price history of its own", "নিজস্ব দামের রেকর্ড কম"),
+    "unsteady_profit": ("its profit has swung a lot", "মুনাফা অনেক ওঠানামা করেছে"),
     "profit_jump": ("its latest profit jumped, and we count only part of the jump",
-                    "এর সর্বশেষ মুনাফা হঠাৎ বেড়েছে, আমরা তার একটি অংশই ধরেছি"),
-    "thin_data": ("some of its figures are missing or old", "এর কিছু হিসাব নেই বা পুরোনো"),
-    "one_method": ("only one way of working it out was possible", "হিসাবের একটিমাত্র উপায় পাওয়া গেছে"),
+                    "সর্বশেষ মুনাফা হঠাৎ বেড়েছে, তাই বৃদ্ধির একটি অংশই ধরা হয়েছে"),
+    "thin_data": ("some of its figures are missing or old", "কিছু হিসাব অনুপস্থিত বা পুরোনো"),
+    "one_method": ("only one way of working it out was possible", "মাত্র একটি মূল্যায়ন পদ্ধতি প্রয়োগ করা গেছে"),
 }
 
 

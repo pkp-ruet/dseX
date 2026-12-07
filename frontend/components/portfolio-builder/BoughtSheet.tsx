@@ -95,7 +95,7 @@ export default function BoughtSheet({ items, open, onClose }: { items: PlanItem[
       <p className="pbb-lead">
         <T
           en="Change the numbers to what you really paid and got. They go into your main portfolio."
-          bn="আসলে যত দামে আর যতটি কিনেছেন, সেই সংখ্যা দিন। এগুলো আপনার মূল পোর্টফোলিওতে যাবে।"
+          bn="প্রকৃতপক্ষে যে দামে আর যতটি কিনেছেন, সেই সংখ্যা দিন। এগুলো আপনার মূল পোর্টফোলিওতে যোগ হবে।"
         />
       </p>
       <ul className="pbb">
@@ -111,7 +111,7 @@ export default function BoughtSheet({ items, open, onClose }: { items: PlanItem[
             <div className="pbb-fields">
               <label htmlFor={`pbb-q-${l.code}`}>
                 <span>
-                  <T en="Shares" bn="শেয়ার" />
+                  <T en="Shares" bn="শেয়ারের সংখ্যা" />
                 </span>
                 <input
                   id={`pbb-q-${l.code}`}

@@ -32,9 +32,9 @@ MOVE_WORDS = {
     "raised": bi("Raised", "বাড়িয়েছে"),
     "same": bi("Kept the same", "একই রেখেছে"),
     "cut": bi("Cut", "কমিয়েছে"),
-    "skipped": bi("Paid nothing", "কিছুই দেয়নি"),
+    "skipped": bi("Paid nothing", "ডিভিডেন্ড দেয়নি"),
     "back": bi("Paid again", "আবার দিয়েছে"),
-    "none": bi("No cash two years running", "দুই বছর নগদ নেই"),
+    "none": bi("No cash two years running", "টানা দুই বছর নগদ নেই"),
 }
 
 

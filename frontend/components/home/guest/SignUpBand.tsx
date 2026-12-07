@@ -24,23 +24,23 @@ import { loadWatchlist } from "@/lib/watchlist";
 const STEPS: { title: ReactNode; line: ReactNode }[] = [
   {
     title: <T en="Open your free account" bn="ফ্রি অ্যাকাউন্ট খুলুন" />,
-    line: <T en="Google, or an email or phone and a password." bn="গুগল দিয়ে, অথবা ইমেইল বা ফোন আর একটি পাসওয়ার্ড দিয়ে।" />,
+    line: <T en="Google, or an email or phone and a password." bn="গুগল দিয়ে, অথবা ইমেইল বা ফোন নম্বর ও পাসওয়ার্ড দিয়ে।" />,
   },
   {
-    title: <T en="Add your shares, or follow a few" bn="আপনার শেয়ার যোগ করুন, বা কয়েকটি অনুসরণ করুন" />,
+    title: <T en="Add your shares, or follow a few" bn="আপনার শেয়ার যোগ করুন, অথবা কয়েকটি নজরে রাখুন" />,
     line: (
       <T
         en="The examples on this page turn into your own shares: your money, their news and the dates coming up."
-        bn="এই পেজের উদাহরণগুলো তখন আপনার নিজের শেয়ার হয়ে যায়: আপনার টাকা, শেয়ারের খবর আর সামনের তারিখ।"
+        bn="তখন এই পেজের উদাহরণের জায়গায় আসবে আপনার নিজের শেয়ার: আপনার বিনিয়োগ, শেয়ারের খবর ও সামনের তারিখ।"
       />
     ),
   },
   {
-    title: <T en="Choose what we tell you" bn="কোন খবর জানাব, বেছে নিন" />,
+    title: <T en="Choose what we tell you" bn="কোন খবর পাবেন, বেছে নিন" />,
     line: (
       <T
         en="Turn on notifications and pick your watch rules. We check after every close."
-        bn="নোটিফিকেশন চালু করুন আর নজরের নিয়ম বেছে নিন। প্রতিদিন বাজার বন্ধের পর আমরা যাচাই করি।"
+        bn="নোটিফিকেশন চালু করে নজরের নিয়ম বেছে নিন। প্রতিদিন লেনদেন শেষে আমরা শেয়ারগুলো যাচাই করি।"
       />
     ),
   },
@@ -78,7 +78,7 @@ function SignUpForm() {
       setError(
         L(
           "Enter an email address, or a Bangladeshi phone number such as 01XXXXXXXXX.",
-          "একটি ইমেইল ঠিকানা লিখুন, অথবা বাংলাদেশি ফোন নম্বর, যেমন 01XXXXXXXXX।",
+          "ইমেইল ঠিকানা অথবা বাংলাদেশি ফোন নম্বর লিখুন, যেমন 01XXXXXXXXX।",
         ),
       );
       return;
@@ -104,7 +104,7 @@ function SignUpForm() {
         <T en="Create your free account" bn="আপনার ফ্রি অ্যাকাউন্ট খুলুন" />
       </h3>
       <p className="mt-1 text-sm text-text-main">
-        <T en="It takes about 30 seconds. No card needed." bn="লাগে প্রায় 30 সেকেন্ড। কার্ড লাগবে না।" />
+        <T en="It takes about 30 seconds. No card needed." bn="সময় লাগবে প্রায় 30 সেকেন্ড। কোনো কার্ড লাগবে না।" />
       </p>
 
       <div className="mt-5 [color-scheme:light]">
@@ -200,7 +200,7 @@ export default function SignUpBand({ trust }: { trust: TrustStats | null }) {
             <T en="Your first five minutes" bn="প্রথম পাঁচ মিনিট" />
           </p>
           <h2 id="signup-title" className="mt-1.5 text-balance text-3xl font-bold leading-tight tracking-tight text-text-main sm:text-4xl">
-            <T en="Sign up, and this page becomes yours." bn="সাইন আপ করুন, এই পেজ আপনার হয়ে যাবে।" />
+            <T en="Sign up, and this page becomes yours." bn="সাইন আপ করলেই এই পেজ আপনার নিজের হয়ে যাবে।" />
           </h2>
 
           <ol className="mt-7 flex flex-col gap-5">

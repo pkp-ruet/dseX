@@ -37,7 +37,7 @@ export default function RenewAlert({ lang }: { lang: Lang }) {
         ? "আপনার ফ্রি প্রিমিয়াম আজ শেষ হচ্ছে।"
         : days === 1
           ? "আপনার ফ্রি প্রিমিয়াম কাল শেষ হবে।"
-          : `ফ্রি প্রিমিয়াম · আর ${days} দিন।`
+          : `ফ্রি প্রিমিয়াম · আর ${days} দিন বাকি।`
       : days <= 0
         ? "Your free Premium ends today."
         : days === 1

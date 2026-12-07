@@ -134,7 +134,7 @@ export default function OurView({
           {plain.worries.length > 0 && (
             <div>
               <h3 className="pv-k">
-                <T en="Worries" bn="চিন্তার দিক" />
+                <T en="Worries" bn="উদ্বেগের দিক" />
               </h3>
               <ul className="pv-pts">
                 {plain.worries.map((g, i) => (
@@ -213,7 +213,7 @@ export default function OurView({
       {plain.change.length > 0 && (
         <section className="st-card" aria-labelledby="pv-change-t">
           <h2 id="pv-change-t" className="st-h">
-            <T en="When would our analysis change?" bn="কখন আমাদের বিশ্লেষণ বদলাবে?" />
+            <T en="When would our analysis change?" bn="কোন পরিস্থিতিতে আমাদের মূল্যায়ন বদলাবে?" />
           </h2>
           <ul className="pv-change">
             {plain.change.map((c, i) => (

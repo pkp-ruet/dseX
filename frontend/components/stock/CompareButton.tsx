@@ -194,11 +194,11 @@ function CompareSheet({
             <ul className="cmp-pick-list">
               {companies == null ? (
                 <li className="cmp-pick-note">
-                  <T en="Loading companies…" bn="কোম্পানির তালিকা আনা হচ্ছে…" />
+                  <T en="Loading companies…" bn="কোম্পানির তালিকা লোড হচ্ছে…" />
                 </li>
               ) : matches.length === 0 ? (
                 <li className="cmp-pick-note">
-                  <T en="No share matches that." bn="এ নামে কোনো শেয়ার নেই।" />
+                  <T en="No share matches that." bn="এ নামে কোনো শেয়ার পাওয়া যায়নি।" />
                 </li>
               ) : (
                 matches.map((m) => {
@@ -239,7 +239,7 @@ function CompareSheet({
         <p className="cmp-pick-note">
           <T
             en={`Pick one or more. Up to ${MAX_COMPARE} shares side by side; our analysis of each is Premium.`}
-            bn={`এক বা একাধিক বাছুন। পাশাপাশি সর্বোচ্চ ${MAX_COMPARE}টি শেয়ার; প্রতিটির বিশ্লেষণ প্রিমিয়ামে।`}
+            bn={`এক বা একাধিক শেয়ার বেছে নিন। পাশাপাশি সর্বোচ্চ ${MAX_COMPARE}টি শেয়ার তুলনা করা যায়; প্রতিটির বিশ্লেষণ প্রিমিয়ামে।`}
           />
         </p>
       </div>

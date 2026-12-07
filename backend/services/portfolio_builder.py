@@ -592,31 +592,31 @@ def why(c: dict, job: str) -> dict:
     if job == "hold":
         cr_en, cr_bn = _crore(_n(c.get("mcap_mn")) or 0.0)
         return _bi(f"A big, steady company worth {cr_en}, {g_en.lower()} on our checks.",
-                   f"{cr_bn} মূল্যের বড়, স্থির কোম্পানি; আমাদের যাচাইয়ে {g_bn}।")
+                   f"{cr_bn} বাজার মূলধনের বড়, স্থিতিশীল কোম্পানি, আমাদের মূল্যায়নে {g_bn}।")
     if job == "cash":
         y = _r(_n(c.get("div_yield_pct")) or 0.0)
         return _bi(f"Paid cash in each of the last 5 years: about ৳{y} a year on every ৳100 at today's price.",
-                   f"গত 5 বছরের প্রতি বছর নগদ ডিভিডেন্ড দিয়েছে: আজকের দামে প্রতি ৳100-এ বছরে প্রায় ৳{y}।")
+                   f"টানা 5 বছর নগদ ডিভিডেন্ড দিয়েছে। আজকের দামে বছরে প্রায় {y}% ইল্ড।")
     if job == "grow":
         t, t_en, t_bn = rl.profit_trend(c)
         t = _r(t or 0.0, 0)
         return _bi(f"Profit up {t}% ({t_en}), and the company is {g_en.lower()} on our checks.",
-                   f"মুনাফা {t}% বেড়েছে ({t_bn}), আর কোম্পানিটি আমাদের যাচাইয়ে {g_bn}।")
+                   f"মুনাফা {t}% বেড়েছে ({t_bn}), আর আমাদের মূল্যায়নে কোম্পানিটি {g_bn}।")
     fv = c.get("fair_value") or {}
     mid, px = _n(fv.get("center")), _n(c.get("ltp"))
     m = round((1 - px / mid) * 100) if mid and px and mid > 0 and not fv.get("estimates_disagree") else None
     if m is not None and m >= 1:
         return _bi(f"Its price is {m}% under the middle of our fair price for it.",
-                   f"দাম আমাদের ন্যায্য দামের মাঝামাঝির চেয়ে {m}% কম।")
+                   f"দাম আমাদের হিসাবের ন্যায্য দামের মাঝামাঝির চেয়ে {m}% কম।")
     return _bi("Its price is low for the profit it makes.", "মুনাফার তুলনায় দাম কম।")
 
 
 def wait_why(c: dict) -> dict:
     if c.get("reason_key") == "near_52w_high":
         return _bi("Its price is near the top of its year, so it is worth waiting for a lower one.",
-                   "দাম এখন বছরের সর্বোচ্চের কাছাকাছি, তাই একটু কম দামের অপেক্ষা ভালো।")
+                   "দাম এখন এ বছরের সর্বোচ্চের কাছাকাছি, তাই কিছুটা কম দামের জন্য অপেক্ষা করা ভালো।")
     return _bi("Today's price is a little high for the profit it makes.",
-               "মুনাফার তুলনায় আজকের দাম একটু বেশি।")
+               "মুনাফার তুলনায় আজকের দাম কিছুটা বেশি।")
 
 
 def stronger_notes(holdings: list[dict], cands: list[dict], limit: int = 2) -> list[dict]:
@@ -639,7 +639,7 @@ def stronger_notes(holdings: list[dict], cands: list[dict], limit: int = 2) -> l
         hg, bg = _group(h), _group(best)
         out.append({"key": "stronger", **_bi(
             f"We grade {h['code']}, which you own, {hg[0].lower()}. In the same business we grade {best['code']} {bg[0].lower()}.",
-            f"আপনার {h['code']} আমাদের গ্রেডে {hg[1]}। একই ব্যবসায় {best['code']} আমাদের গ্রেডে {bg[1]}।")})
+            f"আপনার পোর্টফোলিওর {h['code']}-এর গ্রেড {hg[1]}। একই ব্যবসায় {best['code']}-এর গ্রেড {bg[1]}।")})
     return out
 
 
@@ -649,8 +649,8 @@ def mine_notes(mine: dict, holdings: list[dict], amount: float) -> list[dict]:
     out = [{"key": "mine", **_bi(
         f"Your shares are worth {_taka(mine['held'])} today. With {_taka(amount)} more, the lines hold on the "
         f"whole {_taka(total)}: no share over 20% and no business over 30%.",
-        f"আজ আপনার শেয়ারের মূল্য {_taka(mine['held'])}। আরও {_taka(amount)} যোগ করলে মোট {_taka(total)}-এর ওপর "
-        "নিয়ম মানা হয়েছে: কোনো শেয়ার 20%-এর বেশি নয়, কোনো ব্যবসা 30%-এর বেশি নয়।")}]
+        f"আজ আপনার শেয়ারের মূল্য {_taka(mine['held'])}। আরও {_taka(amount)} যোগ করে মোট {_taka(total)}-এর ওপর "
+        "সীমা মানা হয়েছে: কোনো শেয়ার 20%-এর বেশি নয়, কোনো ব্যবসা 30%-এর বেশি নয়।")}]
     names = {h.get("sector") or "": h.get("sector_bn") or h.get("sector") or "" for h in holdings}
     heavy = sorted(((s, v) for s, v in mine["sector"].items() if s and v >= SECTOR_MAX_PCT / 100 * total),
                    key=lambda sv: -sv[1])[:2]
@@ -662,13 +662,13 @@ def mine_notes(mine: dict, holdings: list[dict], amount: float) -> list[dict]:
             told_fin += v
         out.append({"key": "heavy", **_bi(
             f"{pct}% of all your money is in one business, {sec}, so this plan adds nothing there.",
-            f"আপনার মোট টাকার {pct}% একটি ব্যবসায়, {names.get(sec) or sec}-এ, তাই এই পরিকল্পনায় সেখানে কিছু যোগ হয়নি।")})
+            f"আপনার মোট বিনিয়োগের {pct}% একটি ব্যবসায় ({names.get(sec) or sec}), তাই এই পরিকল্পনায় সেখানে নতুন কিছু যোগ করা হয়নি।")})
     # Banks + finance + insurers: only when it says more than the business line above.
     if mine["fin"] >= FIN_MAX_PCT / 100 * total and mine["fin"] - told_fin >= 0.05 * total:
         pct = round(mine["fin"] / total * 100)
         out.append({"key": "fin", **_bi(
             f"{pct}% of all your money is in banks, finance companies and insurers, so this plan adds none.",
-            f"আপনার মোট টাকার {pct}% আছে ব্যাংক, আর্থিক প্রতিষ্ঠান ও বিমায়, তাই এই পরিকল্পনায় এগুলো যোগ হয়নি।")})
+            f"আপনার মোট বিনিয়োগের {pct}% ব্যাংক, আর্থিক প্রতিষ্ঠান ও বিমা কোম্পানিতে, তাই এই পরিকল্পনায় এগুলো যোগ করা হয়নি।")})
     return out
 
 
@@ -680,39 +680,39 @@ def notes(answers: dict, n_target: int, n_got: int, fdr_rate: Optional[float], l
         out.append({"key": "left", **_bi(
             f"{_taka(left)} is left over: putting it in would make one share or one business too big a part "
             "of your money.",
-            f"{_taka(left)} বাকি থাকল: এটি লাগালে কোনো একটি শেয়ার বা ব্যবসায় আপনার টাকার অংশ বেশি হয়ে যেত।")})
+            f"{_taka(left)} বাকি থাকল। এই টাকা বিনিয়োগ করলে কোনো একটি শেয়ার বা ব্যবসায় আপনার অংশ মাত্রার চেয়ে বেশি হয়ে যাবে।")})
     if n_got == 0:
         out.append({"key": "none", **_bi(
             "No company fits your answers today. Try leaving out fewer businesses, or another purpose.",
-            "আজ আপনার উত্তরের সাথে কোনো কোম্পানি মেলেনি। কম ব্যবসা বাদ দিয়ে, বা অন্য লক্ষ্য বেছে আবার দেখুন।")})
+            "আজ আপনার উত্তরের সঙ্গে কোনো কোম্পানি মেলেনি। কম ব্যবসা বাদ দিয়ে বা অন্য লক্ষ্য বেছে আবার চেষ্টা করুন।")})
     elif n_got < n_target:
         en = f"Only {n_got} companies fit everything you asked today, so your plan has {n_got} shares instead of {n_target}."
-        bn = f"আজ আপনার সব উত্তরের সাথে মাত্র {n_got}টি কোম্পানি মিলেছে, তাই পরিকল্পনায় {n_target}টির বদলে {n_got}টি শেয়ার।"
+        bn = f"আজ আপনার সব উত্তরের সঙ্গে মাত্র {n_got}টি কোম্পানি মিলেছে, তাই পরিকল্পনায় {n_target}টির বদলে {n_got}টি শেয়ার রাখা হয়েছে।"
         if answers.get("purpose") == "safe":
             en += " “Keep it safe” uses only category A companies with few loans, and no banks or insurers."
-            bn += " “নিরাপদে রাখুন” শুধু A ক্যাটাগরির কম ঋণের কোম্পানি নেয়, ব্যাংক বা বিমা নয়।"
+            bn += " “নিরাপদে রাখুন” লক্ষ্যে শুধু কম ঋণের A ক্যাটাগরির কোম্পানি নেওয়া হয়, ব্যাংক বা বিমা কোম্পানি নয়।"
         elif answers.get("leave_out"):
             en += " Leaving out fewer businesses would give more."
-            bn += " কম ব্যবসা বাদ দিলে আরও বেশি পাওয়া যাবে।"
+            bn += " কম ব্যবসা বাদ দিলে আরও বেশি কোম্পানি পাওয়া যাবে।"
         out.append({"key": "few", **_bi(en, bn)})
     if 0 < n_target < 5 and n_got and not mine:
         out.append({"key": "small", **_bi(
             f"With {_taka(amount)}, we keep it to {n_target} shares so each part is big enough to be worth "
             "the broker's fee. Add money later to spread it wider.",
-            f"{_taka(amount)} দিয়ে আমরা {n_target}টি শেয়ার রাখি, যাতে প্রতিটি অংশ ব্রোকারের ফি দেওয়ার মতো বড় হয়। "
-            "পরে টাকা যোগ করলে আরও ছড়িয়ে রাখা যাবে।")})
+            f"{_taka(amount)} বিনিয়োগে {n_target}টি শেয়ার রাখা হয়েছে, যাতে প্রতিটি অংশ ব্রোকারের ফির তুলনায় যথেষ্ট বড় হয়। "
+            "পরে টাকা যোগ করলে বিনিয়োগ আরও ছড়িয়ে দেওয়া যাবে।")})
     if answers.get("horizon") == "lt1":
         rate = f" A one-year bank deposit pays about {_r(fdr_rate)}% a year before tax." if fdr_rate else ""
-        rate_bn = f" এক বছরের ব্যাংক ডিপোজিটে কর বাদের আগে বছরে প্রায় {_r(fdr_rate)}% পাওয়া যায়।" if fdr_rate else ""
+        rate_bn = f" এক বছরের ব্যাংক মেয়াদি আমানতে করের আগে বছরে প্রায় {_r(fdr_rate)}% পাওয়া যায়।" if fdr_rate else ""
         out.append({"key": "lt1", **_bi(
             "You may need this money within a year. Share prices can fall a lot in a year, and you might "
             "have to sell at a loss." + rate,
-            "এই টাকা এক বছরের মধ্যে লাগতে পারে। এক বছরে শেয়ারের দাম অনেক কমে যেতে পারে, তখন লোকসানে বিক্রি করতে "
+            "এই টাকা এক বছরের মধ্যে আপনার দরকার হতে পারে। এক বছরে শেয়ারের দাম অনেক কমে যেতে পারে, তখন লোকসানে বিক্রি করতে "
             "হতে পারে।" + rate_bn)})
     if amount >= BIG_MONEY and n_got:
         out.append({"key": "big", **_bi(
             "Buy over a few days. Buying a lot of one share at once can push its price up.",
-            "কয়েক দিনে ভাগ করে কিনুন। একবারে একটি শেয়ার বেশি কিনলে দাম বেড়ে যেতে পারে।")})
+            "কয়েক দিনে ভাগ করে কিনুন। একবারে একটি শেয়ার বেশি পরিমাণে কিনলে দাম বেড়ে যেতে পারে।")})
     return out
 
 
@@ -751,7 +751,7 @@ def build(cands: list[dict], answers: dict, fdr_rate: Optional[float] = None,
         adds = mine is not None and c["code"] in mine["code"]
         reason = why(c, r["job"])
         if adds:
-            reason = _bi(f"You already own it. {reason['en']}", f"এটি আপনার আছে। {reason['bn']}")
+            reason = _bi(f"You already own it. {reason['en']}", f"শেয়ারটি আপনার পোর্টফোলিওতে আছে। {reason['bn']}")
         items.append({
             "code": c["code"], "name": c.get("name") or c["code"],
             "sector": c.get("sector"), "sector_bn": c.get("sector_bn") or c.get("sector"),

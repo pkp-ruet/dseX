@@ -104,7 +104,7 @@ export function ThisYearPremium({ s }: { s: ThisYearSection }) {
         items={s.quarters.map((q) => ({ key: q.q, name: tx(q.label), prev: q.prev, cur: q.cur }))}
       />
       <p className="rv-cap">
-        <T en="Profit for each share, every three months " bn="প্রতি তিন মাসে শেয়ারপ্রতি মুনাফা " />
+        <T en="Profit for each share, every three months " bn="প্রান্তিকভিত্তিক ইপিএস " />
         <Term k="eps" />
       </p>
     </>
@@ -117,9 +117,9 @@ export function ThisYearDetails({ s, story }: { s?: ThisYearSection; story?: Sto
     <>
       {g && (
         <div className="rp-facts" data-cols="3">
-          <Fact label={{ en: "Years looked at", bn: "যত বছরের হিসাব" }} value={<T en={`${g.years} years`} bn={`${g.years} বছর`} />} />
-          <Fact label={{ en: "Sales grew each year by about", bn: "প্রতি বছর বিক্রি বেড়েছে প্রায়" }} value={signedPct(g.sales_pct)} />
-          <Fact label={{ en: "Profit grew each year by about", bn: "প্রতি বছর মুনাফা বেড়েছে প্রায়" }} value={signedPct(g.profit_pct)} />
+          <Fact label={{ en: "Years looked at", bn: "হিসাবের সময়কাল" }} value={<T en={`${g.years} years`} bn={`${g.years} বছর`} />} />
+          <Fact label={{ en: "Sales grew each year by about", bn: "বিক্রির গড় বার্ষিক প্রবৃদ্ধি" }} value={signedPct(g.sales_pct)} />
+          <Fact label={{ en: "Profit grew each year by about", bn: "মুনাফার গড় বার্ষিক প্রবৃদ্ধি" }} value={signedPct(g.profit_pct)} />
         </div>
       )}
       {s?.next && !s.watch && (
@@ -138,7 +138,7 @@ export function ThisYearDetails({ s, story }: { s?: ThisYearSection; story?: Sto
             <p>
               <T
                 en={`To keep growing, profit for each share has to beat last year's ${perShare(s.next.beat)} for the same months.`}
-                bn={`প্রবৃদ্ধি ধরে রাখতে হলে এবার শেয়ারপ্রতি মুনাফা গত বছরের একই সময়ের ${perShare(s.next.beat)}-এর বেশি হতে হবে।`}
+                bn={`প্রবৃদ্ধি ধরে রাখতে এবারের ইপিএস গত বছরের একই সময়ের ${perShare(s.next.beat)}-এর বেশি হওয়া দরকার।`}
               />
             </p>
           )}
@@ -168,7 +168,7 @@ export function StoryTable({ s, last, basic = false }: { s: StorySection; last?:
         {last ? (
           <T en={`The last ${rows.length} years`} bn={`গত ${rows.length} বছর`} />
         ) : (
-          <T en="Ten years of accounts" bn="দশ বছরের হিসাব" />
+          <T en="Ten years of accounts" bn="দশ বছরের আর্থিক হিসাব" />
         )}
       </p>
       <table className="w-full border-collapse text-xs tabular-nums nums sm:text-sm">
@@ -213,10 +213,10 @@ export function CashPremium({ s }: { s: CashSection }) {
       <HundredBar
         label={`This year, ${Math.round(Math.min(100, r))} percent of its profit came in as cash`}
         parts={[
-          { key: "cash", value: Math.min(100, r), swatch: last.ratio < 50 ? "fair" : "good", text: <T en="Came in as real cash" bn="নগদে হাতে এসেছে" /> },
+          { key: "cash", value: Math.min(100, r), swatch: last.ratio < 50 ? "fair" : "good", text: <T en="Came in as real cash" bn="নগদে এসেছে" /> },
           ...(r < 100 ? [{ key: "not", value: 100 - r, swatch: "quiet" as const, text: <T en="Not in cash yet" bn="এখনো নগদে আসেনি" /> }] : []),
         ]}
-        caption={<T en="This year's profit, split by how much of it arrived as money" bn="এ বছরের মুনাফার কত অংশ নগদে হাতে এসেছে" />}
+        caption={<T en="This year's profit, split by how much of it arrived as money" bn="এ বছরের মুনাফার কত অংশ নগদে এসেছে" />}
       />
       {s.years.length >= 2 && (
         <YearBars
@@ -228,7 +228,7 @@ export function CashPremium({ s }: { s: CashSection }) {
             <>
               <T
                 en="Each year: how much of the profit came in as cash. Reaching the line means all of it did. "
-                bn="প্রতি বছর মুনাফার কতটা নগদে হাতে এসেছে। দাগ ছুঁলে বুঝবেন পুরোটাই এসেছে। "
+                bn="প্রতি বছরের মুনাফার কতটা নগদে এসেছে। দাগ ছুঁলে বুঝতে হবে পুরোটাই নগদে এসেছে। "
               />
               <Term k="cash_flow" />
             </>
@@ -254,7 +254,7 @@ export function CorePicture({ s }: { s: CoreSection }) {
           ? [{ key: "other", value: 100 - biz, swatch: "quiet" as const, text: <T en="From other income" bn="অন্য আয় থেকে" /> }]
           : []),
       ]}
-      caption={<T en={`Its ${s.year} profit, split by where it came from`} bn={`${s.year} সালের মুনাফা, কোথা থেকে এসেছে সে অনুযায়ী`} />}
+      caption={<T en={`Its ${s.year} profit, split by where it came from`} bn={`${s.year} সালের মুনাফার উৎস`} />}
     />
   );
 }
@@ -274,7 +274,7 @@ export function CoreDetails({ s }: { s: CoreSection }) {
           </span>
           <b className={`text-right ${TONE_CLASS[y.share >= 80 ? "good" : y.share >= 50 ? "fair" : "bad"]}`}>
             {y.share <= 0 ? (
-              <T en="Its business lost money" bn="ব্যবসা লোকসানে" />
+              <T en="Its business lost money" bn="মূল ব্যবসায় লোকসান" />
             ) : y.share >= 100 ? (
               <T en="All of it" bn="পুরোটাই" />
             ) : (
@@ -316,7 +316,7 @@ export function SafetyPremium({ s }: { s: SafetySection }) {
   if (m.no_loans) {
     return (
       <p className="text-sm font-semibold text-positive">
-        <T en="It has no loans." bn="কোম্পানিটির কোনো ঋণ নেই।" />
+        <T en="It has no loans." bn="কোম্পানির কোনো ঋণ নেই।" />
       </p>
     );
   }
@@ -328,19 +328,19 @@ export function SafetyPremium({ s }: { s: SafetySection }) {
           max={150}
           label={`Its loans next to the money it has kept from past years: ${m.saved_pct < 50 ? "comfortable" : m.saved_pct <= 100 ? "worth a look" : "heavy"}`}
           zones={[
-            { key: "ok", from: 0, to: 50, tone: "good", name: <T en="Comfortable" bn="স্বস্তিতে" /> },
+            { key: "ok", from: 0, to: 50, tone: "good", name: <T en="Comfortable" bn="স্বস্তিদায়ক" /> },
             { key: "watch", from: 50, to: 100, tone: "fair", name: <T en="Watch" bn="নজরে রাখুন" /> },
             { key: "heavy", from: 100, to: 150, tone: "bad", name: <T en="Heavy" bn="বেশি" /> },
           ]}
           pins={[{ key: "now", value: Math.min(150, m.saved_pct), main: true, text: <T en="Its loans" bn="কোম্পানির ঋণ" /> }]}
-          caption={<T en="Its loans next to the money it has kept from past years" bn="আগের বছরগুলোতে জমানো টাকার তুলনায় কোম্পানির ঋণ" />}
+          caption={<T en="Its loans next to the money it has kept from past years" bn="রিজার্ভের তুলনায় কোম্পানির ঋণ" />}
         />
       )}
       {m.cover != null && (
         <p className="mt-3 text-sm text-text-main">
           <T
             en={m.cover >= 3 ? "Its profit pays the interest on its loans easily." : m.cover >= 1.5 ? "Its profit covers the interest on its loans, but not by much." : m.cover >= 1 ? "Its profit barely covers the interest on its loans." : "Its profit does not cover the interest on its loans."}
-            bn={m.cover >= 3 ? "কোম্পানিটি মুনাফা থেকে ঋণের সুদ সহজেই দিতে পারে।" : m.cover >= 1.5 ? "মুনাফা থেকে ঋণের সুদ দেওয়া যায়, তবে হাতে খুব বেশি থাকে না।" : m.cover >= 1 ? "মুনাফা থেকে ঋণের সুদ কোনোমতে দেওয়া যায়।" : "মুনাফা দিয়ে ঋণের সুদও পুরোটা দেওয়া যায় না।"}
+            bn={m.cover >= 3 ? "মুনাফা থেকে ঋণের সুদ সহজেই পরিশোধ করতে পারে।" : m.cover >= 1.5 ? "মুনাফা থেকে ঋণের সুদ পরিশোধ করা যায়, তবে উদ্বৃত্ত বেশি থাকে না।" : m.cover >= 1 ? "মুনাফা দিয়ে ঋণের সুদ কোনোমতে পরিশোধ হয়।" : "মুনাফা দিয়ে ঋণের পুরো সুদও পরিশোধ হয় না।"}
           />{" "}
           <Term k="interest_cover" />
         </p>
@@ -387,7 +387,7 @@ const ordinal = (n: number) => {
  *  backend's English label: its size, how much of each sale it keeps, our grade. */
 const STRENGTH_RANKS: { en: string; name: Bi }[] = [
   { en: "Sales", name: { en: "Size (its sales)", bn: "বিক্রির আকার" } },
-  { en: "Profit kept from sales", name: { en: "Profit it keeps from each sale", bn: "প্রতিটি বিক্রি থেকে কতটা মুনাফা থাকে" } },
+  { en: "Profit kept from sales", name: { en: "Profit it keeps from each sale", bn: "বিক্রির তুলনায় মুনাফা" } },
   { en: "Our score", name: { en: "Our grade", bn: "আমাদের গ্রেড" } },
 ];
 
@@ -404,7 +404,7 @@ export function StrengthPicture({ sector }: { sector: SectorSection }) {
       <p className="mb-2 text-sm text-text-muted">
         <T
           en={`Compared with the other ${sector.peers - 1} ${sector.peers - 1 === 1 ? "company" : "companies"} in ${sector.sector}:`}
-          bn={`${sector.sector} সেক্টরের বাকি ${sector.peers - 1}টি কোম্পানির তুলনায়:`}
+          bn={`${sector.sector} সেক্টরের অন্য ${sector.peers - 1}টি কোম্পানির তুলনায়:`}
         />
       </p>
       {rows.map(({ en, name, rank }) => {
@@ -418,7 +418,7 @@ export function StrengthPicture({ sector }: { sector: SectorSection }) {
             name={tx(name)}
             value={
               r.rank === 1
-                ? <T en="The best" bn="সবার সেরা" />
+                ? <T en="The best" bn="সবার শীর্ষে" />
                 : <T en={`${ordinal(r.rank)} of ${r.of}`} bn={`${r.of}টির মধ্যে ${r.rank} নম্বরে`} />
             }
           />
@@ -437,10 +437,10 @@ export function QualityDetails({ detail, showBars = true }: { detail: CompanyDet
       {showBars && (
         <div className="mb-4">
           <p className="mb-2 text-sm font-semibold text-text-main">
-            <T en="How we grade the whole company" bn="পুরো কোম্পানিকে আমরা যেভাবে গ্রেড দিই" />
+            <T en="How we grade the whole company" bn="কোম্পানির সামগ্রিক গ্রেড যেভাবে নির্ধারণ হয়" />
           </p>
           <p className="mb-3 text-xs text-text-muted">
-            <T en="The five things we look at. A longer bar is better." bn="আমরা পাঁচটি বিষয় দেখি। দাগ যত লম্বা, অবস্থা তত ভালো।" />
+            <T en="The five things we look at. A longer bar is better." bn="পাঁচটি মানদণ্ডে মূল্যায়ন। দাগ যত লম্বা, অবস্থা তত ভালো।" />
           </p>
           <PillarBars scoreRow={detail.score_row} />
         </div>
@@ -449,7 +449,7 @@ export function QualityDetails({ detail, showBars = true }: { detail: CompanyDet
       {detail.score_history && detail.score_history.points.length >= 2 && (
         <div className="mt-6 border-t border-border pt-4">
           <p className="mb-2 text-sm font-semibold text-text-main">
-            <T en="Has it always been this good?" bn="সবসময় কি এমন ভালো ছিল?" />
+            <T en="Has it always been this good?" bn="আগেও কি এমন ভালো ছিল?" />
           </p>
           <ScoreHistory history={detail.score_history} />
         </div>
@@ -468,13 +468,13 @@ export function sharesAnswer(s: DividendSection): { word: Bi; tone: Tone; line: 
   const n = h.length;
   const word: Bi =
     paid === n ? { en: "Every year", bn: "প্রতি বছর" }
-    : paid >= n / 2 ? { en: "Most years", bn: "বেশির ভাগ বছর" }
+    : paid >= n / 2 ? { en: "Most years", bn: "বেশিরভাগ বছর" }
     : paid > 0 ? { en: "Rarely", bn: "খুব কম" }
     : { en: "No", bn: "দেয় না" };
   const tone: Tone = paid === n ? "good" : paid >= n / 2 ? "fair" : "bad";
   const line: Bi =
     paid === n
-      ? { en: `It paid a cash dividend in each of the last ${n} years.`, bn: `গত ${n} বছরের প্রতি বছরই নগদ ডিভিডেন্ড দিয়েছে।` }
+      ? { en: `It paid a cash dividend in each of the last ${n} years.`, bn: `গত ${n} বছরের প্রতিটিতেই নগদ ডিভিডেন্ড দিয়েছে।` }
       : { en: `It paid a cash dividend in ${paid} of the last ${n} years.`, bn: `গত ${n} বছরের মধ্যে ${paid} বছর নগদ ডিভিডেন্ড দিয়েছে।` };
   return { word, tone, line };
 }
@@ -494,7 +494,7 @@ export function SharesPicture({ s }: { s: DividendSection }) {
         x: yy(y.year),
         tone: y.cash_ps <= 0 ? "bad" : i === h.length - 1 ? "good" : undefined,
       }))}
-      caption={<T en="Cash dividend, taka a share, each year" bn="প্রতি বছর শেয়ারপ্রতি কত টাকা নগদ ডিভিডেন্ড" />}
+      caption={<T en="Cash dividend, taka a share, each year" bn="প্রতি বছরের শেয়ারপ্রতি নগদ ডিভিডেন্ড (টাকা)" />}
     />
   );
 }
@@ -515,7 +515,7 @@ export function PricePicture({ s }: { s: PriceSection }) {
       <p className="text-sm text-text-muted">
         <T
           en={`Today ${money(s.today)}. It made no profit in its latest results, so there is no price-for-profit figure.`}
-          bn={`আজকের দাম ${money(s.today)}। সর্বশেষ ফলে কোম্পানিটির মুনাফা হয়নি, তাই মুনাফার তুলনায় দাম কত, সেই হিসাব করা যায় না।`}
+          bn={`আজকের দাম ${money(s.today)}। সর্বশেষ আর্থিক ফলে মুনাফা হয়নি, তাই পিই হিসাব করা যায় না।`}
         />
       </p>
     );
@@ -528,7 +528,7 @@ export function PricePicture({ s }: { s: PriceSection }) {
         <>
           <T
             en="How many years of its profit you pay for. A shorter bar means a cheaper share. "
-            bn="কত বছরের মুনাফার সমান দাম দিচ্ছেন। দাগ যত ছোট, শেয়ারটি তত সস্তা। "
+            bn="প্রতিটি দাগ পিই দেখায়। দাগ যত ছোট, শেয়ার তত সস্তা। "
           />
           <Term k="pe" />
         </>
@@ -572,7 +572,7 @@ export function PriceDetails({ s, code, ltp, w52High, w52Low }: {
       {s.buy_below != null && (
         <div className="rp-note flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm font-semibold text-text-main">
-            <T en={`Our buy price: under ${money(s.buy_below)}`} bn={`আমাদের কেনার দাম: ${money(s.buy_below)}-এর নিচে`} />
+            <T en={`Our buy price: under ${money(s.buy_below)}`} bn={`আমাদের বিবেচনায় কেনার দাম: ${money(s.buy_below)}-এর নিচে`} />
           </p>
           <BuyBelowAlert code={code} target={s.buy_below} ltp={ltp} w52High={w52High} w52Low={w52Low} />
         </div>
@@ -587,14 +587,14 @@ export function PriceDetails({ s, code, ltp, w52High, w52Low }: {
             todayText={<T en={`From today's ${money(s.today)}`} bn={`আজকের ${money(s.today)} থেকে`} />}
             label={`Three prices in 12 months: ${s.scenarios.map((sc) => `${money(sc.price)} if ${sc.label.en}`).join("; ")}`}
             paths={s.scenarios.map((sc, i) => ({ key: String(i), price: sc.price, priceText: money(sc.price), name: tx(sc.label) }))}
-            caption={<T en="These are sums from its profit and its usual price, not a forecast." bn="এগুলো কোম্পানির মুনাফা আর স্বাভাবিক দামের ভিত্তিতে করা হিসাব, কোনো পূর্বাভাস নয়।" />}
+            caption={<T en="These are sums from its profit and its usual price, not a forecast." bn="হিসাবগুলো কোম্পানির মুনাফা ও স্বাভাবিক দামের ভিত্তিতে করা; এগুলো পূর্বাভাস নয়।" />}
           />
         </div>
       )}
       {s.methods.length > 0 && (
         <div className="mt-4">
           <p className="text-sm font-semibold text-text-main">
-            <T en="How we worked out what it's worth" bn="শেয়ারটির ন্যায্য দাম আমরা যেভাবে হিসাব করেছি" />
+            <T en="How we worked out what it's worth" bn="ন্যায্য দাম যেভাবে হিসাব করা হয়েছে" />
           </p>
           <ul className="rp-rows">
             {s.methods.map((m, i) => (
@@ -641,14 +641,14 @@ export function DividendFree({ s }: { s: DividendSection }) {
             {yearYield != null && (
               <span className="text-text-muted">
                 {" · "}
-                <T en={`about ${yearYield.toFixed(1)}% a year on today's price, before tax`} bn={`আজকের দামে বছরে প্রায় ${yearYield.toFixed(1)}%, কর কাটার আগে`} />
+                <T en={`about ${yearYield.toFixed(1)}% a year on today's price, before tax`} bn={`আজকের দামে বছরে প্রায় ${yearYield.toFixed(1)}% ইল্ড, করের আগে`} />
               </span>
             )}
           </>
         ) : l.cash_ps != null && l.cash_ps > 0 ? (
           <>
             <b className="text-2xl tabular-nums nums">{perShare(l.cash_ps)}</b>{" "}
-            <T en="cash a share in this payment" bn="এই দফায় শেয়ারপ্রতি নগদ" />
+            <T en="cash a share in this payment" bn="এবারের ঘোষণায় শেয়ারপ্রতি নগদ" />
           </>
         ) : (
           <T en="No cash dividend in its latest declaration" bn="সর্বশেষ ঘোষণায় নগদ ডিভিডেন্ড নেই" />
@@ -656,7 +656,7 @@ export function DividendFree({ s }: { s: DividendSection }) {
       </p>
       <p className="mt-0.5 text-xs text-text-muted">
         {yearCash != null && yearCash > 0 && l.cash_ps != null && l.cash_ps > 0 && !samePayment ? (
-          <T en={`This payment: ${perShare(l.cash_ps)} a share · `} bn={`এই দফায়: শেয়ারপ্রতি ${perShare(l.cash_ps)} · `} />
+          <T en={`This payment: ${perShare(l.cash_ps)} a share · `} bn={`এবারের ঘোষণা: শেয়ারপ্রতি ${perShare(l.cash_ps)} · `} />
         ) : null}
         {tx(l.kind)}
         {l.fy ? <T en={` · FY${l.fy}`} bn={` · ${l.fy} অর্থবছর`} /> : ""}
@@ -678,7 +678,7 @@ export function DividendPremium({ s }: { s: DividendSection }) {
           steps={[
             { key: "in", value: "৳10,000", name: <T en="put in today" bn="আজ বিনিয়োগ করলে" /> },
             { key: "sh", value: k.shares.toLocaleString("en-US"), name: <T en="shares" bn="শেয়ার" /> },
-            { key: "out", value: money(k.net), name: <T en={`a year after ${s.tax_pct}% tax`} bn={`${s.tax_pct}% কর কাটার পর বছরে`} />, tone: "good" },
+            { key: "out", value: money(k.net), name: <T en={`a year after ${s.tax_pct}% tax`} bn={`${s.tax_pct}% করের পর বছরে`} />, tone: "good" },
           ]}
         />
       )}
@@ -687,15 +687,15 @@ export function DividendPremium({ s }: { s: DividendSection }) {
           label={`Of its profit, ${Math.round(Math.min(100, s.payout_pct))} percent paid out as dividend`}
           parts={
             s.payout_pct > 100
-              ? [{ key: "paid", value: 100, swatch: "bad", text: <T en="It paid out more than it earned" bn="মুনাফার চেয়ে বেশি দিয়েছে" /> }]
+              ? [{ key: "paid", value: 100, swatch: "bad", text: <T en="It paid out more than it earned" bn="মুনাফার চেয়ে বেশি বিতরণ করেছে" /> }]
               : [
-                  { key: "paid", value: s.payout_pct, swatch: "primary", text: <T en="Paid to shareholders" bn="শেয়ারহোল্ডারদের দিয়েছে" /> },
-                  { key: "kept", value: 100 - s.payout_pct, swatch: "quiet", text: <T en="Kept to grow the business" bn="ব্যবসা বাড়াতে রেখেছে" /> },
+                  { key: "paid", value: s.payout_pct, swatch: "primary", text: <T en="Paid to shareholders" bn="শেয়ারহোল্ডারদের দেওয়া হয়েছে" /> },
+                  { key: "kept", value: 100 - s.payout_pct, swatch: "quiet", text: <T en="Kept to grow the business" bn="ব্যবসা সম্প্রসারণে রাখা হয়েছে" /> },
                 ]
           }
           caption={
             <>
-              <T en="How it splits its profit " bn="মুনাফা যেভাবে ভাগ করে " />
+              <T en="How it splits its profit " bn="মুনাফা বণ্টনের চিত্র " />
               <Term k="payout" />
             </>
           }
@@ -709,7 +709,7 @@ export function DividendDetails({ s }: { s: DividendSection }) {
   if (!s.next_range) return null;
   return (
     <div className="rp-facts" data-cols="2">
-      <Fact label={{ en: "Next year's dividend could be", bn: "আগামী বছরের ডিভিডেন্ড হতে পারে" }} value={`${perShare(s.next_range.low)}–${perShare(s.next_range.high)}`} sub={<T en="a share, if profit holds" bn="শেয়ারপ্রতি, মুনাফা একই থাকলে" />} />
+      <Fact label={{ en: "Next year's dividend could be", bn: "আগামী বছরের সম্ভাব্য ডিভিডেন্ড" }} value={`${perShare(s.next_range.low)}–${perShare(s.next_range.high)}`} sub={<T en="a share, if profit holds" bn="শেয়ারপ্রতি, মুনাফা অপরিবর্তিত থাকলে" />} />
     </div>
   );
 }
@@ -760,7 +760,7 @@ export function RedFlagsFree({ s }: { s: RedFlagsSection }) {
         caption={
           <T
             en={`We checked ${s.counts.checks} things: ${red} serious, ${amber} worth a look, ${pass} fine`}
-            bn={`আমরা ${s.counts.checks}টি বিষয় যাচাই করেছি: ${red}টি গুরুতর, ${amber}টি একবার দেখে নেওয়ার মতো, ${pass}টিতে সমস্যা নেই`}
+            bn={`${s.counts.checks}টি মানদণ্ডে পরীক্ষা: ${red}টিতে গুরুতর সমস্যা, ${amber}টি খতিয়ে দেখার মতো, ${pass}টিতে সমস্যা নেই`}
           />
         }
       />
@@ -778,7 +778,7 @@ export function RedFlagsDetails({ s }: { s: RedFlagsSection }) {
       {passed.length > 0 && (
         <div className="mt-4 border-t border-border pt-3">
           <p className="text-xs text-text-muted">
-            <T en={`Passed ${passed.length} checks`} bn={`${passed.length}টি বিষয়ে কোনো সমস্যা পাওয়া যায়নি`} />
+            <T en={`Passed ${passed.length} checks`} bn={`${passed.length}টি মানদণ্ডে উত্তীর্ণ`} />
           </p>
           <ul className="rp-passed">
             {passed.map((c) => (
@@ -817,7 +817,7 @@ export function OwnersFree({ s }: { s: OwnersSection }) {
         parts={parts.map((p) => ({ key: p.k, value: p.v, swatch: p.swatch, text: <T en={p.en} bn={p.bn} /> }))}
         caption={
           <>
-            <T en="Of every 100 shares" bn="প্রতি 100টি শেয়ারের মধ্যে" />
+            <T en="Of every 100 shares" bn="প্রতি 100টি শেয়ারে মালিকানা" />
             {sp.as_of && (
               <>
                 {" · "}
@@ -832,7 +832,7 @@ export function OwnersFree({ s }: { s: OwnersSection }) {
           {s.rule30.ok ? <IconCheck size={12} /> : null}{" "}
           <T
             en={`Founders and directors hold ${s.rule30.pct.toFixed(1)}%; the rule asks for at least 30%.`}
-            bn={`উদ্যোক্তা-পরিচালকদের হাতে আছে ${s.rule30.pct.toFixed(1)}% শেয়ার। নিয়ম অনুযায়ী অন্তত 30% থাকতে হয়।`}
+            bn={`উদ্যোক্তা-পরিচালকদের হাতে ${s.rule30.pct.toFixed(1)}% শেয়ার রয়েছে। নিয়ম অনুযায়ী তাঁদের হাতে অন্তত 30% থাকার কথা।`}
           />{" "}
           <Term k="sponsors" />
         </p>
@@ -857,7 +857,7 @@ export function OwnersDetails({ s }: { s: OwnersSection }) {
               <span className="block text-sm text-text-main">
                 <T
                   en={`${t.side === "buy" ? "Bought" : "Sold"} ${shares(t.shares)} shares${t.status === "declared" ? " (declared, not yet confirmed)" : ""}`}
-                  bn={`${shares(t.shares)}টি শেয়ার ${t.side === "buy" ? "কিনেছেন" : "বিক্রি করেছেন"}${t.status === "declared" ? " (ঘোষণা দিয়েছেন, এখনো নিশ্চিত হয়নি)" : ""}`}
+                  bn={`${shares(t.shares)}টি শেয়ার ${t.side === "buy" ? "কিনেছেন" : "বিক্রি করেছেন"}${t.status === "declared" ? " (ঘোষণা দিয়েছেন, সম্পন্ন হওয়ার খবর এখনো আসেনি)" : ""}`}
                 />
                 {t.value_mn != null && (
                   <span className="text-text-muted">
@@ -874,7 +874,7 @@ export function OwnersDetails({ s }: { s: OwnersSection }) {
                     {" · "}
                     <T
                       en={`price then ${money(t.price_low)} to ${money(t.price_high)}`}
-                      bn={`তখন দাম ${money(t.price_low)} থেকে ${money(t.price_high)}`}
+                      bn={`তখন দাম ছিল ${money(t.price_low)} থেকে ${money(t.price_high)}`}
                     />
                   </>
                 )}
@@ -921,7 +921,7 @@ export function RisksDetails({ s }: { s: RisksSection }) {
               {!isHeadline && <span className="block text-text-main">{tx(r.text)}</span>}
               {r.trigger && (
                 <span className={`block text-xs text-text-muted ${isHeadline ? "" : "mt-0.5"}`}>
-                  <T en="What would change our view: " bn="যা হলে আমাদের মত বদলাবে: " />
+                  <T en="What would change our view: " bn="মূল্যায়ন বদলাবে যদি: " />
                   {tx(r.trigger)}
                 </span>
               )}
@@ -988,7 +988,7 @@ export function AlternativesDetails({ s }: { s: AlternativesSection }) {
           </Link>
           <span className="shrink-0 text-right text-xs text-text-muted tabular-nums nums">
             <span className="block"><TierPill tier={getTier(a.score)} /></span>
-            {a.pe != null && <T en={`${Math.round(a.pe)} years of profit`} bn={`${Math.round(a.pe)} বছরের মুনাফার দাম`} />}
+            {a.pe != null && <T en={`${Math.round(a.pe)} years of profit`} bn={`পিই ${Math.round(a.pe)}`} />}
           </span>
         </li>
       ))}
@@ -1001,7 +1001,7 @@ export function AlternativesDetails({ s }: { s: AlternativesSection }) {
 const daysWords = (d: number | null): Bi | null =>
   d == null ? null : d <= 1
     ? { en: "Within a day", bn: "এক দিনের মধ্যে" }
-    : { en: `About ${Math.ceil(d)} trading days`, bn: `প্রায় ${Math.ceil(d)} লেনদেনের দিন` };
+    : { en: `About ${Math.ceil(d)} trading days`, bn: `প্রায় ${Math.ceil(d)} কার্যদিবস` };
 
 /** The figures: a normal day's trading, how long ৳1 lakh and ৳10 lakh take,
  *  and the shares not held by its owners or the government. */
@@ -1011,11 +1011,11 @@ export function LiquidityDetails({ s }: { s: LiquiditySection }) {
       ? { en: `৳${(mn / 10).toFixed(1)} crore`, bn: `৳${(mn / 10).toFixed(1)} কোটি` }
       : { en: `৳${Math.round(mn * 10).toLocaleString("en-US")} lakh`, bn: `৳${Math.round(mn * 10).toLocaleString("en-US")} লাখ` };
   const rows: { label: Bi; value: Bi | null; tone?: Tone }[] = [
-    { label: { en: "Traded on a normal day (last 7 days)", bn: "সাধারণ একটি দিনের লেনদেন (শেষ 7 দিন)" }, value: lakh(s.turnover_mn) },
-    { label: { en: "Time to sell ৳1 lakh", bn: "৳1 লাখ বিক্রি করতে সময়" }, value: daysWords(s.days_1lakh) },
-    { label: { en: "Time to sell ৳10 lakh", bn: "৳10 লাখ বিক্রি করতে সময়" }, value: daysWords(s.days_10lakh) },
+    { label: { en: "Traded on a normal day (last 7 days)", bn: "সাধারণ দিনের লেনদেন (শেষ 7 দিন)" }, value: lakh(s.turnover_mn) },
+    { label: { en: "Time to sell ৳1 lakh", bn: "৳1 লাখের শেয়ার বিক্রিতে সময়" }, value: daysWords(s.days_1lakh) },
+    { label: { en: "Time to sell ৳10 lakh", bn: "৳10 লাখের শেয়ার বিক্রিতে সময়" }, value: daysWords(s.days_10lakh) },
     {
-      label: { en: "With investors other than its owners and the government", bn: "উদ্যোক্তা-পরিচালক আর সরকারের বাইরে অন্যদের হাতে" },
+      label: { en: "With investors other than its owners and the government", bn: "উদ্যোক্তা-পরিচালক ও সরকারের বাইরে অন্য বিনিয়োগকারীদের হাতে" },
       value: s.float_pct == null ? null : {
         en: `${Math.round(s.float_pct)} of every 100 shares${s.float_mn != null ? `, about ${lakh(s.float_mn)?.en}` : ""}`,
         bn: `প্রতি 100টির মধ্যে ${Math.round(s.float_pct)}টি${s.float_mn != null ? `, প্রায় ${lakh(s.float_mn)?.bn}` : ""}`,
@@ -1045,7 +1045,7 @@ export function DepositLine({ s }: { s: PriceSection }) {
   if (!d || !d.lines.length) return null;
   return (
     <div className="rp-deposit">
-      <p className="rp-deposit-k"><T en="Against a bank deposit" bn="ব্যাংক এফডিআরের সঙ্গে তুলনা" /></p>
+      <p className="rp-deposit-k"><T en="Against a bank deposit" bn="ব্যাংকের এফডিআরের সঙ্গে তুলনা" /></p>
       {d.lines.map((l, i) => (
         <p key={i} className="text-sm leading-relaxed text-text-main">{tx(l)}</p>
       ))}

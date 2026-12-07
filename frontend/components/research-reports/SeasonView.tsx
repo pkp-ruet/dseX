@@ -109,7 +109,7 @@ function Season({ data, quotes }: { data: ResultsSeason; quotes?: Quotes | null 
         lead={
           <T
             en={`${n} companies have posted results for this period. Each is compared with the same months a year earlier.`}
-            bn={`এই সময়ের ফল দিয়েছে ${n}টি কোম্পানি। প্রতিটির তুলনা এক বছর আগের একই মাসগুলোর সঙ্গে।`}
+            bn={`এই সময়ের ফল দিয়েছে ${n}টি কোম্পানি। প্রতিটির ফল এক বছর আগের একই সময়ের সঙ্গে তুলনা করা হয়েছে।`}
           />
         }
       >
@@ -165,7 +165,7 @@ function Season({ data, quotes }: { data: ResultsSeason; quotes?: Quotes | null 
         lead={
           <T
             en="Profit a share against the same months a year earlier. Pick a group, or sort by who grew or fell most."
-            bn="এক বছর আগের একই মাসগুলোর তুলনায় শেয়ারপ্রতি মুনাফা। একটি ভাগ বাছুন, অথবা কার সবচেয়ে বেশি বেড়েছে বা কমেছে, সেভাবে সাজান।"
+            bn="এক বছর আগের একই সময়ের তুলনায় শেয়ারপ্রতি মুনাফা। একটি ভাগ বেছে নিন, অথবা মুনাফা সবচেয়ে বেশি বাড়া বা কমার ক্রমে সাজান।"
           />
         }
       >
@@ -173,7 +173,7 @@ function Season({ data, quotes }: { data: ResultsSeason; quotes?: Quotes | null 
           id="season"
           track="report-season"
           rows={rows}
-          figHead={{ en: "Profit change", bn: "মুনাফার বদল" }}
+          figHead={{ en: "Profit change", bn: "মুনাফার পরিবর্তন" }}
           sorts={SORTS}
           defaultSort="pct"
           chips={CHIPS.filter((c) => rows.some((r) => r.tags?.includes(c.id)))}
@@ -191,7 +191,7 @@ function Season({ data, quotes }: { data: ResultsSeason; quotes?: Quotes | null 
                 </span>
                 {r.data!.cash_out && (
                   <span className="lv-line text-watch">
-                    <T en="Profit up on paper, but no cash came in from the business." bn="কাগজে মুনাফা বেড়েছে, কিন্তু ব্যবসা থেকে নগদ আসেনি।" />
+                    <T en="Profit up on paper, but no cash came in from the business." bn="হিসাবের খাতায় মুনাফা বেড়েছে, কিন্তু ব্যবসা থেকে নগদ আসেনি।" />
                   </span>
                 )}
               </span>
@@ -207,7 +207,7 @@ function Season({ data, quotes }: { data: ResultsSeason; quotes?: Quotes | null 
       {data.coming.length > 0 && (
         <RrSection
           id="rr-coming"
-          title={<T en="Results still to come" bn="যাদের ফল এখনো বাকি" />}
+          title={<T en="Results still to come" bn="যেসব কোম্পানির ফল এখনো বাকি" />}
           lead={<T en="Results meetings in the next 2 weeks." bn="আগামী 2 সপ্তাহে ফল অনুমোদনের সভা।" />}
         >
           <ComingList rows={data.coming} />
@@ -237,8 +237,8 @@ function SectorBlock({ data }: { data: ResultsSeason }) {
   return (
     <RrSection
       id="rr-season-sectors"
-      title={<T en="Sector by sector" bn="সেক্টর ধরে ধরে" />}
-      lead={<T en="Sectors with at least 3 reports, biggest first." bn="অন্তত 3টি ফল আসা সেক্টর, বড়টি আগে।" />}
+      title={<T en="Sector by sector" bn="সেক্টরভিত্তিক চিত্র" />}
+      lead={<T en="Sectors with at least 3 reports, biggest first." bn="অন্তত 3টি কোম্পানির ফল এসেছে এমন সেক্টর, বড়টি আগে।" />}
     >
       <ul className="rr-card rr-list">
         {shown.map((sr) => {
@@ -250,7 +250,7 @@ function SectorBlock({ data }: { data: ResultsSeason }) {
                   <T en={sr.sector} bn={sectorBn(sr.sector)} />
                 </b>
                 <span className="nums rr-bars-n">
-                  <T en={`${sr.up} of ${sr.n} up`} bn={`${sr.n}টির মধ্যে ${sr.up}টির বেড়েছে`} />
+                  <T en={`${sr.up} of ${sr.n} up`} bn={`${sr.n}টির মধ্যে ${sr.up}টির মুনাফা বেড়েছে`} />
                 </span>
               </span>
               <SplitBar counts={{ up: sr.up, same: sr.same, down: sr.down, loss: Math.max(0, loss) }} total={sr.n} />
@@ -302,7 +302,7 @@ function ComingList({ rows }: { rows: ResultsSeason["coming"] }) {
 
 const DIV_ROWS: { key: "raised" | "same" | "cut" | "none" | "first"; en: string; bn: string; cls: string }[] = [
   { key: "raised", en: "Paid more cash", bn: "বেশি নগদ দিয়েছে", cls: "up" },
-  { key: "same", en: "Paid the same", bn: "একই দিয়েছে", cls: "same" },
+  { key: "same", en: "Paid the same", bn: "আগের সমান দিয়েছে", cls: "same" },
   { key: "cut", en: "Paid less cash", bn: "কম নগদ দিয়েছে", cls: "down" },
   { key: "none", en: "Paid no dividend", bn: "কোনো ডিভিডেন্ড দেয়নি", cls: "loss" },
   { key: "first", en: "Paid after none last year", bn: "গত বছর না দিয়ে এবার দিয়েছে", cls: "up" },
@@ -321,7 +321,7 @@ function DividendBlock({ data }: { data: ResultsSeason }) {
       lead={
         <T
           en={`${d.declared} companies declared their dividend with these results. Figures are cash as a % of the share's face value, so 10% on a ৳10 share is ৳1.`}
-          bn={`এই ফলের সঙ্গে ${d.declared}টি কোম্পানি ডিভিডেন্ড ঘোষণা করেছে। হিসাব শেয়ারের অভিহিত মূল্যের % হিসেবে, তাই ৳10 শেয়ারে 10% মানে ৳1।`}
+          bn={`এই ফলের সঙ্গে ${d.declared}টি কোম্পানি ডিভিডেন্ড ঘোষণা করেছে। হার দেখানো হয়েছে অভিহিত মূল্যের শতাংশে; ৳10 অভিহিত মূল্যের শেয়ারে 10% মানে ৳1।`}
         />
       }
     >
@@ -347,7 +347,7 @@ function DividendBlock({ data }: { data: ResultsSeason }) {
       {skipped.length > 0 && (
         <>
           <h3 className="rr-h3 rr-h3--sub">
-            <T en="Who paid nothing after paying last year" bn="গত বছর দিয়ে এবার কিছুই দেয়নি" />
+            <T en="Who paid nothing after paying last year" bn="গত বছর দিলেও এবার কিছুই দেয়নি" />
           </h3>
           <DivList rows={skipped} />
         </>

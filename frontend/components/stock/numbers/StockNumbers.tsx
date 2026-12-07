@@ -189,12 +189,12 @@ const QUARTER_SERIES: Series[] = [
 
 const CASH_SERIES: Series[] = [
   { key: "profit", name: { en: "Profit", bn: "মুনাফা" }, color: "var(--primary)" },
-  { key: "cash", name: { en: "Cash that came in", bn: "নগদে যা এসেছে" }, color: "var(--positive)" },
+  { key: "cash", name: { en: "Cash that came in", bn: "ব্যবসা থেকে নগদ" }, color: "var(--positive)" },
 ];
 
 type OwnerKey = "sponsor" | "govt" | "institute" | "foreign" | "public";
 const OWNERS: { key: OwnerKey; detailKey: string; name: Bi; color: string }[] = [
-  { key: "sponsor", detailKey: "sponsor_director_pct", name: { en: "Founders and directors", bn: "উদ্যোক্তা ও পরিচালক" }, color: "var(--primary)" },
+  { key: "sponsor", detailKey: "sponsor_director_pct", name: { en: "Founders and directors", bn: "উদ্যোক্তা-পরিচালক" }, color: "var(--primary)" },
   { key: "govt", detailKey: "govt_pct", name: { en: "Government", bn: "সরকার" }, color: "var(--navy-soft)" },
   { key: "institute", detailKey: "institute_pct", name: { en: "Institutions", bn: "প্রতিষ্ঠান" }, color: "var(--info)" },
   { key: "foreign", detailKey: "foreign_pct", name: { en: "Foreign investors", bn: "বিদেশি বিনিয়োগকারী" }, color: "var(--warm)" },
@@ -316,16 +316,16 @@ export default function StockNumbers({ detail, report }: { detail: CompanyDetail
   }
   tiles.push({
     key: "pe",
-    label: { en: "Price for its profit (P/E)", bn: "মুনাফার তুলনায় দাম (পিই)" },
+    label: { en: "Price for its profit (P/E)", bn: "পিই" },
     icon: <IconTarget size={20} />,
     value: pe != null && pe > 0 ? same(pe.toFixed(2)) : same("–"),
-    sub: pe != null && pe > 0 ? { en: "Lower is cheaper", bn: "কম হলে সস্তা" } : { en: "No profit, so none", bn: "মুনাফা নেই, তাই নেই" },
+    sub: pe != null && pe > 0 ? { en: "Lower is cheaper", bn: "কম হলে সস্তা" } : { en: "No profit, so none", bn: "মুনাফা নেই, তাই প্রযোজ্য নয়" },
   });
   if (epsNow != null && lastFin) {
     const c = change(epsNow, epsPrev);
     tiles.push({
       key: "eps",
-      label: { en: `Profit for each share, ${yr(lastFin)}`, bn: `শেয়ারপ্রতি মুনাফা, ${yr(lastFin)}` },
+      label: { en: `Profit for each share, ${yr(lastFin)}`, bn: `ইপিএস, ${yr(lastFin)}` },
       icon: <IconTrendUp size={20} />,
       value: same(tk2(epsNow)),
       tone: epsNow < 0 ? "bad" : null,
@@ -363,11 +363,11 @@ export default function StockNumbers({ detail, report }: { detail: CompanyDetail
   if (nav != null) {
     tiles.push({
       key: "nav",
-      label: { en: "What it owns for each share (NAV)", bn: "শেয়ারপ্রতি সম্পদ (এনএভি)" },
+      label: { en: "What it owns for each share (NAV)", bn: "শেয়ারপ্রতি এনএভি" },
       icon: <IconBlocks size={20} />,
       value: same(tk2(nav)),
       tone: nav < 0 ? "bad" : null,
-      sub: pb != null && pb > 0 ? { en: `Price against it (P/B) ${pb.toFixed(2)}`, bn: `এর তুলনায় দাম (পিবি) ${pb.toFixed(2)}` } : null,
+      sub: pb != null && pb > 0 ? { en: `Price against it (P/B) ${pb.toFixed(2)}`, bn: `পিবি ${pb.toFixed(2)}` } : null,
     });
   }
   if (mcapMn != null) {
@@ -376,7 +376,7 @@ export default function StockNumbers({ detail, report }: { detail: CompanyDetail
       label: { en: "Company size", bn: "কোম্পানির আকার" },
       icon: <IconBriefcase size={20} />,
       value: crMn(mcapMn),
-      sub: { en: "Market value at today's price", bn: "আজকের দামে বাজারমূল্য" },
+      sub: { en: "Market value at today's price", bn: "আজকের দামে বাজার মূলধন" },
     });
   }
   const lastDiv = [...divPts].reverse().find((d) => d.a > 0 || d.b > 0) ?? divPts[divPts.length - 1];
@@ -393,7 +393,7 @@ export default function StockNumbers({ detail, report }: { detail: CompanyDetail
         lastDiv.a > 0
           ? {
               en: `${tk2(cashPs)} a share${yld != null && yld > 0 ? ` · ${yld.toFixed(1)}% of price` : ""}${lastDiv.b > 0 ? ` · +${lastDiv.b}% bonus` : ""}`,
-              bn: `শেয়ারপ্রতি ${tk2(cashPs)}${yld != null && yld > 0 ? ` · দামের ${yld.toFixed(1)}%` : ""}${lastDiv.b > 0 ? ` · +${lastDiv.b}% বোনাস` : ""}`,
+              bn: `শেয়ারপ্রতি ${tk2(cashPs)}${yld != null && yld > 0 ? ` · ইল্ড ${yld.toFixed(1)}%` : ""}${lastDiv.b > 0 ? ` · +${lastDiv.b}% বোনাস` : ""}`,
             }
           : lastDiv.b > 0
             ? { en: `+${lastDiv.b}% bonus shares`, bn: `+${lastDiv.b}% বোনাস শেয়ার` }
@@ -417,11 +417,11 @@ export default function StockNumbers({ detail, report }: { detail: CompanyDetail
   if (reserve != null) {
     tiles.push({
       key: "reserve",
-      label: { en: "Saved profit (reserve)", bn: "জমানো মুনাফা (রিজার্ভ)" },
+      label: { en: "Saved profit (reserve)", bn: "রিজার্ভ" },
       icon: <IconPie size={20} />,
       value: crMn(reserve),
       tone: reserve < 0 ? "bad" : null,
-      sub: { en: "Kept in the company over the years", bn: "বছরের পর বছর রেখে দেওয়া" },
+      sub: { en: "Kept in the company over the years", bn: "বছরের পর বছর কোম্পানিতে রেখে দেওয়া মুনাফা" },
     });
   }
   const loan = num(profile.total_loan_mn);
@@ -435,11 +435,11 @@ export default function StockNumbers({ detail, report }: { detail: CompanyDetail
       tone: debtLevel === "over_mcap" ? "bad" : debtLevel === "over_reserve" ? "watch" : null,
       sub:
         debtLevel === "over_mcap"
-          ? { en: "More than the company is worth", bn: "কোম্পানির দামের চেয়েও বেশি" }
+          ? { en: "More than the company is worth", bn: "বাজার মূলধনের চেয়েও বেশি" }
           : debtLevel === "over_reserve"
-            ? { en: "More than its saved profit", bn: "জমানো মুনাফার চেয়ে বেশি" }
+            ? { en: "More than its saved profit", bn: "রিজার্ভের চেয়ে বেশি" }
             : loan > 0 && reserve != null && reserve > loan
-              ? { en: "Less than its saved profit", bn: "জমানো মুনাফার চেয়ে কম" }
+              ? { en: "Less than its saved profit", bn: "রিজার্ভের চেয়ে কম" }
               : null,
     });
   }
@@ -469,7 +469,7 @@ export default function StockNumbers({ detail, report }: { detail: CompanyDetail
   const qChip: Chip = (() => {
     if (!lastQ || !sameQLastYear) return null;
     const c = change(lastQ.eps, sameQLastYear.eps);
-    return c ? { label: { en: `Q${lastQ.q} on a year ago:`, bn: `Q${lastQ.q}, এক বছর আগের চেয়ে:` }, text: c.text, tone: c.tone } : null;
+    return c ? { label: { en: `Q${lastQ.q} on a year ago:`, bn: `Q${lastQ.q}, আগের বছরের তুলনায়:` }, text: c.text, tone: c.tone } : null;
   })();
   const lastGroup = qGroups[qGroups.length - 1];
   const lastCash = cashGroups[cashGroups.length - 1];
@@ -498,7 +498,7 @@ export default function StockNumbers({ detail, report }: { detail: CompanyDetail
       {/* 2 · over the years */}
       <section aria-labelledby="snk-h">
         <h2 id="snk-h" className="snum-h">
-          <T en="Over the years" bn="বছর ধরে" />
+          <T en="Over the years" bn="বছরওয়ারি চিত্র" />
         </h2>
         <div className="snk-grid">
           {epsPts.length > 0 && (
@@ -544,7 +544,7 @@ export default function StockNumbers({ detail, report }: { detail: CompanyDetail
             </ChartCard>
           )}
           {lastGroup && (
-            <ChartCard title={{ en: "Profit for each share, by quarter", bn: "প্রান্তিক অনুযায়ী শেয়ারপ্রতি মুনাফা" }} icon={<IconChartBars size={16} />} chip={qChip}>
+            <ChartCard title={{ en: "Profit for each share, by quarter", bn: "প্রান্তিকভিত্তিক ইপিএস" }} icon={<IconChartBars size={16} />} chip={qChip}>
               <GroupBars groups={qGroups} series={QUARTER_SERIES} aria="Profit for each share by quarter" fmt={(v) => tk2(v)} />
               <Legend
                 items={QUARTER_SERIES.map((s, i) => ({
@@ -556,13 +556,13 @@ export default function StockNumbers({ detail, report }: { detail: CompanyDetail
               <p className="snk-note">
                 <T
                   en={`The figures are for ${lastGroup.x}. Q4 is the full year less its first nine months.`}
-                  bn={`সংখ্যাগুলো ${lastGroup.x} সালের। Q4 = পুরো বছর থেকে প্রথম নয় মাস বাদে।`}
+                  bn={`${lastGroup.x} সালের হিসাব। Q4 = পুরো বছরের ইপিএস থেকে প্রথম নয় মাস বাদ দিয়ে।`}
                 />
               </p>
             </ChartCard>
           )}
           {navPts.length > 0 && (
-            <ChartCard title={{ en: "What it owns for each share (NAV)", bn: "শেয়ারপ্রতি সম্পদ (এনএভি)" }} icon={<IconBlocks size={16} />} chip={chipOf(navPts)}>
+            <ChartCard title={{ en: "What it owns for each share (NAV)", bn: "শেয়ারপ্রতি এনএভি" }} icon={<IconBlocks size={16} />} chip={chipOf(navPts)}>
               <Split
                 n={navPts.length}
                 tab="nav"
@@ -574,17 +574,17 @@ export default function StockNumbers({ detail, report }: { detail: CompanyDetail
             </ChartCard>
           )}
           {pePts.length > 1 && (
-            <ChartCard title={{ en: "Price for its profit (P/E)", bn: "মুনাফার তুলনায় দাম (পিই)" }} icon={<IconTarget size={16} />}>
+            <ChartCard title={{ en: "Price for its profit (P/E)", bn: "পিই" }} icon={<IconTarget size={16} />}>
               <Split
                 n={pePts.length}
                 tab="pe"
                 lockHref={lockHref}
-                what={{ en: "Every year end", bn: "প্রতিটি বছর শেষ" }}
+                what={{ en: "Every year end", bn: "প্রতি বছর শেষে" }}
                 short={<Bars points={pePts.slice(-FREE_POINTS)} aria="P/E at each year end and now" />}
                 full={<Bars points={pePts} aria="P/E at each year end and now" />}
               />
               <p className="snk-note">
-                <T en="At each year end, and now. Lower is cheaper for its profit." bn="প্রতি বছর শেষে, আর এখন। কম হলে মুনাফার তুলনায় সস্তা।" />
+                <T en="At each year end, and now. Lower is cheaper for its profit." bn="প্রতি বছর শেষের ও বর্তমান পিই। পিই যত কম, শেয়ার তত সস্তা।" />
               </p>
             </ChartCard>
           )}
@@ -610,7 +610,7 @@ export default function StockNumbers({ detail, report }: { detail: CompanyDetail
             </ChartCard>
           )}
           {!lender && lastCash && cashGroups.length > 1 && (
-            <ChartCard title={{ en: "Profit and the cash that came in (৳ crore)", bn: "মুনাফা আর নগদে যা এসেছে (৳ কোটি)" }} icon={<IconWallet size={16} />}>
+            <ChartCard title={{ en: "Profit and the cash that came in (৳ crore)", bn: "মুনাফা ও ব্যবসা থেকে আসা নগদ (৳ কোটি)" }} icon={<IconWallet size={16} />}>
               <Split
                 n={cashGroups.length}
                 tab="cash"
@@ -631,7 +631,7 @@ export default function StockNumbers({ detail, report }: { detail: CompanyDetail
           {ownersNow.length > 0 && (
             <ChartCard
               id="ownership"
-              title={{ en: "Who owns it", bn: "কার কাছে কত শেয়ার" }}
+              title={{ en: "Who owns it", bn: "শেয়ারের মালিকানা" }}
               icon={<IconPie size={16} />}
               chip={sh?.as_of_date ? { label: { en: "On", bn: "তারিখ:" }, text: formatDate(String(sh.as_of_date)), tone: null } : null}
             >
@@ -643,7 +643,7 @@ export default function StockNumbers({ detail, report }: { detail: CompanyDetail
           )}
           {lineSeries.length > 0 && ownerRows.length >= 2 && (
             <ChartCard
-              title={{ en: "Owners over time (%)", bn: "সময়ের সঙ্গে মালিকানা (%)" }}
+              title={{ en: "Owners over time (%)", bn: "মালিকানার পরিবর্তন (%)" }}
               icon={<IconActivity size={16} />}
               chip={
                 sponsorMove != null
@@ -659,7 +659,7 @@ export default function StockNumbers({ detail, report }: { detail: CompanyDetail
                 n={ownerRows.length}
                 tab="owners"
                 lockHref={lockHref}
-                what={{ en: `All ${ownerRows.length} monthly reports`, bn: `সব ${ownerRows.length}টি মাসিক হিসাব` }}
+                what={{ en: `All ${ownerRows.length} monthly reports`, bn: `${ownerRows.length}টি মাসিক প্রতিবেদন` }}
                 short={
                   <Lines
                     rows={ownerRows.slice(-FREE_POINTS)}
@@ -683,7 +683,7 @@ export default function StockNumbers({ detail, report }: { detail: CompanyDetail
             </ChartCard>
           )}
           {peerPts.length > 1 && (
-            <ChartCard id="peers" title={{ en: "P/E next to similar companies", bn: "একই ধরনের কোম্পানির পাশে পিই" }} icon={<IconTarget size={16} />}>
+            <ChartCard id="peers" title={{ en: "P/E next to similar companies", bn: "একই ধরনের কোম্পানির সঙ্গে পিইর তুলনা" }} icon={<IconTarget size={16} />}>
               <NumbersLock
                 tab="peers"
                 line
@@ -697,14 +697,14 @@ export default function StockNumbers({ detail, report }: { detail: CompanyDetail
               <p className="snk-note">
                 <T
                   en={`The last bar is ${profile.trading_code}. Lower is cheaper for its profit.`}
-                  bn={`শেষ বারটি ${profile.trading_code}। কম হলে মুনাফার তুলনায় সস্তা।`}
+                  bn={`শেষ বারটি ${profile.trading_code}-এর। পিই যত কম, শেয়ার তত সস্তা।`}
                 />
               </p>
             </ChartCard>
           )}
         </div>
         <p className="st-source">
-          <T en="From DSE and the company's own accounts." bn="সূত্র: ডিএসই আর কোম্পানির নিজের হিসাব।" />
+          <T en="From DSE and the company's own accounts." bn="সূত্র: ডিএসই ও কোম্পানির আর্থিক প্রতিবেদন।" />
         </p>
       </section>
     </div>

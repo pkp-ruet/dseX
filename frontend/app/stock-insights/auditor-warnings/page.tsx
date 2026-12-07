@@ -60,11 +60,11 @@ export default async function AuditorWarningsPage() {
             name={{ en: "Auditor warnings", bn: "নিরীক্ষকের আপত্তি" }}
             title={{
               en: `Auditors did not fully approve the accounts of ${data.companies} DSE companies. See who, and why.`,
-              bn: `ডিএসইর ${data.companies}টি কোম্পানির হিসাব নিরীক্ষক পুরোপুরি অনুমোদন করেননি। কারা, আর কেন, দেখুন।`,
+              bn: `ডিএসইর ${data.companies}টি কোম্পানির হিসাব নিরীক্ষক পুরোপুরি অনুমোদন করেননি। কোনগুলো এবং কেন, দেখুন।`,
             }}
             lead={{
               en: "DSE posts only one line about these reports. We read every auditor's report behind it and explain the reasons in plain words.",
-              bn: "এসব প্রতিবেদন নিয়ে ডিএসই শুধু এক লাইন দেয়। আমরা এর পেছনের প্রতিটি নিরীক্ষক প্রতিবেদন পড়ে কারণগুলো সহজ ভাষায় বুঝিয়ে বলি।",
+              bn: "এসব প্রতিবেদন নিয়ে ডিএসই শুধু এক লাইনের নোটিশ দেয়। প্রতিটির পেছনের নিরীক্ষা প্রতিবেদন পড়ে কারণগুলো এখানে সহজ ভাষায় তুলে ধরা হয়েছে।",
             }}
             taste={
               ex ? (
@@ -117,15 +117,15 @@ export default async function AuditorWarningsPage() {
           },
           {
             en: "We read each of those reports from the last 12 months and sort the auditor's reasons into serious and smaller ones.",
-            bn: "গত 12 মাসের প্রতিটি প্রতিবেদন আমরা পড়ি আর নিরীক্ষকের কারণগুলো গুরুতর ও ছোট, এই দুই ভাগে সাজাই।",
+            bn: "গত 12 মাসের প্রতিটি প্রতিবেদন পড়ে নিরীক্ষকের কারণগুলো গুরুতর ও ছোট, এই দুই ভাগে সাজানো হয়।",
           },
           {
             en: "Serious reasons can change what a company is worth. Smaller ones are usually about staff funds or tax.",
-            bn: "গুরুতর কারণ কোম্পানির মূল্য বদলে দিতে পারে। ছোট কারণগুলো সাধারণত কর্মীদের তহবিল বা কর নিয়ে।",
+            bn: "গুরুতর কারণ কোম্পানির প্রকৃত মূল্য বদলে দিতে পারে। ছোট কারণগুলো সাধারণত কর্মী তহবিল বা কর-সংক্রান্ত।",
           },
           {
             en: "A few reports are scanned images we can't read. We say so, and link the report so you can read it yourself.",
-            bn: "কিছু প্রতিবেদন ছবি হিসেবে স্ক্যান করা, যা আমরা পড়তে পারি না। সেগুলো আমরা জানিয়ে দিই, আর প্রতিবেদনের লিংক দিই যাতে নিজে পড়তে পারেন।",
+            bn: "কিছু প্রতিবেদন ছবি হিসেবে স্ক্যান করা, যা স্বয়ংক্রিয়ভাবে পড়া যায় না। সেগুলো আলাদা করে জানানো হয়, সঙ্গে প্রতিবেদনের লিংক দেওয়া থাকে, যাতে নিজে পড়ে নিতে পারেন।",
           },
         ]}
       >

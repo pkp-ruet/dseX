@@ -18,31 +18,31 @@ const PILLARS = [
     label: "Profit",
     labelBn: "মুনাফা",
     desc: "Is the company making money, and has it done so year after year? We look at earnings per share over five years, how profit has grown, and the return on shareholders' money.",
-    descBn: "কোম্পানি কি মুনাফা করছে, আর বছরের পর বছর তা ধরে রাখতে পারছে? আমরা পাঁচ বছরের ইপিএস, মুনাফা কতটা বেড়েছে, আর শেয়ারহোল্ডারদের টাকায় কতটা মুনাফা হচ্ছে তা দেখি।",
+    descBn: "কোম্পানি কি মুনাফা করছে, আর বছরের পর বছর তা ধরে রাখতে পারছে? এখানে দেখা হয় পাঁচ বছরের ইপিএস, মুনাফার প্রবৃদ্ধি এবং শেয়ারহোল্ডারদের মূলধনের ওপর মুনাফার হার।",
   },
   {
     label: "Finances",
     labelBn: "আর্থিক অবস্থা",
     desc: "Does the company carry too much debt, and can it pay its bills? We check its loans, the cash its business brings in, and how easily it meets short-term costs. For banks we look at how much of their own capital stands behind their loans.",
-    descBn: "কোম্পানির কি ঋণ বেশি, আর খরচ মেটাতে পারছে কি না? আমরা দেখি ঋণ কত, ব্যবসা থেকে কত নগদ আসে, আর স্বল্পমেয়াদি খরচ কত সহজে মেটায়। ব্যাংকের বেলায় দেখি, ঋণের পেছনে ব্যাংকের নিজের মূলধন কতটা আছে।",
+    descBn: "কোম্পানির ঋণ কি মাত্রার বেশি, আর দায় মেটানোর সামর্থ্য আছে কি? এখানে দেখা হয় ঋণের পরিমাণ, ব্যবসা থেকে আসা নগদ টাকা এবং স্বল্পমেয়াদি দায় মেটানোর সক্ষমতা। ব্যাংকের ক্ষেত্রে দেখা হয়, বিতরণ করা ঋণের পেছনে ব্যাংকের নিজস্ব মূলধন কতটা।",
   },
   {
     label: "Business",
     labelBn: "ব্যবসার শক্তি",
     desc: "Can the company hold its place against rivals? We measure its profit margins, how steady its sales are from year to year, and how it ranks by size in its sector.",
-    descBn: "কোম্পানি কি প্রতিযোগীদের মধ্যে নিজের জায়গা ধরে রাখতে পারে? আমরা দেখি মুনাফার মার্জিন, বছরে বছরে বিক্রি কতটা স্থির, আর সেক্টরের মধ্যে আকারে কোম্পানিটি কোথায়।",
+    descBn: "প্রতিযোগীদের মধ্যে কোম্পানি কি নিজের অবস্থান ধরে রাখতে পারে? এখানে দেখা হয় মুনাফার মার্জিন, বছরভেদে বিক্রির স্থিতিশীলতা এবং আকারে সেক্টরের মধ্যে কোম্পানির অবস্থান।",
   },
   {
     label: "Price",
     labelBn: "দাম",
     desc: "Is the share fairly priced today? We compare the years of profit and the assets you pay for with the company's own usual levels and with similar companies. This check is not part of the grade: a falling price doesn't make a company stronger. It decides the price word and whether we'd buy.",
-    descBn: "আজকের দাম কি ন্যায্য? কত বছরের মুনাফা আর কতটা সম্পদের দাম দিচ্ছেন, তা আমরা কোম্পানির নিজের স্বাভাবিক মাত্রা আর একই ধরনের কোম্পানির সঙ্গে মিলিয়ে দেখি। এই যাচাই গ্রেডের অংশ নয়: দাম কমলে কোম্পানি শক্তিশালী হয়ে যায় না। এটি দামের মূল্যায়ন আর কেনার মতো কি না, তা ঠিক করে।",
+    descBn: "আজকের দাম কি ন্যায্য? পিই ও পিবি কোম্পানির নিজের স্বাভাবিক মাত্রা এবং একই ধরনের কোম্পানির সঙ্গে মিলিয়ে দেখা হয়। এই মানদণ্ড গ্রেডের অংশ নয়, কারণ দাম কমলে কোম্পানি শক্তিশালী হয়ে যায় না। দামের মূল্যায়ন এবং শেয়ারটি কেনার উপযোগী কি না, তা এখান থেকেই ঠিক হয়।",
   },
   {
     label: "Dividend",
     labelBn: "ডিভিডেন্ড",
     desc: "Does the company share its profit with shareholders, and can it afford to? We track how regularly it pays a cash dividend, how much of its profit that takes, and whether the dividend has grown.",
-    descBn: "কোম্পানি কি শেয়ারহোল্ডারদের সঙ্গে মুনাফা ভাগ করে, আর তা দেওয়ার সামর্থ্য আছে কি না? আমরা দেখি কত নিয়মিত নগদ ডিভিডেন্ড দেয়, তাতে মুনাফার কত অংশ যায়, আর ডিভিডেন্ড বেড়েছে কি না।",
+    descBn: "কোম্পানি কি শেয়ারহোল্ডারদের সঙ্গে মুনাফা ভাগ করে, আর সেই সামর্থ্য কি আছে? এখানে দেখা হয় নগদ ডিভিডেন্ড কতটা নিয়মিত, তাতে মুনাফার কত অংশ যায় এবং ডিভিডেন্ড বেড়েছে কি না।",
   },
 ];
 
@@ -61,7 +61,7 @@ const NOT_LIST = [
   },
   {
     en: "A high score does not mean the price will rise. Please always check a share yourself before you buy.",
-    bn: "বেশি স্কোর মানেই দাম বাড়বে, এমন নয়। কেনার আগে সব সময় নিজে যাচাই করে নিন।",
+    bn: "স্কোর বেশি হলেই দাম বাড়বে, এমন নয়। কেনার আগে সব সময় নিজে যাচাই করে নিন।",
   },
 ];
 
@@ -69,17 +69,17 @@ const NOT_LIST = [
 const PROBLEMS = [
   {
     en: "Its auditor doubts the business can keep running, or objects to its accounts for a serious reason",
-    bn: "নিরীক্ষক সন্দেহ করছেন ব্যবসাটি চালু রাখা যাবে কি না, বা গুরুতর কারণে হিসাবে আপত্তি জানিয়েছেন",
+    bn: "নিরীক্ষক ব্যবসা চালু থাকা নিয়ে সংশয় প্রকাশ করেছেন, বা গুরুতর কারণে হিসাবে আপত্তি জানিয়েছেন",
   },
-  { en: "DSE found its factory closed", bn: "ডিএসই এর কারখানা বন্ধ পেয়েছে" },
+  { en: "DSE found its factory closed", bn: "ডিএসই পরিদর্শনে কারখানা বন্ধ পেয়েছে" },
   {
     en: "Its loans are bigger than the whole company's market value",
-    bn: "এর ঋণ কোম্পানির পুরো বাজারমূল্যের চেয়েও বেশি",
+    bn: "ঋণ কোম্পানির পুরো বাজার মূলধনের চেয়েও বেশি",
   },
-  { en: "It made a loss in its latest results", bn: "সর্বশেষ ফলে এর লোকসান হয়েছে" },
-  { en: "Its latest accounts are 2 or more years old", bn: "এর সর্বশেষ হিসাব 2 বছর বা তার বেশি পুরোনো" },
-  { en: "DSE has put it in the Z category", bn: "ডিএসই একে জেড ক্যাটাগরিতে রেখেছে" },
-  { en: "We have too few of its figures to judge it", bn: "বিচার করার মতো যথেষ্ট তথ্য আমাদের হাতে নেই" },
+  { en: "It made a loss in its latest results", bn: "সর্বশেষ আর্থিক ফলে লোকসান হয়েছে" },
+  { en: "Its latest accounts are 2 or more years old", bn: "সর্বশেষ প্রকাশিত হিসাব 2 বছর বা তার বেশি পুরোনো" },
+  { en: "DSE has put it in the Z category", bn: "ডিএসই শেয়ারটিকে জেড ক্যাটাগরিতে নামিয়েছে" },
+  { en: "We have too few of its figures to judge it", bn: "মূল্যায়নের মতো যথেষ্ট তথ্য পাওয়া যায়নি" },
 ];
 
 const GROUP_ORDER: TierKey[] = ["excellent", "good", "average", "weak"];
@@ -96,7 +96,7 @@ export default function AboutPage() {
         lead={
           <T
             en="TopStockBD studies the finances of every company listed on the Dhaka Stock Exchange (DSE) and gives each one a score. You can make better decisions without reading a single annual report."
-            bn="ঢাকা স্টক এক্সচেঞ্জে (ডিএসই) তালিকাভুক্ত প্রতিটি কোম্পানির আর্থিক হিসাব TopStockBD বিশ্লেষণ করে, আর প্রতিটিকে একটি স্কোর দেয়। একটিও বার্ষিক প্রতিবেদন না পড়ে আপনি ভালো সিদ্ধান্ত নিতে পারেন।"
+            bn="ঢাকা স্টক এক্সচেঞ্জে (ডিএসই) তালিকাভুক্ত প্রতিটি কোম্পানির আর্থিক হিসাব TopStockBD বিশ্লেষণ করে, আর প্রতিটিকে একটি স্কোর দেয়। একটিও বার্ষিক প্রতিবেদন না পড়েই আপনি সুবিবেচিত সিদ্ধান্ত নিতে পারবেন।"
           />
         }
       />
@@ -109,13 +109,13 @@ export default function AboutPage() {
         <p className={P}>
           <T
             en="Many investors in Bangladesh buy shares on tips from friends, brokers or social media. This is not because they don't care about a company's finances. It is because proper research is hard."
-            bn="বাংলাদেশের অনেক বিনিয়োগকারী বন্ধু, ব্রোকার বা সোশ্যাল মিডিয়ার টিপস শুনে শেয়ার কেনেন। কোম্পানির আর্থিক অবস্থা নিয়ে তাঁরা ভাবেন না, তা নয়। আসলে ঠিকমতো খোঁজখবর নেওয়া কঠিন।"
+            bn="বাংলাদেশের অনেক বিনিয়োগকারী বন্ধু, ব্রোকার বা সোশ্যাল মিডিয়ার টিপস শুনে শেয়ার কেনেন। কোম্পানির আর্থিক অবস্থা নিয়ে তাঁরা ভাবেন না, তা নয়; সমস্যা হলো, ঠিকমতো খোঁজখবর নেওয়া কঠিন।"
           />
         </p>
         <p className={P}>
           <T
             en="Reading an annual report takes hours. You need to understand accounts, compare figures across years, and know what a sensible P/E is for a textile company compared with a medicine maker. Most people don't have the time or the training."
-            bn="একটি বার্ষিক প্রতিবেদন পড়তে কয়েক ঘণ্টা লাগে। হিসাব বুঝতে হয়, কয়েক বছরের সংখ্যা মেলাতে হয়, আর জানতে হয় একটি বস্ত্র কোম্পানি আর একটি ওষুধ কোম্পানির জন্য কোন পিই যুক্তিসংগত। বেশির ভাগ মানুষের সেই সময় বা প্রশিক্ষণ থাকে না।"
+            bn="একটি বার্ষিক প্রতিবেদন পড়তে কয়েক ঘণ্টা লাগে। হিসাব বুঝতে হয়, কয়েক বছরের সংখ্যা মেলাতে হয়, আর জানতে হয় একটি বস্ত্র কোম্পানি আর একটি ওষুধ কোম্পানির জন্য কোন পিই যুক্তিসংগত। বেশিরভাগ মানুষের সেই সময় বা প্রশিক্ষণ থাকে না।"
           />
         </p>
         <p className={P}>
@@ -140,7 +140,7 @@ export default function AboutPage() {
             bn={
               <>
                 ডিএসইতে তালিকাভুক্ত প্রতিটি কোম্পানির প্রকাশিত আর্থিক তথ্য আমরা সংগ্রহ করি: মুনাফা, ঋণ, মার্জিন,
-                ডিভিডেন্ড আর দাম। সব কোম্পানিকে একই নিয়মে যাচাই করে সব মিলিয়ে একটি{" "}
+                ডিভিডেন্ড আর দাম। সব কোম্পানিকে একই নিয়মে মূল্যায়ন করে সব মিলিয়ে একটি{" "}
                 <strong className="text-text-main">0 থেকে 100-এর স্কোর</strong> দিই।
               </>
             }
@@ -160,10 +160,10 @@ export default function AboutPage() {
             }
             bn={
               <>
-                স্কোর দেখায় ব্যবসার চারটি যাচাইয়ে কোম্পানিটি কতটা শক্তিশালী: মুনাফা, আর্থিক অবস্থা, ব্যবসার শক্তি আর
+                ব্যবসার চারটি মানদণ্ডে কোম্পানি কতটা শক্তিশালী, স্কোর তা দেখায়: মুনাফা, আর্থিক অবস্থা, ব্যবসার শক্তি ও
                 ডিভিডেন্ডের ধারা। শেয়ারের দাম আলাদাভাবে বিচার করা হয়। স্কোর যত বেশি, তত ভালো। প্রতিটি কোম্পানি চারটি
-                গ্রেডের একটিও পায়। গ্রেড স্কোর কেটে ঠিক হয় না, ঠিক হয় ওই যাচাইগুলোর নিয়মে, তাই নামটি সবসময় বলে
-                কোম্পানিটি আসলে কেমন:{" "}
+                গ্রেডের একটিও পায়। গ্রেড স্কোরের সীমা দিয়ে নয়, ওই মানদণ্ডগুলোর নিয়মে ঠিক হয়, তাই নামটিই বলে দেয়
+                কোম্পানি আসলে কেমন:{" "}
                 <strong className="text-text-main">সব দিকে শক্তিশালী, বেশিরভাগ দিকে শক্তিশালী, মিশ্র</strong> আর{" "}
                 <strong className="text-text-main">বেশিরভাগ দিকে দুর্বল</strong>, যাতে দ্রুত বাছাই করতে পারেন।
               </>
@@ -181,9 +181,9 @@ export default function AboutPage() {
             }
             bn={
               <>
-                এর বাইরে, প্রতিটি শেয়ারের <strong className="text-text-main">পূর্ণ রিপোর্ট</strong> (প্রিমিয়াম) বলে আজ
-                শেয়ারটি কেনা উচিত কি না। গ্রেড বলে কোম্পানিটি কতটা শক্তিশালী। আর ওই উত্তর আজকের দাম আর শেয়ারটির
-                লেনদেন কতটা হয়, তা-ও দেখে।
+                এর বাইরে, প্রতিটি শেয়ারের <strong className="text-text-main">পূর্ণ রিপোর্ট</strong> (প্রিমিয়াম) জানায়, আজ
+                শেয়ারটি কেনা উচিত কি না। গ্রেড জানায় কোম্পানি কতটা শক্তিশালী; রিপোর্টের উত্তরে আজকের দাম এবং শেয়ারটির
+                লেনদেনের পরিমাণও বিবেচনা করা হয়।
               </>
             }
           />
@@ -191,7 +191,7 @@ export default function AboutPage() {
         <p className={P}>
           <T
             en="We make no predictions and set no price targets. We give you a clear, orderly view of what the figures say."
-            bn="আমরা কোনো পূর্বাভাস দিই না, দামের লক্ষ্যও ঠিক করি না। সংখ্যাগুলো কী বলছে, তা গুছিয়ে পরিষ্কারভাবে দেখাই।"
+            bn="আমরা কোনো পূর্বাভাস দিই না, লক্ষ্যমূল্যও ঠিক করি না। সংখ্যাগুলো কী বলছে, শুধু তা গুছিয়ে স্পষ্টভাবে তুলে ধরি।"
           />
         </p>
       </section>
@@ -199,12 +199,12 @@ export default function AboutPage() {
       {/* The five checks */}
       <section className="space-y-5">
         <h2 className={H2}>
-          <T en="The four checks behind the grade, and the price" bn="গ্রেডের পেছনের চারটি যাচাই, আর দাম" />
+          <T en="The four checks behind the grade, and the price" bn="গ্রেডের চারটি মানদণ্ড, এবং দাম" />
         </h2>
         <p className={P}>
           <T
             en="Every company's grade comes from four checks of its business. Each one answers a question a careful analyst would ask when reading the accounts. The price is the fifth question, answered on its own, so a cheaper share never reads as a stronger company. How the four checks turn into a grade is explained below."
-            bn="প্রতিটি কোম্পানির গ্রেড আসে তার ব্যবসার চারটি যাচাই থেকে। প্রতিটি যাচাই এমন একটি প্রশ্নের উত্তর দেয়, যা একজন মনোযোগী বিশ্লেষক হিসাব পড়ার সময় করতেন। দাম পঞ্চম প্রশ্ন, তার উত্তর আলাদা, যাতে দাম কমলে কোম্পানিকে বেশি শক্তিশালী মনে না হয়। চারটি যাচাই থেকে গ্রেড কীভাবে ঠিক হয়, তা নিচে বলা আছে।"
+            bn="প্রতিটি কোম্পানির গ্রেড আসে ব্যবসার চারটি মানদণ্ড থেকে। প্রতিটি মানদণ্ড এমন একটি প্রশ্নের উত্তর দেয়, যা একজন মনোযোগী বিশ্লেষক হিসাব পড়ার সময় করেন। দাম পঞ্চম প্রশ্ন; এর উত্তর আলাদাভাবে দেওয়া হয়, যাতে দাম কমলেই কোম্পানিকে বেশি শক্তিশালী মনে না হয়। চারটি মানদণ্ড থেকে গ্রেড কীভাবে ঠিক হয়, তা নিচে দেওয়া হলো।"
           />
         </p>
         <div className="space-y-3.5">
@@ -237,7 +237,7 @@ export default function AboutPage() {
         <p className={P}>
           <T
             en="Each of the four checks gets a word: strong, fair or weak. The grade comes from those words, so its name is always true. A check we can't measure, such as an insurer's business strength, is left out. The score only sets the order inside a grade."
-            bn="চারটি যাচাইয়ের প্রতিটিকে আমরা একটি শব্দ দিই: শক্তিশালী, মোটামুটি বা দুর্বল। গ্রেড আসে ওই শব্দগুলো থেকে, তাই গ্রেডের নাম সবসময় সত্যি। যে যাচাই মাপা যায় না, যেমন বিমা কোম্পানির ব্যবসার শক্তি, তা বাদ থাকে। স্কোর শুধু একই গ্রেডের ভেতরে ক্রম ঠিক করে।"
+            bn="চারটি মানদণ্ডের প্রতিটিতে কোম্পানি একটি মূল্যায়ন পায়: শক্তিশালী, মোটামুটি বা দুর্বল। গ্রেড আসে ওই মূল্যায়ন থেকে, তাই গ্রেডের নাম কোম্পানির প্রকৃত অবস্থাই বলে। যে মানদণ্ড মাপা যায় না, যেমন বিমা কোম্পানির ব্যবসার শক্তি, তা বাদ থাকে। স্কোর শুধু একই গ্রেডের ভেতরে ক্রম ঠিক করে।"
           />
         </p>
         <div className="soft-card divide-y divide-border">
@@ -255,7 +255,7 @@ export default function AboutPage() {
         <p className={P}>
           <T
             en="Some facts outweigh the checks. One of these holds a company at Mixed at best; two or more make it Mostly weak:"
-            bn="কিছু তথ্য যাচাইয়ের চেয়েও বেশি গুরুত্বপূর্ণ। এর একটি থাকলে কোম্পানি বড়জোর মিশ্র হয়; দুটি বা তার বেশি থাকলে বেশিরভাগ দিকে দুর্বল:"
+            bn="কিছু তথ্য মানদণ্ডের চেয়েও বেশি গুরুত্ব পায়। এর একটি থাকলে কোম্পানি বড়জোর মিশ্র গ্রেড পায়; দুটি বা তার বেশি থাকলে পায় বেশিরভাগ দিকে দুর্বল:"
           />
         </p>
         <ul className="soft-card p-5 space-y-3">
@@ -271,7 +271,7 @@ export default function AboutPage() {
         <p className={P}>
           <T
             en="A grade changes only when a check moves clearly past its line, so a company sitting right on a line doesn't flip back and forth from one day to the next."
-            bn="কোনো যাচাই তার সীমা স্পষ্টভাবে পার হলে তবেই গ্রেড বদলায়। তাই ঠিক সীমার ওপর থাকা কোম্পানির গ্রেড দিনে দিনে ওঠানামা করে না।"
+            bn="কোনো মানদণ্ড তার সীমা স্পষ্টভাবে পার হলে তবেই গ্রেড বদলায়। তাই সীমার ঠিক কাছাকাছি থাকা কোম্পানির গ্রেড দিনে দিনে ওঠানামা করে না।"
           />
         </p>
       </section>
@@ -284,19 +284,19 @@ export default function AboutPage() {
         <p className={P}>
           <T
             en="We want every investor in Bangladesh, whether a student, a small saver or an experienced trader, to have the kind of understanding that used to need a financial analyst or hours of spreadsheet work."
-            bn="আমরা চাই বাংলাদেশের প্রত্যেক বিনিয়োগকারী, শিক্ষার্থী হোন, ছোট সঞ্চয়কারী হোন বা অভিজ্ঞ বিনিয়োগকারী, এমন ধারণা পান যার জন্য আগে একজন বিশ্লেষক বা কয়েক ঘণ্টার হিসাব লাগত।"
+            bn="আমরা চাই, বাংলাদেশের প্রত্যেক বিনিয়োগকারী, তিনি শিক্ষার্থী, ছোট সঞ্চয়কারী বা অভিজ্ঞ বিনিয়োগকারী যে-ই হোন, এমন ধারণা পান, যার জন্য আগে একজন বিশ্লেষক বা কয়েক ঘণ্টার হিসাব লাগত।"
           />
         </p>
         <p className={P}>
           <T
             en="Understanding a company's finances should not be hard to reach. The data is public and the maths can be learned. We do it for you, the same way, across the whole market."
-            bn="কোম্পানির আর্থিক অবস্থা বোঝা কঠিন হওয়ার কথা নয়। তথ্য প্রকাশিত, হিসাবও শেখা যায়। আমরা পুরো বাজারের জন্য একই নিয়মে কাজটি করে দিই।"
+            bn="কোম্পানির আর্থিক অবস্থা বোঝা কঠিন হওয়ার কথা নয়। তথ্য প্রকাশিত, হিসাবও শেখা যায়। পুরো বাজারের জন্য একই নিয়মে কাজটি আমরা করে দিই।"
           />
         </p>
         <p className={P}>
           <T
             en="The scores, grades and market data are free. Premium adds the full reasoning on every share, for readers who want it."
-            bn="স্কোর, গ্রেড আর বাজারের তথ্য ফ্রি। যাঁরা চান, তাঁদের জন্য প্রিমিয়ামে আছে প্রতিটি শেয়ারের পূর্ণ ব্যাখ্যা।"
+            bn="স্কোর, গ্রেড ও বাজারের তথ্য বিনা খরচে পাওয়া যায়। যাঁরা আরও গভীরে যেতে চান, তাঁদের জন্য প্রিমিয়ামে আছে প্রতিটি শেয়ারের পূর্ণ ব্যাখ্যা।"
           />
         </p>
       </section>

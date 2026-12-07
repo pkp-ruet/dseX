@@ -21,53 +21,53 @@ type Bi = { en: string; bn: string };
 // No "holdings" entry since 2026-11-02: free accounts have no shares cap any more.
 const COPY: Partial<Record<LimitKind, (n: number) => { title: Bi; line: Bi; gets: Bi }>> = {
   watchlist: (n) => ({
-    title: { en: `You follow ${n} shares, the most a free account can`, bn: `আপনি ${n}টি শেয়ার অনুসরণ করছেন, ফ্রি অ্যাকাউন্টে এর বেশি যায় না` },
+    title: { en: `You follow ${n} shares, the most a free account can`, bn: `আপনার ওয়াচলিস্টে ${n}টি শেয়ার আছে, ফ্রি অ্যাকাউন্টের সর্বোচ্চ সীমা` },
     line: {
       en: "To follow a new share, stop following one first. With Premium you can follow as many as you like.",
-      bn: "নতুন শেয়ার অনুসরণ করতে আগে একটি বাদ দিন। প্রিমিয়ামে যত খুশি শেয়ার অনুসরণ করতে পারবেন।",
+      bn: "নতুন শেয়ার রাখতে আগে একটি সরিয়ে নিন। প্রিমিয়ামে ওয়াচলিস্টে যত খুশি শেয়ার রাখা যায়।",
     },
-    gets: { en: "Follow as many shares as you like", bn: "যত খুশি শেয়ার অনুসরণ" },
+    gets: { en: "Follow as many shares as you like", bn: "ওয়াচলিস্টে যত খুশি শেয়ার" },
   }),
   alerts: (n) => ({
     title: {
       en: `You have ${n} rules and price alerts on, the most a free account can`,
-      bn: `আপনার ${n}টি নিয়ম ও প্রাইস অ্যালার্ট চালু আছে, ফ্রি অ্যাকাউন্টে এর বেশি যায় না`,
+      bn: `আপনার ${n}টি নিয়ম ও প্রাইস অ্যালার্ট চালু আছে, ফ্রি অ্যাকাউন্টের সর্বোচ্চ সীমা`,
     },
     line: {
       en: "Turn one off to set a new one. With Premium you can watch as many as you need, and hear the same evening.",
-      bn: "নতুন দিতে একটি বন্ধ করুন। প্রিমিয়ামে যত দরকার তত নিয়মে নজর রাখতে পারবেন, আর সেদিন সন্ধ্যায়ই জানবেন।",
+      bn: "নতুন একটি চালু করতে আগে একটি বন্ধ করুন। প্রিমিয়ামে যত দরকার তত নিয়ম ও অ্যালার্ট রাখা যায়, আর খবর পৌঁছায় সেদিন সন্ধ্যায়ই।",
     },
-    gets: { en: "As many watch rules and price alerts as you need", bn: "যত দরকার তত নিয়ম আর প্রাইস অ্যালার্ট" },
+    gets: { en: "As many watch rules and price alerts as you need", bn: "যত দরকার তত নিয়ম ও প্রাইস অ্যালার্ট" },
   }),
   portfolios: () => ({
     title: { en: "A free account has one portfolio", bn: "ফ্রি অ্যাকাউন্টে একটি পোর্টফোলিও থাকে" },
     line: {
       en: "Premium lets you keep up to six, so a parent's or spouse's BO account can sit apart from yours.",
-      bn: "প্রিমিয়ামে ছয়টি পর্যন্ত রাখা যায়, যাতে মা-বাবা বা স্বামী/স্ত্রীর বিও অ্যাকাউন্ট আপনার থেকে আলাদা থাকে।",
+      bn: "প্রিমিয়ামে ছয়টি পর্যন্ত পোর্টফোলিও রাখা যায়। মা-বাবা বা স্বামী/স্ত্রীর বিও অ্যাকাউন্ট আলাদাভাবে রাখতে পারবেন।",
     },
     gets: { en: "Up to six portfolios", bn: "ছয়টি পর্যন্ত পোর্টফোলিও" },
   }),
   compare: (n) => ({
-    title: { en: `A free account compares ${n} shares at a time`, bn: `ফ্রি অ্যাকাউন্টে একসাথে ${n}টি শেয়ার তুলনা করা যায়` },
+    title: { en: `A free account compares ${n} shares at a time`, bn: `ফ্রি অ্যাকাউন্টে একসঙ্গে ${n}টি শেয়ার তুলনা করা যায়` },
     line: {
       en: "Take one share off to add another. With Premium you can put up to 10 side by side, with our analysis of each.",
-      bn: "নতুন শেয়ার যোগ করতে একটি বাদ দিন। প্রিমিয়ামে 10টি পর্যন্ত পাশাপাশি দেখা যায়, সাথে প্রতিটির ওপর আমাদের বিশ্লেষণ।",
+      bn: "নতুন শেয়ার যোগ করতে একটি সরিয়ে নিন। প্রিমিয়ামে 10টি পর্যন্ত শেয়ার পাশাপাশি তুলনা করা যায়, প্রতিটির বিশ্লেষণসহ।",
     },
-    gets: { en: "Compare up to 10 shares at once", bn: "একসাথে 10টি পর্যন্ত শেয়ার তুলনা" },
+    gets: { en: "Compare up to 10 shares at once", bn: "একসঙ্গে 10টি পর্যন্ত শেয়ার তুলনা" },
   }),
   custom_lists: () => ({
     title: { en: "Saving screens is part of Premium", bn: "স্ক্রিন সেভ করা প্রিমিয়ামের অংশ" },
     line: {
       en: "Save your own screens, and we tell you each day when a new share joins one.",
-      bn: "নিজের স্ক্রিন সেভ করুন, নতুন শেয়ার যোগ হলে আমরা প্রতিদিন জানিয়ে দেব।",
+      bn: "নিজের স্ক্রিন সেভ করে রাখুন। কোনো স্ক্রিনে নতুন শেয়ার যুক্ত হলে আমরা সেদিনই জানিয়ে দেব।",
     },
-    gets: { en: "Your screens checked every day", bn: "আপনার স্ক্রিন প্রতিদিন যাচাই" },
+    gets: { en: "Your screens checked every day", bn: "প্রতিদিন আপনার স্ক্রিনে নজরদারি" },
   }),
 };
 
 const ALSO: Bi[] = [
   { en: "The full report on every share", bn: "প্রতিটি শেয়ারের পূর্ণ রিপোর্ট" },
-  { en: "Your shares checked every day", bn: "আপনার শেয়ার প্রতিদিন যাচাই" },
+  { en: "Your shares checked every day", bn: "প্রতিদিন আপনার শেয়ারে নজরদারি" },
 ];
 
 /**
@@ -136,7 +136,7 @@ export default function LimitSheet() {
           <div className="min-w-0">
             <p className="ans-eyebrow">Premium</p>
             <p className="ans-title">
-              <T en="No limits, and our full read on your shares" bn="কোনো সীমা নেই, আর আপনার শেয়ারে আমাদের পূর্ণ বিশ্লেষণ" />
+              <T en="No limits, and our full read on your shares" bn="কোনো সীমা নেই, সঙ্গে আপনার শেয়ারের পূর্ণ বিশ্লেষণ" />
             </p>
           </div>
         </div>

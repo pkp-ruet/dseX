@@ -97,7 +97,7 @@ export default function ValuationPanel({ financials, latestPrice, scoreRow, valu
         sub={
           <T
             en="How today's price compares with the company's profit, its assets and its own past."
-            bn="কোম্পানির মুনাফা, সম্পদ আর নিজের অতীতের তুলনায় আজকের দাম কেমন।"
+            bn="মুনাফা, সম্পদ ও নিজের অতীতের তুলনায় আজকের দামের অবস্থান।"
           />
         }
       />
@@ -114,7 +114,7 @@ export default function ValuationPanel({ financials, latestPrice, scoreRow, valu
         {tile(
           { en: "Dividend yield", bn: "ডিভিডেন্ড ইল্ড" },
           divYield != null ? `${divYield.toFixed(2)}%` : "—",
-          { en: "Yearly cash dividend as a share of the price", bn: "দামের তুলনায় বছরে নগদ ডিভিডেন্ড" },
+          { en: "Yearly cash dividend as a share of the price", bn: "বার্ষিক নগদ ডিভিডেন্ড, দামের শতাংশে" },
         )}
         {tile(
           { en: "P/B", bn: "পিবি" },
@@ -129,7 +129,7 @@ export default function ValuationPanel({ financials, latestPrice, scoreRow, valu
         <p className="mb-4 text-sm text-text-muted">
           <T en="Is this price low or high? " bn="এই দাম কম না বেশি? " />
           <a href={verdictHref} className="font-semibold text-primary-ink hover:underline">
-            <T en="See our view on the price" bn="দাম নিয়ে আমাদের মত দেখুন" />
+            <T en="See our view on the price" bn="দাম নিয়ে আমাদের মূল্যায়ন দেখুন" />
           </a>
         </p>
       )}
@@ -179,7 +179,7 @@ export default function ValuationPanel({ financials, latestPrice, scoreRow, valu
                 <p className="text-sm leading-snug mt-3 text-text-muted">
                   <T
                     en="Today's P/E uses the last 12 months of profit. Each past year uses that year's own profit."
-                    bn="আজকের পিই শেষ 12 মাসের মুনাফা দিয়ে হিসাব করা। আগের প্রতিটি বছরে সেই বছরের মুনাফা ধরা হয়েছে।"
+                    bn="আজকের পিই গত 12 মাসের মুনাফার ভিত্তিতে হিসাব করা; আগের প্রতিটি বছরের পিই সেই বছরের মুনাফার ভিত্তিতে।"
                   />
                 </p>
               )}
@@ -204,10 +204,10 @@ export default function ValuationPanel({ financials, latestPrice, scoreRow, valu
                 {currentPb != null ? (
                   <T
                     en={`Net assets per share over the years. Today the price is ${currentPb.toFixed(1)} times the net assets.`}
-                    bn={`বছরভিত্তিক শেয়ারপ্রতি নিট সম্পদ। আজকের দাম নিট সম্পদের ${currentPb.toFixed(1)} গুণ।`}
+                    bn={`বছরভিত্তিক শেয়ারপ্রতি এনএভি। আজকের দাম এনএভির ${currentPb.toFixed(1)} গুণ।`}
                   />
                 ) : (
-                  <T en="Net assets per share over the years." bn="বছরভিত্তিক শেয়ারপ্রতি নিট সম্পদ।" />
+                  <T en="Net assets per share over the years." bn="বছরভিত্তিক শেয়ারপ্রতি এনএভি।" />
                 )}
               </p>
             </>
@@ -219,12 +219,12 @@ export default function ValuationPanel({ financials, latestPrice, scoreRow, valu
                 {tile(
                   { en: "This share's P/E", bn: "এই শেয়ারের পিই" },
                   currentPe != null ? currentPe.toFixed(1) : "—",
-                  { en: "Price compared with profit today", bn: "আজ মুনাফার তুলনায় দাম" },
+                  { en: "Price compared with profit today", bn: "বর্তমান মুনাফার ভিত্তিতে" },
                 )}
                 {tile(
                   { en: "Sector's typical P/E", bn: "সেক্টরের সাধারণ পিই" },
                   sectorPe != null ? sectorPe.toFixed(1) : "—",
-                  { en: "The middle company in its sector", bn: "সেক্টরের মাঝামাঝি কোম্পানি" },
+                  { en: "The middle company in its sector", bn: "সেক্টরের মাঝামাঝি কোম্পানির পিই" },
                 )}
               </div>
             </div>

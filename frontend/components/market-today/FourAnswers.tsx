@@ -132,13 +132,13 @@ function breadthNote(since: MarketSinceYesterday | null | undefined): Bi | null 
   if (br.better_than >= br.of / 2) {
     return {
       en: `More shares rose today than on ${br.better_than} of the last ${br.of} trading days.`,
-      bn: `গত ${br.of} লেনদেনের দিনের ${br.better_than} দিনের চেয়ে আজ বেশি শেয়ারের দাম বেড়েছে।`,
+      bn: `গত ${br.of} কার্যদিবসের মধ্যে ${br.better_than} দিনের তুলনায় আজ বেশি শেয়ারের দাম বেড়েছে।`,
     };
   }
   const worse = br.of - br.better_than;
   return {
     en: `Fewer shares rose today than on ${worse} of the last ${br.of} trading days.`,
-    bn: `গত ${br.of} লেনদেনের দিনের ${worse} দিনের চেয়ে আজ কম শেয়ারের দাম বেড়েছে।`,
+    bn: `গত ${br.of} কার্যদিবসের মধ্যে ${worse} দিনের তুলনায় আজ কম শেয়ারের দাম বেড়েছে।`,
   };
 }
 
@@ -160,7 +160,7 @@ function priceNote(s: MarketStats): Bi | null {
   const p = Math.round(s.price_pos_pct);
   return {
     en: `DSEX sits ${p}% of the way up from this year's low to its high.`,
-    bn: `এ বছরের সর্বনিম্ন থেকে সর্বোচ্চের পথে ডিএসইএক্স এখন ${p}% ওপরে।`,
+    bn: `এ বছরের সর্বনিম্ন থেকে সর্বোচ্চের ব্যবধানের ${p}% পথ পেরিয়েছে ডিএসইএক্স।`,
   };
 }
 
@@ -169,7 +169,7 @@ function valueNote(s: MarketStats): Bi | null {
   const t = Math.round(s.cheap_pct / 10);
   return {
     en: `${t} in 10 shares cost less than usual for the profit they make.`,
-    bn: `প্রতি 10টির ${t}টি শেয়ারের দাম মুনাফার তুলনায় স্বাভাবিকের চেয়ে কম।`,
+    bn: `প্রতি 10টি শেয়ারের ${t}টির পিই এখন নিজের স্বাভাবিক পিইর চেয়ে কম।`,
   };
 }
 
@@ -193,17 +193,17 @@ function whyRows(s: MarketStats): WhyRow[] {
       v: { en: `${s.up} rose, ${s.down} fell · ${pct}% rose`, bn: `${s.up}টি বেড়েছে, ${s.down}টি কমেছে · ${pct}% বেড়েছে` },
       rule: {
         en: "Counted over the shares whose price moved. Over 60% reads as rising and under 40% as falling. Anything in between is mixed.",
-        bn: "যেসব শেয়ারের দাম বদলেছে শুধু সেগুলো ধরে হিসাব। 60%-এর বেশি হলে বাজার বাড়ছে, 40%-এর কম হলে কমছে। মাঝামাঝি হলে মিশ্র।",
+        bn: "শুধু দাম বদলানো শেয়ারগুলো হিসাবে ধরা হয়। 60%-এর বেশি হলে বাজার ঊর্ধ্বমুখী, 40%-এর কম হলে নিম্নমুখী, মাঝামাঝি হলে মিশ্র।",
       },
     });
   }
   if (s.price_pos_pct != null && s.year_low != null && s.year_high != null) {
     rows.push({
       k: { en: "Where the index sits this year", bn: "এ বছর সূচক কোথায় আছে" },
-      v: { en: `${Math.round(s.price_pos_pct)}% of the way up its range`, bn: `বছরের সীমার ${Math.round(s.price_pos_pct)}% ওপরে` },
+      v: { en: `${Math.round(s.price_pos_pct)}% of the way up its range`, bn: `বছরের সীমার ${Math.round(s.price_pos_pct)}% ওপরে অবস্থান` },
       rule: {
         en: `This year's low is ${idx(s.year_low)} and its high is ${idx(s.year_high)}. Under 25% is near the bottom, and over 75% is near the top.`,
-        bn: `এ বছরের সর্বনিম্ন ${idx(s.year_low)} আর সর্বোচ্চ ${idx(s.year_high)}। 25%-এর নিচে মানে সর্বনিম্নের কাছে, 75%-এর ওপরে মানে সর্বোচ্চের কাছে।`,
+        bn: `এ বছরের সর্বনিম্ন ${idx(s.year_low)}, সর্বোচ্চ ${idx(s.year_high)}। 25%-এর নিচে থাকলে সূচক সর্বনিম্নের কাছে, 75%-এর ওপরে থাকলে সর্বোচ্চের কাছে।`,
       },
     });
   }
@@ -214,7 +214,7 @@ function whyRows(s: MarketStats): WhyRow[] {
       v: { en: v, bn: v },
       rule: {
         en: "A move bigger than 1% either way sets the direction. A smaller move counts as flat.",
-        bn: "যেকোনো দিকে 1%-এর বেশি নড়লে দিক ঠিক হয়। এর কম হলে সমান ধরা হয়।",
+        bn: "কোনো দিকে 1%-এর বেশি নড়লে সেটিই বাজারের দিক। এর কম হলে অপরিবর্তিত ধরা হয়।",
       },
     });
   }
@@ -227,7 +227,7 @@ function whyRows(s: MarketStats): WhyRow[] {
       },
       rule: {
         en: "55% or more is cheap, and 35% or less is expensive. A share counts as cheap when the years of profit you pay for it today are fewer than its own usual of recent years.",
-        bn: "55% বা তার বেশি হলে দাম কম, 35% বা তার কম হলে দাম বেশি। আজ শেয়ারটির জন্য যত বছরের মুনাফার দাম দিতে হয়, তা গত কয়েক বছরের নিজের স্বাভাবিকের চেয়ে কম হলে শেয়ারটিকে সস্তা ধরা হয়।",
+        bn: "55% বা তার বেশি হলে বাজারে দাম কম, 35% বা তার কম হলে বেশি। কোনো শেয়ারের আজকের পিই গত কয়েক বছরের স্বাভাবিক পিইর চেয়ে কম হলে শেয়ারটিকে সস্তা ধরা হয়।",
       },
     });
   }
@@ -238,7 +238,7 @@ function whyRows(s: MarketStats): WhyRow[] {
       v: { en: v, bn: v },
       rule: {
         en: `${crore(s.turnover_mn)} today, against ${crore(s.turnover_avg_mn)} on an average day this month. 1.15× or more is busy, and 0.85× or less is quiet.`,
-        bn: `আজ ${croreBn(s.turnover_mn)}, এ মাসের গড় দিনে ${croreBn(s.turnover_avg_mn)}। 1.15 গুণ বা বেশি হলে ব্যস্ত, 0.85 গুণ বা কম হলে শান্ত।`,
+        bn: `আজ ${croreBn(s.turnover_mn)}, এ মাসের গড় দিনে ${croreBn(s.turnover_avg_mn)}। 1.15 গুণ বা বেশি হলে বাজার ব্যস্ত, 0.85 গুণ বা কম হলে শান্ত।`,
       },
     });
   }
@@ -251,7 +251,7 @@ function whyRows(s: MarketStats): WhyRow[] {
       },
       rule: {
         en: "This mixes today's share of risers, trading against yesterday and the index move. Under 40 is worried, and over 60 is confident.",
-        bn: "এতে আজ কত শেয়ারের দাম বেড়েছে, গতকালের তুলনায় লেনদেন আর সূচকের ওঠানামা মেলানো হয়। 40-এর নিচে উদ্বিগ্ন, 60-এর ওপরে আত্মবিশ্বাসী।",
+        bn: "আজ কত শেয়ারের দাম বেড়েছে, গতকালের তুলনায় লেনদেন কেমন এবং সূচক কতটা ওঠানামা করেছে, এই তিনটি মিলিয়ে হিসাব করা হয়। 40-এর নিচে উদ্বিগ্ন, 60-এর ওপরে আত্মবিশ্বাসী।",
       },
     });
   }
@@ -305,7 +305,7 @@ export default function FourAnswers({
     <MkCard
       id="mk-answers"
       title={<T en="Today in four answers" bn="চার প্রশ্নে আজকের বাজার" />}
-      note={<T en="Worked out from every share that traded." bn="লেনদেন হওয়া প্রতিটি শেয়ার ধরে হিসাব।" />}
+      note={<T en="Worked out from every share that traded." bn="লেনদেন হওয়া সব শেয়ারের ভিত্তিতে হিসাব।" />}
       className="mk-answers"
     >
       <div className="mk-answer-grid">
@@ -333,13 +333,13 @@ export default function FourAnswers({
       {why.length > 0 && (
         <details className="mk-why">
           <summary>
-            <T en="How we decide" bn="আমরা কীভাবে ঠিক করি" />
+            <T en="How we decide" bn="যেভাবে নির্ধারণ করা হয়" />
             <IconChevronDown size={16} />
           </summary>
           <p className="mk-card-note">
             <T
               en="Six plain checks, refreshed after every trading day. Here are today's numbers and the cut-offs that turn them into words."
-              bn="ছয়টি সহজ যাচাই, প্রতিটি লেনদেনের দিনের পর হালনাগাদ হয়। এখানে আজকের সংখ্যা আর যে সীমা দিয়ে সেগুলো কথায় বলা হয়, তা দেওয়া আছে।"
+              bn="ছয়টি সহজ মানদণ্ড, প্রতিটি কার্যদিবস শেষে হালনাগাদ হয়। নিচে আজকের সংখ্যা এবং যে সীমার ভিত্তিতে সেগুলো ভাষায় প্রকাশ করা হয়, তা দেওয়া আছে।"
             />
           </p>
           <ul className="mk-why-list">

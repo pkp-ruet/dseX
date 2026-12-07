@@ -112,7 +112,7 @@ def test_problem_note_says_what_held_it_back():
     v = vals(9.0, 8.0, 8.0, 9.0)
     en, bn = gr.problem_note(v, ["z_category"], "average", WORDS)
     assert "“Strong all round”" in en and "Z category" in en and "“Mixed”" in en
-    assert "জেড ক্যাটাগরি" in bn
+    assert "Z ক্যাটাগরি" in bn
     en, _ = gr.problem_note(v, ["loss", "old_accounts"], "weak", WORDS)
     assert en.startswith("It is “Mostly weak” because of 2 serious problems")
     # A problem that changed nothing (its checks already say Mixed) is not news.

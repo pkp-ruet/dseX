@@ -98,7 +98,7 @@ const PAGES: PageShortcut[] = [
     label: "Premium",
     labelBn: "প্রিমিয়াম",
     sub: "What Premium adds, and the plans",
-    subBn: "প্রিমিয়ামে কী আছে, আর প্ল্যান",
+    subBn: "প্রিমিয়ামের সুবিধা ও প্ল্যান",
     keys: ["premium", "plan", "plans", "price", "pay", "bkash", "nagad", "subscribe", "upgrade", "প্রিমিয়াম", "প্ল্যান", "বিকাশ", "নগদ"],
   },
 ];
@@ -427,7 +427,7 @@ export default function GlobalSearch() {
       }}
       role="dialog"
       aria-modal="true"
-      aria-label={bn ? "শেয়ার আর পেজ খুঁজুন" : "Search stocks and pages"}
+      aria-label={bn ? "শেয়ার ও পেজ খুঁজুন" : "Search stocks and pages"}
     >
       <div className="global-search-panel">
         <div className="search-bar-box search-bar-open">
@@ -449,7 +449,7 @@ export default function GlobalSearch() {
             autoComplete="off"
             spellCheck={false}
             role="combobox"
-            aria-label={bn ? "কোম্পানি আর পেজ খুঁজুন" : "Search companies and pages"}
+            aria-label={bn ? "কোম্পানি ও পেজ খুঁজুন" : "Search companies and pages"}
             aria-autocomplete="list"
             aria-expanded={items.length > 0}
             aria-controls="global-search-listbox"

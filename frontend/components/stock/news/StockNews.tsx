@@ -27,9 +27,9 @@ const FILTER_OF: Partial<Record<NoticeKind, Filter>> = {
 
 const FILTERS: { key: Filter; en: string; bn: string }[] = [
   { key: "all", en: "All", bn: "সব" },
-  { key: "results", en: "Results", bn: "ফলাফল" },
+  { key: "results", en: "Results", bn: "আর্থিক ফল" },
   { key: "dividend", en: "Dividend", bn: "ডিভিডেন্ড" },
-  { key: "owners", en: "Owners", bn: "মালিক" },
+  { key: "owners", en: "Owners", bn: "মালিকানা" },
   { key: "warnings", en: "Warnings", bn: "সতর্কতা" },
   { key: "ours", en: "Our analysis", bn: "আমাদের বিশ্লেষণ" },
 ];
@@ -74,7 +74,7 @@ function Notice({ it, prices, open }: { it: Extract<Item, { type: "notice" }>; p
         <Locked>
           <div className="snw-means">
             <b>
-              <T en="What it means" bn="এর মানে" />
+              <T en="What it means" bn="তাৎপর্য" />
             </b>
             {tx(it.means.text)}
           </div>
@@ -82,12 +82,12 @@ function Notice({ it, prices, open }: { it: Extract<Item, { type: "notice" }>; p
       )}
       {it.means && !open && (
         <a href="#ch-premium" className="snw-lock pl-free">
-          <T en="What it means · Premium" bn="এর মানে কী · প্রিমিয়াম" />
+          <T en="What it means · Premium" bn="তাৎপর্য · প্রিমিয়াম" />
         </a>
       )}
       {mv != null && (
         <p className="snw-after">
-          <T en={`Price in the ${AFTER_DAYS} trading days after: `} bn={`পরের ${AFTER_DAYS} লেনদেনের দিনে দাম: `} />
+          <T en={`Price in the ${AFTER_DAYS} trading days after: `} bn={`পরবর্তী ${AFTER_DAYS} কার্যদিবসে দাম: `} />
           <b className="nums" data-up={mv >= 0 ? "1" : "0"}>
             {mv >= 0 ? (
               <T en={`up ${mv.toFixed(1)}%`} bn={`${mv.toFixed(1)}% বেড়েছে`} />
@@ -193,7 +193,7 @@ export default function StockNews({
           <T en="What the company told DSE" bn="কোম্পানি ডিএসইকে যা জানিয়েছে" />
         </h2>
         <p className="st-lead">
-          <T en="Every notice in plain words. Tap to see DSE's own words." bn="প্রতিটি নোটিশ সহজ ভাষায়। ডিএসইর মূল লেখা দেখতে চাপুন।" />
+          <T en="Every notice in plain words. Tap to see DSE's own words." bn="প্রতিটি নোটিশ সহজ ভাষায়। ডিএসইর মূল লেখা দেখতে ট্যাপ করুন।" />
         </p>
         <div className="st-chips" role="group" aria-label="Filter">
           {FILTERS.filter((f) => (f.key === "ours" ? open && counts("ours") > 0 : f.key === "all" || counts(f.key) > 0)).map((f) => (
@@ -254,7 +254,7 @@ export default function StockNews({
           </button>
         )}
         <p className="st-source">
-          <T en="From DSE's news for this company." bn="সূত্র: এই কোম্পানির ডিএসই খবর।" />
+          <T en="From DSE's news for this company." bn="সূত্র: ডিএসইতে প্রকাশিত কোম্পানির খবর।" />
         </p>
       </section>
     </div>

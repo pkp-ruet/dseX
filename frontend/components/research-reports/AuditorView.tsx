@@ -13,7 +13,7 @@ import { Bar, RrSection, ShowMore } from "./parts";
 const SECTORS_SHOWN = 8;
 
 const SORTS: ListSort[] = [
-  { id: "worst", label: { en: "Worst first", bn: "সবচেয়ে খারাপটি আগে" }, dir: "asc" },
+  { id: "worst", label: { en: "Worst first", bn: "সবচেয়ে গুরুতরটি আগে" }, dir: "asc" },
   { id: "posted", label: { en: "Newest report first", bn: "নতুন প্রতিবেদন আগে" }, dir: "desc" },
   SORT_PRICE,
   SORT_NAME,
@@ -74,7 +74,7 @@ function Inner({ data, quotes }: { data: AuditorTracker; quotes?: Quotes | null 
         lead={
           <T
             en="One company can have more than one reason. The serious ones can change what a company is worth."
-            bn="একটি কোম্পানির একাধিক কারণ থাকতে পারে। গুরুতর কারণগুলো কোম্পানির মূল্য বদলে দিতে পারে।"
+            bn="একটি কোম্পানির ক্ষেত্রে একাধিক কারণ থাকতে পারে। গুরুতর কারণ কোম্পানির প্রকৃত মূল্য বদলে দিতে পারে।"
           />
         }
       >
@@ -88,11 +88,11 @@ function Inner({ data, quotes }: { data: AuditorTracker; quotes?: Quotes | null 
 
       <RrSection
         id="rr-auditor-list"
-        title={<T en="All companies, worst first" bn="সব কোম্পানি, সবচেয়ে খারাপটি আগে" />}
+        title={<T en="All companies, worst first" bn="সব কোম্পানি, সবচেয়ে গুরুতরটি আগে" />}
         lead={
           <T
             en="Each company's newest auditor's report. Tap a name for its full analysis."
-            bn="প্রতিটি কোম্পানির সর্বশেষ নিরীক্ষক প্রতিবেদন। পুরো বিশ্লেষণ দেখতে নামে চাপুন।"
+            bn="প্রতিটি কোম্পানির সর্বশেষ নিরীক্ষা প্রতিবেদন। পুরো বিশ্লেষণ দেখতে নামে ট্যাপ করুন।"
           />
         }
       >
@@ -194,7 +194,7 @@ function AuditLines({ item: i }: { item: AuditItem }) {
           <T en={`Posted ${posted.en}.`} bn={`প্রকাশ ${posted.bn}।`} />
         )}{" "}
         {i.reasons.length > 0 ? (
-          <T en={`The auditor pointed to ${reasonsEn}.`} bn={`নিরীক্ষক দেখিয়েছেন: ${reasonsBn}।`} />
+          <T en={`The auditor pointed to ${reasonsEn}.`} bn={`নিরীক্ষক যেসব বিষয় তুলে ধরেছেন: ${reasonsBn}।`} />
         ) : i.group === "going_concern" ? (
           <T en="The auditor doubts the company can keep running." bn="কোম্পানি চালু থাকতে পারবে কি না, নিরীক্ষক সন্দিহান।" />
         ) : null}

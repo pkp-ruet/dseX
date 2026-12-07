@@ -114,10 +114,10 @@ def _q_profit(sections: dict, parts: dict, vals: dict) -> dict:
     loss_now = (last is not None and last < 0) or (ty.get("word") or {}).get("en") == "Loss"
     if loss_now:
         return _q("profit", q, bi("No, a loss", "না, লোকসান"), "bad",
-                  bi("It lost money in its latest results.", "সর্বশেষ ফলে কোম্পানির লোকসান হয়েছে।"),
+                  bi("It lost money in its latest results.", "সর্বশেষ আর্থিক ফলে কোম্পানি লোকসান করেছে।"),
                   short=bi("It is making a loss", "লোকসানে চলছে"), group="loss",
                   you=bi("A company that is losing money can't pay a steady dividend.",
-                         "লোকসানে থাকা কোম্পানি নিয়মিত ডিভিডেন্ড দিতে পারে না।"))
+                         "লোকসানি কোম্পানি নিয়মিত ডিভিডেন্ড দিতে পারে না।"))
     ranks = {r["label"]["en"]: r for r in (sections.get("sector") or {}).get("ranks") or []}
     marg = ranks.get("Profit kept from sales")
     band = _check(vals, "p1_biz")
@@ -125,41 +125,41 @@ def _q_profit(sections: dict, parts: dict, vals: dict) -> dict:
     if marg and marg.get("of", 0) >= 3:
         r, n = marg["rank"], marg["of"]
         picture = {"kind": "place", "rank": r, "of": n,
-                   "label": bi(f"No. {r} of {n} {SAME_BUSINESS[0]}", f"{n}টি {SAME_BUSINESS[1]} মধ্যে {r} নম্বর")}
+                   "label": bi(f"No. {r} of {n} {SAME_BUSINESS[0]}", f"একই ব্যবসার {n}টি কোম্পানির মধ্যে {r} নম্বর")}
         if r <= max(1, math.ceil(n / 4)):
-            ans, tone = bi("Yes, a lot", "হ্যাঁ, অনেক"), "good"
+            ans, tone = bi("Yes, a lot", "হ্যাঁ, বেশ ভালো"), "good"
             say = bi("It makes more profit from its sales than most companies in the same business.",
-                     "একই ব্যবসার বেশির ভাগ কোম্পানির চেয়ে বিক্রি থেকে বেশি মুনাফা করে।")
+                     "একই ব্যবসার বেশিরভাগ কোম্পানির চেয়ে বেশি লাভজনক।")
         elif r <= math.ceil(n / 2):
             ans, tone = bi("Yes", "হ্যাঁ"), "good"
             say = bi("It makes more profit from its sales than about half the companies in the same business.",
-                     "একই ব্যবসার প্রায় অর্ধেক কোম্পানির চেয়ে বিক্রি থেকে বেশি মুনাফা করে।")
+                     "একই ব্যবসার প্রায় অর্ধেক কোম্পানির চেয়ে বেশি লাভজনক।")
         elif r <= math.ceil(n * 3 / 4):
-            ans, tone = bi("Some", "কিছুটা"), "okay"
+            ans, tone = bi("Some", "মোটামুটি"), "okay"
             say = bi("It makes less profit from its sales than most companies in the same business.",
-                     "একই ব্যবসার বেশির ভাগ কোম্পানির চেয়ে বিক্রি থেকে কম মুনাফা করে।")
+                     "একই ব্যবসার বেশিরভাগ কোম্পানির চেয়ে কম লাভজনক।")
         else:
-            ans, tone = bi("Only a little", "অল্প"), "bad" if band == "weak" else "okay"
+            ans, tone = bi("Only a little", "সামান্য"), "bad" if band == "weak" else "okay"
             say = bi("It makes less profit from its sales than almost every company in the same business.",
-                     "একই ব্যবসার প্রায় সব কোম্পানির চেয়ে বিক্রি থেকে কম মুনাফা করে।")
+                     "একই ব্যবসার প্রায় সব কোম্পানির চেয়ে কম লাভজনক।")
     elif band == "strong":
         ans, tone = bi("Yes", "হ্যাঁ"), "good"
-        say = bi("On our checks, its profit is strong.", "আমাদের যাচাইয়ে এর মুনাফা শক্তিশালী।")
+        say = bi("On our checks, its profit is strong.", "মুনাফার দিক থেকে কোম্পানিটি শক্তিশালী।")
     elif band == "weak":
-        ans, tone = bi("Little", "অল্প"), "bad"
-        say = bi("On our checks, its profit is weak.", "আমাদের যাচাইয়ে এর মুনাফা দুর্বল।")
+        ans, tone = bi("Little", "সামান্য"), "bad"
+        say = bi("On our checks, its profit is weak.", "মুনাফার দিক থেকে কোম্পানিটি দুর্বল।")
     elif band == "fair":
-        ans, tone = bi("Some", "কিছুটা"), "okay"
-        say = bi("On our checks, its profit is fair, not strong.", "আমাদের যাচাইয়ে এর মুনাফা মোটামুটি, শক্তিশালী নয়।")
+        ans, tone = bi("Some", "মোটামুটি"), "okay"
+        say = bi("On our checks, its profit is fair, not strong.", "মুনাফা মোটামুটি, শক্তিশালী বলা যায় না।")
     else:
         return _q("profit", q, bi("Can't say", "বলা যাচ্ছে না"), "none",
-                  bi("We don't have enough of its accounts to judge this yet.", "এটি বিচার করার মতো যথেষ্ট হিসাব এখনো নেই।"))
-    you = {"good": bi("Even when costs go up, it can still make a profit.", "খরচ বাড়লেও এটি মুনাফা করতে পারে।"),
-           "okay": bi("If costs go up, its profit can shrink quickly.", "খরচ বাড়লে এর মুনাফা দ্রুত কমে যেতে পারে।"),
-           "bad": bi("Little profit leaves little room for a dividend.", "মুনাফা কম হলে ডিভিডেন্ডের সুযোগও কম থাকে।")}[tone]
-    short = {"good": bi("Makes more profit than most companies like it", "একই রকম বেশির ভাগ কোম্পানির চেয়ে বেশি মুনাফা করে"),
-             "okay": bi("Makes less profit than most companies like it", "একই রকম বেশির ভাগ কোম্পানির চেয়ে কম মুনাফা করে"),
-             "bad": bi("Makes very little profit", "খুব কম মুনাফা করে")}[tone]
+                  bi("We don't have enough of its accounts to judge this yet.", "বিচার করার মতো যথেষ্ট আর্থিক হিসাব এখনো পাওয়া যায়নি।"))
+    you = {"good": bi("Even when costs go up, it can still make a profit.", "খরচ বাড়লেও মুনাফা ধরে রাখার সামর্থ্য আছে।"),
+           "okay": bi("If costs go up, its profit can shrink quickly.", "খরচ বাড়লে মুনাফা দ্রুত কমে যেতে পারে।"),
+           "bad": bi("Little profit leaves little room for a dividend.", "মুনাফা কম থাকায় ডিভিডেন্ড দেওয়ার সুযোগও সীমিত।")}[tone]
+    short = {"good": bi("Makes more profit than most companies like it", "একই ব্যবসার বেশিরভাগ কোম্পানির চেয়ে বেশি লাভজনক"),
+             "okay": bi("Makes less profit than most companies like it", "একই ব্যবসার বেশিরভাগ কোম্পানির চেয়ে কম লাভজনক"),
+             "bad": bi("Makes very little profit", "মুনাফা খুবই কম")}[tone]
     return _q("profit", q, ans, tone, say, short=short, picture=picture, you=you)
 
 
@@ -172,11 +172,11 @@ def _growth_words(pct: float) -> tuple[dict, str, dict]:
     if pct >= GROWING:
         return bi("Yes", "হ্যাঁ"), "good", bi("This year it went up.", "এ বছর বেড়েছে।")
     if pct >= SAME:
-        return bi("Yes, slowly", "হ্যাঁ, ধীরে"), "okay", bi("This year it went up only a little.", "এ বছর অল্প বেড়েছে।")
+        return bi("Yes, slowly", "হ্যাঁ, ধীরগতিতে"), "okay", bi("This year it went up only a little.", "এ বছর সামান্য বেড়েছে।")
     if pct > -SAME:
-        return bi("Not really", "তেমন না"), "okay", bi("This year it is about the same.", "এ বছর প্রায় একই আছে।")
+        return bi("Not really", "তেমন নয়"), "okay", bi("This year it is about the same.", "এ বছর প্রায় অপরিবর্তিত।")
     if pct > -GROWING:
-        return bi("Down a little", "একটু কমেছে"), "okay", bi("This year it went down a little.", "এ বছর একটু কমেছে।")
+        return bi("Down a little", "কিছুটা কমেছে"), "okay", bi("This year it went down a little.", "এ বছর কিছুটা কমেছে।")
     return bi("No, going down", "না, কমছে"), "bad", bi("This year it went down.", "এ বছর কমেছে।")
 
 
@@ -195,7 +195,7 @@ def _q_growth(sections: dict, parts: dict) -> dict:
                if len(series) >= 3 else None)
     n = len(series)
     ups = sum(1 for a, b in zip(series, series[1:]) if b[1] > a[1])
-    s1 = (bi(f"Profit went up in {ups} of the last {n - 1} years.", f"গত {n - 1} বছরের {ups}টিতে মুনাফা বেড়েছে।")
+    s1 = (bi(f"Profit went up in {ups} of the last {n - 1} years.", f"গত {n - 1} বছরের মধ্যে {ups} বছর মুনাফা বেড়েছে।")
           if n >= 3 else None)
     # A year earlier: the last full year's change (when this year is a
     # quarter, that is the newest yearly figure; when it is a full year, the
@@ -207,15 +207,15 @@ def _q_growth(sections: dict, parts: dict) -> dict:
         if ch >= GROWING:
             before = bi(f"In {pair[1][0]} profit went up.", f"{pair[1][0]} সালে মুনাফা বেড়েছিল।")
         elif ch > -SAME:
-            before = bi(f"In {pair[1][0]} it was about the same.", f"{pair[1][0]} সালে প্রায় একই ছিল।") if ch < SAME \
-                else bi(f"In {pair[1][0]} it went up a little.", f"{pair[1][0]} সালে অল্প বেড়েছিল।")
+            before = bi(f"In {pair[1][0]} it was about the same.", f"{pair[1][0]} সালে মুনাফা প্রায় অপরিবর্তিত ছিল।") if ch < SAME \
+                else bi(f"In {pair[1][0]} it went up a little.", f"{pair[1][0]} সালে মুনাফা সামান্য বেড়েছিল।")
         else:
             before = bi(f"In {pair[1][0]} profit went down.", f"{pair[1][0]} সালে মুনাফা কমেছিল।")
     if loss_now:
         return _q("growth", q, bi("No, a loss", "না, লোকসান"), "bad",
-                  _join(s1, bi("Now it is losing money.", "এখন লোকসান হচ্ছে।")),
-                  short=bi("Profit has turned into a loss", "মুনাফা লোকসানে পরিণত হয়েছে"), picture=picture, group="loss",
-                  you=bi("If the losses go on, the dividend can stop.", "লোকসান চলতে থাকলে ডিভিডেন্ড বন্ধ হতে পারে।"),
+                  _join(s1, bi("Now it is losing money.", "এখন লোকসান গুনছে।")),
+                  short=bi("Profit has turned into a loss", "মুনাফা থেকে লোকসানে নেমেছে"), picture=picture, group="loss",
+                  you=bi("If the losses go on, the dividend can stop.", "লোকসান অব্যাহত থাকলে ডিভিডেন্ড বন্ধ হয়ে যেতে পারে।"),
                   before=before)
     if pct is not None:
         ans, tone, s2 = _growth_words(pct)
@@ -227,12 +227,12 @@ def _q_growth(sections: dict, parts: dict) -> dict:
         s2 = None
     else:
         return _q("growth", q, bi("Can't say", "বলা যাচ্ছে না"), "none",
-                  bi("We don't have enough years of its accounts yet.", "এর যথেষ্ট বছরের হিসাব এখনো নেই।"), picture=picture)
+                  bi("We don't have enough years of its accounts yet.", "যথেষ্ট বছরের আর্থিক হিসাব এখনো পাওয়া যায়নি।"), picture=picture)
     you = {"good": bi("A growing profit can mean a bigger dividend later.", "মুনাফা বাড়লে পরে ডিভিডেন্ডও বাড়তে পারে।"),
-           "okay": bi("Don't expect fast growth. Watch the next result.", "দ্রুত বাড়ার আশা করবেন না। পরের ফলাফল খেয়াল করুন।"),
+           "okay": bi("Don't expect fast growth. Watch the next result.", "দ্রুত প্রবৃদ্ধির আশা না করাই ভালো। পরের আর্থিক ফলের দিকে নজর রাখুন।"),
            "bad": bi("If profit keeps falling, the dividend can fall too.", "মুনাফা কমতে থাকলে ডিভিডেন্ডও কমতে পারে।")}[tone]
     short = {"good": bi("Profit is going up", "মুনাফা বাড়ছে"),
-             "okay": (bi("Profit is growing slowly", "মুনাফা ধীরে বাড়ছে") if ans["en"] == "Yes, slowly"
+             "okay": (bi("Profit is growing slowly", "মুনাফা ধীরগতিতে বাড়ছে") if ans["en"] == "Yes, slowly"
                       else bi("Profit is not growing", "মুনাফা বাড়ছে না")),
              "bad": bi("Profit is falling", "মুনাফা কমছে")}[tone]
     return _q("growth", q, ans, tone, _join(s1, s2), short=short, picture=picture, you=you, before=before)
@@ -244,32 +244,32 @@ def _q_cash(inp: dict, sections: dict) -> Optional[dict]:
     ca = sections.get("cash")
     if not ca or not ca.get("years"):
         return None   # banks, finance companies, insurers: not measured this way
-    q = bi("Did the money really come in?", "টাকা কি সত্যিই এসেছে?")
+    q = bi("Did the money really come in?", "মুনাফা কি নগদে এসেছে?")
     if (ca.get("word") or {}).get("en") == "No profit":
         return _q("cash", q, bi("No profit", "মুনাফা নেই"), "bad",
-                  bi("It made a loss, so there was no profit to bring in.", "লোকসান হয়েছে, তাই আসার মতো মুনাফা ছিল না।"),
+                  bi("It made a loss, so there was no profit to bring in.", "কোম্পানি লোকসান করেছে, তাই নগদে আসার মতো মুনাফা ছিল না।"),
                   short=bi("No profit to bring in as cash", "নগদে আসার মতো মুনাফা নেই"), group="loss")
     last = ca["years"][-1]
     r, y = last["ratio"], last["year"]
     if r < 0:
         ans, tone = bi("No", "না"), "bad"
         say = bi("More cash went out of the business than came in, even with a profit.",
-                 "মুনাফা দেখালেও ব্যবসা থেকে যত টাকা এসেছে, তার চেয়ে বেশি বেরিয়ে গেছে।")
+                 "মুনাফা দেখালেও ব্যবসায় যত নগদ এসেছে, তার চেয়ে বেশি খরচ হয়ে গেছে।")
     elif r >= 95:
         ans, tone = bi("Yes", "হ্যাঁ"), "good"
-        say = bi("All the profit it showed came in as real cash.", "যত মুনাফা দেখিয়েছে, পুরোটাই আসল টাকা হয়ে এসেছে।")
+        say = bi("All the profit it showed came in as real cash.", "ঘোষিত মুনাফার পুরোটাই নগদে এসেছে।")
     elif r >= sr.CASH_STRONG_RATIO:
         ans, tone = bi("Yes", "হ্যাঁ"), "good"
-        say = bi("Almost all the profit it showed came in as real cash.", "যত মুনাফা দেখিয়েছে, প্রায় পুরোটাই আসল টাকা হয়ে এসেছে।")
+        say = bi("Almost all the profit it showed came in as real cash.", "ঘোষিত মুনাফার প্রায় পুরোটাই নগদে এসেছে।")
     elif r >= 60:
-        ans, tone = bi("Mostly", "বেশির ভাগ"), "okay"
-        say = bi("Most of the profit it showed came in as real cash.", "যত মুনাফা দেখিয়েছে, তার বেশির ভাগ আসল টাকা হয়ে এসেছে।")
+        ans, tone = bi("Mostly", "বেশিরভাগ"), "okay"
+        say = bi("Most of the profit it showed came in as real cash.", "ঘোষিত মুনাফার বেশিরভাগই নগদে এসেছে।")
     elif r >= 25:
-        ans, tone = bi("Only part", "কিছু অংশ"), "okay"
-        say = bi("Only part of the profit it showed came in as cash.", "যত মুনাফা দেখিয়েছে, তার কিছু অংশই নগদে এসেছে।")
+        ans, tone = bi("Only part", "আংশিক"), "okay"
+        say = bi("Only part of the profit it showed came in as cash.", "ঘোষিত মুনাফার কেবল একটি অংশ নগদে এসেছে।")
     else:
         ans, tone = bi("Very little", "খুব কম"), "bad"
-        say = bi("Very little of the profit it showed came in as cash.", "যত মুনাফা দেখিয়েছে, তার খুব সামান্যই নগদে এসেছে।")
+        say = bi("Very little of the profit it showed came in as cash.", "ঘোষিত মুনাফার খুব সামান্যই নগদে এসেছে।")
     picture = None
     ext = next((e for e in inp.get("extended_financials") or [] if str(e.get("year")) == str(y)), None)
     if ext and last.get("basis") == "accounts":
@@ -278,23 +278,23 @@ def _q_cash(inp: dict, sections: dict) -> Optional[dict]:
             npc, cfc = npv / 1e7, cfv / 1e7
             top = max(npc, cfc, 0.01)
             picture = {"kind": "bars", "year": y, "rows": [
-                {"label": bi("Profit it showed", "দেখানো মুনাফা"), "share": round(npc / top, 3), "text": _cr(npc), "tone": "neutral"},
-                {"label": bi("Cash that came in", "আসা টাকা"), "share": round(max(cfc, 0) / top, 3), "text": _cr(cfc),
+                {"label": bi("Profit it showed", "ঘোষিত মুনাফা"), "share": round(npc / top, 3), "text": _cr(npc), "tone": "neutral"},
+                {"label": bi("Cash that came in", "নগদে এসেছে"), "share": round(max(cfc, 0) / top, 3), "text": _cr(cfc),
                  "tone": "good" if tone == "good" else "bad" if tone == "bad" else "okay"},
             ]}
     usual = ca.get("usual")
     before = None
     if usual is not None:
         if r < usual - 10:
-            before = bi("Other years, more of its profit came in as cash.", "অন্য বছরগুলোতে মুনাফার বেশি অংশ নগদে এসেছে।")
+            before = bi("Other years, more of its profit came in as cash.", "আগের বছরগুলোতে মুনাফার বড় অংশ নগদে এসেছিল।")
         elif r > usual + 10:
             before = bi("Better than its other years.", "অন্য বছরগুলোর চেয়ে ভালো।")
         else:
             before = bi("About the same as its other years.", "অন্য বছরগুলোর মতোই।")
-    you = {"good": bi("Its dividend is paid from real money, not from figures on paper.", "এর ডিভিডেন্ড আসল টাকা থেকে দেওয়া হয়, কাগুজে হিসাব থেকে নয়।"),
-           "okay": bi("Part of the profit is still on paper. Check again next year.", "মুনাফার একটি অংশ এখনো কাগজে। পরের বছর আবার দেখুন।"),
-           "bad": bi("Profit on paper can't pay a dividend for long.", "কাগুজে মুনাফা দিয়ে বেশি দিন ডিভিডেন্ড দেওয়া যায় না।")}[tone]
-    short = {"good": bi("Its profit comes in as real cash", "মুনাফা আসল টাকা হয়ে আসে"),
+    you = {"good": bi("Its dividend is paid from real money, not from figures on paper.", "ডিভিডেন্ড দেওয়া হচ্ছে নগদ আয় থেকে, শুধু হিসাবের খাতা থেকে নয়।"),
+           "okay": bi("Part of the profit is still on paper. Check again next year.", "মুনাফার একটি অংশ এখনো নগদে আসেনি। আগামী বছর বিষয়টি আবার দেখে নিন।"),
+           "bad": bi("Profit on paper can't pay a dividend for long.", "নগদহীন মুনাফা দিয়ে বেশি দিন ডিভিডেন্ড দেওয়া যায় না।")}[tone]
+    short = {"good": bi("Its profit comes in as real cash", "মুনাফা নগদে আসে"),
              "okay": (bi("Not all of its profit came in as cash", "মুনাফার সবটা নগদে আসেনি") if ans["en"] == "Mostly"
                       else bi("Only part of its profit came in as cash", "মুনাফার কিছু অংশই নগদে এসেছে")),
              "bad": bi("Its profit is not coming in as cash", "মুনাফা নগদে আসছে না")}[tone]
@@ -311,26 +311,26 @@ def _q_loans(inp: dict, vals: dict) -> Optional[dict]:
         if band is None:
             return None
         if sc in sr._LENDERS:
-            q = bi("Does it have enough of its own money?", "নিজের যথেষ্ট টাকা আছে কি?")
+            q = bi("Does it have enough of its own money?", "নিজস্ব মূলধন কি যথেষ্ট?")
             base = bi("A bank lends other people's money. Its own money is the cushion if loans go bad.",
-                      "ব্যাংক অন্যের টাকা ধার দেয়। ঋণ খারাপ হলে নিজের টাকাই তার ভরসা।")
+                      "ব্যাংক আমানতকারীদের টাকা ঋণ দেয়। ঋণ খেলাপি হলে নিজস্ব মূলধনই তার সুরক্ষা।")
         else:
-            q = bi("Is its money safe?", "এর আর্থিক অবস্থা কি নিরাপদ?")
+            q = bi("Is its money safe?", "আর্থিক অবস্থা কি নিরাপদ?")
             base = None
         ans, tone, s2 = {
-            "strong": (bi("Yes", "হ্যাঁ"), "good", bi("On our checks it has more than most.", "আমাদের যাচাইয়ে এটি বেশির ভাগের চেয়ে ভালো অবস্থায় আছে।")),
-            "fair": (bi("Just enough", "মোটামুটি"), "okay", bi("On our checks it has about enough.", "আমাদের যাচাইয়ে অবস্থা মোটামুটি।")),
-            "weak": (bi("No", "না"), "bad", bi("On our checks it has less than it should.", "আমাদের যাচাইয়ে যতটা থাকা দরকার, তার চেয়ে কম।")),
+            "strong": (bi("Yes", "হ্যাঁ"), "good", bi("On our checks it has more than most.", "বেশিরভাগ প্রতিষ্ঠানের চেয়ে ভালো অবস্থানে আছে।")),
+            "fair": (bi("Just enough", "মোটামুটি"), "okay", bi("On our checks it has about enough.", "অবস্থান মোটামুটি।")),
+            "weak": (bi("No", "না"), "bad", bi("On our checks it has less than it should.", "প্রয়োজনের তুলনায় দুর্বল অবস্থানে আছে।")),
         }[band]
-        you = {"good": bi("It can take a few bad years without trouble.", "কয়েকটা খারাপ বছরও এটি সামলাতে পারবে।"),
-               "okay": bi("A few bad years would hurt it.", "কয়েকটা খারাপ বছর এর ক্ষতি করবে।"),
-               "bad": bi("If many loans go bad, it can get into trouble.", "অনেক ঋণ খারাপ হলে এটি বিপদে পড়তে পারে।")}[tone]
-        short = {"good": bi("Has a strong cushion of its own money", "নিজের টাকার ভালো ভরসা আছে"),
-                 "okay": bi("Its own money cushion is only just enough", "নিজের টাকার ভরসা কোনোমতে যথেষ্ট"),
-                 "bad": bi("Its own money cushion is thin", "নিজের টাকার ভরসা কম")}[tone]
+        you = {"good": bi("It can take a few bad years without trouble.", "কয়েকটি খারাপ বছরও সামাল দিতে পারবে।"),
+               "okay": bi("A few bad years would hurt it.", "পরপর কয়েকটি খারাপ বছর গেলে ক্ষতিগ্রস্ত হতে পারে।"),
+               "bad": bi("If many loans go bad, it can get into trouble.", "অনেক ঋণ খেলাপি হলে বিপদে পড়তে পারে।")}[tone]
+        short = {"good": bi("Has a strong cushion of its own money", "নিজস্ব মূলধনের শক্ত ভিত আছে"),
+                 "okay": bi("Its own money cushion is only just enough", "নিজস্ব মূলধন কোনোরকমে যথেষ্ট"),
+                 "bad": bi("Its own money cushion is thin", "নিজস্ব মূলধন কম")}[tone]
         return _q("loans", q, ans, tone, _join(base, s2), short=short, you=you)
 
-    q = bi("Does it have big loans?", "বড় ঋণ আছে কি?")
+    q = bi("Does it have big loans?", "ঋণের বোঝা কি বেশি?")
     loan, res = _f(inp.get("loan_mn")), _f(inp.get("reserve_mn"))
     if loan is None:
         return None
@@ -341,38 +341,38 @@ def _q_loans(inp: dict, vals: dict) -> Optional[dict]:
         short = bi("No loans", "কোনো ঋণ নেই")
     elif r is not None and r < 0.1:
         ans, tone, say = bi("No", "না"), "good", bi("It has almost no loans. It runs on its own money.",
-                                                    "ঋণ প্রায় নেই। নিজের টাকায় চলে।")
+                                                    "ঋণ প্রায় নেই; ব্যবসা চলে নিজস্ব অর্থে।")
         short = bi("Almost no loans", "ঋণ প্রায় নেই")
     elif r is not None and r < 0.5:
         ans, tone, say = bi("Small", "কম"), "good", bi("It has some loans, but much less than the money it has saved.",
-                                                        "কিছু ঋণ আছে, তবে জমানো টাকার চেয়ে অনেক কম।")
+                                                        "কিছু ঋণ আছে, তবে সঞ্চিত মুনাফার চেয়ে অনেক কম।")
         short = bi("Small loans", "ঋণ কম")
     elif r is not None and r <= 1:
         ans, tone, say = bi("Quite big", "বেশ বড়"), "okay", bi("Its loans are more than half the money it has saved.",
-                                                               "ঋণ জমানো টাকার অর্ধেকের বেশি।")
+                                                               "ঋণ সঞ্চিত মুনাফার অর্ধেকের বেশি।")
         short = bi("Quite big loans", "ঋণ বেশ বড়")
     elif r is not None:
         ans, tone, say = bi("Yes, big", "হ্যাঁ, বড়"), "bad", bi("Its loans are bigger than all the money it has saved.",
-                                                               "ঋণ পুরো জমানো টাকার চেয়েও বেশি।")
+                                                               "ঋণ পুরো সঞ্চিত মুনাফার চেয়েও বেশি।")
         short = bi("Big loans", "বড় ঋণ")
     else:
         ans, tone, say = bi("Yes", "হ্যাঁ"), "bad", bi("It has loans, and no saved money to set against them.",
-                                                       "ঋণ আছে, কিন্তু এর বিপরীতে জমানো টাকা নেই।")
-        short = bi("Loans with no savings", "ঋণ আছে, জমানো টাকা নেই")
+                                                       "ঋণ আছে, কিন্তু কোনো সঞ্চিত মুনাফা নেই।")
+        short = bi("Loans with no savings", "ঋণ আছে, সঞ্চিত মুনাফা নেই")
     if loan > 0 and mcap and mcap > 0 and loan > mcap:
         tone, ans = "bad", bi("Yes, very big", "হ্যাঁ, অনেক বড়")
         say = _join(say, bi("They are bigger than the whole company's value on the market.", "ঋণ কোম্পানির পুরো বাজারমূল্যের চেয়েও বেশি।"))
-        short = bi("Loans bigger than the company's value", "ঋণ কোম্পানির দামের চেয়েও বেশি")
+        short = bi("Loans bigger than the company's value", "ঋণ বাজারমূল্যের চেয়েও বেশি")
     picture = None
     if loan > 0 and res and res > 0:
         top = max(loan, res)
         picture = {"kind": "bars", "rows": [
             {"label": bi("Loans", "ঋণ"), "share": round(loan / top, 3), "text": _cr(loan / 10.0), "tone": "bad" if tone == "bad" else "okay" if tone == "okay" else "neutral"},
-            {"label": bi("Money it has saved", "জমানো টাকা"), "share": round(res / top, 3), "text": _cr(res / 10.0), "tone": "good"},
+            {"label": bi("Money it has saved", "সঞ্চিত মুনাফা"), "share": round(res / top, 3), "text": _cr(res / 10.0), "tone": "good"},
         ]}
-    you = {"good": bi("Bank interest going up will not hurt it much.", "ব্যাংকের সুদ বাড়লেও এর তেমন ক্ষতি হবে না।"),
-           "okay": bi("If bank interest goes up, its profit can fall.", "ব্যাংকের সুদ বাড়লে এর মুনাফা কমতে পারে।"),
-           "bad": bi("Big loans can eat its profit and stop the dividend.", "বড় ঋণ মুনাফা খেয়ে ফেলতে পারে আর ডিভিডেন্ড থামিয়ে দিতে পারে।")}[tone]
+    you = {"good": bi("Bank interest going up will not hurt it much.", "সুদের হার বাড়লেও তেমন ক্ষতি হবে না।"),
+           "okay": bi("If bank interest goes up, its profit can fall.", "সুদের হার বাড়লে মুনাফা কমতে পারে।"),
+           "bad": bi("Big loans can eat its profit and stop the dividend.", "বড় ঋণের সুদে মুনাফা কমে যেতে পারে, ডিভিডেন্ডও বন্ধ হতে পারে।")}[tone]
     return _q("loans", q, ans, tone, say, short=short, picture=picture, you=you)
 
 
@@ -386,7 +386,7 @@ _RANK_LABELS = (
 
 
 def _q_rivals(inp: dict, sections: dict, vals: dict, peers: Optional[dict]) -> Optional[dict]:
-    q = bi("Is it better than others like it?", "একই ব্যবসার অন্যদের চেয়ে ভালো?")
+    q = bi("Is it better than others like it?", "প্রতিযোগীদের চেয়ে কি এগিয়ে?")
     ranks = {r["label"]["en"]: r for r in (sections.get("sector") or {}).get("ranks") or []}
     sales = ranks.get("Sales")
     band = _check(vals, "p3_moat")
@@ -401,26 +401,26 @@ def _q_rivals(inp: dict, sections: dict, vals: dict, peers: Optional[dict]) -> O
     elif band == "weak" or (n_stronger and n_stronger == len(stronger)):
         ans, tone = bi("No", "না"), "bad"
     elif band == "strong":
-        ans, tone = bi("Yes, mostly", "হ্যাঁ, মোটামুটি"), "good"
+        ans, tone = bi("Yes, mostly", "অনেকটাই"), "good"
     else:
         ans, tone = bi("About the same", "প্রায় একই"), "okay"
     s1 = None
     if sales:
         r, n = sales["rank"], sales["of"]
         if r == 1:
-            s1 = bi(f"It is the biggest of {n} {SAME_BUSINESS[0]}.", f"{n}টি {SAME_BUSINESS[1]} মধ্যে এটি সবচেয়ে বড়।")
+            s1 = bi(f"It is the biggest of {n} {SAME_BUSINESS[0]}.", f"একই ব্যবসার {n}টি কোম্পানির মধ্যে সবচেয়ে বড়।")
         elif r <= 3:
-            s1 = bi(f"It is No. {r} in size among {n} {SAME_BUSINESS[0]}.", f"{n}টি {SAME_BUSINESS[1]} মধ্যে আকারে {r} নম্বর।")
+            s1 = bi(f"It is No. {r} in size among {n} {SAME_BUSINESS[0]}.", f"একই ব্যবসার {n}টি কোম্পানির মধ্যে আকারে {r} নম্বরে।")
         elif r <= max(5, math.ceil(n / 4)):
-            s1 = bi("It is one of the bigger companies in its business.", "নিজের ব্যবসায় এটি বড় কোম্পানিগুলোর একটি।")
+            s1 = bi("It is one of the bigger companies in its business.", "নিজের ব্যবসায় বড় কোম্পানিগুলোর একটি।")
         elif r <= math.ceil(n / 2):
-            s1 = bi("It is a middle-sized company in its business.", "নিজের ব্যবসায় এটি মাঝারি আকারের কোম্পানি।")
+            s1 = bi("It is a middle-sized company in its business.", "নিজের ব্যবসায় মাঝারি আকারের কোম্পানি।")
         else:
-            s1 = bi("It is one of the smaller companies in its business.", "নিজের ব্যবসায় এটি ছোট কোম্পানিগুলোর একটি।")
+            s1 = bi("It is one of the smaller companies in its business.", "নিজের ব্যবসায় ছোট কোম্পানিগুলোর একটি।")
     s2 = None
     if stronger:
         if n_stronger == 0:
-            s2 = bi("None of its closest rivals is in a stronger group.", "এর সবচেয়ে কাছের প্রতিযোগীদের কেউ এর চেয়ে শক্তিশালী নয়।")
+            s2 = bi("None of its closest rivals is in a stronger group.", "নিকটতম প্রতিযোগীদের কেউই এর চেয়ে শক্তিশালী নয়।")
         else:
             codes = [r["code"] for r in stronger if me and order.get(r["tone"], 1) > order.get(me["tone"], 1)]
             s2 = bi(f"Stronger than it: {', '.join(codes)}.", f"এর চেয়ে শক্তিশালী: {', '.join(codes)}।")
@@ -433,8 +433,8 @@ def _q_rivals(inp: dict, sections: dict, vals: dict, peers: Optional[dict]) -> O
                          "tone": "good" if rk["rank"] <= math.ceil(rk["of"] / 4) else "bad" if rk["rank"] > math.ceil(rk["of"] * 3 / 4) else "okay"})
     if rows:
         picture = {"kind": "ranks", "rows": rows}
-    you = {"good": bi("A leader in its business is usually safer in bad times.", "নিজের ব্যবসায় এগিয়ে থাকা কোম্পানি খারাপ সময়ে সাধারণত বেশি নিরাপদ।"),
-           "okay": bi("Nothing special against its rivals.", "প্রতিযোগীদের তুলনায় আলাদা কিছু নয়।"),
+    you = {"good": bi("A leader in its business is usually safer in bad times.", "নিজের ব্যবসায় শীর্ষে থাকা কোম্পানি দুঃসময়ে সাধারণত বেশি টেকসই।"),
+           "okay": bi("Nothing special against its rivals.", "প্রতিযোগীদের তুলনায় বিশেষ কোনো সুবিধা নেই।"),
            "bad": bi("Others in the same business are doing better.", "একই ব্যবসার অন্যরা এর চেয়ে ভালো করছে।")}[tone]
     short = {"good": bi("Ahead of others in its business", "নিজের ব্যবসায় অন্যদের চেয়ে এগিয়ে"),
              "okay": bi("About the same as others in its business", "নিজের ব্যবসায় অন্যদের মতোই"),
@@ -445,7 +445,7 @@ def _q_rivals(inp: dict, sections: dict, vals: dict, peers: Optional[dict]) -> O
 # ---------------------------------------------------------------- 6 · dividend
 
 def _q_dividend(sections: dict) -> dict:
-    q = bi("Will the dividend continue?", "ডিভিডেন্ড কি চলতে থাকবে?")
+    q = bi("Will the dividend continue?", "ডিভিডেন্ড কি অব্যাহত থাকবে?")
     dv = sections.get("dividend") or {}
     hist = dv.get("history") or []
     vals = [h["cash_ps"] for h in hist]
@@ -458,33 +458,33 @@ def _q_dividend(sections: dict) -> dict:
         if k:
             return _q("dividend", q, bi("Not this year", "এ বছর না"), "bad",
                       _join(bi("It gave no cash dividend for its latest year.", "সর্বশেষ বছরে কোনো নগদ ডিভিডেন্ড দেয়নি।"),
-                            bi(f"It gave cash in {k} of the last {n} years.", f"গত {n} বছরের {k}টিতে নগদ দিয়েছে।")),
+                            bi(f"It gave cash in {k} of the last {n} years.", f"গত {n} বছরের মধ্যে {k} বছর নগদ ডিভিডেন্ড দিয়েছে।")),
                       short=bi("No cash dividend this year", "এ বছর নগদ ডিভিডেন্ড নেই"), picture=picture,
-                      you=bi("Not a share for a steady dividend right now.", "এই মুহূর্তে নিয়মিত ডিভিডেন্ডের শেয়ার নয়।"))
+                      you=bi("Not a share for a steady dividend right now.", "নিয়মিত ডিভিডেন্ডের জন্য শেয়ারটি এ মুহূর্তে উপযুক্ত নয়।"))
         return _q("dividend", q, bi("No dividend", "ডিভিডেন্ড নেই"), "bad",
-                  bi("It has not given a cash dividend in the years we can check.", "যে বছরগুলো দেখা যায়, তাতে নগদ ডিভিডেন্ড দেয়নি।"),
+                  bi("It has not given a cash dividend in the years we can check.", "আমাদের কাছে থাকা কোনো বছরেই নগদ ডিভিডেন্ড দেয়নি।"),
                   short=bi("No regular cash dividend", "নিয়মিত নগদ ডিভিডেন্ড নেই"),
-                  you=bi("Not a share for dividend income.", "ডিভিডেন্ড আয়ের জন্য এই শেয়ার নয়।"))
+                  you=bi("Not a share for dividend income.", "ডিভিডেন্ড আয়ের জন্য শেয়ারটি উপযুক্ত নয়।"))
     level = (dv.get("safety") or {}).get("level")
     if level == "safe" or (level is None and k == n and n >= 3):
-        ans, tone = bi("Most likely", "খুব সম্ভবত"), "good"
+        ans, tone = bi("Most likely", "সম্ভবত হ্যাঁ"), "good"
     elif level == "risk":
         ans, tone = bi("At risk", "ঝুঁকিতে"), "bad"
     else:
         ans, tone = bi("Maybe", "হয়তো"), "okay"
-    s1 = (bi(f"It gave cash every year for the last {n} years.", f"গত {n} বছর ধরে প্রতি বছর নগদ দিয়েছে।") if n >= 3 and k == n
-          else bi(f"It gave cash in {k} of the last {n} years.", f"গত {n} বছরের {k}টিতে নগদ দিয়েছে।") if n >= 2 else None)
+    s1 = (bi(f"It gave cash every year for the last {n} years.", f"টানা {n} বছর নগদ ডিভিডেন্ড দিয়েছে।") if n >= 3 and k == n
+          else bi(f"It gave cash in {k} of the last {n} years.", f"গত {n} বছরের মধ্যে {k} বছর নগদ ডিভিডেন্ড দিয়েছে।") if n >= 2 else None)
     prev = vals[-2] if n >= 2 else None
     s2 = None
     if prev is not None and prev > 0:
         if cur > prev * 1.02:
-            s2 = bi("This year it gave a bit more.", "এ বছর একটু বেশি দিয়েছে।")
+            s2 = bi("This year it gave a bit more.", "এ বছর আগের চেয়ে কিছুটা বেশি দিয়েছে।")
         elif cur < prev * 0.98:
-            s2 = bi("This year it gave less.", "এ বছর কম দিয়েছে।")
+            s2 = bi("This year it gave less.", "এ বছর আগের চেয়ে কম দিয়েছে।")
         else:
-            s2 = bi("This year the same as last year.", "এ বছর আগের বছরের সমান।")
+            s2 = bi("This year the same as last year.", "এ বছর আগের বছরের সমান দিয়েছে।")
     if level == "risk":
-        s2 = _join(s2, bi("It may not be able to keep paying this much.", "এত টাকা দিয়ে যেতে না-ও পারে।"))
+        s2 = _join(s2, bi("It may not be able to keep paying this much.", "এই হারে ডিভিডেন্ড দিয়ে যাওয়া কঠিন হতে পারে।"))
     net = cur * SHARES * (1 - TAX / 100)
     you = bi(f"With {SHARES} shares, you get about {_tk(round(net))} a year, after tax.",
              f"{SHARES}টি শেয়ার থাকলে কর বাদে বছরে প্রায় {_tk(round(net))} পাবেন।")
@@ -501,33 +501,33 @@ def _q_price(sections: dict, parts: dict, changes: list[dict]) -> Optional[dict]
     p = parts.get("price")
     if not p:
         return None
-    q = bi("Is the price good now?", "দাম কি এখন ভালো?")
+    q = bi("Is the price good now?", "বর্তমান দাম কেমন?")
     verdict = p.get("_verdict")
     lv = p.get("levels") or {}
     lo, hi = lv.get("low_below"), lv.get("high_above")
     today = _f((sections.get("price") or {}).get("today"))
     if verdict == "unjudged":
         return _q("price", q, bi("Can't say", "বলা যাচ্ছে না"), "none",
-                  bi("It made a loss, so we can't judge its price.", "লোকসান হয়েছে, তাই দাম বিচার করা যায় না।"),
-                  you=bi("We judge the price again once it makes a profit.", "মুনাফা হলে আমরা আবার দাম বিচার করব।"))
+                  bi("It made a loss, so we can't judge its price.", "কোম্পানি লোকসানে থাকায় দাম বিচার করা সম্ভব নয়।"),
+                  you=bi("We judge the price again once it makes a profit.", "মুনাফায় ফিরলে দাম আবার বিচার করা হবে।"))
     if verdict == "cheap":
         ans, tone = bi("Cheap", "সস্তা"), "good"
         say = bi("The price is low for what the company earns.", "কোম্পানির আয়ের তুলনায় দাম কম।")
-        s2 = bi(f"Over {sr.money(lo)} it would no longer be cheap.", f"{sr.money(lo)}-এর বেশি হলে আর সস্তা থাকবে না।") if lo else None
-        you = bi("You pay less than we think it is worth.", "আমাদের হিসাবে যত দাম হওয়া উচিত, তার চেয়ে কম দিচ্ছেন।")
+        s2 = bi(f"Over {sr.money(lo)} it would no longer be cheap.", f"{sr.money(lo)}-এর ওপরে গেলে আর সস্তা থাকবে না।") if lo else None
+        you = bi("You pay less than we think it is worth.", "আমাদের হিসাবে ন্যায্য দামের চেয়ে কম দিচ্ছেন।")
         short = bi("The price is low now", "দাম এখন কম")
     elif verdict == "fair":
-        ans, tone = bi("Okay", "ঠিকঠাক"), "okay"
-        say = bi("Not cheap, not costly.", "সস্তাও না, দামিও না।")
+        ans, tone = bi("Okay", "ন্যায্য"), "okay"
+        say = bi("Not cheap, not costly.", "সস্তাও নয়, দামিও নয়।")
         s2 = (bi(f"Under {sr.money(lo)} would be cheap. Over {sr.money(hi)} would be costly.",
-                 f"{sr.money(lo)}-এর নিচে সস্তা। {sr.money(hi)}-এর বেশি হলে দামি।") if lo and hi else None)
-        you = bi("Not a bargain today, and not too costly either.", "আজ দারুণ সুযোগ না, আবার খুব দামিও না।")
+                 f"{sr.money(lo)}-এর নিচে নামলে সস্তা, {sr.money(hi)}-এর ওপরে গেলে দামি।") if lo and hi else None)
+        you = bi("Not a bargain today, and not too costly either.", "আজকের দামে বিশেষ সুযোগ নেই, আবার অতিরিক্ত দামও নয়।")
         short = None
     elif verdict == "expensive":
         ans, tone = bi("Costly", "দামি"), "bad"
         say = bi("The price is high for what the company earns.", "কোম্পানির আয়ের তুলনায় দাম বেশি।")
-        s2 = bi(f"Under {sr.money(hi)} it would be okay again.", f"{sr.money(hi)}-এর নিচে নামলে আবার ঠিকঠাক।") if hi else None
-        you = bi("You pay more than we think it is worth.", "আমাদের হিসাবে যত দাম হওয়া উচিত, তার চেয়ে বেশি দিচ্ছেন।")
+        s2 = bi(f"Under {sr.money(hi)} it would be okay again.", f"{sr.money(hi)}-এর নিচে নামলে আবার ন্যায্য দামে আসবে।") if hi else None
+        you = bi("You pay more than we think it is worth.", "আমাদের হিসাবে ন্যায্য দামের চেয়ে বেশি দিচ্ছেন।")
         short = bi("The price is high now", "দাম এখন বেশি")
     else:
         return None
@@ -538,7 +538,7 @@ def _q_price(sections: dict, parts: dict, changes: list[dict]) -> Optional[dict]
     if pc:
         d = _day(pc.get("date"))
         if d:
-            before = bi(f"We changed our view of the price on {d[0]}.", f"{d[1]} আমরা দাম নিয়ে মত বদলেছি।")
+            before = bi(f"We changed our view of the price on {d[0]}.", f"{d[1]} তারিখে দাম নিয়ে আমাদের মূল্যায়ন বদলেছে।")
     return _q("price", q, ans, tone, _join(say, s2), short=short, picture=picture, you=you, before=before)
 
 
@@ -554,30 +554,30 @@ def _q_danger(rf: Optional[dict]) -> Optional[dict]:
     for x in rf.get("checks") or []:
         if x["level"] in ("red", "amber") and len(items) < 4:
             items.append({"tone": "bad" if x["level"] == "red" else "okay", "text": x["detail"]})
-    fine = bi("Everything else on our safety checks looks fine.", "আমাদের নিরাপত্তা যাচাইয়ের বাকি সব ঠিক আছে।") if (red or amber) else None
+    fine = bi("Everything else on our safety checks looks fine.", "অন্য সব নিরাপত্তা মানদণ্ডে কোনো সমস্যা নেই।") if (red or amber) else None
     if red:
         ans, tone = bi(f"{red} serious", f"{red}টি গুরুতর"), "bad"
         say = (bi("Yes, a serious problem.", "হ্যাঁ, একটি গুরুতর সমস্যা আছে।") if red == 1
                else bi(f"Yes, {red} serious problems.", f"হ্যাঁ, {red}টি গুরুতর সমস্যা আছে।"))
-        you = bi("A serious problem can hurt the price and the dividend.", "গুরুতর সমস্যা দাম আর ডিভিডেন্ড দুটোরই ক্ষতি করতে পারে।")
+        you = bi("A serious problem can hurt the price and the dividend.", "গুরুতর সমস্যা দাম ও ডিভিডেন্ড দুটোকেই ক্ষতিগ্রস্ত করতে পারে।")
     elif amber:
         ans, tone = bi(f"{amber} small", f"{amber}টি ছোট"), "okay"
-        say = (bi("Nothing serious. One small thing to watch.", "গুরুতর কিছু নেই। একটি ছোট বিষয় খেয়াল রাখুন।") if amber == 1
-               else bi(f"Nothing serious. {amber} small things to watch.", f"গুরুতর কিছু নেই। {amber}টি ছোট বিষয় খেয়াল রাখুন।"))
-        you = bi("Check again when the next result comes.", "পরের ফলাফল এলে আবার দেখুন।")
+        say = (bi("Nothing serious. One small thing to watch.", "গুরুতর কিছু নেই, তবে একটি ছোট বিষয়ে নজর রাখা দরকার।") if amber == 1
+               else bi(f"Nothing serious. {amber} small things to watch.", f"গুরুতর কিছু নেই, তবে {amber}টি ছোট বিষয়ে নজর রাখা দরকার।"))
+        you = bi("Check again when the next result comes.", "পরের আর্থিক ফল প্রকাশের পর আবার দেখে নিন।")
     else:
         ans, tone = bi("No", "না"), "good"
-        say = bi(f"We ran {n} safety checks and found nothing wrong.", f"আমরা {n}টি নিরাপত্তা যাচাই করেছি, কোনো সমস্যা পাইনি।")
-        you = bi("Nothing to worry about on our checks today.", "আজ আমাদের যাচাইয়ে চিন্তার কিছু নেই।")
+        say = bi(f"We ran {n} safety checks and found nothing wrong.", f"{n}টি নিরাপত্তা মানদণ্ডের কোনোটিতেই সমস্যা পাওয়া যায়নি।")
+        you = bi("Nothing to worry about on our checks today.", "আজকের মূল্যায়নে উদ্বেগের কিছু নেই।")
     picture = {"kind": "list", "items": items, "fine": fine} if items else None
     if red:
         first = next(x for x in rf["checks"] if x["level"] == "red")
         short = first["detail"]
     elif amber:
-        short = (bi("One small thing to watch", "একটি ছোট বিষয় খেয়াল রাখার") if amber == 1
-                 else bi(f"{amber} small things to watch", f"{amber}টি ছোট বিষয় খেয়াল রাখার"))
+        short = (bi("One small thing to watch", "একটি ছোট বিষয়ে নজর রাখা দরকার") if amber == 1
+                 else bi(f"{amber} small things to watch", f"{amber}টি ছোট বিষয়ে নজর রাখা দরকার"))
     else:
-        short = bi("Nothing wrong on our safety checks", "নিরাপত্তা যাচাইয়ে কোনো সমস্যা নেই")
+        short = bi("Nothing wrong on our safety checks", "নিরাপত্তা মানদণ্ডে কোনো সমস্যা নেই")
     return _q("danger", q, ans, tone, say, short=short, picture=picture, you=you)
 
 
@@ -591,9 +591,9 @@ _COMPANY = {
 }
 _PRICE_LINE = {
     "cheap": ("The price is low now.", "দাম এখন কম।"),
-    "fair": ("The price is okay now.", "দাম এখন ঠিকঠাক।"),
+    "fair": ("The price is okay now.", "দাম এখন ন্যায্য।"),
     "expensive": ("The price is high now.", "দাম এখন বেশি।"),
-    "unjudged": ("It is making a loss now.", "এখন লোকসানে আছে।"),
+    "unjudged": ("It is making a loss now.", "কোম্পানি এখন লোকসানে।"),
 }
 
 
@@ -624,19 +624,19 @@ def _good_for(tier: Optional[str], qs: dict) -> Optional[str]:
 
 
 _GOOD_FOR = {
-    "dividend": (bi("Good for: a dividend every year", "যাদের জন্য ভালো: প্রতি বছর ডিভিডেন্ড"),
+    "dividend": (bi("Good for: a dividend every year", "উপযোগী: যাঁরা প্রতি বছর ডিভিডেন্ড চান"),
                  bi("if you want a dividend every year and can keep the share for years.",
                     "যদি প্রতি বছর ডিভিডেন্ড চান এবং কয়েক বছর শেয়ারটি রাখতে পারেন।"),
                  bi("if you want a quick profit in a few weeks.", "যদি কয়েক সপ্তাহে দ্রুত লাভ চান।")),
-    "growth": (bi("Good for: a growing company", "যাদের জন্য ভালো: বাড়তে থাকা কোম্পানি"),
+    "growth": (bi("Good for: a growing company", "উপযোগী: যাঁরা প্রবৃদ্ধিশীল কোম্পানি চান"),
                bi("if you can wait a few years while the company grows.", "যদি কোম্পানি বড় হওয়া পর্যন্ত কয়েক বছর অপেক্ষা করতে পারেন।"),
                bi("if you need a steady dividend every year.", "যদি প্রতি বছর নিয়মিত ডিভিডেন্ড দরকার হয়।")),
-    "steady": (bi("Good for: a steady, strong company", "যাদের জন্য ভালো: স্থির, শক্তিশালী কোম্পানি"),
+    "steady": (bi("Good for: a steady, strong company", "উপযোগী: যাঁরা স্থিতিশীল, শক্তিশালী কোম্পানি চান"),
                bi("if you want a strong company to keep for years.", "যদি কয়েক বছর রাখার মতো শক্তিশালী কোম্পানি চান।"),
                bi("if you want a quick profit in a few weeks.", "যদি কয়েক সপ্তাহে দ্রুত লাভ চান।")),
     "watch": (None,
               bi("if you know this company well and can follow it closely.", "যদি কোম্পানিটি ভালো জানেন এবং নিয়মিত খোঁজ রাখতে পারেন।"),
-              bi("if you want a safe share you don't have to watch.", "যদি এমন নিরাপদ শেয়ার চান, যা নিয়মিত দেখতে হবে না।")),
+              bi("if you want a safe share you don't have to watch.", "যদি এমন নিরাপদ শেয়ার চান, যার নিয়মিত খোঁজ রাখতে হবে না।")),
     "careful": (None,
                 bi("only if you know the company well and can take a big loss.", "শুধু যদি কোম্পানিটি ভালো জানেন এবং বড় লোকসান সইতে পারেন।"),
                 bi("if you want a safe share or a steady dividend.", "যদি নিরাপদ শেয়ার বা নিয়মিত ডিভিডেন্ড চান।")),
@@ -651,23 +651,23 @@ def _changes_line(tier: Optional[str], sections: dict, price: Optional[dict], qs
     when_en = f" (around {d[0]})" if d else ""
     when_bn = f" ({d[1]}-এর কাছাকাছি)" if d else ""
     if tier in ("excellent", "good"):
-        out.append(bi(f"If the next result{when_en} is weak, our view goes down.", f"পরের ফলাফল{when_bn} খারাপ হলে আমাদের মত নামবে।"))
+        out.append(bi(f"If the next result{when_en} is weak, our view goes down.", f"পরের আর্থিক ফল{when_bn} দুর্বল হলে আমাদের মূল্যায়ন কমবে।"))
     elif tier in ("average", "weak"):
-        out.append(bi(f"If the next result{when_en} is strong, our view goes up.", f"পরের ফলাফল{when_bn} ভালো হলে আমাদের মত উঠবে।"))
+        out.append(bi(f"If the next result{when_en} is strong, our view goes up.", f"পরের আর্থিক ফল{when_bn} শক্তিশালী হলে আমাদের মূল্যায়ন বাড়বে।"))
     lv = (price or {}).get("levels") or {}
     lo, hi = lv.get("low_below"), lv.get("high_above")
     verdict = (price or {}).get("_verdict")
     if verdict == "fair":
         if hi:
-            out.append(bi(f"If the price goes over {sr.money(hi)}, we will say “costly”.", f"দাম {sr.money(hi)}-এর বেশি হলে আমরা বলব “দামি”।"))
+            out.append(bi(f"If the price goes over {sr.money(hi)}, we will say “costly”.", f"দাম {sr.money(hi)} ছাড়ালে আমরা একে “দামি” বলব।"))
         if lo:
-            out.append(bi(f"If the price goes under {sr.money(lo)}, we will say “cheap”.", f"দাম {sr.money(lo)}-এর নিচে নামলে আমরা বলব “সস্তা”।"))
+            out.append(bi(f"If the price goes under {sr.money(lo)}, we will say “cheap”.", f"দাম {sr.money(lo)}-এর নিচে নামলে আমরা একে “সস্তা” বলব।"))
     elif verdict == "cheap" and lo:
-        out.append(bi(f"If the price goes over {sr.money(lo)}, we will say “okay”.", f"দাম {sr.money(lo)}-এর বেশি হলে আমরা বলব “ঠিকঠাক”।"))
+        out.append(bi(f"If the price goes over {sr.money(lo)}, we will say “okay”.", f"দাম {sr.money(lo)} ছাড়ালে আমরা একে “ন্যায্য” বলব।"))
     elif verdict == "expensive" and hi:
-        out.append(bi(f"If the price goes under {sr.money(hi)}, we will say “okay”.", f"দাম {sr.money(hi)}-এর নিচে নামলে আমরা বলব “ঠিকঠাক”।"))
+        out.append(bi(f"If the price goes under {sr.money(hi)}, we will say “okay”.", f"দাম {sr.money(hi)}-এর নিচে নামলে আমরা একে “ন্যায্য” বলব।"))
     if (qs.get("danger") or {}).get("tone") == "bad":
-        out.append(bi("If the serious problem is fixed, our view goes up.", "গুরুতর সমস্যাটি ঠিক হলে আমাদের মত উঠবে।"))
+        out.append(bi("If the serious problem is fixed, our view goes up.", "গুরুতর সমস্যাটি দূর হলে আমাদের মূল্যায়ন বাড়বে।"))
     return out[:3]
 
 
@@ -690,7 +690,7 @@ def _cover(tier: Optional[str], qs: dict, verdict_rows: list[dict], sections: di
         cur = (sections.get("dividend") or {}).get("_cur")
         line = (bi(f"{_tk(cur)} cash for each share", f"প্রতি শেয়ারে {_tk(cur)} নগদ") if cur else None)
         rows.append({"key": "dividend", "label": bi("Dividend", "ডিভিডেন্ড"), "word": word, "tone": dv["tone"],
-                     "line": line, "hint": o.get("hint"), "ask": bi("Will it continue?", "চলবে কি?")})
+                     "line": line, "hint": o.get("hint"), "ask": bi("Will it continue?", "অব্যাহত থাকবে?")})
     pr = qs.get("price")
     if pr:
         o = old.get("price") or {}
@@ -699,7 +699,7 @@ def _cover(tier: Optional[str], qs: dict, verdict_rows: list[dict], sections: di
     dg = qs.get("danger")
     if dg:
         o = old.get("problems") or {}
-        word = {"good": bi("None found", "কিছু নেই"), "okay": bi("Small", "সামান্য"), "bad": bi("Serious", "গুরুতর")}[dg["tone"]]
+        word = {"good": bi("None found", "পাওয়া যায়নি"), "okay": bi("Small", "সামান্য"), "bad": bi("Serious", "গুরুতর")}[dg["tone"]]
         rows.append({"key": "problems", "label": bi("Danger", "ঝুঁকি"), "word": word, "tone": dg["tone"],
                      "line": o.get("line"), "hint": o.get("hint"), "ask": bi("Which?", "কোনগুলো?")})
     return rows

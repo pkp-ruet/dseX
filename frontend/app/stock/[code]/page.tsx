@@ -270,7 +270,7 @@ export default async function StockDetailPage({ params }: PageProps) {
         <p className="st-lead">
           <T
             en="We give our view once a company has enough audited accounts. Its prices, news and numbers are in the other tabs."
-            bn="যথেষ্ট নিরীক্ষিত হিসাব থাকলে তবেই আমরা মত দিই। দাম, খবর আর সংখ্যা অন্য ট্যাবগুলোতে আছে।"
+            bn="যথেষ্ট নিরীক্ষিত হিসাব পাওয়া গেলেই কেবল মূল্যায়ন করা হয়। দাম, খবর ও সংখ্যা অন্য ট্যাবগুলোতে রয়েছে।"
           />
         </p>
       </section>

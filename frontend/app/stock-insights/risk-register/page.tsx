@@ -59,7 +59,7 @@ export default async function RiskRegisterPage() {
             }}
             lead={{
               en: "We check every company after each close against DSE's notices, the auditors' reports and its own accounts, and list every serious problem we find in plain words.",
-              bn: "প্রতিদিন বাজার বন্ধের পর প্রতিটি কোম্পানিকে ডিএসইর নোটিশ, নিরীক্ষকের প্রতিবেদন আর তার নিজের হিসাবের সঙ্গে মিলিয়ে দেখি, আর যত গুরুতর সমস্যা পাই, সহজ ভাষায় তালিকা করি।",
+              bn: "প্রতিদিন লেনদেন শেষে প্রতিটি কোম্পানিকে ডিএসইর নোটিশ, নিরীক্ষা প্রতিবেদন ও কোম্পানির নিজস্ব হিসাবের সঙ্গে মিলিয়ে দেখা হয়। যত গুরুতর সমস্যা পাওয়া যায়, সহজ ভাষায় তার তালিকা এখানে।",
             }}
             taste={
               ex ? (
@@ -94,17 +94,17 @@ export default async function RiskRegisterPage() {
               ) : null
             }
             gets={[
-              { en: "Every company with a serious problem, and what the problem is", bn: "গুরুতর সমস্যার প্রতিটি কোম্পানি, আর সমস্যাটা কী" },
+              { en: "Every company with a serious problem, and what the problem is", bn: "গুরুতর সমস্যায় থাকা প্রতিটি কোম্পানি, আর সমস্যাটি কী" },
               { en: "What changed this week: new problems and problems gone", bn: "এই সপ্তাহে কী বদলাল: নতুন সমস্যা আর মিটে যাওয়া সমস্যা" },
-              { en: "Your own shares picked out of the list", bn: "তালিকা থেকে আপনার নিজের শেয়ার আলাদা করে" },
-              { en: "Who could move to the Z category next", bn: "এরপর কে Z ক্যাটাগরিতে যেতে পারে" },
+              { en: "Your own shares picked out of the list", bn: "তালিকায় আপনার নিজের শেয়ার আলাদা করে দেখানো" },
+              { en: "Who could move to the Z category next", bn: "এরপর কোন কোম্পানি Z ক্যাটাগরিতে যেতে পারে" },
             ]}
           />
         }
         method={[
           {
             en: "Every graded company goes through the same safety checks as its stock page, after every close.",
-            bn: "রেটিং পাওয়া প্রতিটি কোম্পানি প্রতিদিন বাজার বন্ধের পর তার স্টক পেজের একই নিরাপত্তা যাচাইয়ের মধ্য দিয়ে যায়।",
+            bn: "রেটিং পাওয়া প্রতিটি কোম্পানিকে প্রতিদিন লেনদেন শেষে স্টক পেজের একই নিরাপত্তা মানদণ্ডে পরীক্ষা করা হয়।",
           },
           {
             en: "Only serious problems are listed here. Smaller things to watch stay on each company's own page.",
@@ -116,7 +116,7 @@ export default async function RiskRegisterPage() {
           },
           {
             en: "\"This week\" compares today with about 5 trading days ago. A day when our own checks changed is left out.",
-            bn: "\"এই সপ্তাহ\" মানে আজকের সঙ্গে প্রায় 5 কার্যদিবস আগের তুলনা। যেদিন আমাদের যাচাইয়ের নিয়ম বদলেছে, সেদিন বাদ।",
+            bn: "\"এই সপ্তাহ\" মানে আজকের সঙ্গে প্রায় 5 কার্যদিবস আগের তুলনা। যেদিন আমাদের মূল্যায়নের নিয়ম বদলেছে, সেদিনটি বাদ রাখা হয়।",
           },
         ]}
       >

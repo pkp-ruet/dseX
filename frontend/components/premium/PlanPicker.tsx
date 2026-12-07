@@ -59,7 +59,7 @@ export default function PlanPicker({
         <p className="pm-runs" role="note">
           <T
             en={`Your Premium runs till ${dayWords(dhakaDay(premiumUntil)).en}. A new plan starts after that, so you keep every day you have left.`}
-            bn={`আপনার প্রিমিয়াম চলবে ${dayWords(dhakaDay(premiumUntil)).bn} পর্যন্ত। নতুন প্ল্যান তার পরে শুরু হবে, তাই বাকি দিনগুলো হারাবেন না।`}
+            bn={`আপনার প্রিমিয়াম চলবে ${dayWords(dhakaDay(premiumUntil)).bn} পর্যন্ত। নতুন প্ল্যান শুরু হবে তার পরে, তাই বাকি দিনগুলো নষ্ট হবে না।`}
           />
         </p>
       ) : null}
@@ -95,9 +95,9 @@ export default function PlanPicker({
               </span>
               <span className="pay-plan-days tabular-nums">
                 {p.best ? (
-                  <T en={`${p.days} days of everything`} bn={`${p.days} দিন সবকিছু খোলা`} />
+                  <T en={`${p.days} days of everything`} bn={`${p.days} দিন সব সুবিধা`} />
                 ) : (
-                  <T en={`${p.days} days · good for trying it out`} bn={`${p.days} দিন · চালিয়ে দেখার জন্য ভালো`} />
+                  <T en={`${p.days} days · good for trying it out`} bn={`${p.days} দিন · শুরু করার জন্য উপযুক্ত`} />
                 )}
               </span>
             </button>
@@ -120,19 +120,19 @@ export default function PlanPicker({
             {pending.granted ? (
               <T
                 en="Premium is already on. You can buy again once this check is done."
-                bn="প্রিমিয়াম চালু আছে। এই যাচাই শেষ হলে আবার কিনতে পারবেন।"
+                bn="প্রিমিয়াম চালু আছে। পেমেন্ট যাচাই শেষ হলে আবার কিনতে পারবেন।"
               />
             ) : (
               <T
                 en="Premium switches on as soon as we find it, usually within a day."
-                bn="পেমেন্ট পেলেই প্রিমিয়াম চালু হবে, সাধারণত এক দিনের মধ্যে।"
+                bn="পেমেন্ট শনাক্ত হলেই প্রিমিয়াম চালু হবে, সাধারণত এক দিনের মধ্যে।"
               />
             )}
           </p>
         </div>
       ) : closed ? (
         <p className="pm-pending text-sm text-text-main" role="status">
-          <T en="Payments are not open right now. Please check again soon." bn="এখন পেমেন্ট বন্ধ আছে। একটু পরে আবার দেখুন।" />
+          <T en="Payments are not open right now. Please check again soon." bn="এই মুহূর্তে পেমেন্ট নেওয়া হচ্ছে না। কিছুক্ষণ পরে আবার চেষ্টা করুন।" />
         </p>
       ) : (
         <Button size="lg" block className="pm-buy-btn" onClick={onBuy}>

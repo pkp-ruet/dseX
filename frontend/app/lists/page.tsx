@@ -209,7 +209,7 @@ export default async function ListsPage() {
             lead={
               <T
                 en={`We check all ${total} DSE companies after every close. Pick where you want to start, and we'll walk you through it.`}
-                bn={`প্রতিদিন বাজার বন্ধের পর আমরা ডিএসইর ${total}টি কোম্পানিই যাচাই করি। কোথা থেকে শুরু করবেন বেছে নিন, বাকি পথ আমরা দেখিয়ে দেব।`}
+                bn={`প্রতিদিন লেনদেন শেষে ডিএসইর ${total}টি কোম্পানিরই মূল্যায়ন হালনাগাদ হয়। কোথা থেকে শুরু করবেন বেছে নিন, বাকি পথ আমরা দেখিয়ে দেব।`}
               />
             }
           />
@@ -248,10 +248,10 @@ export default async function ListsPage() {
               id="start"
               headingId="xp-h-start"
               kicker={{ en: "Start with our picks", bn: "আমাদের বাছাই দিয়ে শুরু" }}
-              title={{ en: "Not sure where to begin? Start here.", bn: "কোথা থেকে শুরু করবেন বুঝছেন না? এখান থেকে।" }}
+              title={{ en: "Not sure where to begin? Start here.", bn: "কোথা থেকে শুরু করবেন বুঝতে পারছেন না? এখান থেকে শুরু করুন।" }}
               line={{
                 en: `Companies we've already checked, so you don't start from ${total}.`,
-                bn: `যে কোম্পানিগুলো আমরা যাচাই করে রেখেছি, যাতে ${total}টি থেকে শুরু করতে না হয়।`,
+                bn: `আমাদের বাছাই করা কোম্পানি; ${total}টি কোম্পানি ঘেঁটে শুরু করতে হবে না।`,
               }}
             />
             <div className="xp-picks">
@@ -262,21 +262,21 @@ export default async function ListsPage() {
                     <span className="xp-buy-t"><T en="Buy List: best to buy now" bn="কেনার তালিকা: এখন কেনার মতো সেরা" /></span>
                     <span className="xp-buy-k">
                       <Crown />
-                      <span><T en=" · the only list that says buy" bn=" · একমাত্র তালিকা যা কেনার কথা বলে" /></span>
+                      <span><T en=" · the only list that says buy" bn=" · কেনার কথা বলে কেবল এই তালিকাই" /></span>
                     </span>
                   </span>
                 </span>
                 <span className="xp-buy-l">
                   <T
                     en="Strong companies with a long record, and how to buy each at today's price."
-                    bn="দীর্ঘ রেকর্ডের শক্তিশালী কোম্পানি, আর আজকের দামে প্রতিটি কীভাবে কিনবেন।"
+                    bn="দীর্ঘ সাফল্যের রেকর্ডসহ শক্তিশালী কোম্পানি, আর আজকের দামে প্রতিটি কেনার উপায়।"
                   />
                   {buy != null && (
                     <b>
                       {" "}
                       <T
                         en={`${buy} ${n(buy, "passes", "pass")} our checks today.`}
-                        bn={`আজ ${buy}টি আমাদের যাচাইয়ে পাস করেছে।`}
+                        bn={`আজ ${buy}টি কোম্পানি সব মানদণ্ডে উত্তীর্ণ।`}
                       />
                     </b>
                   )}
@@ -293,7 +293,7 @@ export default async function ListsPage() {
                     </span>
                     <span className="xp-tile" data-tone="watch">
                       <b>{labels.wait}</b>
-                      <T en="Wait for a price" bn="দামের অপেক্ষা" />
+                      <T en="Wait for a price" bn="দাম কমার অপেক্ষা" />
                     </span>
                   </span>
                 )}
@@ -308,9 +308,9 @@ export default async function ListsPage() {
                   <span className="xp-mini-top">
                     <span className="xp-mini-ic" aria-hidden="true"><IconTrophy size={20} /></span>
                     <span className="xp-mini-main">
-                      <span className="xp-mini-t"><T en="Company ranking" bn="কোম্পানি র‍্যাঙ্কিং" /> <Crown /></span>
+                      <span className="xp-mini-t"><T en="Company ranking" bn="কোম্পানির র‍্যাঙ্কিং" /> <Crown /></span>
                       <span className="xp-mini-l">
-                        <T en="Every company, from the strongest business to the weakest" bn="সব কোম্পানি, সবচেয়ে শক্তিশালী ব্যবসা থেকে সবচেয়ে দুর্বল" />
+                        <T en="Every company, from the strongest business to the weakest" bn="ব্যবসার শক্তি অনুযায়ী সব কোম্পানির ক্রম" />
                       </span>
                     </span>
                     <span className="xp-mini-go" aria-hidden="true"><IconChevronRight size={20} /></span>
@@ -341,7 +341,7 @@ export default async function ListsPage() {
                       <span className="xp-mini-l">
                         <T
                           en="Companies like the shares you own, follow and read about"
-                          bn="আপনার কেনা, নজরে রাখা আর পড়া শেয়ারের মতো কোম্পানি"
+                          bn="আপনার কেনা, ওয়াচলিস্টের ও পড়া শেয়ারের মতো কোম্পানি"
                         />
                       </span>
                     </span>
@@ -359,11 +359,11 @@ export default async function ListsPage() {
               <StopHead
                 id="wants"
                 headingId="ls-want-h"
-                kicker={{ en: "Start from what you want", bn: "আপনি যা চান, সেখান থেকে" }}
-                title={{ en: "What do you want from a share?", bn: "শেয়ারে আপনি কী চান?" }}
+                kicker={{ en: "Start from what you want", bn: "আপনার প্রত্যাশা থেকে শুরু" }}
+                title={{ en: "What do you want from a share?", bn: "শেয়ার থেকে আপনার প্রত্যাশা কী?" }}
                 line={{
                   en: "Each card holds a few ready lists. Tap one, then narrow it by sector or share price.",
-                  bn: "প্রতিটি কার্ডে কয়েকটি তৈরি তালিকা। একটিতে চাপুন, তারপর সেক্টর বা শেয়ারের দাম দিয়ে ছেঁকে নিন।",
+                  bn: "প্রতিটি কার্ডে কয়েকটি তৈরি তালিকা আছে। একটিতে ট্যাপ করুন, তারপর সেক্টর বা শেয়ারের দাম দিয়ে বাছাই করুন।",
                 }}
               />
             }
@@ -379,7 +379,7 @@ export default async function ListsPage() {
               title={{ en: "See the whole market", bn: "পুরো বাজার দেখুন" }}
               line={{
                 en: "Every company, every sector and the newest results, for everyone.",
-                bn: "সব কোম্পানি, সব সেক্টর আর নতুন ফলাফল, সবার জন্য।",
+                bn: "সব কোম্পানি, সব সেক্টর ও নতুন আর্থিক ফল; সবার জন্য উন্মুক্ত।",
               }}
             />
             <ul className="xp-around nums">
@@ -388,7 +388,7 @@ export default async function ListsPage() {
                   <span className="xp-ar-ic" aria-hidden="true"><IconList size={20} /></span>
                   <span className="xp-ar-t"><T en="All companies" bn="সব কোম্পানি" /></span>
                   <span className="xp-ar-n">{total}</span>
-                  <span className="xp-ar-l"><T en="Price, size, P/E and dividend" bn="দাম, আকার, পিই আর ডিভিডেন্ড" /></span>
+                  <span className="xp-ar-l"><T en="Price, size, P/E and dividend" bn="দাম, আকার, পিই ও ডিভিডেন্ড" /></span>
                 </Link>
               </li>
               <li>
@@ -396,18 +396,18 @@ export default async function ListsPage() {
                   <span className="xp-ar-ic" aria-hidden="true"><IconPie size={20} /></span>
                   <span className="xp-ar-t"><T en="Sectors" bn="সেক্টর" /></span>
                   {sectorCount != null && <span className="xp-ar-n">{sectorCount}</span>}
-                  <span className="xp-ar-l"><T en="Whole industries side by side" bn="পুরো সেক্টর পাশাপাশি" /></span>
+                  <span className="xp-ar-l"><T en="Whole industries side by side" bn="সেক্টরগুলোর পাশাপাশি তুলনা" /></span>
                 </Link>
               </li>
               <li>
                 <Link href="/results" className="xp-ar" data-card="lists-results">
                   <span className="xp-ar-ic" aria-hidden="true"><IconFileText size={20} /></span>
-                  <span className="xp-ar-t"><T en="Results" bn="ফলাফল" /></span>
+                  <span className="xp-ar-t"><T en="Results" bn="আর্থিক ফল" /></span>
                   {resultsWeek != null && <span className="xp-ar-n">{resultsWeek}</span>}
                   <span className="xp-ar-l">
                     {resultsWeek != null
                       ? <T en="Reports posted this week" bn="এ সপ্তাহে প্রকাশিত রিপোর্ট" />
-                      : <T en="The newest reports, in plain words" bn="নতুন রিপোর্ট, সহজ ভাষায়" />}
+                      : <T en="The newest reports, in plain words" bn="সর্বশেষ রিপোর্ট, সহজ ভাষায়" />}
                   </span>
                 </Link>
               </li>
@@ -427,9 +427,9 @@ export default async function ListsPage() {
             <StopHead
               id="research"
               headingId="xp-h-research"
-              kicker={{ en: "Check before you buy", bn: "কেনার আগে যাচাই" }}
-              title={{ en: "Found one? Make sure it isn't in trouble.", bn: "পছন্দ হয়েছে? দেখে নিন সমস্যায় আছে কি না।" }}
-              line={{ en: "Whatever you picked above, look here first.", bn: "ওপরে যা-ই বেছে নিন, আগে এখানে দেখে নিন।" }}
+              kicker={{ en: "Check before you buy", bn: "কেনার আগে যাচাই করুন" }}
+              title={{ en: "Found one? Make sure it isn't in trouble.", bn: "পছন্দের শেয়ার পেয়েছেন? কোম্পানিটি সমস্যায় আছে কি না, দেখে নিন।" }}
+              line={{ en: "Whatever you picked above, look here first.", bn: "ওপরে যা-ই বেছে নিন, কেনার আগে এখানে একবার দেখে নিন।" }}
             />
             <div className="xp-check">
               <Link href="/stock-insights/risk-register" className="xp-cr" data-card="lists-risks">
@@ -440,7 +440,7 @@ export default async function ListsPage() {
                     {risks ? (
                       <T
                         en={<><b>{risks.value.en}</b> {risks.label.en}. Is yours one?</>}
-                        bn={<><b>{risks.value.bn}</b>টি {risks.label.bn}। আপনারটি কি তার একটি?</>}
+                        bn={<><b>{risks.value.bn}</b>টি {risks.label.bn}। আপনার শেয়ার কি এর মধ্যে আছে?</>}
                       />
                     ) : (
                       <T en="Every company with a serious problem today." bn="আজ গুরুতর সমস্যায় থাকা সব কোম্পানি।" />
@@ -459,7 +459,7 @@ export default async function ListsPage() {
                         bn={<><b>{auditors.value.bn}</b>টি {auditors.label.bn}।</>}
                       />
                     ) : (
-                      <T en="What the auditors found in each company's accounts." bn="প্রতিটি কোম্পানির হিসাবে নিরীক্ষক কী পেয়েছেন।" />
+                      <T en="What the auditors found in each company's accounts." bn="প্রতিটি কোম্পানির আর্থিক হিসাবে নিরীক্ষকের পর্যবেক্ষণ।" />
                     )}
                   </span>
                 </span>
@@ -476,7 +476,7 @@ export default async function ListsPage() {
                 <span className="xp-cr-ic" aria-hidden="true"><IconBook size={20} /></span>
                 <span className="xp-cr-main">
                   <span className="xp-cr-t">ভালো কোম্পানি চেনার উপায় <span className="xp-free">ফ্রি</span></span>
-                  <span className="xp-cr-l">যেকোনো শেয়ারে 10 মিনিটে করা যায় এমন যাচাই।</span>
+                  <span className="xp-cr-l">যেকোনো শেয়ার 10 মিনিটে যাচাই করার পদ্ধতি।</span>
                 </span>
               </Link>
             </div>
@@ -485,7 +485,7 @@ export default async function ListsPage() {
           <p className="xp-foot">
             <T
               en="A list is a starting point for your own research, not advice to buy. Only the Buy List says what we would buy."
-              bn="তালিকা আপনার নিজের যাচাইয়ের শুরু মাত্র, কেনার পরামর্শ নয়। আমরা কী কিনতাম, তা শুধু কেনার তালিকা বলে।"
+              bn="তালিকা আপনার নিজস্ব বিশ্লেষণের সূচনামাত্র, কেনার পরামর্শ নয়। কোন শেয়ার কেনার উপযোগী, তা জানায় কেবল কেনার তালিকা।"
             />
           </p>
         </div>

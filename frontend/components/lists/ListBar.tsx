@@ -136,7 +136,7 @@ export default function ListBar({
               <span className="scl-ctl-v">
                 {compare.on
                   ? compare.picked > 0
-                    ? t({ en: `${compare.picked} ticked`, bn: `${compare.picked}টি বাছা` })
+                    ? t({ en: `${compare.picked} ticked`, bn: `${compare.picked}টি বাছাই করা` })
                     : t({ en: "Tick shares", bn: "শেয়ার বাছুন" })
                   : t({ en: "Pick shares", bn: "শেয়ার বাছুন" })}
               </span>

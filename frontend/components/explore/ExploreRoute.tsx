@@ -56,7 +56,7 @@ export default function ExploreRoute() {
       <p className="xp-route-tip">
         <T
           en="Found one? Open its page and read our analysis before you decide."
-          bn="পছন্দের শেয়ার পেলে? সিদ্ধান্তের আগে তার পেজে আমাদের বিশ্লেষণ পড়ে নিন।"
+          bn="পছন্দের শেয়ার পেয়েছেন? সিদ্ধান্তের আগে শেয়ারটির পেজে আমাদের বিশ্লেষণ পড়ে নিন।"
         />
       </p>
     </nav>

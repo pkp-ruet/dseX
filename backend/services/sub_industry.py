@@ -47,13 +47,13 @@ def peer_note(code: str, sector: Optional[str], same_group_peers: int) -> Option
         return {
             "en": f"No other listed company is in {sub.lower()}. The companies below share DSE's "
                   f"\"{sec}\" sector but run different businesses, so compare them with care.",
-            "bn": f"তালিকাভুক্ত আর কোনো {bn} কোম্পানি নেই। নিচের কোম্পানিগুলো ডিএসইর একই খাতে থাকলেও "
-                  f"ব্যবসা আলাদা, তাই তুলনা সাবধানে করুন।",
+            "bn": f"তালিকাভুক্ত আর কোনো {bn} কোম্পানি নেই। নিচের কোম্পানিগুলো ডিএসইর একই সেক্টরে থাকলেও "
+                  f"ব্যবসার ধরন আলাদা; তাই তুলনা করুন সতর্কতার সঙ্গে।",
         }
     if (sector or "").strip().lower() in MIXED_SECTORS:
         return {
             "en": "DSE's \"Miscellaneous\" sector mixes unrelated businesses, so these companies are not "
                   "direct competitors — compare them with care.",
-            "bn": "ডিএসইর \"বিবিধ\" খাতে নানা ধরনের ব্যবসা একসঙ্গে আছে, তাই এরা সরাসরি প্রতিযোগী নয় — তুলনা সাবধানে করুন।",
+            "bn": "ডিএসইর \"বিবিধ\" সেক্টরে নানা ধরনের ব্যবসা একসঙ্গে রয়েছে, তাই কোম্পানিগুলো সরাসরি প্রতিদ্বন্দ্বী নয়। তুলনা করুন সতর্কতার সঙ্গে।",
         }
     return None

@@ -132,7 +132,7 @@ export default function BuySellModal({ mode, holding, ltp, companyName, onClose,
       <form onSubmit={handleSubmit} className={`flex flex-col gap-4 ${bnCls}`} lang={bn ? "bn" : undefined}>
         {/* What they hold now */}
         <div className="flex items-baseline justify-between gap-3 border-b border-cell-rule pb-3 text-sm">
-          <span className="text-text-muted">{L("You own now", "এখন আছে")}</span>
+          <span className="text-text-muted">{L("You own now", "এখন আপনার আছে")}</span>
           <span className="pv nums font-semibold text-text-main">
             {L(`${n(holding.qty)} shares at ${taka(holding.buy_price, 2)}`, `${n(holding.qty)}টি, গড় ${taka(holding.buy_price, 2)}`)}
           </span>
@@ -223,7 +223,7 @@ export default function BuySellModal({ mode, holding, ltp, companyName, onClose,
                   {saleProfit >= 0 ? "+" : "−"}
                   {takaGroup(Math.abs(saleProfit))}
                 </b>
-                <span className="block text-text-muted">{L("Kept in your history, before brokerage fees.", "ইতিহাসে থাকবে, ব্রোকারেজ খরচ বাদের আগে।")}</span>
+                <span className="block text-text-muted">{L("Kept in your history, before brokerage fees.", "ব্রোকারেজ খরচ ধরার আগের হিসাব, ইতিহাসে থেকে যাবে।")}</span>
               </p>
             )}
           </div>

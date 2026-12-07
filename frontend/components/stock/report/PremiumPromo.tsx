@@ -55,13 +55,13 @@ function things(n: number): Bi {
 function foundLine(name: string, good: number, watch: number): Bi {
   const g = { en: `${good} good ${good === 1 ? "thing" : "things"}`, bn: `${good}টি ভালো দিক` };
   const w = { en: `${watch} ${watch === 1 ? "thing" : "things"} to keep an eye on`, bn: `খেয়াল রাখার মতো ${watch}টি বিষয়` };
-  const read = { en: `We read ${name}.`, bn: `${name} আমরা খুঁটিয়ে দেখেছি।` };
-  if (good && watch) return { en: `${read.en} We found ${g.en} and ${w.en}.`, bn: `${read.bn} ${g.bn} আর ${w.bn} পেয়েছি।` };
-  if (good) return { en: `${read.en} We found ${g.en}.`, bn: `${read.bn} ${g.bn} পেয়েছি।` };
-  if (watch) return { en: `${read.en} We found ${w.en}.`, bn: `${read.bn} ${w.bn} পেয়েছি।` };
+  const read = { en: `We read ${name}.`, bn: `${name} বিশ্লেষণ করা হয়েছে।` };
+  if (good && watch) return { en: `${read.en} We found ${g.en} and ${w.en}.`, bn: `${read.bn} পাওয়া গেছে ${g.bn} ও ${w.bn}।` };
+  if (good) return { en: `${read.en} We found ${g.en}.`, bn: `${read.bn} পাওয়া গেছে ${g.bn}।` };
+  if (watch) return { en: `${read.en} We found ${w.en}.`, bn: `${read.bn} পাওয়া গেছে ${w.bn}।` };
   return {
     en: `We read ${name}: its profit, loans, business, dividend, price and safety.`,
-    bn: `${name}-এর মুনাফা, ঋণ, ব্যবসা, ডিভিডেন্ড, দাম আর নিরাপত্তা আমরা খুঁটিয়ে দেখেছি।`,
+    bn: `${name}-এর মুনাফা, ঋণ, ব্যবসা, ডিভিডেন্ড, দাম ও নিরাপত্তা খুঁটিয়ে দেখা হয়েছে।`,
   };
 }
 
@@ -202,8 +202,8 @@ export default function PremiumPromo({
               }
               bn={
                 <>
-                  এ মাসের {keys.per_month}টি ফ্রি বিশ্লেষণ পড়া হয়ে গেছে
-                  {shown.length > 0 && <>: <ReadList codes={shown} />{more > 0 && ` আর আরও ${more}টি`}</>}। {back.bn} আবার {keys.per_month}টি পাবেন।
+                  এ মাসের {keys.per_month}টি ফ্রি বিশ্লেষণ পড়া শেষ
+                  {shown.length > 0 && <>: <ReadList codes={shown} />{more > 0 && ` এবং আরও ${more}টি`}</>}। {back.bn} থেকে আবার {keys.per_month}টি পাবেন।
                 </>
               }
             />
@@ -215,7 +215,7 @@ export default function PremiumPromo({
             <span>
               <T
                 en={`${first ? `${first}, you` : "You"} have this much in ${code}.`}
-                bn={`${first ? `${first}, ` : ""}${code}-এ আপনার এতটা টাকা আছে।`}
+                bn={`${first ? `${first}, ` : ""}${code}-এ আপনার বিনিয়োগ এই পরিমাণ।`}
               />
             </span>
           </p>
@@ -227,12 +227,12 @@ export default function PremiumPromo({
           {serious > 0 ? (
             <T
               en={`Our safety checks also found ${serious === 1 ? "a serious problem" : `${serious} serious problems`}. Premium shows you each one, what we think today's price is worth, and why.`}
-              bn={`নিরাপত্তা যাচাইয়ে ${serious}টি গুরুতর সমস্যাও পেয়েছি। প্রিমিয়ামে প্রতিটি দেখবেন, সঙ্গে আজকের দাম আমাদের হিসাবে কত হওয়া উচিত আর কেন।`}
+              bn={`নিরাপত্তা মানদণ্ডে ${serious}টি গুরুতর সমস্যাও ধরা পড়েছে। প্রিমিয়ামে প্রতিটি সমস্যা, আমাদের হিসাবে শেয়ারটির ন্যায্য দাম এবং তার কারণ দেখতে পাবেন।`}
             />
           ) : (
             <T
               en="Premium shows you each one, what we think today's price is worth, and why."
-              bn="প্রিমিয়ামে প্রতিটি দেখবেন, সঙ্গে আজকের দাম আমাদের হিসাবে কত হওয়া উচিত আর কেন।"
+              bn="প্রিমিয়ামে প্রতিটি বিষয়, আমাদের হিসাবে শেয়ারটির ন্যায্য দাম এবং তার কারণ দেখতে পাবেন।"
             />
           )}
         </p>
@@ -240,7 +240,7 @@ export default function PremiumPromo({
           <p className="spa-since">
             <T
               en={`${since.length} ${since.length === 1 ? "thing has" : "things have"} changed in our analysis since you last looked at it on ${shortDay(last).en}.`}
-              bn={`${shortDay(last).bn} শেষ দেখার পর আমাদের বিশ্লেষণে ${since.length}টি বিষয় বদলেছে।`}
+              bn={`${shortDay(last).bn} শেষবার দেখার পর আমাদের বিশ্লেষণে ${since.length}টি পরিবর্তন এসেছে।`}
             />
           </p>
         )}
@@ -250,7 +250,7 @@ export default function PremiumPromo({
         {freeGood && (
           <div className="spa-free">
             <p className="spa-free-k">
-              <T en="Free: the first thing we found" bn="ফ্রি: প্রথম যা পেয়েছি" />
+              <T en="Free: the first thing we found" bn="ফ্রি: প্রথম পর্যবেক্ষণ" />
             </p>
             <p className="spa-free-t">
               <span className="spa-mk" data-tone="good" aria-hidden="true">✓</span>
@@ -289,7 +289,7 @@ export default function PremiumPromo({
           <li className="spa-row">
             <span className="spa-mk spa-mk--lock" aria-hidden="true"><IconLock size={12} /></span>
             <span className="min-w-0">
-              <b className="spa-name"><T en="Today's price, against what we think it is worth" bn="আমাদের হিসাবে ন্যায্য দামের তুলনায় আজকের দাম" /></b>
+              <b className="spa-name"><T en="Today's price, against what we think it is worth" bn="ন্যায্য দামের তুলনায় আজকের দাম" /></b>
               <Ghosts n={1} bar />
             </span>
           </li>
@@ -308,7 +308,7 @@ export default function PremiumPromo({
               <b className="spa-name">
                 <T
                   en="Why we say it: profit, loans, business, dividend, price and safety"
-                  bn="কেন বলছি: মুনাফা, ঋণ, ব্যবসা, ডিভিডেন্ড, দাম আর নিরাপত্তা"
+                  bn="মূল্যায়নের ভিত্তি: মুনাফা, ঋণ, ব্যবসা, ডিভিডেন্ড, দাম ও নিরাপত্তা"
                 />
               </b>
             </span>
@@ -318,7 +318,7 @@ export default function PremiumPromo({
         <p className="spa-every">
           <T
             en="Our analysis of every DSE share, kept up to date: read again after every result, with a note when our view of a share you read changes."
-            bn="ডিএসইর প্রতিটি শেয়ারে আমাদের বিশ্লেষণ, সবসময় হালনাগাদ: প্রতিটি ফলের পর আবার দেখা হয়, আর আপনার পড়া শেয়ারে আমাদের মত বদলালে জানিয়ে দিই।"
+            bn="ডিএসইর প্রতিটি শেয়ারের হালনাগাদ বিশ্লেষণ: প্রতিটি আর্থিক ফলের পর নতুন করে মূল্যায়ন হয়, আর আপনার পড়া শেয়ারে আমাদের মূল্যায়ন বদলালে জানিয়ে দেওয়া হয়।"
           />
         </p>
       </div>
@@ -334,7 +334,7 @@ export default function PremiumPromo({
         <div className="sp-body">
           <div className="spx-taste">
             <p className="spx-taste-k">
-              <T en={`Try it free on ${code}`} bn={`${code}-এ ফ্রিতে দেখে নিন`} />
+              <T en={`Try it free on ${code}`} bn={`${code}-এর বিশ্লেষণ ফ্রিতে দেখুন`} />
             </p>
             <div className="spx-taste-act">
               <ReportKeyButton code={code} />
@@ -347,10 +347,10 @@ export default function PremiumPromo({
         {state === "guest" ? (
           <T
             en="Create a free account, then pay by bKash, Nagad or bank transfer. Nothing renews by itself."
-            bn="একটি ফ্রি অ্যাকাউন্ট খুলুন, তারপর bKash, Nagad বা ব্যাংক ট্রান্সফারে টাকা দিন। মেয়াদ শেষে নিজে থেকে নবায়ন হয় না।"
+            bn="ফ্রি অ্যাকাউন্ট খুলে বিকাশ, নগদ বা ব্যাংক ট্রান্সফারে মূল্য পরিশোধ করুন। মেয়াদ শেষে স্বয়ংক্রিয়ভাবে নবায়ন হয় না।"
           />
         ) : (
-          <T en="Pay by bKash, Nagad or bank transfer. Nothing renews by itself." bn="bKash, Nagad বা ব্যাংক ট্রান্সফারে টাকা দিতে পারবেন। মেয়াদ শেষে নিজে থেকে নবায়ন হয় না।" />
+          <T en="Pay by bKash, Nagad or bank transfer. Nothing renews by itself." bn="বিকাশ, নগদ বা ব্যাংক ট্রান্সফারে মূল্য পরিশোধ করা যায়। মেয়াদ শেষে স্বয়ংক্রিয়ভাবে নবায়ন হয় না।" />
         )}
       </p>
     </section>

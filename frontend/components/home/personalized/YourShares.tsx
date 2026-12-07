@@ -114,7 +114,7 @@ export default function YourShares({
   const moved = day.up + day.flat + day.down;
   const hasOwn = (holdings ?? []).length > 0;
   const hasWatch = watchlist.length > 0;
-  const how = hasOwn && hasWatch ? { en: "own or watch", bn: "আপনার আছে বা নজরে রাখছেন" } : hasOwn ? { en: "own", bn: "আপনার আছে" } : { en: "watch", bn: "নজরে রাখছেন" };
+  const how = hasOwn && hasWatch ? { en: "own or watch", bn: "কেনা ও নজরে রাখা" } : hasOwn ? { en: "own", bn: "আপনার কেনা" } : { en: "watch", bn: "নজরে রাখা" };
   const tone = (c: number | null) => (c == null || isNaN(c) || c === 0 ? "flat" : c > 0 ? "up" : "down");
 
   return (
@@ -123,7 +123,7 @@ export default function YourShares({
         <div className="hm-head-txt">
           <h2 className="hm-head-h">{bn ? "আপনার শেয়ার" : "Your shares"}</h2>
           <p className="hm-head-note">
-            {bn ? `${total}টি শেয়ার, ${how.bn}` : `${total} ${total === 1 ? "share" : "shares"} you ${how.en}`}
+            {bn ? `${how.bn} ${total}টি শেয়ার` : `${total} ${total === 1 ? "share" : "shares"} you ${how.en}`}
           </p>
         </div>
         <Link href="/my" className="hm-sh-headlink">

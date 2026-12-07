@@ -19,8 +19,8 @@ export default function ForYouPremium({ data }: { data: ForYou }) {
   const shares = (data.groups ?? []).filter((g) => g.anchor).length;
   const ticks = [
     { en: "Every company's name, under the share it came from", bn: "প্রতিটি কোম্পানির নাম, যে শেয়ার থেকে এসেছে তার নিচে" },
-    { en: "Why each one fits you, and what it has in common with your share", bn: "কেন প্রতিটি আপনার সাথে মেলে, আর আপনার শেয়ারের সাথে কী মিল" },
-    { en: "New companies after every close", bn: "প্রতিদিন বাজার বন্ধের পর নতুন কোম্পানি" },
+    { en: "Why each one fits you, and what it has in common with your share", bn: "কেন প্রতিটি আপনার সঙ্গে মেলে, আর আপনার শেয়ারের সঙ্গে কী মিল" },
+    { en: "New companies after every close", bn: "প্রতিদিন লেনদেন শেষে নতুন কোম্পানি" },
   ];
 
   return (
@@ -34,7 +34,7 @@ export default function ForYouPremium({ data }: { data: ForYou }) {
       title={
         <T
           en={`See the ${n} ${n === 1 ? "company" : "companies"}, and why each one fits you`}
-          bn={`${n}টি কোম্পানি দেখুন, আর কেন প্রতিটি আপনার সাথে মেলে`}
+          bn={`${n}টি কোম্পানি দেখুন, আর কেন প্রতিটি আপনার সঙ্গে মেলে`}
         />
       }
       lead={
@@ -46,12 +46,12 @@ export default function ForYouPremium({ data }: { data: ForYou }) {
           }
           bn={
             shares > 0
-              ? `আপনার নিজের ${shares}টি শেয়ার দেখে এগুলো পেয়েছি। প্রিমিয়ামে নামগুলো দেখবেন, পড়ে দেখতে আর ভালো লাগলে ফলো করতে পারবেন।`
-              : "আপনার নিজের টাকার হিসাব দেখে এগুলো পেয়েছি। প্রিমিয়ামে নামগুলো দেখবেন, পড়ে দেখতে আর ভালো লাগলে ফলো করতে পারবেন।"
+              ? `আপনার ${shares}টি শেয়ারের ভিত্তিতে এগুলো বাছাই করা হয়েছে। প্রিমিয়ামে নামগুলো দেখা যাবে; বিশ্লেষণ পড়ে পছন্দ হলে ওয়াচলিস্টে রাখতে পারবেন।`
+              : "আপনার পোর্টফোলিওর ভিত্তিতে এগুলো বাছাই করা হয়েছে। প্রিমিয়ামে নামগুলো দেখা যাবে; বিশ্লেষণ পড়ে পছন্দ হলে ওয়াচলিস্টে রাখতে পারবেন।"
           }
         />
       }
-      cta={{ en: `See my ${n} companies`, bn: `আমার ${n}টি কোম্পানি দেখুন` }}
+      cta={{ en: `See my ${n} companies`, bn: `আপনার ${n}টি কোম্পানি দেখুন` }}
       context={{
         label: { en: "Based on your shares", bn: "আপনার শেয়ার দেখে বাছাই" },
         stakes: [{ en: `${n} companies picked from your shares`, bn: `আপনার শেয়ার দেখে ${n}টি কোম্পানি বাছাই করা` }],

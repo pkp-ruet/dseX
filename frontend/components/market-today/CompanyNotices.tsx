@@ -74,7 +74,7 @@ export default function CompanyNotices({ digest }: { digest: NoticeDigest }) {
         <>
           <T
             en={`${n} ${n === 1 ? "notice" : "notices"}${day ? ` posted on ${day.en}` : ""}, the ones that matter most first.`}
-            bn={`${day ? `${day.bn} ` : ""}${n}টি বিজ্ঞপ্তি এসেছে, জরুরিগুলো আগে।`}
+            bn={`${day ? `${day.bn} ` : ""}${n}টি বিজ্ঞপ্তি এসেছে, গুরুত্বপূর্ণগুলো আগে।`}
           />
           {digest.skipped > 0 && (
             <>
@@ -128,7 +128,7 @@ export default function CompanyNotices({ digest }: { digest: NoticeDigest }) {
       <p className="mk-card-foot mk-nt-foot">
         <T
           en="Every notice is also on its company's page, under News."
-          bn="প্রতিটি বিজ্ঞপ্তি কোম্পানির পেজে, খবর অংশেও আছে।"
+          bn="প্রতিটি বিজ্ঞপ্তি কোম্পানির পেজের খবর অংশেও পাওয়া যাবে।"
         />
       </p>
     </MkCard>

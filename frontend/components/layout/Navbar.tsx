@@ -121,7 +121,7 @@ function planLine(user: ReturnType<typeof useAuth>["user"], premium: boolean): {
     return { en: `Premium till ${d.en}`, bn: `প্রিমিয়াম ${d.bn} পর্যন্ত` };
   }
   if (premium) return { en: "Premium · profile and settings", bn: "প্রিমিয়াম · প্রোফাইল ও সেটিংস" };
-  if (user?.free_week?.available) return { en: "Free plan · Try Premium free for 7 days", bn: "ফ্রি প্ল্যান · 7 দিন প্রিমিয়াম ফ্রি দেখুন" };
+  if (user?.free_week?.available) return { en: "Free plan · Try Premium free for 7 days", bn: "ফ্রি প্ল্যান · 7 দিন বিনা খরচে প্রিমিয়াম ব্যবহার করুন" };
   return { en: "Free plan · profile and settings", bn: "ফ্রি প্ল্যান · প্রোফাইল ও সেটিংস" };
 }
 
@@ -588,7 +588,7 @@ export default function Navbar() {
                         <T en="Share your feedback" bn="আপনার মতামত দিন" />
                       </span>
                       <span className="mobile-menu-shortcut-sub">
-                        <T en="9 short questions, about 2 minutes" bn="9টি ছোট প্রশ্ন, মোটামুটি 2 মিনিট" />
+                        <T en="9 short questions, about 2 minutes" bn="9টি ছোট প্রশ্ন, সময় লাগবে প্রায় 2 মিনিট" />
                       </span>
                     </span>
                   </Link>

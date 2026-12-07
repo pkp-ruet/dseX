@@ -122,7 +122,7 @@ export default async function MarketTodayPage() {
           />
         }
         title={<T en="Market today" bn="আজকের শেয়ার বাজার" />}
-        lead={<T en="How the DSE did today and what it means, in plain words." bn="আজ ডিএসই কেমন গেল আর তার মানে কী, সহজ ভাষায়।" />}
+        lead={<T en="How the DSE did today and what it means, in plain words." bn="আজ ডিএসই কেমন গেল এবং তার অর্থ কী, সহজ ভাষায়।" />}
       />
 
       <div className="mk-stack">
@@ -185,7 +185,7 @@ export default async function MarketTodayPage() {
         ]}
         introBn={[
           <>
-            এই পেজে <b>ঢাকা স্টক এক্সচেঞ্জের দিনটি সহজ ভাষায়</b>: বাজার বাড়ল না কমল আর বিনিয়োগকারীরা কেমন বোধ করছেন,
+            এই পেজে <b>সহজ ভাষায় ঢাকা স্টক এক্সচেঞ্জের দিনের চিত্র</b>: বাজার বাড়ল না কমল, বিনিয়োগকারীরা কেমন বোধ করছেন,
             ডিএসইএক্স, ডিএসইএস আর ডিএস30 সূচক কোথায়, বাজার নিয়ে চারটি সহজ প্রশ্নের উত্তর, কোন সেক্টর কতটা নড়েছে, কোন
             শেয়ারের দাম সবচেয়ে বেশি বেড়েছে, কমেছে বা লেনদেন হয়েছে, আর কোম্পানিগুলো ডিএসইকে কী জানিয়েছে।
           </>,
@@ -212,19 +212,19 @@ export default async function MarketTodayPage() {
             q: "How do you decide the market's mood?",
             a: "From four plain checks after every trading day: how many shares rose against how many fell, where DSEX sits between this year's low and high, how many shares cost less than their usual price for their profit, and how much money changed hands against a normal day. The cut-offs are listed under “How we decide” on this page.",
             qBn: "বাজারের অবস্থা কীভাবে ঠিক করা হয়?",
-            aBn: "প্রতিটি লেনদেনের দিনের পর চারটি সহজ যাচাই থেকে: কতগুলো শেয়ারের দাম বেড়েছে আর কতগুলোর কমেছে, এ বছরের সর্বনিম্ন আর সর্বোচ্চের মাঝে ডিএসইএক্স কোথায়, মুনাফার তুলনায় কতগুলো শেয়ারের দাম স্বাভাবিকের চেয়ে কম, আর স্বাভাবিক দিনের তুলনায় কত টাকার লেনদেন হয়েছে। সীমাগুলো এই পেজের “আমরা কীভাবে ঠিক করি” অংশে দেওয়া আছে।",
+            aBn: "প্রতিটি কার্যদিবস শেষে চারটি সহজ মানদণ্ডে: কতগুলো শেয়ারের দাম বেড়েছে আর কতগুলোর কমেছে, এ বছরের সর্বনিম্ন ও সর্বোচ্চের মাঝে ডিএসইএক্স কোথায়, কতগুলো শেয়ারের পিই নিজের স্বাভাবিক পিইর চেয়ে কম, আর স্বাভাবিক দিনের তুলনায় কত টাকার লেনদেন হয়েছে। সীমাগুলো এই পেজের “যেভাবে নির্ধারণ করা হয়” অংশে দেওয়া আছে।",
           },
           {
             q: "How are today's top gainers and losers chosen?",
             a: "By the percentage change from yesterday's closing price to today's price. DSE caps a single day's move at ±10% for most shares, so a top gainer is often sitting on its upper limit.",
             qBn: "আজকের সবচেয়ে বেশি বাড়া ও কমা শেয়ার কীভাবে বাছাই হয়?",
-            aBn: "গতকালের শেষ দাম থেকে আজকের দামের শতাংশ পরিবর্তন ধরে। বেশির ভাগ শেয়ারের দাম ডিএসই এক দিনে সর্বোচ্চ ±10% বদলাতে দেয়, তাই সবচেয়ে বেশি বাড়া শেয়ার প্রায়ই দিনের সর্বোচ্চ সীমায় থাকে।",
+            aBn: "গতকালের সমাপনী দামের তুলনায় আজকের দামের শতাংশ পরিবর্তনের ভিত্তিতে। বেশিরভাগ শেয়ারের দাম ডিএসই এক দিনে সর্বোচ্চ ±10% বদলাতে দেয়, তাই সবচেয়ে বেশি বাড়া শেয়ার প্রায়ই দিনের সর্বোচ্চ সীমায় থাকে।",
           },
           {
             q: "Is this investment advice?",
             a: "No. This page describes the market. Before you buy or sell a share, read that share's own page.",
             qBn: "এটা কি বিনিয়োগ পরামর্শ?",
-            aBn: "না। এই পেজে শুধু বাজারের অবস্থা বলা হয়। কোনো শেয়ার কেনা বা বেচার আগে সেই শেয়ারের নিজের পেজ পড়ুন।",
+            aBn: "না। এই পেজে শুধু বাজারের অবস্থা বলা হয়। কোনো শেয়ার কেনা বা বিক্রির আগে সেই শেয়ারের নিজের পেজ পড়ুন।",
           },
         ]}
       />

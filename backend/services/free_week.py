@@ -140,13 +140,13 @@ def recap_payload(kinds_phrase: str, total: int, analyses: int, lang: str = "bn"
     parts_en, parts_bn = [], []
     if total:
         parts_en.append(f"Premium told you about {kinds_phrase} on your shares")
-        parts_bn.append(f"প্রিমিয়াম আপনার শেয়ারে {kinds_phrase} জানিয়েছে")
+        parts_bn.append(f"প্রিমিয়াম আপনার শেয়ার নিয়ে জানিয়েছে {kinds_phrase}")
     if analyses:
         parts_en.append(f"you read our analysis of {analyses} share{'s' if analyses != 1 else ''}")
         parts_bn.append(f"আপনি {analyses}টি শেয়ারের বিশ্লেষণ পড়েছেন")
     if parts_en:
         body_en = "This week " + " and ".join(parts_en) + ". Your free week ends tomorrow."
-        body_bn = "এ সপ্তাহে " + ", আর ".join(parts_bn) + "। আপনার ফ্রি সপ্তাহ কাল শেষ হবে।"
+        body_bn = "এ সপ্তাহে " + ", এবং ".join(parts_bn) + "। আপনার ফ্রি সপ্তাহ কাল শেষ হবে।"
     else:
         body_en = "This week Premium watched your shares for you. Your free week ends tomorrow."
         body_bn = "এ সপ্তাহে প্রিমিয়াম আপনার শেয়ারে নজর রেখেছে। আপনার ফ্রি সপ্তাহ কাল শেষ হবে।"
@@ -163,7 +163,7 @@ def ended_payload(lang: str = "bn") -> dict:
     bn = lang != "en"
     return {
         "title": "ফ্রি প্রিমিয়াম সপ্তাহ শেষ" if bn else "Your free Premium week ended",
-        "body": ("আপনার শেয়ার, ওয়াচলিস্ট আর সেটিংস সব রাখা আছে। প্রিমিয়াম নিলে সবকিছু আবার খুলে যাবে।" if bn
+        "body": ("আপনার শেয়ার, ওয়াচলিস্ট ও সেটিংস সবই সংরক্ষিত আছে। প্রিমিয়াম নিলে সবকিছু আবার খুলে যাবে।" if bn
                  else "Your shares, watchlist and settings are all kept. Premium opens everything again."),
         "url": "/premium?src=free-week-ended#pay",
         "tag": "free-week",

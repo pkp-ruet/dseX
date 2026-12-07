@@ -53,7 +53,7 @@ export default function FinancialTrends({ extFinancials }: Props) {
         ? { en: "Sales have grown over these years.", bn: "এই বছরগুলোতে বিক্রি বেড়েছে।" }
         : lastRev < firstRev * 0.9
           ? { en: "Sales have fallen over these years.", bn: "এই বছরগুলোতে বিক্রি কমেছে।" }
-          : { en: "Sales have stayed about the same.", bn: "বিক্রি মোটামুটি একই আছে।" }
+          : { en: "Sales have stayed about the same.", bn: "বিক্রি মোটামুটি অপরিবর্তিত রয়েছে।" }
       : null;
 
   const lastNet = [...margins].reverse().find((d) => d.net != null)?.net ?? null;
@@ -80,11 +80,11 @@ export default function FinancialTrends({ extFinancials }: Props) {
       ? lastCq >= 0.8
         ? {
             en: `Its reported profit comes in as real cash (${lastCq.toFixed(1)} times the profit).`,
-            bn: `হিসাবের মুনাফা সত্যিকারের নগদ হিসেবে আসছে (মুনাফার ${lastCq.toFixed(1)} গুণ)।`,
+            bn: `ঘোষিত মুনাফা নগদেও আসছে (মুনাফার ${lastCq.toFixed(1)} গুণ নগদ)।`,
           }
         : {
             en: `Only ৳${lastCq.toFixed(1)} of cash comes in for each ৳1 of reported profit. This is worth a closer look.`,
-            bn: `হিসাবের প্রতি ৳1 মুনাফার বিপরীতে নগদ আসছে মাত্র ৳${lastCq.toFixed(1)}। এটি ভালো করে দেখে নেওয়া দরকার।`,
+            bn: `ঘোষিত প্রতি ৳1 মুনাফার বিপরীতে নগদ আসছে মাত্র ৳${lastCq.toFixed(1)}। বিষয়টি খতিয়ে দেখা দরকার।`,
           }
       : null;
 
@@ -97,7 +97,7 @@ export default function FinancialTrends({ extFinancials }: Props) {
         aria-expanded={open}
       >
         <span className="text-xl sm:text-2xl font-bold text-text-main">
-          <T en="Financial trends" bn="আর্থিক ধারা" />
+          <T en="Financial trends" bn="আর্থিক প্রবণতা" />
         </span>
         <span
           className="text-sm font-semibold flex items-center gap-1 text-primary"
@@ -109,7 +109,7 @@ export default function FinancialTrends({ extFinancials }: Props) {
       <p className="text-sm mb-5 text-text-muted">
         <T
           en="The deeper figures over the years: sales, profit margins, debt and cash."
-          bn="বছরভিত্তিক গভীর হিসাব: বিক্রি, মুনাফার হার, ঋণ আর নগদ।"
+          bn="বছরভিত্তিক বিস্তারিত হিসাব: বিক্রি, মুনাফার হার, ঋণ ও নগদ।"
         />
       </p>
 
@@ -152,7 +152,7 @@ export default function FinancialTrends({ extFinancials }: Props) {
           {hasDebtEq && (
             <ChartCard
               title={<T en="Debt and own capital" bn="ঋণ ও নিজস্ব মূলধন" />}
-              subtitle={<T en="How strong the balance sheet is" bn="আর্থিক ভিত কতটা শক্ত" />}
+              subtitle={<T en="How strong the balance sheet is" bn="আর্থিক ভিত্তি কতটা মজবুত" />}
               caption={tx(deCap)}
             >
               <ResponsiveContainer width="100%" height={200}>
@@ -175,7 +175,7 @@ export default function FinancialTrends({ extFinancials }: Props) {
           {hasCashQ && (
             <ChartCard
               title={<T en="Cash from the business" bn="ব্যবসা থেকে নগদ" />}
-              subtitle={<T en="Compared with reported profit" bn="হিসাবের মুনাফার তুলনায়" />}
+              subtitle={<T en="Compared with reported profit" bn="ঘোষিত মুনাফার তুলনায়" />}
               caption={tx(cqCap)}
             >
               <ResponsiveContainer width="100%" height={200}>

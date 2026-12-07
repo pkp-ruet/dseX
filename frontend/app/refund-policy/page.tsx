@@ -46,7 +46,7 @@ const SECTIONS: { key: string; h: string; hBn: string; body: { en: string; bn: s
   {
     key: "pay",
     h: "What you pay",
-    hBn: "কত টাকা দেবেন",
+    hBn: "কত টাকা দিতে হয়",
     body: [
       {
         en: PAID_PLANS.map((p) => `${p.name}: ৳${p.amount.toLocaleString("en-IN")} (${p.days} days)`).join(" · ") + ".",
@@ -54,7 +54,7 @@ const SECTIONS: { key: string; h: string; hBn: string; body: { en: string; bn: s
       },
       {
         en: "You pay once, by bKash or Nagad Send Money to the number shown on the Premium page, or by bank transfer (NPSB or BEFTN) to the bank account shown there. Prices are in taka and include everything, so there are no extra charges from us. bKash, Nagad or your bank may charge their own fee.",
-        bn: "আপনি একবারই পেমেন্ট করেন, বিকাশ বা নগদের সেন্ড মানি দিয়ে প্রিমিয়াম পেজে দেখানো নম্বরে, অথবা ব্যাংক ট্রান্সফারে (NPSB বা BEFTN) সেখানে দেখানো ব্যাংক অ্যাকাউন্টে। দাম টাকায়, আর এতেই সব ধরা আছে, তাই আমাদের দিক থেকে কোনো বাড়তি খরচ নেই। বিকাশ, নগদ বা আপনার ব্যাংক তাদের নিজস্ব চার্জ নিতে পারে।",
+        bn: "পেমেন্ট একবারই করতে হয়: প্রিমিয়াম পেজে দেখানো নম্বরে বিকাশ বা নগদের সেন্ড মানি দিয়ে, অথবা সেখানে দেখানো ব্যাংক অ্যাকাউন্টে ব্যাংক ট্রান্সফারে (NPSB বা BEFTN)। দাম টাকায় নির্ধারিত এবং এতে সব খরচ অন্তর্ভুক্ত, তাই আমাদের পক্ষ থেকে কোনো বাড়তি চার্জ নেই। তবে বিকাশ, নগদ বা আপনার ব্যাংক নিজস্ব চার্জ নিতে পারে।",
       },
     ],
   },
@@ -65,22 +65,22 @@ const SECTIONS: { key: string; h: string; hBn: string; body: { en: string; bn: s
     body: [
       {
         en: "Premium starts as soon as you tell us how you paid and tap the button. For bKash or Nagad, that is the number you paid from. For a bank transfer, it is NPSB or BEFTN, the last 4 digits of your account, and the reference if you wrote one. If you still have Premium days left, the new days are added after them.",
-        bn: "কীভাবে পেমেন্ট করেছেন জানিয়ে বোতামে চাপ দিলেই প্রিমিয়াম চালু হয়। বিকাশ বা নগদে হলে যে নম্বর থেকে পেমেন্ট করেছেন। ব্যাংক ট্রান্সফারে হলে NPSB না BEFTN, আপনার অ্যাকাউন্টের শেষ 4টি সংখ্যা, আর রেফারেন্স লিখে থাকলে সেটি। আপনার প্রিমিয়ামের দিন বাকি থাকলে নতুন দিনগুলো সেগুলোর পরে যোগ হয়।",
+        bn: "কীভাবে পেমেন্ট করেছেন তা জানিয়ে বোতামে ট্যাপ করলেই প্রিমিয়াম চালু হয়। বিকাশ বা নগদের ক্ষেত্রে জানাতে হয় যে নম্বর থেকে পেমেন্ট করেছেন। ব্যাংক ট্রান্সফারের ক্ষেত্রে জানাতে হয় NPSB না BEFTN, অ্যাকাউন্ট নম্বরের শেষ 4টি অঙ্ক এবং রেফারেন্স লিখে থাকলে সেটি। আগের প্রিমিয়ামের দিন বাকি থাকলে নতুন দিনগুলো তার পরে যোগ হয়।",
       },
       {
         en: "We check every payment against our bKash, Nagad and bank statements. If no matching payment came in, Premium is switched off and those days are taken back. A BEFTN transfer can take until the next working day to reach us, so we wait for it before we decide.",
-        bn: "প্রতিটি পেমেন্ট আমরা আমাদের বিকাশ, নগদ ও ব্যাংকের স্টেটমেন্টের সঙ্গে মিলিয়ে দেখি। মিল থাকা কোনো পেমেন্ট না এলে প্রিমিয়াম বন্ধ করা হয়, আর সেই দিনগুলো ফিরিয়ে নেওয়া হয়। BEFTN-এ টাকা পৌঁছাতে পরের কার্যদিবস পর্যন্ত লাগতে পারে, তাই সিদ্ধান্ত নেওয়ার আগে আমরা অপেক্ষা করি।",
+        bn: "প্রতিটি পেমেন্ট আমরা আমাদের বিকাশ, নগদ ও ব্যাংকের স্টেটমেন্টের সঙ্গে মিলিয়ে দেখি। মিল থাকা কোনো পেমেন্ট না পাওয়া গেলে প্রিমিয়াম বন্ধ করা হয় এবং সেই দিনগুলো ফিরিয়ে নেওয়া হয়। BEFTN-এ টাকা পৌঁছাতে পরের কার্যদিবস পর্যন্ত সময় লাগতে পারে, তাই সিদ্ধান্ত নেওয়ার আগে আমরা সে পর্যন্ত অপেক্ষা করি।",
       },
     ],
   },
   {
     key: "renew",
     h: "Nothing renews by itself",
-    hBn: "নিজে থেকে নবায়ন হয় না",
+    hBn: "স্বয়ংক্রিয় নবায়ন নেই",
     body: [
       {
         en: "We never take money from your account. When your plan ends, your account goes back to free. A few days before that, we remind you, and you pay again only if you want to.",
-        bn: "আমরা কখনো আপনার অ্যাকাউন্ট থেকে টাকা কাটি না। প্ল্যানের মেয়াদ শেষ হলে আপনার অ্যাকাউন্ট আবার ফ্রি হয়ে যায়। তার কয়েক দিন আগে আমরা আপনাকে মনে করিয়ে দিই, আর আপনি চাইলে তবেই আবার পেমেন্ট করেন।",
+        bn: "আমরা কখনো আপনার অ্যাকাউন্ট থেকে টাকা কাটি না। প্ল্যানের মেয়াদ শেষ হলে অ্যাকাউন্ট আবার ফ্রি প্ল্যানে ফিরে যায়। মেয়াদ শেষের কয়েক দিন আগে আমরা আপনাকে মনে করিয়ে দিই; আপনি চাইলে তবেই আবার পেমেন্ট করবেন।",
       },
     ],
   },
@@ -91,7 +91,7 @@ const SECTIONS: { key: string; h: string; hBn: string; body: { en: string; bn: s
     body: [
       {
         en: "Ask within 7 days of paying and we send the full amount back to the bKash or Nagad number you paid from, usually within 3 working days. If you paid by bank transfer, we send it back to your bank account, and we will ask you for its details. Premium is switched off when the refund is sent.",
-        bn: "পেমেন্টের 7 দিনের মধ্যে জানালে আমরা পুরো টাকা যে বিকাশ বা নগদ নম্বর থেকে পেমেন্ট করেছেন সেখানে ফেরত পাঠাই, সাধারণত 3 কার্যদিবসের মধ্যে। ব্যাংক ট্রান্সফারে পেমেন্ট করলে টাকা আপনার ব্যাংক অ্যাকাউন্টে ফেরত পাঠাই, আর সেজন্য অ্যাকাউন্টের তথ্য আপনার কাছে চেয়ে নেব। টাকা ফেরত পাঠানোর সময় প্রিমিয়াম বন্ধ করা হয়।",
+        bn: "পেমেন্টের 7 দিনের মধ্যে জানালে যে বিকাশ বা নগদ নম্বর থেকে পেমেন্ট করেছেন, সেখানে আমরা পুরো টাকা ফেরত পাঠাই, সাধারণত 3 কার্যদিবসের মধ্যে। ব্যাংক ট্রান্সফারে পেমেন্ট করে থাকলে টাকা আপনার ব্যাংক অ্যাকাউন্টে ফেরত পাঠানো হয়; এজন্য অ্যাকাউন্টের তথ্য আমরা আপনার কাছে চেয়ে নেব। টাকা ফেরত পাঠানোর সময় প্রিমিয়াম বন্ধ করা হয়।",
       },
       {
         en: "After 7 days, we do not refund the part of a plan you have not used, but Premium stays on until the plan ends.",
@@ -110,7 +110,7 @@ const SECTIONS: { key: string; h: string; hBn: string; body: { en: string; bn: s
     body: [
       {
         en: "Use the contact page, and give the email or phone number on your account, the number you paid from and the date. We reply within 2 working days.",
-        bn: "যোগাযোগ পেজে আপনার অ্যাকাউন্টের ইমেইল বা ফোন নম্বর, যে নম্বর থেকে পেমেন্ট করেছেন সেটি আর তারিখ লিখে জানান। আমরা 2 কার্যদিবসের মধ্যে উত্তর দিই।",
+        bn: "যোগাযোগ পেজের মাধ্যমে জানান। সঙ্গে লিখুন অ্যাকাউন্টের ইমেইল বা ফোন নম্বর, যে নম্বর থেকে পেমেন্ট করেছেন সেটি এবং পেমেন্টের তারিখ। আমরা 2 কার্যদিবসের মধ্যে উত্তর দিই।",
       },
     ],
   },

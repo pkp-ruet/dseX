@@ -20,8 +20,8 @@ export default function PriceBasics({
   yieldPct: number | null;
 }) {
   const items = [
-    { k: "pe", v: fmt(pe), en: "Years of profit you pay (P/E)", bn: "যত বছরের মুনাফার সমান দাম (পিই)" },
-    { k: "pb", v: fmt(pb, 2), en: "Price against what it owns (P/B)", bn: "সম্পদের তুলনায় দাম (পিবি)" },
+    { k: "pe", v: fmt(pe), en: "Years of profit you pay (P/E)", bn: "পিই" },
+    { k: "pb", v: fmt(pb, 2), en: "Price against what it owns (P/B)", bn: "পিবি" },
     { k: "yield", v: yieldPct != null && yieldPct > 0 ? `${yieldPct.toFixed(1)}%` : null, en: "Cash dividend a year", bn: "বছরে নগদ ডিভিডেন্ড" },
   ].filter((i) => i.v != null);
   if (!items.length) return null;

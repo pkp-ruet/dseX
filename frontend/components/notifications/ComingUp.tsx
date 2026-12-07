@@ -107,7 +107,7 @@ export default function ComingUp() {
       <p className="nt-day-note">
         <T
           en="Dates ahead on the shares you own or follow, soonest first."
-          bn="আপনার কেনা বা অনুসরণ করা শেয়ারের সামনের তারিখ, কাছেরগুলো আগে।"
+          bn="আপনার কেনা ও ওয়াচলিস্টের শেয়ারের সামনের তারিখ, কাছের তারিখ আগে।"
         />
       </p>
       {locked.length > 0 && <LockedDates items={locked} />}
@@ -166,7 +166,7 @@ function datesPhrase(items: WatchUpdate[]): { en: string; bn: string } {
   const en = parts.map(([k, c]) => `${c} ${DATE_WORDS[k].en[c === 1 ? 0 : 1]}`);
   const bn = parts.map(([k, c]) => `${c}টি ${DATE_WORDS[k].bn}`);
   const join = (xs: string[], and: string) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} ${and} ${xs[xs.length - 1]}`);
-  return { en: join(en, "and"), bn: join(bn, "আর") };
+  return { en: join(en, "and"), bn: join(bn, "ও") };
 }
 
 /** The dates ahead for a reader without Premium: counted, never named. */
@@ -196,7 +196,7 @@ function LockedDates({ items }: { items: WatchUpdate[] }) {
       <p className="nt-lock-line">
         <T
           en="Premium shows which shares and which days, the last day to buy for each dividend, and reminds you before each one."
-          bn="কোন শেয়ারে, কোন দিন, প্রতিটি ডিভিডেন্ডের জন্য কেনার শেষ দিন, প্রিমিয়াম তা দেখায়, আর প্রতিটির আগে মনে করিয়ে দেয়।"
+          bn="কোন শেয়ারে কোন দিন, আর প্রতিটি ডিভিডেন্ডের জন্য কেনার শেষ দিন কবে, প্রিমিয়াম তা দেখায় এবং প্রতিটির আগে মনে করিয়ে দেয়।"
         />
       </p>
       <PremiumGo

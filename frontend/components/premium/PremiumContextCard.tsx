@@ -12,11 +12,11 @@ const FROM: Record<string, { en: string; bn: string }> = {
   "stock-analysis": { en: "From the in-depth report", bn: "বিস্তারিত রিপোর্ট থেকে" },
   "dividend-calendar": { en: "From the dividend calendar", bn: "ডিভিডেন্ড ক্যালেন্ডার থেকে" },
   "research-risks": { en: "From companies with serious problems", bn: "গুরুতর সমস্যার কোম্পানি থেকে" },
-  "research-auditors": { en: "From what the auditors found", bn: "নিরীক্ষকেরা কী পেয়েছেন, সেখান থেকে" },
-  "research-season": { en: "From the results season report", bn: "ফলের মৌসুমের প্রতিবেদন থেকে" },
-  "research-owners": { en: "From who is buying, who is selling", bn: "কে কিনছে, কে বেচছে, সেখান থেকে" },
-  "research-quality": { en: "From is the profit real?", bn: "মুনাফা কি আসল, সেখান থেকে" },
-  "research-dividends": { en: "From dividends you can count on", bn: "ভরসার ডিভিডেন্ড থেকে" },
+  "research-auditors": { en: "From what the auditors found", bn: "নিরীক্ষকের সতর্কতা থেকে" },
+  "research-season": { en: "From the results season report", bn: "আর্থিক ফলের মৌসুমের রিপোর্ট থেকে" },
+  "research-owners": { en: "From who is buying, who is selling", bn: "কারা কিনছেন, কারা বিক্রি করছেন, সেখান থেকে" },
+  "research-quality": { en: "From is the profit real?", bn: "মুনাফা কি আসল? রিপোর্ট থেকে" },
+  "research-dividends": { en: "From dividends you can count on", bn: "নির্ভরযোগ্য ডিভিডেন্ড রিপোর্ট থেকে" },
 };
 
 /**
@@ -59,7 +59,7 @@ export default function PremiumContextCard() {
         </ul>
       )}
       <p className="mt-2 text-sm text-text-main">
-        <T en="Premium opens all of it." bn="প্রিমিয়ামে সবটা খুলে যায়।" />
+        <T en="Premium opens all of it." bn="প্রিমিয়ামে এর সবটাই দেখা যায়।" />
       </p>
     </div>
   );

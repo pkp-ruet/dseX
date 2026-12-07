@@ -21,7 +21,7 @@ const LINES = [
 ];
 
 function tierWord(t: ScoreTierKey): Bi {
-  if (t === "unknown") return { en: "not rated", bn: "রেটিং নেই" };
+  if (t === "unknown") return { en: "not rated", bn: "গ্রেড নেই" };
   return { en: TIER_LABELS[t], bn: TIER_LABELS_BN[t] };
 }
 
@@ -54,7 +54,7 @@ function ChangeRow({ c }: { c: ScoreChange }) {
           <p className="mt-1 text-sm text-text-muted">
             <T
               en="On that day we changed how we score every company. It is not news about this company."
-              bn="সেদিন আমরা সব কোম্পানির স্কোর হিসাবের নিয়ম বদলেছিলাম। এর সঙ্গে এই কোম্পানির কোনো খবরের সম্পর্ক নেই।"
+              bn="সেদিন সব কোম্পানির স্কোর হিসাবের নিয়ম বদলানো হয়েছিল; কোম্পানির কোনো খবরের সঙ্গে এর সম্পর্ক নেই।"
             />
           </p>
         ) : reasons.length ? (
@@ -75,14 +75,14 @@ function ChangeRow({ c }: { c: ScoreChange }) {
           <p className="mt-1 text-sm text-text-muted">
             <T
               en="We have kept the reasons for grade changes only since 25 Oct 2026."
-              bn="গ্রেড বদলের কারণ আমরা 25 অক্টোবর 2026 থেকে লিখে রাখছি।"
+              bn="গ্রেড বদলের কারণ 25 অক্টোবর 2026 থেকে সংরক্ষণ করা হচ্ছে।"
             />
           </p>
         ) : (
           <p className="mt-1 text-sm text-text-muted">
             <T
               en="Several small changes added up. No single reason stands out."
-              bn="কয়েকটি ছোট পরিবর্তন মিলে এটি হয়েছে। আলাদা করে বড় কোনো কারণ নেই।"
+              bn="কয়েকটি ছোট পরিবর্তনের সম্মিলিত ফল; আলাদা করে বড় কোনো কারণ নেই।"
             />
           </p>
         )}
@@ -111,7 +111,7 @@ export function scoreHistorySummary(history: ScoreHistoryData): Bi | null {
   const since = date(first.date);
   return {
     en: `The score is ${now.score.toFixed(0)} today (${tw.en.toLowerCase()}). We have checked it every trading day since ${since.en}, and the grade has changed ${n} ${n === 1 ? "time" : "times"}.`,
-    bn: `আজকের স্কোর ${now.score.toFixed(0)}, গ্রেড “${tw.bn}”। ${since.bn} থেকে আমরা প্রতি লেনদেনের দিন স্কোরটি দেখছি। এর মধ্যে গ্রেড ${n} বার বদলেছে।`,
+    bn: `আজকের স্কোর ${now.score.toFixed(0)}, গ্রেড “${tw.bn}”। ${since.bn} থেকে প্রতি কার্যদিবসে স্কোর হিসাব করা হচ্ছে; এ সময়ে গ্রেড ${n} বার বদলেছে।`,
   };
 }
 

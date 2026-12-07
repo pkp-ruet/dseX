@@ -41,7 +41,7 @@ export const WATCH_KINDS = new Set(["results", "grade", "red_flag", "record", "c
 /** Counted words: [one, many, Bengali]. */
 const COUNT_WORDS: Record<string, [string, string, string]> = {
   sell: ["sell alert", "sell alerts", "বিক্রির সতর্কতা"],
-  buy_now: ["watched share at a good price", "watched shares at a good price", "নজরের শেয়ার ভালো দামে"],
+  buy_now: ["watched share at a good price", "watched shares at a good price", "ওয়াচলিস্টের শেয়ার ভালো দামে"],
   results: ["results report", "results reports", "আর্থিক ফল"],
   grade: ["grade change", "grade changes", "গ্রেড বদল"],
   red_flag: ["warning", "warnings", "সতর্কতা"],
@@ -50,7 +50,7 @@ const COUNT_WORDS: Record<string, [string, string, string]> = {
   drop: ["big fall", "big falls", "বড় দরপতন"],
   low52: ["yearly low", "yearly lows", "বছরের সর্বনিম্ন দাম"],
   breakeven: ["return to your price", "returns to your price", "কেনা দামে ফেরা"],
-  price_view: ["change in our view of a price", "changes in our view of the price", "দাম নিয়ে আমাদের মতে বদল"],
+  price_view: ["change in our view of a price", "changes in our view of the price", "দাম নিয়ে আমাদের মূল্যায়নে বদল"],
   plan: ["change in your portfolio plan", "changes in your portfolio plan", "পরিকল্পনায় বদল"],
 };
 

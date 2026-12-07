@@ -83,7 +83,7 @@ export default function ComingNext({ rows }: { rows: DividendForecast[] }) {
           <p className="dc-empty">
             <T
               en="Every company that paid last year has declared for this year, or its year isn't over yet."
-              bn="গত বছর যারা দিয়েছিল, তারা সবাই এ বছরের ঘোষণা দিয়েছে, অথবা তাদের বছর এখনো শেষ হয়নি।"
+              bn="গত বছর যেসব কোম্পানি দিয়েছিল, তারা সবাই এ বছরের ঘোষণা দিয়েছে, অথবা তাদের হিসাববছর এখনো শেষ হয়নি।"
             />
           </p>
         </div>
@@ -157,7 +157,7 @@ export default function ComingNext({ rows }: { rows: DividendForecast[] }) {
       <p className="dc-fine">
         <T
           en="The board decides the date and the amount. The dates come from a board meeting DSE has posted, else from last year's declaration a year on."
-          bn="তারিখ আর পরিমাণ ঠিক করে বোর্ড। তারিখগুলো ডিএসইতে প্রকাশিত পর্ষদ সভা থেকে, না থাকলে গত বছরের ঘোষণার এক বছর পর থেকে ধরা।"
+          bn="তারিখ ও পরিমাণ নির্ধারণ করে কোম্পানির পর্ষদ। তারিখগুলো নেওয়া হয়েছে ডিএসইতে প্রকাশিত পর্ষদ সভার নোটিশ থেকে; তা না থাকলে গত বছরের ঘোষণার এক বছর পরের সময় ধরা হয়েছে।"
         />
       </p>
     </>

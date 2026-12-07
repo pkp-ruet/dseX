@@ -133,10 +133,10 @@ export function buildWatchUpdates({
       if (days == null || days > ALERT_HIT_DAYS) continue;
       add({
         code, kind: "alert_hit", side: "past", date: a.triggered_at.slice(0, 10), tone: "primary", rank: 1,
-        label: pair("Price alert", "দামের অ্যালার্ট"),
+        label: pair("Price alert", "প্রাইস অ্যালার্ট"),
         title: pair(`It reached your price of ${money(a.target_price)}`, `আপনার ঠিক করা দাম ${money(a.target_price)}-এ পৌঁছেছে`),
         line: a.triggered_price != null
-          ? pair(`It traded at ${money(a.triggered_price)}.`, `দাম ছিল ${money(a.triggered_price)}।`)
+          ? pair(`It traded at ${money(a.triggered_price)}.`, `লেনদেন হয়েছে ${money(a.triggered_price)}-এ।`)
           : undefined,
         short: pair("Alert reached", "অ্যালার্টের দামে"),
         href: `/stock/${code}`,
@@ -146,12 +146,12 @@ export function buildWatchUpdates({
       if (Math.abs(gap) > ALERT_NEAR_PCT) continue;
       add({
         code, kind: "alert_near", side: "ahead", date: todayIso, tone: "primary", rank: 8,
-        label: pair("Price alert", "দামের অ্যালার্ট"),
+        label: pair("Price alert", "প্রাইস অ্যালার্ট"),
         title: pair(
           `${pctWord(gap)} away from your price of ${money(a.target_price)}`,
           `আপনার ঠিক করা দাম ${money(a.target_price)} থেকে ${pctWord(gap)} দূরে`,
         ),
-        line: pair(`Now ${money(row.ltp)}. We tell you on the day it gets there.`, `এখন ${money(row.ltp)}। দামে পৌঁছালে সেদিনই জানাব।`),
+        line: pair(`Now ${money(row.ltp)}. We tell you on the day it gets there.`, `দাম এখন ${money(row.ltp)}। ওই দামে পৌঁছালে সেদিনই আপনাকে জানানো হবে।`),
         short: pair("Near your alert", "অ্যালার্টের কাছে"),
         href: `/stock/${code}`,
       });
@@ -189,8 +189,8 @@ export function buildWatchUpdates({
           : pair("Close to its lowest price of the past year", "গত এক বছরের সর্বনিম্ন দামের কাছে"),
         line: edge != null && it.ltp != null
           ? high
-            ? pair(`Now ${money(it.ltp)}; the high is ${money(edge)}.`, `এখন ${money(it.ltp)}, সর্বোচ্চ ${money(edge)}।`)
-            : pair(`Now ${money(it.ltp)}; the low is ${money(edge)}.`, `এখন ${money(it.ltp)}, সর্বনিম্ন ${money(edge)}।`)
+            ? pair(`Now ${money(it.ltp)}; the high is ${money(edge)}.`, `দাম এখন ${money(it.ltp)}, বছরের সর্বোচ্চ ${money(edge)}।`)
+            : pair(`Now ${money(it.ltp)}; the low is ${money(edge)}.`, `দাম এখন ${money(it.ltp)}, বছরের সর্বনিম্ন ${money(edge)}।`)
           : undefined,
         short: high ? pair("Near yearly high", "বছরের সর্বোচ্চের কাছে") : pair("Near yearly low", "বছরের সর্বনিম্নের কাছে"),
         href: `/stock/${code}`,
@@ -227,8 +227,8 @@ export function buildWatchUpdates({
       code, name: m.name, kind: "board", side: "ahead", date: m.date, tone: "primary",
       rank: days <= FRESH_DAYS ? 6 : 15,
       label: pair("Results due", "ফল আসছে"),
-      title: pair(`${m.label_en} are due`, `${m.label_bn} আসছে`),
-      line: pair(`The board meets on ${when.en} to approve them.`, `${when.bn} বোর্ড সভায় তা অনুমোদন হবে।`),
+      title: pair(`${m.label_en} are due`, `${m.label_bn} শিগগিরই প্রকাশ হবে`),
+      line: pair(`The board meets on ${when.en} to approve them.`, `${when.bn} পর্ষদ সভায় তা অনুমোদিত হবে।`),
       short: pair(`Results ${dayShort(m.date).en.slice(4)}`, `ফল ${when.bn.split(", ")[1] ?? when.bn}`),
       href: `/stock/${code}`,
     });
@@ -298,11 +298,11 @@ export function buildWatchUpdates({
       code, name: r.company_name, kind: "record", side: "ahead", date: r.record_date.slice(0, 10),
       tone: "positive", rank: canBuy && info.buyDaysLeft <= FRESH_DAYS ? 7 : 13,
       label: pair("Record date", "রেকর্ড ডেট"),
-      title: pair(`Pays ${pay.en}`, `দেবে ${pay.bn}`),
+      title: pair(`Pays ${pay.en}`, `${pay.bn} দেবে`),
       line: canBuy
         ? pair(`Record date ${rd.en}. To get it, own the shares by buying on or before ${buyBy.en}.`,
-               `রেকর্ড ডেট ${rd.bn}। পেতে হলে ${buyBy.bn}-এর মধ্যে কিনে রাখুন।`)
-        : pair(`Record date ${rd.en}. It is too late to buy for this one.`, `রেকর্ড ডেট ${rd.bn}। এবার কেনার সময় শেষ।`),
+               `রেকর্ড ডেট ${rd.bn}। ডিভিডেন্ড পেতে ${buyBy.bn}-এর মধ্যে শেয়ার কিনতে হবে।`)
+        : pair(`Record date ${rd.en}. It is too late to buy for this one.`, `রেকর্ড ডেট ${rd.bn}। এই ডিভিডেন্ডের জন্য কেনার সময় পেরিয়ে গেছে।`),
       short: canBuy
         ? pair(`Buy by ${buyBy.en.slice(4)}`, `কেনার শেষ দিন ${buyBy.bn.split(", ")[1] ?? buyBy.bn}`)
         : pair(`Record date ${rd.en.slice(4)}`, `রেকর্ড ডেট ${rd.bn.split(", ")[1] ?? rd.bn}`),
@@ -344,7 +344,7 @@ export function buildWatchUpdates({
       code, kind: "news", side: "past", date: n.post_date.slice(0, 10), tone: "muted", rank: 10,
       label: pair(KIND_WORD[read.kind].en, KIND_WORD[read.kind].bn),
       title: pair(read.text.en, read.text.bn),
-      short: days === 0 ? pair("News today", "আজ খবর") : pair("New notice", "নতুন খবর"),
+      short: days === 0 ? pair("News today", "আজ খবর") : pair("New notice", "নতুন বিজ্ঞপ্তি"),
       href: `/stock/${encodeURIComponent(code)}#news`,
     });
   }

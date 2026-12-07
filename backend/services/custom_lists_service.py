@@ -270,7 +270,7 @@ def push_payload(changes: list[tuple], lang: str = "bn") -> Optional[dict]:
         d, joined = changes[0][0], changes[0][1]
         why = changes[0][2] if len(changes[0]) > 2 else {}
         names = ", ".join(joined[:3]) + ("…" if len(joined) > 3 else "")
-        title = (f"'{d['name']}' স্ক্রিনে নতুন {len(joined)}টি শেয়ার" if bn
+        title = (f"'{d['name']}' স্ক্রিনে নতুন {len(joined)}টি শেয়ার যুক্ত হয়েছে" if bn
                  else f"{len(joined)} new {'share' if len(joined) == 1 else 'shares'} on your screen '{d['name']}'")
         url = f"/lists?tab=saved&list={d['id']}&src=alert"
         lines = [(why.get(c) or {}).get("bn" if bn else "en") for c in joined[:2]]
@@ -281,7 +281,7 @@ def push_payload(changes: list[tuple], lang: str = "bn") -> Optional[dict]:
             return {"title": title, "body": body, "url": url, "tag": "customlists"}
     else:
         total = sum(len(c[1]) for c in changes)
-        title = (f"আপনার {len(changes)}টি স্ক্রিনে নতুন {total}টি শেয়ার" if bn
+        title = (f"আপনার {len(changes)}টি স্ক্রিনে নতুন {total}টি শেয়ার যুক্ত হয়েছে" if bn
                  else f"{total} new shares on {len(changes)} of your screens")
         names = " · ".join(f"{c[0]['name']}: {', '.join(c[1][:2])}" for c in changes[:3])
         url = "/notifications?src=alert"   # the screener has no saved-screens section since 2026-11-24

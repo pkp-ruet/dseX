@@ -223,41 +223,41 @@ export interface BuyListHome {
 export const QUESTIONS: { short: BiText; title: BiText; plain: BiText; line: BiText; miss: BiText }[] = [
   {
     short: { en: "Strong for 8 weeks", bn: "8 সপ্তাহ শক্তিশালী" },
-    title: { en: "Is it a strong company, and has it stayed one?", bn: "কোম্পানি কি শক্তিশালী, আর তা কি টিকে আছে?" },
+    title: { en: "Is it a strong company, and has it stayed one?", bn: "কোম্পানিটি কি শক্তিশালী, এবং সেই অবস্থান কি ধরে রেখেছে?" },
     plain: {
       en: "Mostly strong or strong all round on our business checks, for about 8 weeks in a row.",
-      bn: "ব্যবসার যাচাইয়ে বেশিরভাগ দিকে বা সব দিকে শক্তিশালী, টানা প্রায় 8 সপ্তাহ।",
+      bn: "ব্যবসার মূল্যায়নে টানা প্রায় 8 সপ্তাহ বেশিরভাগ দিকে বা সব দিকে শক্তিশালী।",
     },
     miss: { en: "strong for 8 weeks", bn: "8 সপ্তাহ শক্তিশালী" },
     line: {
       en: "We grade it mostly strong or strong all round today, and did so on every close of the last 8 weeks or so. One good report isn't enough to join. A share already on the list only needs to stay mostly strong.",
-      bn: "আজ আমাদের গ্রেডে বেশিরভাগ দিকে বা সব দিকে শক্তিশালী, আর গত প্রায় 8 সপ্তাহের প্রতিটি দিনেও তা-ই ছিল। এক ভালো আর্থিক ফলে তালিকায় আসা যায় না। তালিকায় থাকা শেয়ারকে শুধু বেশিরভাগ দিকে শক্তিশালী থাকতে হয়।",
+      bn: "আজকের গ্রেডে কোম্পানিটি বেশিরভাগ দিকে বা সব দিকে শক্তিশালী, এবং গত প্রায় 8 সপ্তাহের প্রতিটি লেনদেন দিবসেও তা-ই ছিল। একটি ভালো আর্থিক ফলে তালিকায় জায়গা মেলে না। তালিকায় থাকা শেয়ারকে শুধু বেশিরভাগ দিকে শক্তিশালী থাকতে হয়।",
     },
   },
   {
     short: { en: "A long record", bn: "দীর্ঘ রেকর্ড" },
-    title: { en: "Does it have a long, steady record?", bn: "এর কি দীর্ঘ, স্থির রেকর্ড আছে?" },
+    title: { en: "Does it have a long, steady record?", bn: "দীর্ঘ ও স্থিতিশীল রেকর্ড আছে কি?" },
     plain: {
       en: "A profit almost every year, profit that comes in as cash, and cash dividends nearly every year.",
-      bn: "প্রায় প্রতি বছর মুনাফা, মুনাফা নগদে আসে, আর প্রায় প্রতি বছর নগদ ডিভিডেন্ড।",
+      bn: "প্রায় প্রতি বছর মুনাফা করেছে, সেই মুনাফা নগদে এসেছে, এবং প্রায় প্রতি বছর নগদ ডিভিডেন্ড দিয়েছে।",
     },
     miss: { en: "a long record", bn: "দীর্ঘ রেকর্ড" },
     line: {
       en: "A profit in at least 8 of its last 10 years (every year when we have fewer). Its profit came in as real cash, not mostly on paper. A cash dividend in at least 4 of its last 5 years; a bank or finance company in every one of them.",
-      bn: "গত 10 বছরের অন্তত 8 বছর মুনাফা (কম বছরের হিসাব থাকলে প্রতি বছর)। মুনাফা আসল নগদে এসেছে, শুধু কাগজে নয়। গত 5 বছরের অন্তত 4 বছর নগদ ডিভিডেন্ড; ব্যাংক বা আর্থিক প্রতিষ্ঠান হলে প্রতি বছর।",
+      bn: "গত 10 বছরের অন্তত 8 বছরে মুনাফা করেছে (এর চেয়ে কম বছরের হিসাব থাকলে প্রতি বছর)। মুনাফা নগদে এসেছে, শুধু হিসাবে থেকে যায়নি। গত 5 বছরের অন্তত 4 বছরে নগদ ডিভিডেন্ড দিয়েছে; ব্যাংক বা আর্থিক প্রতিষ্ঠানকে প্রতি বছর দিতে হবে।",
     },
   },
   {
     short: { en: "Nothing seriously wrong", bn: "গুরুতর সমস্যা নেই" },
-    title: { en: "Is anything seriously wrong?", bn: "গুরুতর কোনো সমস্যা আছে কি?" },
+    title: { en: "Is anything seriously wrong?", bn: "কোনো গুরুতর সমস্যা আছে কি?" },
     plain: {
       en: "A profit now, no serious warning, loans it can carry, category A, and enough trading.",
-      bn: "এখন মুনাফায়, কোনো গুরুতর সতর্কতা নেই, সামলানোর মতো ঋণ, A ক্যাটাগরি, আর যথেষ্ট লেনদেন।",
+      bn: "এখন মুনাফায় আছে, কোনো গুরুতর সতর্কতা নেই, ঋণ নিয়ন্ত্রণযোগ্য, A ক্যাটাগরির শেয়ার এবং লেনদেন যথেষ্ট।",
     },
-    miss: { en: "our safety checks", bn: "নিরাপত্তা যাচাই" },
+    miss: { en: "our safety checks", bn: "নিরাপত্তা মানদণ্ড" },
     line: {
       en: "A profit in its latest results. No auditor, regulator or meeting warning in a year, and no serious problem in our checks (a factory found closed, old accounts, results overdue). Loans under the profit it has saved. In DSE category A, and at least ৳30 lakh of it changes hands on a normal day (a share already on the list stays to ৳20 lakh).",
-      bn: "সর্বশেষ আর্থিক ফলে মুনাফা। এক বছরে নিরীক্ষক, নিয়ন্ত্রক বা সভা নিয়ে কোনো সতর্কতা নেই, আর আমাদের যাচাইয়ে কোনো গুরুতর সমস্যা নেই (কারখানা বন্ধ পাওয়া, পুরোনো হিসাব, দেরিতে আর্থিক ফল)। ঋণ জমানো মুনাফার চেয়ে কম। ডিএসইর A ক্যাটাগরিতে, আর সাধারণ একটি দিনে অন্তত 30 লাখ টাকার লেনদেন হয় (তালিকায় থাকা শেয়ার 20 লাখ পর্যন্ত থাকে)।",
+      bn: "সর্বশেষ আর্থিক ফলে মুনাফা রয়েছে। গত এক বছরে নিরীক্ষক, নিয়ন্ত্রক সংস্থা বা সভা নিয়ে কোনো সতর্কতা নেই, এবং আমাদের মূল্যায়নে কোনো গুরুতর সমস্যা ধরা পড়েনি (কারখানা বন্ধ পাওয়া, পুরোনো হিসাব, আর্থিক ফল প্রকাশে দেরি)। ঋণ রিজার্ভের চেয়ে কম। শেয়ারটি ডিএসইর A ক্যাটাগরিভুক্ত, এবং স্বাভাবিক দিনে অন্তত 30 লাখ টাকার লেনদেন হয় (তালিকায় থাকা শেয়ারের ক্ষেত্রে 20 লাখ পর্যন্ত চলে)।",
     },
   },
 ];
@@ -269,21 +269,21 @@ export const PRICE_CHECKS: { title: BiText; line: BiText }[] = [
     title: { en: "Our fair range", bn: "আমাদের ন্যায্য দাম" },
     line: {
       en: "Under it reads cheap, over it dear. Counted only when we are fairly sure of the range.",
-      bn: "এর নিচে সস্তা, ওপরে দামি। শুধু তখনই গোনা হয়, যখন ন্যায্য দাম নিয়ে আমরা মোটামুটি নিশ্চিত।",
+      bn: "দাম এর নিচে থাকলে সস্তা, ওপরে থাকলে দামি। ন্যায্য দাম নিয়ে আমরা মোটামুটি নিশ্চিত হলেই কেবল এটি গণনায় আসে।",
     },
   },
   {
     title: { en: "Against its own usual price", bn: "নিজের স্বাভাবিক দামের তুলনায়" },
     line: {
       en: "The years of profit you pay for today, against what it has usually cost. 15% under its usual reads cheap, 25% over reads dear.",
-      bn: "আজ কত বছরের মুনাফার দাম দিচ্ছেন, আর সাধারণত কত লাগে। স্বাভাবিকের চেয়ে 15% কম হলে সস্তা, 25% বেশি হলে দামি।",
+      bn: "আজকের পিই, শেয়ারটির স্বাভাবিক পিই-র তুলনায়। স্বাভাবিকের চেয়ে 15% কম হলে সস্তা, 25% বেশি হলে দামি।",
     },
   },
   {
-    title: { en: "The cash it pays you", bn: "এটি যে নগদ দেয়" },
+    title: { en: "The cash it pays you", bn: "নগদ ডিভিডেন্ড থেকে আয়" },
     line: {
       en: "Its cash dividend a year after tax, as a share of today's price. 6% or more reads cheap, under 2% dear.",
-      bn: "কর বাদে বছরের নগদ ডিভিডেন্ড, আজকের দামের হিসাবে। 6% বা বেশি হলে সস্তা, 2%-এর কম হলে দামি।",
+      bn: "কর বাদে বছরের নগদ ডিভিডেন্ড, আজকের দামের শতাংশ হিসেবে। 6% বা তার বেশি হলে সস্তা, 2%-এর কম হলে দামি।",
     },
   },
 ];
@@ -295,7 +295,7 @@ export const LABEL_RULES: { key: BuyLabelKey; word: BiText; rule: BiText }[] = [
     word: { en: "Buy now", bn: "এখন কেনা যায়" },
     rule: {
       en: "Two readings say cheap, or one says cheap and none says dear.",
-      bn: "দুটি হিসাবে সস্তা, অথবা একটিতে সস্তা আর কোনোটিতে দামি নয়।",
+      bn: "দুটি পরিমাপে সস্তা, অথবা একটিতে সস্তা এবং কোনোটিতেই দামি নয়।",
     },
   },
   {
@@ -303,7 +303,7 @@ export const LABEL_RULES: { key: BuyLabelKey; word: BiText; rule: BiText }[] = [
     word: { en: "Buy in parts", bn: "ধাপে ধাপে কিনুন" },
     rule: {
       en: "About fair. Buying some now and the rest over a few months is safer than buying all at once.",
-      bn: "মোটামুটি ন্যায্য। একবারে সব না কিনে এখন কিছুটা আর বাকিটা কয়েক মাসে কেনা বেশি নিরাপদ।",
+      bn: "দাম মোটামুটি ন্যায্য। একবারে পুরোটা না কিনে এখন কিছু এবং বাকিটা কয়েক মাস ধরে কেনা বেশি নিরাপদ।",
     },
   },
   {
@@ -311,7 +311,7 @@ export const LABEL_RULES: { key: BuyLabelKey; word: BiText; rule: BiText }[] = [
     word: { en: "Wait", bn: "অপেক্ষা করুন" },
     rule: {
       en: "Two readings say dear, or the price is in the top tenth of its year. It stays on the list, with the price that ends the wait.",
-      bn: "দুটি হিসাবে দামি, অথবা দাম বছরের সর্বোচ্চ দশ ভাগের মধ্যে। তালিকায় থাকে, পাশে লেখা থাকে কোন দামে অপেক্ষা শেষ।",
+      bn: "দুটি পরিমাপে দামি, অথবা দাম বছরের দামের সীমার ওপরের 10%-এর মধ্যে। শেয়ারটি তালিকায় থাকে, পাশে লেখা থাকে কোন দামে অপেক্ষা শেষ হবে।",
     },
   },
 ];
@@ -394,6 +394,6 @@ export function recordLine(item: Pick<BuyListItem, "record" | "financial">): BiT
   const cBn = rec ? (paid === rec ? `গত ${rec} বছরের প্রতি বছর নগদ ডিভিডেন্ড` : `গত ${rec} বছরের ${paid} বছর নগদ ডিভিডেন্ড`) : "";
   return {
     en: `Its record: ${pEn}${cEn ? `, and ${cEn}` : ""}.`,
-    bn: `এর রেকর্ড: ${pBn}${cBn ? `, আর ${cBn}` : ""}।`,
+    bn: `রেকর্ড: ${pBn}${cBn ? `, এবং ${cBn}` : ""}।`,
   };
 }

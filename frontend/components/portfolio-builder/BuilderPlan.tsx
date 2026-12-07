@@ -198,9 +198,9 @@ export default function BuilderPlan({
               <div>
                 <dt>
                   {mine ? (
-                    <T en="more cash a year, after tax" bn="বছরে আরও নগদ, কর বাদে" />
+                    <T en="more cash a year, after tax" bn="বছরে বাড়তি নগদ, করের পর" />
                   ) : (
-                    <T en="cash a year, after tax" bn="বছরে নগদ, কর বাদে" />
+                    <T en="cash a year, after tax" bn="বছরে নগদ, করের পর" />
                   )}
                 </dt>
                 <dd className="num">{taka(t.cash_year)}</dd>
@@ -208,9 +208,9 @@ export default function BuilderPlan({
               <div>
                 <dt>
                   {mine ? (
-                    <T en="of our 5 checks look fine, before → after" bn="আমাদের 5টি যাচাইয়ের কয়টি ঠিক, আগে → পরে" />
+                    <T en="of our 5 checks look fine, before → after" bn="5টি মানদণ্ডের কয়টিতে অবস্থা ভালো, আগে → পরে" />
                   ) : (
-                    <T en="of our 5 checks look fine" bn="আমাদের 5টি যাচাইয়ের কয়টি ঠিক" />
+                    <T en="of our 5 checks look fine" bn="5টি মানদণ্ডের কয়টিতে অবস্থা ভালো" />
                   )}
                 </dt>
                 <dd className="pb-grades">
@@ -226,10 +226,10 @@ export default function BuilderPlan({
                     {mine && checks.before ? (
                       <T
                         en={`Needs a look: ${taka(checks.before.lookMoney)} → ${taka(checks.after.lookMoney)}`}
-                        bn={`দেখা দরকার: ${taka(checks.before.lookMoney)} → ${taka(checks.after.lookMoney)}`}
+                        bn={`নজর দেওয়া দরকার: ${taka(checks.before.lookMoney)} → ${taka(checks.after.lookMoney)}`}
                       />
                     ) : (
-                      <T en={`${taka(checks.after.lookMoney)} needs a look`} bn={`${taka(checks.after.lookMoney)} দেখা দরকার`} />
+                      <T en={`${taka(checks.after.lookMoney)} needs a look`} bn={`${taka(checks.after.lookMoney)}-এ নজর দেওয়া দরকার`} />
                     )}
                   </span>
                 )}
@@ -240,7 +240,7 @@ export default function BuilderPlan({
                   {t.wait_count > 0 ? (
                     <T
                       en={`${t.wait_count} ${t.wait_count === 1 ? "waits" : "wait"} for a better price`}
-                      bn={`${t.wait_count}টির ভালো দামের অপেক্ষা`}
+                      bn={`${t.wait_count}টি ভালো দামের অপেক্ষায়`}
                     />
                   ) : (
                     <T en="all at today's price" bn="সবই আজকের দামে" />
@@ -254,7 +254,7 @@ export default function BuilderPlan({
 
             <div className="pb-jobs">
               <p className="pb-k">
-                <T en="What each part of your money does" bn="টাকার কোন অংশ কী কাজ করবে" />
+                <T en="What each part of your money does" bn="টাকার কোন অংশের কী ভূমিকা" />
               </p>
               <div className="pb-split" aria-hidden="true">
                 {plan.jobs.map((j) => (
@@ -337,7 +337,7 @@ export default function BuilderPlan({
                 <T en="I bought these: add to my portfolio" bn="কিনেছি, পোর্টফোলিওতে যোগ করুন" />
               </Button>
               <Button variant="quiet" size="lg" block onClick={onFollowAll}>
-                <T en={`Follow all ${plan.items.length}`} bn={`${plan.items.length}টিই ফলো করুন`} />
+                <T en={`Follow all ${plan.items.length}`} bn={`${plan.items.length}টিই ওয়াচলিস্টে রাখুন`} />
               </Button>
             </div>
           )}
@@ -364,42 +364,42 @@ export default function BuilderPlan({
             {again}
           </button>
           <p className="pb-again-note">
-            <T en="Try another amount, purpose or kind of company." bn="অন্য টাকা, অন্য লক্ষ্য বা অন্য ধরনের কোম্পানি দিয়ে দেখুন।" />
+            <T en="Try another amount, purpose or kind of company." bn="অন্য অঙ্ক, অন্য লক্ষ্য বা অন্য ধরনের কোম্পানি দিয়ে চেষ্টা করুন।" />
           </p>
 
           <details className="pb-how">
             <summary>
-              <T en="How we built this plan" bn="আমরা কীভাবে বানিয়েছি" />
+              <T en="How we built this plan" bn="পরিকল্পনাটি যেভাবে বানানো" />
             </summary>
             <ol>
               <li>
                 <T
                   en={`We started from the ${plan.pool.strong} companies our analysis rates strong today: a profit in the latest results, no serious warnings, loans under what they have saved, and traded enough. ${plan.pool.fit} of them fit your answers and your amount.`}
-                  bn={`আজ আমাদের বিশ্লেষণে শক্তিশালী ${plan.pool.strong}টি কোম্পানি থেকে শুরু করেছি: সর্বশেষ ফলাফলে মুনাফা, গুরুতর কোনো সতর্কতা নেই, ঋণ জমানো টাকার চেয়ে কম, আর যথেষ্ট লেনদেন হয়। এর মধ্যে ${plan.pool.fit}টি আপনার উত্তর আর টাকার সাথে মেলে।`}
+                  bn={`শুরু হয়েছে আজ আমাদের বিশ্লেষণে শক্তিশালী ${plan.pool.strong}টি কোম্পানি দিয়ে, যেগুলোর সর্বশেষ আর্থিক ফলে মুনাফা আছে, গুরুতর সতর্কতা নেই, ঋণ রিজার্ভের চেয়ে কম এবং যথেষ্ট লেনদেন হয়। এর মধ্যে ${plan.pool.fit}টি আপনার উত্তর ও টাকার অঙ্কের সঙ্গে মেলে।`}
                 />
               </li>
               <li>
                 <T
                   en="Each share has a job: hold steady (big, steady companies), pay cash (cash every year), grow (profit rising) or low price (under our fair price). What the money is for sets how much goes to each job."
-                  bn="প্রতিটি শেয়ারের একটি কাজ: স্থির ভিত্তি (বড়, স্থির কোম্পানি), নগদ দেওয়া (প্রতি বছর নগদ), বাড়া (মুনাফা বাড়ছে) বা কম দামে (আমাদের ন্যায্য দামের নিচে)। টাকার লক্ষ্য ঠিক করে কোন কাজে কতটা যাবে।"
+                  bn="প্রতিটি শেয়ারের একটি ভূমিকা থাকে: স্থির ভিত্তি (বড়, স্থিতিশীল কোম্পানি), নগদ দেয় (প্রতি বছর নগদ ডিভিডেন্ড), বাড়ছে (মুনাফা বাড়ছে) বা কম দামে (আমাদের ন্যায্য দামের নিচে)। আপনার লক্ষ্য অনুযায়ী ঠিক হয় কোন ভূমিকায় কতটা টাকা যাবে।"
                 />
               </li>
               <li>
                 <T
                   en="No share gets more than 20% of the money, no business more than 30%, and banks, finance companies and insurers together stay under 30%."
-                  bn="কোনো শেয়ারে টাকার 20%-এর বেশি নয়, কোনো ব্যবসায় 30%-এর বেশি নয়, আর ব্যাংক, আর্থিক প্রতিষ্ঠান ও বিমা মিলে 30%-এর কম।"
+                  bn="কোনো শেয়ারে মোট টাকার 20%-এর বেশি রাখা হয় না, কোনো ব্যবসায় 30%-এর বেশি নয়, আর ব্যাংক, আর্থিক প্রতিষ্ঠান ও বিমা মিলিয়ে থাকে 30%-এর কম।"
                 />
               </li>
               <li>
                 <T
                   en="A share is bought now when its price is under the middle of our fair price. A strong company whose price is a little high waits, with the price to buy it at."
-                  bn="দাম আমাদের ন্যায্য দামের মাঝামাঝির নিচে থাকলে শেয়ারটি এখনই কেনা। শক্তিশালী কোম্পানির দাম একটু বেশি হলে অপেক্ষা, সঙ্গে কোন দামে কিনবেন তা।"
+                  bn="দাম আমাদের ন্যায্য দামের মাঝামাঝির নিচে থাকলে শেয়ারটি এখনই কেনার অংশে থাকে। শক্তিশালী কোম্পানির দাম কিছুটা বেশি হলে তা অপেক্ষার অংশে যায়, সঙ্গে কোন দামে কিনবেন তা-ও দেওয়া থাকে।"
                 />
               </li>
               <li>
                 <T
                   en="Whole shares only, with the broker's fee set aside first, so the plan never costs more than your amount."
-                  bn="শুধু পূর্ণ শেয়ার, আর ব্রোকারের ফি আগে আলাদা রাখা, তাই পরিকল্পনা কখনো আপনার টাকার বেশি খরচ করে না।"
+                  bn="শুধু পূর্ণ শেয়ার ধরা হয়, ব্রোকারের ফি-ও আগেই আলাদা রাখা হয়; তাই পরিকল্পনা কখনো আপনার টাকার বেশি খরচ করে না।"
                 />
               </li>
             </ol>
@@ -435,7 +435,7 @@ export default function BuilderPlan({
           <p className="pb-fine">
             <T
               en="A plan from our analysis, not investment advice. Read each share's analysis before you buy."
-              bn="আমাদের বিশ্লেষণ থেকে বানানো পরিকল্পনা, বিনিয়োগ পরামর্শ নয়। কেনার আগে প্রতিটি শেয়ারের বিশ্লেষণ পড়ে নিন।"
+              bn="পরিকল্পনাটি আমাদের বিশ্লেষণ থেকে বানানো; এটি বিনিয়োগ পরামর্শ নয়। কেনার আগে প্রতিটি শেয়ারের বিশ্লেষণ পড়ে নিন।"
             />
           </p>
         </div>
@@ -563,7 +563,7 @@ function Row({
           </button>
         )}
         <Link href={`/stock/${item.code}#ch-analysis`} className="pb-read">
-          <T en="Read our analysis ›" bn="আমাদের বিশ্লেষণ ›" />
+          <T en="Read our analysis ›" bn="বিশ্লেষণ পড়ুন ›" />
         </Link>
       </div>
     </li>

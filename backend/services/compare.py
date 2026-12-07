@@ -307,8 +307,8 @@ def analysis_row(checks: dict[str, str], f: dict, snap: Optional[dict],
                       else bi(f"{red} serious problems", f"{red}টি গুরুতর সমস্যা"))
             safety = {"word": word_s, "tone": "bad", "line": first}
         elif amber:
-            word_s = (bi("1 smaller thing to check", "যাচাই করার মতো 1টি ছোট বিষয়") if amber == 1
-                      else bi(f"{amber} smaller things to check", f"যাচাই করার মতো {amber}টি ছোট বিষয়"))
+            word_s = (bi("1 smaller thing to check", "দেখে নেওয়ার মতো 1টি ছোট বিষয়") if amber == 1
+                      else bi(f"{amber} smaller things to check", f"দেখে নেওয়ার মতো {amber}টি ছোট বিষয়"))
             safety = {"word": word_s, "tone": "fair", "line": None}
         else:
             safety = {"word": bi("Nothing found", "কোনো সমস্যা পাওয়া যায়নি"), "tone": "good", "line": None}
@@ -375,7 +375,7 @@ def questions(shares: list[dict]) -> list[dict]:
             "glance": glance, "bars": ranked,
             "leaders": [b["code"] for b in lead],
             "answer": answer(ranked, lead) if lead else bi("None of these shares has this figure yet.",
-                                                         "এই শেয়ারগুলোর কোনোটির এই হিসাব এখনো নেই।"),
+                                                         "এই শেয়ারগুলোর কোনোটির এই তথ্য এখনো পাওয়া যায়নি।"),
             "meaning": meaning, "more": more,
         })
 
@@ -385,16 +385,16 @@ def questions(shares: list[dict]) -> list[dict]:
         r = by[lead[0]["code"]]
         if len(lead) > 1:
             return bi(f"{en} share our highest grade here: {r['score']} out of 100.",
-                      f"{bn} এখানে আমাদের সর্বোচ্চ গ্রেড পেয়েছে: 100-এর মধ্যে {r['score']}।")
+                      f"{bn} এখানে সর্বোচ্চ গ্রেড পেয়েছে: 100-এর মধ্যে {r['score']}।")
         return bi(f"{en} gets our highest grade: {r['score']} out of 100, “{r['group']['en'].lower()}”.",
-                  f"আমাদের সর্বোচ্চ গ্রেড পেয়েছে {bn}: 100-এর মধ্যে {r['score']}, “{r['group']['bn']}”।")
+                  f"সর্বোচ্চ গ্রেড পেয়েছে {bn}: 100-এর মধ্যে {r['score']}, “{r['group']['bn']}”।")
     card("grade", bi("Our grade", "আমাদের গ্রেড"),
          bi("Which is the strongest company?", "কোন কোম্পানি সবচেয়ে শক্তিশালী?"), "max",
          [_bar(r["code"], r["score"], bi(str(r["score"]), str(r["score"])) if r["score"] is not None
                else bi("Not graded", "গ্রেড নেই"), r["group"]) for r in shares],
          grade_answer,
          bi("Our grade looks at the business only: its profit, finances, strength against rivals and dividend record. It is free on every stock page.",
-            "আমাদের গ্রেড শুধু ব্যবসা দেখে: মুনাফা, আর্থিক অবস্থা, প্রতিযোগীদের তুলনায় শক্তি আর ডিভিডেন্ডের রেকর্ড। প্রতিটি শেয়ারের পেজে এটি ফ্রি।"),
+            "আমাদের গ্রেড শুধু ব্যবসার মূল্যায়ন: মুনাফা, আর্থিক অবস্থা, প্রতিযোগীদের তুলনায় শক্তি ও ডিভিডেন্ডের রেকর্ড। প্রতিটি শেয়ারের পেজে গ্রেড বিনা খরচে দেখা যায়।"),
          _more([bi("Group", "গ্রুপ"), bi("Rank on the DSE", "ডিএসইতে অবস্থান")], shares,
                lambda r: [r["group"], bi(f"No. {r['rank']} of {r['total']}", f"{r['total']}টির মধ্যে {r['rank']} নম্বর")
                           if r["rank"] and r["total"] else bi("—", "—")]),
@@ -405,12 +405,12 @@ def questions(shares: list[dict]) -> list[dict]:
         en, bn = _names(by, lead[:1])
         c = crore(by[lead[0]["code"]]["mcap_cr"])
         return bi(f"{en} is the biggest, worth {c['en'].replace(' cr', ' crore')} on the market.",
-                  f"সবচেয়ে বড় {bn}, বাজার মূলধন {c['bn']}।")
+                  f"সবচেয়ে বড় কোম্পানি {bn}, বাজার মূলধন {c['bn']}।")
     card("size", bi("Size", "আকার"), bi("Which company is bigger?", "কোন কোম্পানি বড়?"), "max",
          [_bar(r["code"], r["mcap_cr"], crore(r["mcap_cr"])) for r in shares],
          size_answer,
          bi("Market value is the share price times every share the company has. Bigger companies are usually easier to buy and sell.",
-            "বাজার মূলধন হলো শেয়ারের দাম গুণ কোম্পানির মোট শেয়ার। বড় কোম্পানির শেয়ার সাধারণত সহজে কেনাবেচা করা যায়।"),
+            "শেয়ারের দামকে মোট শেয়ারসংখ্যা দিয়ে গুণ করলে বাজার মূলধন পাওয়া যায়। বড় কোম্পানির শেয়ার সাধারণত সহজে কেনাবেচা করা যায়।"),
          _more([bi("Price today", "আজকের দাম"), bi("Traded a day", "দিনে লেনদেন"), bi("Category", "ক্যাটাগরি")], shares,
                lambda r: [bi(money(r["price"]), money(r["price"])), lakh_or_crore(r["turnover_lakh"]),
                           bi(r["category"] or "—", r["category"] or "—")]),
@@ -419,7 +419,7 @@ def questions(shares: list[dict]) -> list[dict]:
     # 3 · profit
     def profit_bar(r):
         if r["loss"]:
-            return _bar(r["code"], None, bi("A loss", "লোকসান"), bi("in its latest results", "সর্বশেষ ফলে"), "neg")
+            return _bar(r["code"], None, bi("A loss", "লোকসান"), bi("in its latest results", "সর্বশেষ আর্থিক ফলে"), "neg")
         if r["profit_pct"] is None:
             return _bar(r["code"], None, bi("—", "—"), bi("No results to compare", "তুলনা করার মতো ফল নেই"))
         return _bar(r["code"], r["profit_pct"], bi(signed(r["profit_pct"]), signed(r["profit_pct"])),
@@ -431,16 +431,16 @@ def questions(shares: list[dict]) -> list[dict]:
         per = by[lead[0]["code"]]["profit_period"]
         yearly = per["en"] == "last full year"
         when_en = "in its last full year" if yearly else f"in its latest results ({per['en']})"
-        when_bn = "গত পুরো বছরে" if yearly else f"সর্বশেষ ফলে ({per['bn']})"
+        when_bn = "গত পুরো বছরে" if yearly else f"সর্বশেষ আর্থিক ফলে ({per['bn']})"
         if v >= 0:
             return bi(f"{poss(en)} profit grew most: up {abs(v):.0f}% {when_en}.",
-                      f"মুনাফা সবচেয়ে বেশি বেড়েছে {_of(bn)}: {when_bn} {abs(v):.0f}% বেশি।")
+                      f"মুনাফা সবচেয়ে বেশি বেড়েছে {_of(bn)}: {when_bn} {abs(v):.0f}%।")
         return bi(f"Profit fell at all of them. {poss(en)} fell least: down {abs(v):.0f}% {when_en}.",
-                  f"সবগুলোর মুনাফা কমেছে। সবচেয়ে কম কমেছে {_of(bn)}: {when_bn} {abs(v):.0f}% কম।")
+                  f"সবগুলোর মুনাফা কমেছে। সবচেয়ে কম কমেছে {_of(bn)}: {when_bn} {abs(v):.0f}%।")
     card("profit", bi("Profit", "মুনাফা"), bi("Whose profit grew more?", "কার মুনাফা বেশি বেড়েছে?"), "max",
          [profit_bar(r) for r in shares], profit_answer,
          bi("Each company's latest results against the same months a year before. The months differ when one company has reported a newer quarter.",
-            "প্রতিটি কোম্পানির সর্বশেষ ফল, আগের বছরের একই সময়ের তুলনায়। কোনো কোম্পানি নতুন প্রান্তিকের ফল দিলে সময়টা আলাদা হয়।"),
+            "প্রতিটি কোম্পানির সর্বশেষ আর্থিক ফল, আগের বছরের একই সময়ের তুলনায়। কোনো কোম্পানি নতুন প্রান্তিকের ফল দিলে তুলনার সময়কাল আলাদা হতে পারে।"),
          _more([bi("Last full year", "গত পুরো বছর"), bi("Profit a share (EPS)", "শেয়ারপ্রতি মুনাফা (ইপিএস)")], shares,
                lambda r: [bi(signed(r["fy_change"]), signed(r["fy_change"])), bi(per_share(r["eps"]), per_share(r["eps"]))]),
          glance=bi("Profit grew most", "মুনাফা সবচেয়ে বেশি বেড়েছে"))
@@ -453,18 +453,18 @@ def questions(shares: list[dict]) -> list[dict]:
             return bi("None of these shares paid a cash dividend last year.",
                       "গত বছর এই শেয়ারগুলোর কোনোটি নগদ ডিভিডেন্ড দেয়নি।")
         return bi(f"{en} pays the most cash: {y:g}% a year on today's price, before tax.",
-                  f"সবচেয়ে বেশি নগদ ডিভিডেন্ড দেয় {bn}: আজকের দামে বছরে {y:g}%, কর কাটার আগে।")
+                  f"সবচেয়ে বেশি নগদ ডিভিডেন্ড দেয় {bn}: আজকের দামে বছরে {y:g}%, করের আগে।")
 
     def paid_words(r):
         p = r["paid"]
         if not p or p <= 2:
             return bi("2 or fewer of 5", "5 বছরে 2 বা তার কম")
         return bi(f"{p} of 5", f"5 বছরে {p}")
-    card("dividend", bi("Cash dividend", "নগদ ডিভিডেন্ড"), bi("Which pays you more cash?", "কোনটি বেশি নগদ টাকা দেয়?"), "max",
+    card("dividend", bi("Cash dividend", "নগদ ডিভিডেন্ড"), bi("Which pays you more cash?", "কোনটি বেশি নগদ ডিভিডেন্ড দেয়?"), "max",
          [_bar(r["code"], r["yield"], bi(f"{r['yield']:g}%" if r["yield"] else "None", f"{r['yield']:g}%" if r["yield"] else "নেই"))
           for r in shares], div_answer,
          bi("Last year's cash dividend against today's price, before 10% tax. On ৳10,000 of shares, 5% is about ৳500 a year.",
-            "গত বছরের নগদ ডিভিডেন্ড, আজকের দামের তুলনায়, 10% কর কাটার আগে। ৳10,000-এর শেয়ারে 5% মানে বছরে প্রায় ৳500।"),
+            "আজকের দামের তুলনায় গত বছরের নগদ ডিভিডেন্ড, 10% করের আগে। 5% মানে ৳10,000 বিনিয়োগে বছরে প্রায় ৳500।"),
          _more([bi("Cash a share", "শেয়ারপ্রতি নগদ"), bi("Years it paid", "কত বছর দিয়েছে"), bi("Next record date", "পরের রেকর্ড ডেট")], shares,
                lambda r: [bi(per_share(r["dps"]), per_share(r["dps"])) if r["dps"] else bi("None", "নেই"), paid_words(r),
                           day(r["record"]["date"]) if r.get("record") else bi("Not set", "ঠিক হয়নি")]),
@@ -476,22 +476,22 @@ def questions(shares: list[dict]) -> list[dict]:
             return _bar(r["code"], None, bi("A loss", "লোকসান"), bi("no profit to measure", "মাপার মতো মুনাফা নেই"), "neg")
         if r["pe"] is None:
             return _bar(r["code"], None, bi("—", "—"))
-        return _bar(r["code"], r["pe"], bi(f"{r['pe']:g} years", f"{r['pe']:g} বছর"))
+        return _bar(r["code"], r["pe"], bi(f"{r['pe']:g} years", f"{r['pe']:g} গুণ"))
 
     def pe_answer(ranked, lead):
         en, bn = _names(by, lead[:1])
         v = lead[0]["value"]
         return bi(f"{en} costs the least for its profit: today's price is {v:g} years of its profit.",
-                  f"মুনাফার তুলনায় সবচেয়ে কম দাম {_of(bn)}: আজকের দাম এর {v:g} বছরের মুনাফার সমান।")
+                  f"মুনাফার তুলনায় সবচেয়ে কম দাম {_of(bn)}: আজকের দাম বার্ষিক মুনাফার {v:g} গুণ।")
     card("pe", bi("Price for its profit", "মুনাফার তুলনায় দাম"),
          bi("Which costs less for its profit?", "মুনাফার তুলনায় কোনটির দাম কম?"), "min",
          [pe_bar(r) for r in shares], pe_answer,
          bi("How many years of its profit today's price buys (P/E). Fewer years means you pay less for each taka it earns. A low number can also mean the market expects less from it.",
-            "আজকের দামে কত বছরের মুনাফা কেনা হচ্ছে (পিই)। বছর কম মানে প্রতি টাকা মুনাফার জন্য কম দাম দিচ্ছেন। তবে কম হলে এমনও হতে পারে যে বাজার এর কাছ থেকে কম আশা করছে।"),
-         _more([bi("It usually costs", "সাধারণত দাম"), bi("Similar companies", "একই ধরনের কোম্পানি"),
+            "আজকের দাম বার্ষিক মুনাফার কত গুণ, অর্থাৎ পিই। পিই কম মানে প্রতি টাকা মুনাফার জন্য কম দাম দিচ্ছেন। তবে কম পিইর অর্থ এমনও হতে পারে যে কোম্পানির কাছে বাজারের প্রত্যাশা কম।"),
+         _more([bi("It usually costs", "স্বাভাবিক পিই"), bi("Similar companies", "একই ধরনের কোম্পানি"),
                 bi("Price against what it owns (P/B)", "সম্পদের তুলনায় দাম (পিবি)")], shares,
-               lambda r: [bi(f"{r['usual_pe']} years", f"{r['usual_pe']} বছর") if r["usual_pe"] else bi("Not enough years", "যথেষ্ট বছর নেই"),
-                          bi(f"{r['sector_pe']} years", f"{r['sector_pe']} বছর") if r["sector_pe"] else bi("—", "—"),
+               lambda r: [bi(f"{r['usual_pe']} years", f"{r['usual_pe']} গুণ") if r["usual_pe"] else bi("Not enough years", "যথেষ্ট বছর নেই"),
+                          bi(f"{r['sector_pe']} years", f"{r['sector_pe']} গুণ") if r["sector_pe"] else bi("—", "—"),
                           bi(f"{r['pb']:g} times", f"{r['pb']:g} গুণ") if r["pb"] else bi("—", "—")]),
          glance=bi("Costs least for its profit", "মুনাফার তুলনায় সবচেয়ে কম দাম"))
 
@@ -501,7 +501,7 @@ def questions(shares: list[dict]) -> list[dict]:
             en, bn = _LENDER_WORDS[r["sector_class"]]
             return _bar(r["code"], None, bi("—", "—"), bi(en, bn))
         if r["no_savings"]:
-            return _bar(r["code"], None, bi("No savings", "জমানো টাকা নেই"), bi("its savings are below zero", "জমানো টাকা শূন্যের নিচে"), "neg")
+            return _bar(r["code"], None, bi("No savings", "রিজার্ভ নেই"), bi("its savings are below zero", "রিজার্ভ ঋণাত্মক"), "neg")
         v = r["loans_pct"]
         if v is None:
             return _bar(r["code"], None, bi("—", "—"), bi("Not reported", "জানা যায়নি"))
@@ -512,20 +512,20 @@ def questions(shares: list[dict]) -> list[dict]:
     def loans_answer(ranked, lead):
         en, bn = _names(by, lead[:1])
         v = lead[0]["value"]
-        head = (bi(f"{en} has the fewest loans: almost none.", f"সবচেয়ে কম ঋণ {_of(bn)}: প্রায় নেই বললেই চলে।") if v < 1
-                else bi(f"{en} has the fewest loans: {v:.0f}% of its savings.", f"সবচেয়ে কম ঋণ {_of(bn)}: জমানো টাকার {v:.0f}%।"))
+        head = (bi(f"{en} has the fewest loans: almost none.", f"সবচেয়ে কম ঋণ {_of(bn)}: নেই বললেই চলে।") if v < 1
+                else bi(f"{en} has the fewest loans: {v:.0f}% of its savings.", f"সবচেয়ে কম ঋণ {_of(bn)}: রিজার্ভের {v:.0f}%।"))
         over = [b for b in ranked if b["value"] is not None and b["value"] >= 100]
         if over:
             o_en, o_bn = _names(by, over)
             verb = "owes more than it has" if len(over) == 1 else "owe more than they have"
             head = bi(head["en"] + f" {o_en} {verb} saved.",
-                      head["bn"] + f" {_of(o_bn)} ঋণ জমানো টাকার চেয়ে বেশি।")
+                      head["bn"] + f" {_of(o_bn)} ঋণ রিজার্ভের চেয়ে বেশি।")
         return head
     card("loans", bi("Loans", "ঋণ"), bi("Which has fewer loans?", "কোনটির ঋণ কম?"), "min",
          [loans_bar(r) for r in shares], loans_answer,
          bi("Loans against the savings it has built up over the years. Over 100% means it owes more than it has saved.",
-            "এত বছরে জমানো টাকার তুলনায় ঋণ। 100%-এর বেশি মানে জমানো টাকার চেয়ে ঋণ বেশি।"),
-         _more([bi("Loans", "ঋণ"), bi("Savings", "জমানো টাকা"), bi("Against its market value", "বাজার মূলধনের তুলনায়")], shares,
+            "এত বছরে গড়ে ওঠা রিজার্ভের তুলনায় ঋণ। 100%-এর বেশি মানে ঋণ রিজার্ভের চেয়ে বেশি।"),
+         _more([bi("Loans", "ঋণ"), bi("Savings", "রিজার্ভ"), bi("Against its market value", "বাজার মূলধনের তুলনায়")], shares,
                lambda r: [crore(r["loans_cr"]) if r["loans_cr"] is not None else bi("—", "—"),
                           crore(r["savings_cr"]) if r["savings_cr"] is not None else bi("—", "—"),
                           bi("Under 1%", "1%-এর কম") if r["loans_mcap_pct"] is not None and r["loans_mcap_pct"] < 1
@@ -553,7 +553,7 @@ def questions(shares: list[dict]) -> list[dict]:
                tone_of(r["ret_1y"])) for r in shares],
          move_answer,
          bi("The change in price over the last 12 months. Cash dividends and bonus shares are taken into account, so a record date doesn't show as a fall.",
-            "গত 12 মাসে দামের পরিবর্তন। নগদ ডিভিডেন্ড আর বোনাস শেয়ার হিসাবে ধরা হয়েছে, তাই রেকর্ড ডেটের পরের দরপতন এখানে পতন হিসেবে আসে না।"),
+            "গত 12 মাসে দামের পরিবর্তন। নগদ ডিভিডেন্ড ও বোনাস শেয়ার সমন্বয় করা হয়েছে, তাই রেকর্ড ডেটের পর দাম সমন্বয়কে এখানে পতন ধরা হয় না।"),
          _more([bi("Price today", "আজকের দাম"), bi("Year's low", "বছরের সর্বনিম্ন"), bi("Year's high", "বছরের সর্বোচ্চ")], shares,
                lambda r: [bi(money(r["price"]), money(r["price"])), bi(money(r["lo52"]), money(r["lo52"])),
                           bi(money(r["hi52"]), money(r["hi52"]))]),
@@ -578,7 +578,7 @@ def plain_words(shares: list[dict], problem_words: dict[str, tuple[str, str]]) -
     if strong:
         names_bn = {e: b for e, b in CHECK_NAMES.values()}
         en.append(f"{best['short']} is the strongest company here: it is strong on {join_words(strong)}.")
-        bn.append(f"এখানে সবচেয়ে শক্তিশালী কোম্পানি {best['short']}। এর {join_words([names_bn[k] for k in strong], True)} শক্তিশালী।")
+        bn.append(f"এখানে সবচেয়ে শক্তিশালী কোম্পানি {best['short']}, যার {join_words([names_bn[k] for k in strong], True)} শক্তিশালী।")
     else:
         en.append(f"{best['short']} has the highest grade here.")
         bn.append(f"এখানে সবচেয়ে বেশি গ্রেড {_of(best['short'])}।")
@@ -598,7 +598,7 @@ def plain_words(shares: list[dict], problem_words: dict[str, tuple[str, str]]) -
         also_bn.append("নগদ ডিভিডেন্ড সবচেয়ে বেশি")
     if also_en:
         en.append(f"It also {join_words(also_en)}.")
-        bn.append(f"এর {join_words(also_bn, True)}।")
+        bn.append(f"এ ছাড়া {join_words(also_bn, True)}।")
 
     if cheap and cheap is not best:
         prob = next((problem_words[k] for k in cheap["problems"] if k in problem_words), None)
@@ -622,7 +622,7 @@ def plain_words(shares: list[dict], problem_words: dict[str, tuple[str, str]]) -
             bn.append(f"{_of(r['short'])} দুর্বল দিক: {weak['bn']}।")
         elif r["loans_pct"] is not None and r["loans_pct"] >= 100 and r["code"] not in said:
             en.append(f"{r['short']} owes more than it has saved.")
-            bn.append(f"{_of(r['short'])} ঋণ জমানো টাকার চেয়ে বেশি।")
+            bn.append(f"{_of(r['short'])} ঋণ রিজার্ভের চেয়ে বেশি।")
         if len(en) >= 6:
             break
     return bi(" ".join(en), " ".join(bn))
@@ -654,7 +654,7 @@ def date_items(shares: list[dict], records: list[dict], agms: list[dict], meetin
         line_en = (f"Owners on this day get {join_words(bits_en)}." if bits_en
                    else "Owners on this day are counted for the company's decision.")
         line_bn = (f"এদিন যাঁদের কাছে শেয়ার থাকবে, তাঁরা পাবেন {join_words(bits_bn, True)}।" if bits_bn
-                   else "এদিন যাঁদের কাছে শেয়ার থাকবে, তাঁদের হিসাবে ধরা হবে।")
+                   else "এদিন যাঁদের কাছে শেয়ার থাকবে, তাঁরাই হিসাবে ধরা হবেন।")
         buy_by = str(e.get("buy_by") or "")[:10]
         if buy_by and buy_by >= today:
             bd = day(buy_by)
@@ -662,7 +662,7 @@ def date_items(shares: list[dict], records: list[dict], agms: list[dict], meetin
             line_bn += f" শেষ কেনার দিন: {bd['bn']}।"
         elif buy_by:
             line_en += " It is too late to buy for it in a normal trade."
-            line_bn += " সাধারণ লেনদেনে এখন কিনে এটি আর পাওয়া যাবে না।"
+            line_bn += " সাধারণ লেনদেনে এখন কিনলে এটি আর পাওয়া যাবে না।"
         out.append({"date": d, "code": c, "kind": "record", "label": bi("Record date", "রেকর্ড ডেট"),
                     "line": bi(line_en, line_bn)})
     for e in agms:
@@ -671,7 +671,7 @@ def date_items(shares: list[dict], records: list[dict], agms: list[dict], meetin
             continue
         cash = _n(e.get("cash_per_share"))
         line = (bi(f"Shareholders approve the {per_share(cash)} dividend.", f"শেয়ারহোল্ডাররা {per_share(cash)} ডিভিডেন্ড অনুমোদন করবেন।")
-                if cash else bi("Shareholders meet once a year.", "শেয়ারহোল্ডারদের বার্ষিক সভা।"))
+                if cash else bi("Shareholders meet once a year.", "শেয়ারহোল্ডারদের বার্ষিক সভা হবে।"))
         out.append({"date": d, "code": c, "kind": "agm", "label": bi("Yearly meeting (AGM)", "বার্ষিক সভা (এজিএম)"),
                     "line": line})
     for m in meetings:
@@ -680,7 +680,7 @@ def date_items(shares: list[dict], records: list[dict], agms: list[dict], meetin
             continue
         out.append({"date": d, "code": c, "kind": "results",
                     "label": bi(m.get("label_en") or "Results", m.get("label_bn") or "আর্থিক ফল"),
-                    "line": bi("The board meets to approve the results.", "ফল অনুমোদনের জন্য বোর্ড সভা বসবে।")})
+                    "line": bi("The board meets to approve the results.", "আর্থিক ফল অনুমোদনের জন্য পর্ষদ সভা বসবে।")})
     seen, unique = set(), []
     for it in sorted(out, key=lambda x: (x["date"], x["code"], x["kind"])):
         k = (it["date"], it["code"], it["kind"])

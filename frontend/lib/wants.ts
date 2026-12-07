@@ -66,15 +66,15 @@ export const WANTS: Want[] = [
   {
     id: "big",
     ask: { en: "I want to sleep well", bn: "নিশ্চিন্তে থাকতে চাই" },
-    name: { en: "Big and steady", bn: "বড় ও স্থির" },
+    name: { en: "Big and steady", bn: "বড় ও স্থিতিশীল" },
     icon: "big",
     lists: ["big_steady", "biggest", "most_traded", "no_loans"],
     more: [],
   },
   {
     id: "owners",
-    ask: { en: "I follow the owners", bn: "মালিকেরা কী করছেন দেখি" },
-    name: { en: "Owners believe in it", bn: "মালিকেরা ভরসা রাখছেন" },
+    ask: { en: "I follow the owners", bn: "উদ্যোক্তারা কী করছেন, দেখি" },
+    name: { en: "Owners believe in it", bn: "উদ্যোক্তারা আস্থা রাখছেন" },
     icon: "owners",
     lists: ["owners_hold", "owners_buying"],
     more: [{ kind: "report", slug: "who-is-buying" }],

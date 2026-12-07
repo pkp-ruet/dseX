@@ -51,7 +51,7 @@ export default function LoginForm() {
         status === 401 && msg.includes("Google")
           ? L(
               "This account signs in with Google. Use \"Continue with Google\" above. To use a password, add one in your profile after that.",
-              "এই অ্যাকাউন্টে Google দিয়ে সাইন ইন করতে হয়। ওপরের \"Continue with Google\" ব্যবহার করুন। পাসওয়ার্ড দিয়ে ঢুকতে চাইলে এরপর প্রোফাইলে একটি পাসওয়ার্ড যোগ করুন।",
+              "এই অ্যাকাউন্টে Google দিয়ে সাইন ইন করতে হয়। ওপরের \"Continue with Google\" ব্যবহার করুন। পাসওয়ার্ড দিয়ে সাইন ইন করতে চাইলে পরে প্রোফাইলে একটি পাসওয়ার্ড যোগ করুন।",
             )
           : status === 429
             ? L(
@@ -61,7 +61,7 @@ export default function LoginForm() {
           : status === 401
             ? L(
                 "Those details don't match an account. Check them and try again.",
-                "এই তথ্যের সাথে কোনো অ্যাকাউন্ট মেলেনি। তথ্যগুলো দেখে আবার চেষ্টা করুন।",
+                "এই তথ্যের সঙ্গে কোনো অ্যাকাউন্ট মেলেনি। তথ্যগুলো দেখে আবার চেষ্টা করুন।",
               )
             : msg || L("We couldn't sign you in.", "সাইন ইন করা যায়নি।"),
       );
@@ -84,7 +84,7 @@ export default function LoginForm() {
         lead={
           <T
             en="Welcome back. Sign in to see your watchlist and portfolio on every device."
-            bn="আবার স্বাগতম। সাইন ইন করলে আপনার ওয়াচলিস্ট আর পোর্টফোলিও সব ডিভাইসে পাবেন।"
+            bn="আবার স্বাগতম। সাইন ইন করলে আপনার ওয়াচলিস্ট ও পোর্টফোলিও সব ডিভাইসে পাবেন।"
           />
         }
       />
@@ -178,7 +178,7 @@ export default function LoginForm() {
             <p className="mt-2">
               <T
                 en="Otherwise, email us from the address or phone number on your account and we will help you back in, usually the same day: "
-                bn="তা না হলে আপনার অ্যাকাউন্টের ইমেইল বা ফোন নম্বর জানিয়ে আমাদের ইমেইল করুন; সাধারণত সেদিনই আমরা আবার ঢুকতে সাহায্য করি: "
+                bn="তা না হলে অ্যাকাউন্টের ইমেইল বা ফোন নম্বর উল্লেখ করে আমাদের ইমেইল করুন। সাধারণত সেদিনই আমরা অ্যাকাউন্টে ফেরার ব্যবস্থা করে দিই: "
               />
               <a href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("Forgot my password")}`} className="font-semibold text-primary underline">
                 {SUPPORT_EMAIL}

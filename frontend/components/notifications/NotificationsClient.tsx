@@ -80,7 +80,7 @@ export default function NotificationsClient() {
         message={
           <T
             en="Once you tell us the shares you own or follow, we list here everything we notice on them."
-            bn="আপনার কেনা বা অনুসরণ করা শেয়ার জানালে, সেগুলোতে যা কিছু আমরা দেখি, সব এখানে থাকে।"
+            bn="কেনা ও ওয়াচলিস্টের শেয়ার যোগ করলে সেগুলোর সব খবর এখানে পাবেন।"
           />
         }
         actions={[
@@ -116,7 +116,7 @@ export default function NotificationsClient() {
         message={
           <T
             en="We check your shares after every close: results, grade changes, warnings, record dates and big moves. They will show up here."
-            bn="প্রতিদিন বাজার বন্ধের পর আমরা আপনার শেয়ার দেখি: আর্থিক ফল, গ্রেড বদল, সতর্কতা, রেকর্ড ডেট আর বড় ওঠানামা। সেগুলো এখানে দেখাবে।"
+            bn="প্রতিদিন লেনদেন শেষে আপনার শেয়ারগুলো পর্যালোচনা করা হয়: আর্থিক ফল, গ্রেড বদল, সতর্কতা, রেকর্ড ডেট ও দামের বড় ওঠানামা। কিছু পাওয়া গেলে এখানে দেখা যাবে।"
           />
         }
       />
@@ -127,7 +127,7 @@ export default function NotificationsClient() {
         message={
           <T
             en="We watch the shares you own or follow and tell you what happens on them."
-            bn="আপনার কেনা বা অনুসরণ করা শেয়ারে আমরা নজর রাখি, আর সেগুলোতে কী ঘটে তা জানাই।"
+            bn="আপনার কেনা ও ওয়াচলিস্টের শেয়ারে আমরা নজর রাখি এবং সেগুলোতে কী ঘটে তা জানাই।"
           />
         }
         actions={[
@@ -153,10 +153,10 @@ export default function NotificationsClient() {
         {unread > 0 ? (
           <T
             en={`${unread} new since your last visit.`}
-            bn={`আপনার আগের ভিজিটের পর ${unread}টি নতুন।`}
+            bn={`শেষবার দেখার পর ${unread}টি নতুন খবর।`}
           />
         ) : (
-          <T en="Nothing new since your last visit." bn="আগের ভিজিটের পর নতুন কিছু নেই।" />
+          <T en="Nothing new since your last visit." bn="শেষবার দেখার পর নতুন কিছু নেই।" />
         )}
       </p>
 
@@ -190,7 +190,7 @@ export default function NotificationsClient() {
         <p className="nt-premium">
           <T
             en="Premium sends each of these to your phone the same day, and adds a 9 AM brief on the mornings something is about your shares, and the whole Friday letter."
-            bn="প্রিমিয়াম এর প্রতিটি সেদিনই আপনার ফোনে পাঠায়, আপনার শেয়ারে কিছু থাকলে সকাল 9টায় একটি ছোট খবর দেয়, আর পুরো শুক্রবারের চিঠি।"
+            bn="প্রিমিয়ামে এগুলোর প্রতিটি সেদিনই আপনার ফোনে পৌঁছায়। আপনার শেয়ার নিয়ে কিছু থাকলে সকাল 9টায় একটি সংক্ষিপ্ত ব্রিফ আসে, সঙ্গে পুরো শুক্রবারের চিঠি।"
           />{" "}
           <PremiumGo
             src="notifications-line"
@@ -230,12 +230,12 @@ function LockedUpdates({ items }: { items: NotificationItem[] }) {
       </h2>
       <p className="nt-lock-kinds">
         <T en={`${kinds.en}.`} bn={`${kinds.bn}।`} />
-        {fresh > 0 && <T en={` ${fresh} since your last visit.`} bn={` আগের ভিজিটের পর ${fresh}টি।`} />}
+        {fresh > 0 && <T en={` ${fresh} since your last visit.`} bn={` শেষবার দেখার পর ${fresh}টি।`} />}
       </p>
       <p className="nt-lock-line">
         <T
           en="Premium shows which shares, what each one means for you, and sends it to your phone the same evening. Below is this week's one, free."
-          bn="কোন শেয়ারে, আপনার জন্য প্রতিটির মানে কী, প্রিমিয়াম দেখায়, আর সেদিন সন্ধ্যায়ই ফোনে পাঠায়। নিচে এ সপ্তাহের একটি, ফ্রি।"
+          bn="কোন শেয়ারে কী ঘটেছে এবং আপনার জন্য তার অর্থ কী, প্রিমিয়াম তা দেখায় ও সেদিন সন্ধ্যাতেই ফোনে পাঠায়। এ সপ্তাহের একটি নিচে বিনা খরচে দেওয়া হলো।"
         />
       </p>
       <PremiumGo
@@ -245,7 +245,7 @@ function LockedUpdates({ items }: { items: NotificationItem[] }) {
         size="sm"
         onClick={() => trackEvent("premium_lock_tap", { area: "notifications", lock: "updates-count", n })}
       >
-        <T en="See which shares" bn="কোন শেয়ার, দেখুন" />
+        <T en="See which shares" bn="শেয়ারগুলো দেখুন" />
       </PremiumGo>
     </section>
   );
@@ -274,7 +274,7 @@ function Row({
         title={{ en: `A rule you set on ${i.code} fired`, bn: `${i.code}-এ আপনার দেওয়া একটি নিয়ম কাজ করেছে` }}
         body={{
           en: "This rule is paused on a free account. Premium shows what happened, and tells you the same evening.",
-          bn: "ফ্রি অ্যাকাউন্টে এই নিয়মটি বন্ধ আছে। কী হয়েছে, প্রিমিয়াম দেখায়, আর সেদিন সন্ধ্যায়ই জানায়।",
+          bn: "ফ্রি অ্যাকাউন্টে নিয়মটি বন্ধ আছে। কী ঘটেছে, প্রিমিয়াম তা দেখায় এবং সেদিন সন্ধ্যাতেই জানায়।",
         }}
       />
     );

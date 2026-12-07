@@ -231,13 +231,13 @@ export default function BuilderClient() {
         tone: "success",
         message:
           added > 0 ? (
-            <T en={`Following ${added} more ${added === 1 ? "share" : "shares"}.`} bn={`আরও ${added}টি শেয়ার ফলো করছেন।`} />
+            <T en={`Following ${added} more ${added === 1 ? "share" : "shares"}.`} bn={`আরও ${added}টি শেয়ার ওয়াচলিস্টে যোগ হয়েছে।`} />
           ) : (
-            <T en="You already follow all of them." bn="এগুলোর সবই আগে থেকে ফলো করছেন।" />
+            <T en="You already follow all of them." bn="এগুলোর সবই আগে থেকে আপনার ওয়াচলিস্টে আছে।" />
           ),
       });
     } catch {
-      toast({ tone: "error", message: <T en="Couldn't follow them. Try again." bn="ফলো করা যায়নি। আবার চেষ্টা করুন।" /> });
+      toast({ tone: "error", message: <T en="Couldn't follow them. Try again." bn="ওয়াচলিস্টে যোগ করা যায়নি। আবার চেষ্টা করুন।" /> });
     }
   };
 

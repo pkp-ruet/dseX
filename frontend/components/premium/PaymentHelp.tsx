@@ -64,12 +64,12 @@ export default function PaymentHelp() {
       {sent ? (
         <div role="status">
           <p className="font-semibold text-text-main">
-            <T en="Thank you. We have your report." bn="ধন্যবাদ। আপনার অভিযোগ আমরা পেয়েছি।" />
+            <T en="Thank you. We have your report." bn="ধন্যবাদ। আপনার অভিযোগটি আমরা পেয়েছি।" />
           </p>
           <p className="mt-1 text-sm text-text-main">
             <T
               en="We usually reply within a day. If it is urgent, please email us as well."
-              bn="সাধারণত এক দিনের মধ্যে উত্তর দিই। জরুরি হলে ইমেইলও করুন।"
+              bn="সাধারণত এক দিনের মধ্যে উত্তর দেওয়া হয়। জরুরি হলে ইমেইলেও জানান।"
             />
           </p>
           <div className="mt-3">
@@ -103,7 +103,7 @@ export default function PaymentHelp() {
               <label htmlFor="pay-help-sender" className="text-sm text-text-main">
                 <T
                   en="The number or bank account (last 4 digits) you paid from, if any"
-                  bn="যে নম্বর বা ব্যাংক অ্যাকাউন্ট (শেষ 4 সংখ্যা) থেকে পাঠিয়েছেন, যদি থাকে"
+                  bn="যে নম্বর বা ব্যাংক অ্যাকাউন্ট (শেষ 4টি সংখ্যা) থেকে পাঠিয়েছেন, জানা থাকলে"
                 />
               </label>
               <input
@@ -159,7 +159,7 @@ export default function PaymentHelp() {
         <a href={mailto} className="font-semibold text-primary break-all">{SUPPORT_EMAIL}</a>
         <T
           en=" with the number you paid from and the amount."
-          bn=" ঠিকানায়। যে নম্বর থেকে পাঠিয়েছেন আর কত টাকা, তা লিখবেন।"
+          bn=" ঠিকানায়। কোন নম্বর থেকে কত টাকা পাঠিয়েছেন, তা উল্লেখ করুন।"
         />
       </p>
     </div>

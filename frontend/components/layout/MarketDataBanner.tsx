@@ -65,7 +65,7 @@ export default function MarketDataBanner() {
       bn: `${bnDate(time.date) || formatBstDateLabel(time.date)}, বেলা 2:30-এ`,
     };
   } else {
-    label = { en: "at the last market close", bn: "বাজারের শেষ সময়ে" };
+    label = { en: "at the last market close", bn: "সর্বশেষ লেনদেন শেষে" };
   }
 
   const dismiss = () => {

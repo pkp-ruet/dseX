@@ -337,8 +337,8 @@ def rulers(c: dict) -> list[dict]:
                     "word": word})
     else:
         out.append({"key": "fair", "vote": None, "wait_at": None, "label": label,
-                    "value": _bi("We are not sure enough of it", "যথেষ্ট নিশ্চিত নই"),
-                    "word": _bi("Not used", "গোনা হয়নি")})
+                    "value": _bi("We are not sure enough of it", "যথেষ্ট নিশ্চিত হওয়া যায়নি"),
+                    "word": _bi("Not used", "বিবেচনায় নেওয়া হয়নি")})
 
     # 2 its own usual price for its profit
     pe, own = _n(c.get("current_pe")), _n(c.get("own_avg_pe"))
@@ -353,31 +353,31 @@ def rulers(c: dict) -> list[dict]:
                 "dear": _bi("Dearer than usual", "স্বাভাবিকের চেয়ে দামি")}[vote]
         out.append({"key": "own", "vote": vote, "wait_at": round_price(px / ratio * PE_DEAR), "label": label,
                     "value": _bi(f"{_r(pe)} years of profit now, usually {_r(own)}",
-                                 f"এখন {_r(pe)} বছরের মুনাফার সমান, সাধারণত {_r(own)}"),
+                                 f"পিই এখন {_r(pe)}, স্বাভাবিক পিই {_r(own)}"),
                     "word": word})
     else:
         out.append({"key": "own", "vote": None, "wait_at": None, "label": label,
-                    "value": _bi("Not enough years of its own prices", "নিজের দামের যথেষ্ট বছরের হিসাব নেই"),
-                    "word": _bi("Not used", "গোনা হয়নি")})
+                    "value": _bi("Not enough years of its own prices", "নিজের পিইর যথেষ্ট বছরের হিসাব নেই"),
+                    "word": _bi("Not used", "বিবেচনায় নেওয়া হয়নি")})
 
     # 3 the cash it pays, after tax, against a bank deposit
     y, dps = _n(c.get("div_yield_pct")), _n(c.get("div_latest_dps"))
-    label = _bi("The cash it pays you", "এটি যে নগদ দেয়")
+    label = _bi("The cash it pays you", "নগদ ডিভিডেন্ড")
     dep = _deposit_after_tax()
     if y is not None and px:
         net = y * (1 - DIV_TAX_PCT / 100)
         vote = "cheap" if net >= NET_YIELD_CHEAP else "dear" if net < NET_YIELD_DEAR else "fair"
-        word = {"cheap": _bi("A good yield", "ভালো আয়"), "fair": _bi("A fair yield", "মাঝারি আয়"),
-                "dear": _bi("A low yield", "কম আয়")}[vote]
+        word = {"cheap": _bi("A good yield", "ভালো ইল্ড"), "fair": _bi("A fair yield", "মাঝারি ইল্ড"),
+                "dear": _bi("A low yield", "কম ইল্ড")}[vote]
         wait_at = round_price(dps * (1 - DIV_TAX_PCT / 100) / (NET_YIELD_DEAR / 100)) if dps and dps > 0 else None
         out.append({"key": "yield", "vote": vote, "wait_at": wait_at, "label": label,
                     "value": _bi(f"{_r(net)}% a year after tax; a bank deposit pays {_r(dep)}%",
-                                 f"কর বাদে বছরে {_r(net)}%; ব্যাংকে মেয়াদি জমায় {_r(dep)}%"),
+                                 f"কর বাদে বছরে {_r(net)}%, ব্যাংকের মেয়াদি আমানতে {_r(dep)}%"),
                     "word": word})
     else:
         out.append({"key": "yield", "vote": None, "wait_at": None, "label": label,
-                    "value": _bi("No dividend figure", "ডিভিডেন্ডের হিসাব নেই"),
-                    "word": _bi("Not used", "গোনা হয়নি")})
+                    "value": _bi("No dividend figure", "ডিভিডেন্ডের তথ্য নেই"),
+                    "word": _bi("Not used", "বিবেচনায় নেওয়া হয়নি")})
     return out
 
 
@@ -464,11 +464,11 @@ LABEL_GROUPS = {
 
 LABEL_GROUP_LINES = {
     "now": _bi("The price looks good on our price checks today.",
-               "আজ আমাদের দাম যাচাইয়ে দাম ভালো দেখাচ্ছে।"),
+               "আজ দামের মানদণ্ডে দাম ভালো দেখাচ্ছে।"),
     "parts": _bi("The price is about fair. Buying a part now and the rest over a few months is safer than buying all at once.",
-                 "দাম মোটামুটি ন্যায্য। একবারে সব না কিনে এখন কিছুটা আর বাকিটা কয়েক মাসে কেনা বেশি নিরাপদ।"),
+                 "দাম মোটামুটি ন্যায্য। একবারে সব না কিনে এখন কিছুটা আর বাকিটা কয়েক মাসে কেনাই বেশি নিরাপদ।"),
     "wait": _bi("Companies worth owning, but the price is stretched today. Each says the price that ends the wait.",
-                "রাখার মতো কোম্পানি, তবে আজ দাম বেশি। প্রতিটির পাশে লেখা আছে কোন দামে অপেক্ষা শেষ।"),
+                "দীর্ঘ মেয়াদে রাখার মতো কোম্পানি, তবে আজ দাম চড়া। প্রতিটির পাশে কেনার উপযোগী দাম দেওয়া আছে।"),
 }
 
 
@@ -478,24 +478,24 @@ def label_line(key: str, cheap: int, dear: int, counted: int, top: bool,
     if key == "wait":
         if top and dear < 2:
             en = "Its price is near the top of its year."
-            bn = "দাম বছরের সর্বোচ্চের কাছে।"
+            bn = "দাম এ বছরের সর্বোচ্চের কাছাকাছি।"
         else:
             en = f"Its price looks high on {dear} of our {counted} price checks."
-            bn = f"আমাদের {counted}টি দাম যাচাইয়ের {dear}টিতে দাম বেশি দেখাচ্ছে।"
+            bn = f"দামের {counted}টি মানদণ্ডের {dear}টিতে দাম বেশি দেখাচ্ছে।"
         if wait_for:
             en += f" A better time to buy is at {_money(wait_for)} or lower."
-            bn += f" {_money(wait_for)} বা তার কম দামে কেনা ভালো।"
+            bn += f" {_money(wait_for)} বা তার কম দামে কেনাই ভালো।"
         return _bi(en, bn)
     if key == "now":
         return _bi(f"Its price looks good on {cheap} of our {counted} price checks, and high on none.",
-                   f"আমাদের {counted}টি দাম যাচাইয়ের {cheap}টিতে দাম ভালো, কোনোটিতে বেশি নয়।")
+                   f"দামের {counted}টি মানদণ্ডের {cheap}টিতে দাম ভালো, কোনোটিতেই বেশি নয়।")
     if dear:
         return _bi(f"Its price is about fair; it looks high on {dear} of our {counted} price checks. "
                    "Spreading the buy over a few months is safer.",
-                   f"দাম মোটামুটি ন্যায্য; আমাদের {counted}টি দাম যাচাইয়ের {dear}টিতে বেশি দেখাচ্ছে। "
-                   "কয়েক মাসে ভাগ করে কেনা বেশি নিরাপদ।")
+                   f"দাম মোটামুটি ন্যায্য, তবে দামের {counted}টি মানদণ্ডের {dear}টিতে বেশি দেখাচ্ছে। "
+                   "কয়েক মাসে ভাগ করে কেনাই বেশি নিরাপদ।")
     return _bi("Its price is about fair on our price checks. Spreading the buy over a few months is safer.",
-               "আমাদের দাম যাচাইয়ে দাম মোটামুটি ন্যায্য। কয়েক মাসে ভাগ করে কেনা বেশি নিরাপদ।")
+               "দামের মানদণ্ডে দাম মোটামুটি ন্যায্য। কয়েক মাসে ভাগ করে কেনাই বেশি নিরাপদ।")
 
 
 # ---------------------------------------------------------------------------
@@ -617,7 +617,7 @@ def caveat(c: dict) -> Optional[dict]:
     """What we can't be sure of about this share, said quietly on its row."""
     if (c.get("sector_class") or "") == "INSURANCE":
         return _bi("We can't measure an insurer's business strength, so it is graded on three checks, not four.",
-                   "বিমা কোম্পানির ব্যবসার শক্তি মাপা যায় না, তাই চারটির বদলে তিনটি যাচাইয়ে গ্রেড দেওয়া হয়।")
+                   "বিমা কোম্পানির ব্যবসার শক্তি মাপা যায় না, তাই চারটির বদলে তিনটি মানদণ্ডে গ্রেড দেওয়া হয়।")
     return None
 
 
@@ -640,7 +640,7 @@ def dividend_watch(c: dict) -> Optional[dict]:
     if not s or s.get("level") not in ("risk", "watch"):
         return None
     return {"en": f"Its dividend: {s['word_en'].lower()}. {s['line_en']}",
-            "bn": f"এর ডিভিডেন্ড: {s['word_bn']}। {s['line_bn']}",
+            "bn": f"ডিভিডেন্ড: {s['word_bn']}। {s['line_bn']}",
             "level": "red" if s["level"] == "risk" else "amber", "key": "dividend"}
 
 
@@ -650,16 +650,16 @@ WATCH_LABELS: dict[str, tuple[str, str]] = {
     "audit": ("Auditor's note", "নিরীক্ষকের নোট"),
     "cash": ("Less cash came in", "নগদ কম এসেছে"),
     "category": ("Category B", "B ক্যাটাগরি"),
-    "core": ("Profit not from its business", "মুনাফা ব্যবসার বাইরে থেকে"),
+    "core": ("Profit not from its business", "মুনাফা মূল ব্যবসার বাইরের"),
     "dse_query": ("DSE asked about its price", "দাম নিয়ে ডিএসইর প্রশ্ন"),
     "factory": ("Factory found closed", "কারখানা বন্ধ পাওয়া গেছে"),
     "investors": ("Big investors sold", "বড় বিনিয়োগকারীরা বিক্রি করেছেন"),
     "late": ("Results overdue", "আর্থিক ফল দেরিতে"),
     "loans": ("Large loans", "ঋণ বেশি"),
     "loss": ("Made a loss", "লোকসান হয়েছে"),
-    "losses": ("Large past losses", "আগের লোকসান বড়"),
+    "losses": ("Large past losses", "পুঞ্জীভূত লোকসান বেশি"),
     "meetings": ("Meeting postponed", "সভা স্থগিত"),
-    "owner_selling": ("Insider selling", "উদ্যোক্তার বিক্রি"),
+    "owner_selling": ("Insider selling", "উদ্যোক্তার শেয়ার বিক্রি"),
     "owners_30": ("Owners hold under 30%", "উদ্যোক্তাদের অংশ 30%-এর কম"),
     "payout": ("Paid more than it earned", "আয়ের চেয়ে বেশি ডিভিডেন্ড"),
     "rally": ("Price ran up without news", "খবর ছাড়াই দাম বেড়েছে"),
@@ -669,7 +669,7 @@ WATCH_LABELS: dict[str, tuple[str, str]] = {
     "trading": ("Thin trading", "লেনদেন কম"),
 }
 _DIVIDEND_LABELS = {"red": ("Dividend at risk", "ডিভিডেন্ড ঝুঁকিতে"),
-                    "amber": ("Dividend worth a check", "ডিভিডেন্ড দেখে নিন")}
+                    "amber": ("Dividend worth a check", "ডিভিডেন্ড যাচাই করুন")}
 
 
 def watch_label(key: Optional[str], level: Optional[str]) -> Optional[dict]:
@@ -691,16 +691,16 @@ def record_words(c: dict) -> tuple[str, str]:
     pos, tot = (c.get("profit_years") or (0, 0))
     paid, rec = cash_record(c)
     if pos == tot:
-        p_en, p_bn = f"made a profit in each of its last {tot} years", f"গত {tot} বছরের প্রতি বছর মুনাফা করেছে"
+        p_en, p_bn = f"made a profit in each of its last {tot} years", f"গত {tot} বছরের প্রতিটিতে মুনাফা করেছে"
     else:
-        p_en, p_bn = f"made a profit in {pos} of its last {tot} years", f"গত {tot} বছরের {pos} বছর মুনাফা করেছে"
+        p_en, p_bn = f"made a profit in {pos} of its last {tot} years", f"গত {tot} বছরের মধ্যে {pos} বছর মুনাফা করেছে"
     if rec and paid == rec:
         return (f"{p_en}, and paid a cash dividend in each of them" if rec == tot
                 else f"{p_en}, and paid a cash dividend in each of its last {rec}",
-                f"{p_bn}, আর গত {rec} বছরের প্রতি বছর নগদ ডিভিডেন্ড দিয়েছে")
+                f"{p_bn}, আর গত {rec} বছরের প্রতিটিতে নগদ ডিভিডেন্ড দিয়েছে")
     if rec:
         return (f"{p_en}, and paid a cash dividend in {paid} of its last {rec}",
-                f"{p_bn}, আর গত {rec} বছরের {paid} বছর নগদ ডিভিডেন্ড দিয়েছে")
+                f"{p_bn}, আর গত {rec} বছরের মধ্যে {paid} বছর নগদ ডিভিডেন্ড দিয়েছে")
     return p_en, p_bn
 
 
@@ -708,7 +708,7 @@ def why_line(c: dict) -> dict:
     """One sentence on why it is on the list: the company and its record."""
     strong_all = tier_key(_n(c.get("score"))) == "excellent"
     lead_en = "A company strong all round that has" if strong_all else "A mostly strong company that has"
-    lead_bn = "সব দিকে শক্তিশালী কোম্পানি;" if strong_all else "বেশিরভাগ দিকে শক্তিশালী কোম্পানি;"
+    lead_bn = "সব দিকে শক্তিশালী কোম্পানি," if strong_all else "বেশিরভাগ দিকে শক্তিশালী কোম্পানি,"
     r_en, r_bn = record_words(c)
     return _bi(f"{lead_en} {r_en}.", f"{lead_bn} {r_bn}।")
 
@@ -747,12 +747,12 @@ def why_now(c: dict) -> Optional[dict]:
     if "own" in cheap:
         pe, own = _n(c.get("current_pe")), _n(c.get("own_avg_pe"))
         clauses.append((f"costs {_r(pe)} years of profit, where it usually costs {_r(own)}",
-                        f"দাম এখন {_r(pe)} বছরের মুনাফার সমান, সাধারণত {_r(own)}", 2))
+                        f"পিই এখন {_r(pe)}, যেখানে স্বাভাবিক পিই {_r(own)}", 2))
     if "fair" in cheap:
         f = fair_price(c)
         if f and len(clauses) == 0:
             clauses.append((f"is priced under our fair range of {_money(f['low'])} to {_money(f['high'])}",
-                            f"দাম আমাদের ন্যায্য দাম {_money(f['low'])} থেকে {_money(f['high'])}-এর নিচে", 2))
+                            f"দাম আমাদের হিসাবের ন্যায্য দাম {_money(f['low'])}–{_money(f['high'])}-এর নিচে", 2))
         else:
             clauses.append(("is priced under our fair range", "দাম আমাদের ন্যায্য দামের নিচে", 0))
     clauses = clauses[:2]
@@ -776,9 +776,9 @@ def _profit_record(c: dict) -> tuple[str, str, str, str]:
     pos, tot = (c.get("profit_years") or (0, 0))
     if tot and pos == tot:
         return (f"A profit every year for {tot} years", f"টানা {tot} বছর মুনাফা",
-                f"A profit in each of its last {tot} years", f"গত {tot} বছরের প্রতি বছর মুনাফা")
-    return (f"A profit in {pos} of the last {tot} years", f"গত {tot} বছরের {pos} বছর মুনাফা",
-            f"A profit in {pos} of its last {tot} years", f"গত {tot} বছরের {pos} বছর মুনাফা")
+                f"A profit in each of its last {tot} years", f"গত {tot} বছরের প্রতিটিতে মুনাফা")
+    return (f"A profit in {pos} of the last {tot} years", f"গত {tot} বছরের মধ্যে {pos} বছর মুনাফা",
+            f"A profit in {pos} of its last {tot} years", f"গত {tot} বছরের মধ্যে {pos} বছর মুনাফা")
 
 
 def company_line(c: dict) -> Optional[dict]:
@@ -797,11 +797,11 @@ def company_line(c: dict) -> Optional[dict]:
     if y is not None and y >= 4 and _steady_dividend(c):
         parts.append((f"Pays {_r(y)}% a year in cash", f"বছরে {_r(y)}% নগদ ডিভিডেন্ড দেয়"))
     elif trend is not None and trend >= 15:
-        parts.append((f"Profit up {_r(trend, 0)}% in its latest results", f"সর্বশেষ ফলাফলে মুনাফা {_r(trend, 0)}% বেড়েছে"))
+        parts.append((f"Profit up {_r(trend, 0)}% in its latest results", f"সর্বশেষ আর্থিক ফলে মুনাফা বেড়েছে {_r(trend, 0)}%"))
     elif rec and paid == rec:
         parts.append((f"Cash dividend every year for {rec} years", f"টানা {rec} বছর নগদ ডিভিডেন্ড"))
     elif trend is not None and trend >= 3:
-        parts.append((f"Profit up {_r(trend, 0)}% in its latest results", f"সর্বশেষ ফলাফলে মুনাফা {_r(trend, 0)}% বেড়েছে"))
+        parts.append((f"Profit up {_r(trend, 0)}% in its latest results", f"সর্বশেষ আর্থিক ফলে মুনাফা বেড়েছে {_r(trend, 0)}%"))
     if not parts:
         return None
     return _bi(". ".join(e for e, _b in parts) + ".", "। ".join(b for _e, b in parts) + "।")
@@ -820,14 +820,14 @@ def company_facts(c: dict) -> list[dict]:
     paid, rec = cash_record(c)
     if rec:
         if paid == rec:
-            en, bn = f"A cash dividend in each of its last {rec} years", f"গত {rec} বছরের প্রতি বছর নগদ ডিভিডেন্ড"
+            en, bn = f"A cash dividend in each of its last {rec} years", f"গত {rec} বছরের প্রতিটিতে নগদ ডিভিডেন্ড"
         else:
-            en, bn = f"A cash dividend in {paid} of its last {rec} years", f"গত {rec} বছরের {paid} বছর নগদ ডিভিডেন্ড"
+            en, bn = f"A cash dividend in {paid} of its last {rec} years", f"গত {rec} বছরের মধ্যে {paid} বছর নগদ ডিভিডেন্ড"
         per = c.get("cash_per_10k")
         y = _n(c.get("div_yield_pct"))
         if per and y and y > 0:
             en += f", about ৳{per:,} a year on every ৳10,000 before tax"
-            bn += f", প্রতি ৳10,000-এ বছরে প্রায় ৳{per:,} (কর কাটার আগে)"
+            bn += f", ৳10,000 বিনিয়োগে বছরে প্রায় ৳{per:,} (করের আগে)"
         out.append(_bi(en, bn))
     t = _n(c.get("interim_eps_yoy_pct"))
     if t is not None and c.get("interim_label_en"):
@@ -840,13 +840,13 @@ def company_facts(c: dict) -> list[dict]:
     if t is not None:
         if t >= 3:
             out.append(_bi(f"Profit up {_r(t, 0)}% {when_en}, against a year before",
-                           f"{when_bn} মুনাফা আগের বছরের চেয়ে {_r(t, 0)}% বেশি"))
+                           f"{when_bn} মুনাফা আগের বছরের চেয়ে {_r(t, 0)}% বেড়েছে"))
         elif t <= -3:
             out.append(_bi(f"Profit down {_r(abs(t), 0)}% {when_en}, against a year before",
-                           f"{when_bn} মুনাফা আগের বছরের চেয়ে {_r(abs(t), 0)}% কম"))
+                           f"{when_bn} মুনাফা আগের বছরের চেয়ে {_r(abs(t), 0)}% কমেছে"))
         else:
             out.append(_bi(f"Profit about the same {when_en} as a year before",
-                           f"{when_bn} মুনাফা আগের বছরের প্রায় সমান"))
+                           f"{when_bn} মুনাফা আগের বছরের প্রায় সমান রয়েছে"))
     return out
 
 
@@ -856,9 +856,9 @@ def profit_chip(c: dict) -> dict:
     if t is None:
         return {**_bi("No new profit figure", "নতুন মুনাফার হিসাব নেই"), "tone": "neutral"}
     if t >= 3:
-        return {**_bi(f"Profit up {_r(t, 0)}%", f"মুনাফা {_r(t, 0)}% বেশি"), "tone": "good"}
+        return {**_bi(f"Profit up {_r(t, 0)}%", f"মুনাফা {_r(t, 0)}% বেড়েছে"), "tone": "good"}
     if t <= -3:
-        return {**_bi(f"Profit down {_r(abs(t), 0)}%", f"মুনাফা {_r(abs(t), 0)}% কম"), "tone": "watch"}
+        return {**_bi(f"Profit down {_r(abs(t), 0)}%", f"মুনাফা {_r(abs(t), 0)}% কমেছে"), "tone": "watch"}
     return {**_bi("Profit about the same", "মুনাফা প্রায় একই"), "tone": "neutral"}
 
 
@@ -870,9 +870,9 @@ def almost_row(c: dict, key: str) -> Optional[dict]:
         return {"question": q,
                 "miss": _bi("It became mostly strong only recently. We want it to stay there for about 8 weeks, "
                             "so one good report isn't enough.",
-                            "সম্প্রতি এটি বেশিরভাগ দিকে শক্তিশালী হয়েছে। এক ভালো আর্থিক ফল যথেষ্ট নয়, তাই আমরা প্রায় 8 সপ্তাহ সেখানে থাকা দেখতে চাই।"),
+                            "কোম্পানিটি সম্প্রতি বেশিরভাগ দিকে শক্তিশালী গ্রুপে উঠেছে। একটি ভালো আর্থিক ফল যথেষ্ট নয়, তাই প্রায় 8 সপ্তাহ সেখানে টিকে থাকা দরকার।"),
                 "fix": _bi("It comes in once it has stayed mostly strong for 8 weeks.",
-                           "টানা 8 সপ্তাহ বেশিরভাগ দিকে শক্তিশালী থাকলে তালিকায় আসবে।")}
+                           "টানা 8 সপ্তাহ বেশিরভাগ দিকে শক্তিশালী থাকলে তালিকায় যুক্ত হবে।")}
     if key == "trading":
         t = trading_mn(c)
         if t is None:
@@ -880,10 +880,10 @@ def almost_row(c: dict, key: str) -> Optional[dict]:
         return {"question": q,
                 "miss": _bi(f"About {_lakh(t)} of it changes hands on a normal day. We want at least "
                             f"{_lakh(TRADE_JOIN_MN)}, so readers can buy and sell it easily.",
-                            f"সাধারণ একটি দিনে এর প্রায় {_lakh_bn(t)}র লেনদেন হয়। পাঠকেরা যাতে সহজে কিনতে ও বেচতে "
-                            f"পারেন, তাই আমরা অন্তত {_lakh_bn(TRADE_JOIN_MN)}র লেনদেন চাই।"),
+                            f"সাধারণ একটি দিনে প্রায় {_lakh_bn(t)}র লেনদেন হয়। বিনিয়োগকারীরা যাতে সহজে কেনাবেচা "
+                            f"করতে পারেন, সে জন্য অন্তত {_lakh_bn(TRADE_JOIN_MN)}র লেনদেন দরকার।"),
                 "fix": _bi("It comes in once more of it trades on a normal day.",
-                           "সাধারণ দিনে লেনদেন বাড়লে তালিকায় আসবে।")}
+                           "সাধারণ দিনে লেনদেন বাড়লে তালিকায় যুক্ত হবে।")}
     if key == "dividends":
         paid, rec = cash_record(c)
         if not rec:
@@ -891,73 +891,73 @@ def almost_row(c: dict, key: str) -> Optional[dict]:
         need = rec if is_lender(c) else max(rec - CASH_MISSES, 0)
         return {"question": q,
                 "miss": _bi(f"It paid a cash dividend in {paid} of its last {rec} years. We want {need} of {rec}.",
-                            f"গত {rec} বছরের {paid} বছর নগদ ডিভিডেন্ড দিয়েছে। আমরা {rec} বছরের {need} বছর চাই।"),
+                            f"গত {rec} বছরের মধ্যে {paid} বছর নগদ ডিভিডেন্ড দিয়েছে। দরকার {rec} বছরের মধ্যে অন্তত {need} বছর।"),
                 "fix": _bi("It comes in once its cash dividends are regular again.",
-                           "নগদ ডিভিডেন্ড আবার নিয়মিত হলে তালিকায় আসবে।")}
+                           "নগদ ডিভিডেন্ড আবার নিয়মিত হলে তালিকায় যুক্ত হবে।")}
     if key == "cash":
         return {"question": q,
                 "miss": _bi("Too little of its profit has come in as real cash over the last few years.",
-                            "গত কয়েক বছরে এর মুনাফার খুব কম অংশ নগদ টাকা হিসেবে এসেছে।"),
+                            "গত কয়েক বছরে মুনাফার খুব কম অংশ নগদে এসেছে।"),
                 "fix": _bi("It comes in once its cash catches up with its profit.",
-                           "নগদ আয় মুনাফার কাছাকাছি এলে তালিকায় আসবে।")}
+                           "নগদ আয় মুনাফার কাছাকাছি এলে তালিকায় যুক্ত হবে।")}
     if key == "profit_years":
         pos, tot = (c.get("profit_years") or (0, 0))
         if not tot:
             return None
         if tot < PROFIT_YEARS_FLOOR:
             miss = _bi(f"We have only {tot} years of its results, too few to judge its record.",
-                       f"এর মাত্র {tot} বছরের আর্থিক ফল আমাদের কাছে আছে, রেকর্ড বোঝার জন্য তা কম।")
+                       f"মাত্র {tot} বছরের আর্থিক ফল পাওয়া গেছে, রেকর্ড বিচারের জন্য যা যথেষ্ট নয়।")
         else:
             miss = _bi(f"It made a loss in {tot - pos} of its last {tot} years.",
-                       f"গত {tot} বছরের {tot - pos} বছর লোকসান করেছে।")
+                       f"গত {tot} বছরের মধ্যে {tot - pos} বছর লোকসান করেছে।")
         return {"question": q, "miss": miss,
                 "fix": _bi("It comes in once its record shows steady profit.",
-                           "রেকর্ডে নিয়মিত মুনাফা দেখা গেলে তালিকায় আসবে।")}
+                           "রেকর্ডে নিয়মিত মুনাফা দেখা গেলে তালিকায় যুক্ত হবে।")}
     if key == "category":
         cat = (c.get("cat") or c.get("market_cat") or "").strip().upper() or "-"
         return {"question": q,
                 "miss": _bi(f"It is in DSE category {cat}. We take only category A, the companies that hold their AGM "
                             "and pay at least a 10% dividend.",
-                            f"এটি ডিএসইর {cat} ক্যাটাগরিতে। আমরা শুধু A ক্যাটাগরি নিই: যারা এজিএম করে আর অন্তত 10% ডিভিডেন্ড দেয়।"),
+                            f"কোম্পানিটি ডিএসইর {cat} ক্যাটাগরিতে। তালিকায় শুধু A ক্যাটাগরির কোম্পানি নেওয়া হয়, যারা নিয়মিত এজিএম করে ও অন্তত 10% ডিভিডেন্ড দেয়।"),
                 "fix": _bi("It comes in once DSE moves it to category A.",
-                           "ডিএসই এটিকে A ক্যাটাগরিতে নিলে তালিকায় আসবে।")}
+                           "ডিএসই A ক্যাটাগরিতে উন্নীত করলে তালিকায় যুক্ত হবে।")}
     if key == "loans":
         return {"question": q,
                 "miss": _bi("Its loans are larger than the profit it has saved over the years.",
-                            "এর ঋণ এত বছরে জমানো মুনাফার চেয়ে বেশি।"),
-                "fix": _bi("It comes in once its loans come down.", "ঋণ কমলে তালিকায় আসবে।")}
+                            "ঋণ এখন রিজার্ভের চেয়ে বেশি।"),
+                "fix": _bi("It comes in once its loans come down.", "ঋণ কমলে তালিকায় যুক্ত হবে।")}
     return None
 
 
 # What each miss means when a share leaves the list.
 _LEFT = {
-    "group": ("We no longer grade the company mostly strong.", "আমাদের গ্রেডে কোম্পানিটি আর বেশিরভাগ দিকে শক্তিশালী নয়।"),
-    "profit_years": ("Its record no longer shows steady profit.", "এর রেকর্ডে আর নিয়মিত মুনাফা নেই।"),
+    "group": ("We no longer grade the company mostly strong.", "গ্রেড নেমে যাওয়ায় কোম্পানিটি আর বেশিরভাগ দিকে শক্তিশালী নয়।"),
+    "profit_years": ("Its record no longer shows steady profit.", "রেকর্ডে আর নিয়মিত মুনাফা দেখা যাচ্ছে না।"),
     "cash": ("Too little of its profit came in as cash.", "মুনাফার খুব কম অংশ নগদে এসেছে।"),
-    "dividends": ("It skipped a cash dividend.", "একটি বছর নগদ ডিভিডেন্ড দেয়নি।"),
+    "dividends": ("It skipped a cash dividend.", "এক বছর নগদ ডিভিডেন্ড দেয়নি।"),
     "loss": ("Its latest results showed a loss.", "সর্বশেষ আর্থিক ফলে লোকসান হয়েছে।"),
-    "loans": ("Its loans grew larger than the profit it has saved.", "এর ঋণ জমানো মুনাফার চেয়ে বেশি হয়ে গেছে।"),
-    "serious": ("A serious problem came up in our checks.", "আমাদের যাচাইয়ে একটি গুরুতর সমস্যা ধরা পড়েছে।"),
-    "category": ("DSE moved it out of category A.", "ডিএসই এটিকে A ক্যাটাগরি থেকে সরিয়েছে।"),
-    "trading": ("Too little of it has traded on a normal day lately.", "ইদানীং সাধারণ দিনে এর লেনদেন খুব কম।"),
+    "loans": ("Its loans grew larger than the profit it has saved.", "ঋণ রিজার্ভের চেয়ে বেশি হয়ে গেছে।"),
+    "serious": ("A serious problem came up in our checks.", "আমাদের মূল্যায়নে একটি গুরুতর সমস্যা ধরা পড়েছে।"),
+    "category": ("DSE moved it out of category A.", "ডিএসই A ক্যাটাগরি থেকে নামিয়ে দিয়েছে।"),
+    "trading": ("Too little of it has traded on a normal day lately.", "সম্প্রতি সাধারণ দিনে লেনদেন খুব কম হচ্ছে।"),
 }
 _GATE_LEFT = {
     "strong": _LEFT["group"],
     "profitable": _LEFT["loss"],
     "no_governance": ("An auditor, regulator or meeting warning came out.",
-                      "নিরীক্ষক, নিয়ন্ত্রক বা সভা নিয়ে একটি সতর্কতা এসেছে।"),
+                      "নিরীক্ষক, নিয়ন্ত্রক সংস্থা বা সভা নিয়ে একটি সতর্কতা এসেছে।"),
     "debt_ok": _LEFT["loans"],
     "traded": _LEFT["trading"],
     "enough_data": ("We no longer have enough of its figures to trust the grade.",
-                    "গ্রেডে ভরসা করার মতো যথেষ্ট তথ্য আর নেই।"),
+                    "গ্রেডের ওপর আস্থা রাখার মতো যথেষ্ট তথ্য আর নেই।"),
 }
 
 NEW_RULES_LINE = _bi("From 29 Nov the list picks companies on their long record first; this one doesn't pass all of it.",
-                     "29 নভেম্বর থেকে তালিকা আগে কোম্পানির দীর্ঘ রেকর্ড দেখে বাছাই করে; এটি সব যাচাইয়ে পাস করেনি।")
+                     "29 নভেম্বর থেকে তালিকায় আগে কোম্পানির দীর্ঘ রেকর্ড দেখা হয়। এই কোম্পানি সব মানদণ্ডে টেকেনি।")
 
 GRACE_LINE = _bi("At the last close too little of it traded. It stays on the list for now, "
                  "and leaves if that happens again at the next close.",
-                 "শেষ লেনদেনের দিনে এর লেনদেন খুব কম হয়েছে। আপাতত তালিকায় থাকছে, পরের দিনও এমন হলে বাদ পড়বে।")
+                 "শেষ কার্যদিবসে লেনদেন খুব কম হয়েছে। আপাতত তালিকায় থাকছে, পরের দিনও এমন হলে বাদ পড়বে।")
 
 
 def left_reason(key: Optional[str], gate_failed: Optional[list[str]] = None, second: bool = False,
@@ -967,11 +967,11 @@ def left_reason(key: Optional[str], gate_failed: Optional[list[str]] = None, sec
     if key in _LEFT:
         out = _bi(*_LEFT[key])
     elif capped:
-        out = _bi("A company with a steadier record took its place.", "আরও স্থির রেকর্ডের একটি কোম্পানি এর জায়গা নিয়েছে।")
+        out = _bi("A company with a steadier record took its place.", "আরও স্থিতিশীল রেকর্ডের একটি কোম্পানি জায়গা নিয়েছে।")
     else:
         gate = next((k for k in (gate_failed or []) if k in _GATE_LEFT), None)
         out = _bi(*_GATE_LEFT[gate]) if gate else _bi("It no longer passes one of our checks.",
-                                                     "আমাদের একটি যাচাইয়ে আর পাস করছে না।")
+                                                     "আমাদের একটি মানদণ্ডে আর টিকছে না।")
     if second:
-        out = _bi(out["en"] + " It happened at two closes in a row.", out["bn"] + " টানা দুই দিন এমন হয়েছে।")
+        out = _bi(out["en"] + " It happened at two closes in a row.", out["bn"] + " টানা দুই কার্যদিবস এমন হয়েছে।")
     return out

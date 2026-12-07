@@ -21,10 +21,10 @@ export interface GlossaryEntry {
 export const GLOSSARY = {
   pe: {
     word: { en: "P/E", bn: "পিই" },
-    plain: { en: "Years of profit you pay for", bn: "কত বছরের মুনাফার দাম" },
+    plain: { en: "Years of profit you pay for", bn: "মূল্য-আয় অনুপাত" },
     means: {
       en: "How many years of today's profit the share price equals. A P/E of 10 means the price is about 10 years of its profit. Fewer years means a cheaper share.",
-      bn: "শেয়ারের দাম কোম্পানির এখনকার মুনাফার কত বছরের সমান। এটি 10 হলে দাম প্রায় 10 বছরের মুনাফার সমান। বছর যত কম, শেয়ারটি তত সস্তা।",
+      bn: "শেয়ারের দামকে শেয়ারপ্রতি বার্ষিক মুনাফা দিয়ে ভাগ করলে পিই পাওয়া যায়। পিই 10 মানে, মুনাফা একই থাকলে দামের সমান মুনাফা আসতে প্রায় 10 বছর লাগবে। পিই যত কম, শেয়ার তত সস্তা।",
     },
   },
   eps: {
@@ -32,7 +32,7 @@ export const GLOSSARY = {
     plain: { en: "Profit a share", bn: "শেয়ারপ্রতি মুনাফা" },
     means: {
       en: "The company's profit divided by the number of its shares: what one share earned.",
-      bn: "কোম্পানির মোট মুনাফাকে শেয়ারের সংখ্যা দিয়ে ভাগ করলে এটি পাওয়া যায়। অর্থাৎ প্রতিটি শেয়ারের ভাগে কত মুনাফা এসেছে।",
+      bn: "মোট মুনাফাকে শেয়ারসংখ্যা দিয়ে ভাগ করলে ইপিএস পাওয়া যায়, অর্থাৎ প্রতিটি শেয়ারের ভাগে কত মুনাফা এসেছে।",
     },
   },
   yield: {
@@ -40,23 +40,23 @@ export const GLOSSARY = {
     plain: { en: "Cash a year on ৳100 put in", bn: "৳100 বিনিয়োগে বছরে নগদ" },
     means: {
       en: "The yearly cash dividend as a share of today's price. 5% means about ৳5 a year for every ৳100 you put in, before tax.",
-      bn: "বছরে যে নগদ ডিভিডেন্ড পাওয়া যায়, তা আজকের দামের কত শতাংশ। 5% মানে প্রতি ৳100 বিনিয়োগে কর কাটার আগে বছরে প্রায় ৳5 পাবেন।",
+      bn: "বার্ষিক নগদ ডিভিডেন্ড আজকের দামের কত শতাংশ, সেটিই ইল্ড। 5% ইল্ড মানে ৳100 বিনিয়োগে করের আগে বছরে প্রায় ৳5 পাওয়া যাবে।",
     },
   },
   payout: {
     word: { en: "Payout", bn: "পেআউট" },
-    plain: { en: "Of ৳100 profit, paid to you", bn: "প্রতি ৳100 মুনাফা থেকে যা আপনাকে দেয়" },
+    plain: { en: "Of ৳100 profit, paid to you", bn: "মুনাফার কত অংশ ডিভিডেন্ড" },
     means: {
       en: "How much of the year's profit went out as cash dividend. The rest stays in the company to grow it.",
-      bn: "বছরের মুনাফার কতটা নগদ ডিভিডেন্ড হিসেবে দেওয়া হয়েছে। বাকিটা ব্যবসা বাড়াতে কোম্পানিতেই থাকে।",
+      bn: "বার্ষিক মুনাফার কত অংশ নগদ ডিভিডেন্ড হিসেবে বিতরণ করা হয়েছে। বাকিটা ব্যবসা সম্প্রসারণে কোম্পানিতেই থেকে যায়।",
     },
   },
   cash_flow: {
     word: { en: "Operating cash flow", bn: "ক্যাশ ফ্লো" },
-    plain: { en: "Cash that really came in", bn: "হাতে আসা নগদ টাকা" },
+    plain: { en: "Cash that really came in", bn: "ব্যবসা থেকে আসা নগদ টাকা" },
     means: {
       en: "The cash the business actually collected. Profit on paper that never arrives as cash is a warning sign.",
-      bn: "ব্যবসা থেকে আসলে যত নগদ টাকা হাতে এসেছে। হিসাবের খাতায় মুনাফা দেখালেও নগদ টাকা না এলে বিষয়টি সতর্ক হওয়ার মতো।",
+      bn: "ব্যবসা থেকে প্রকৃতপক্ষে যত নগদ টাকা এসেছে। মুনাফা শুধু হিসাবের খাতায় থাকলে, অর্থাৎ নগদ না এলে, সতর্ক হওয়া দরকার।",
     },
   },
   margin: {
@@ -64,7 +64,7 @@ export const GLOSSARY = {
     plain: { en: "Kept from every ৳100 sold", bn: "প্রতি ৳100 বিক্রিতে যা মুনাফা থাকে" },
     means: {
       en: "Profit as a share of sales: how many taka of profit are left from every ৳100 the company sells.",
-      bn: "বিক্রির তুলনায় মুনাফা কতটা। অর্থাৎ কোম্পানি ৳100-এর পণ্য বা সেবা বিক্রি করলে তার মধ্যে কত টাকা মুনাফা থাকে।",
+      bn: "বিক্রির তুলনায় মুনাফার হার: ৳100-এর পণ্য বা সেবা বিক্রি করে কোম্পানির কত টাকা মুনাফা থাকে।",
     },
   },
   roe: {
@@ -72,15 +72,15 @@ export const GLOSSARY = {
     plain: { en: "Profit on the owners' money", bn: "নিজস্ব মূলধনে মুনাফা" },
     means: {
       en: "The year's profit as a share of the money the owners have in the company. 15% means ৳15 a year for every ৳100 of theirs.",
-      bn: "কোম্পানিতে শেয়ারহোল্ডারদের নিজস্ব মূলধনের তুলনায় বছরের মুনাফা কত। 15% মানে তাঁদের প্রতি ৳100-এ বছরে ৳15 মুনাফা।",
+      bn: "শেয়ারহোল্ডারদের নিজস্ব মূলধনের তুলনায় বার্ষিক মুনাফার হার। 15% মানে তাঁদের প্রতি ৳100 মূলধনে বছরে ৳15 মুনাফা।",
     },
   },
   interest_cover: {
     word: { en: "Interest cover", bn: "ইন্টারেস্ট কভার" },
-    plain: { en: "Profit pays the interest", bn: "মুনাফা দিয়ে সুদ দেওয়ার সামর্থ্য" },
+    plain: { en: "Profit pays the interest", bn: "সুদ পরিশোধের সামর্থ্য" },
     means: {
       en: "How many times the profit before interest could pay the year's interest. Under 1.5 times is tight.",
-      bn: "সুদ দেওয়ার আগের মুনাফা দিয়ে বছরের সুদ কতবার দেওয়া যায়। এটি 1.5 গুণের কম হলে অবস্থা টানাটানির।",
+      bn: "সুদের আগের মুনাফা দিয়ে বছরের সুদ কতবার পরিশোধ করা যায়। 1.5 গুণের কম হলে অবস্থা টানাটানির।",
     },
   },
   sponsors: {
@@ -112,7 +112,7 @@ export const GLOSSARY = {
     plain: { en: "The day you must own it", bn: "যেদিন শেয়ার হাতে থাকতে হবে" },
     means: {
       en: "Owners on this date get the dividend. Shares take two working days to settle, so buy at least three trading days before.",
-      bn: "এই তারিখে যাঁদের হাতে শেয়ার থাকে, তাঁরাই ডিভিডেন্ড পান। কেনা শেয়ার অ্যাকাউন্টে আসতে দুই কার্যদিবস লাগে, তাই অন্তত তিন লেনদেনের দিন আগে কিনতে হবে।",
+      bn: "এই তারিখে যাঁদের বিও হিসাবে শেয়ার থাকে, তাঁরাই ডিভিডেন্ড পান। কেনা শেয়ার হিসাবে আসতে দুই কার্যদিবস লাগে, তাই রেকর্ড ডেটের অন্তত তিন কার্যদিবস আগে কিনতে হয়।",
     },
   },
 } satisfies Record<string, GlossaryEntry>;

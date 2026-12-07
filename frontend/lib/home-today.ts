@@ -64,7 +64,7 @@ export function shortcutLines(
   if (res > 0) {
     out.results = {
       text: { en: `${res} new`, bn: `${res}টি নতুন` },
-      say: { en: `${res} results posted in 7 days`, bn: `গত 7 দিনে ${res}টি আর্থিক ফল` },
+      say: { en: `${res} results posted in 7 days`, bn: `গত 7 দিনে ${res}টি আর্থিক ফল প্রকাশিত হয়েছে` },
       tone: "plain",
     };
   }
@@ -79,8 +79,8 @@ export function shortcutLines(
   const up = d?.ranking?.climbed ?? 0;
   if (up > 0) {
     out.ranking = {
-      text: { en: `${up} moved up`, bn: `${up}টি উপরে উঠেছে` },
-      say: { en: `${up} companies in the top 50 moved up this week`, bn: `এ সপ্তাহে শীর্ষ 50-এর ${up}টি কোম্পানি উপরে উঠেছে` },
+      text: { en: `${up} moved up`, bn: `${up}টি এগিয়েছে` },
+      say: { en: `${up} companies in the top 50 moved up this week`, bn: `এ সপ্তাহে র‍্যাঙ্কিংয়ের শীর্ষ 50-এর ${up}টি কোম্পানি এগিয়েছে` },
       tone: "plain",
     };
   }
@@ -115,8 +115,8 @@ export function weekRow(it: HomeTodayItem, todayIso: string): { kind: Bi; line: 
   if (it.kind === "results") {
     const w = (it.purpose && PURPOSE[it.purpose]) || { en: "results", bn: "আর্থিক ফল" };
     return {
-      kind: { en: "Results meeting", bn: "ফলের বোর্ড সভা" },
-      line: { en: `The board meets on its ${w.en}`, bn: `${w.bn} নিয়ে বোর্ড সভা` },
+      kind: { en: "Results meeting", bn: "ফলের পর্ষদ সভা" },
+      line: { en: `The board meets on its ${w.en}`, bn: `${w.bn} নিয়ে পর্ষদ সভা` },
       tone: "plain",
       href: `/stock/${code}#results`,
     };

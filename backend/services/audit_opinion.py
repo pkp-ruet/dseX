@@ -66,11 +66,11 @@ MINOR = {
 
 # Plain words for each reason (docs/voice.md), the report names them.
 REASON_WORDS = {
-    "going_concern": ("doubt that the business can keep running", "ব্যবসা চালিয়ে যেতে পারবে কি না, সে নিয়ে সন্দেহ"),
+    "going_concern": ("doubt that the business can keep running", "ব্যবসা চালু রাখার সক্ষমতা নিয়ে সন্দেহ"),
     "credit_loss": ("losses it has not written down", "যে লোকসান এখনো হিসাবে ধরা হয়নি"),
     "recovery": ("money owed to it that may never come back", "পাওনা টাকা, যা হয়তো আর ফেরত আসবে না"),
     "evidence": ("figures the auditor could not check", "যেসব হিসাব নিরীক্ষক যাচাই করতে পারেননি"),
-    "related_party": ("money given to related companies", "সম্পর্কিত কোম্পানিকে দেওয়া টাকা"),
+    "related_party": ("money given to related companies", "সংশ্লিষ্ট কোম্পানিকে দেওয়া অর্থ"),
     "restated": ("past accounts that were wrong", "আগের বছরের ভুল হিসাব"),
     "idle_plant": ("a plant that has stopped running", "বন্ধ হয়ে থাকা কারখানা বা প্ল্যান্ট"),
     "fraud": ("possible misuse of money", "টাকার সম্ভাব্য অপব্যবহার"),
@@ -80,7 +80,7 @@ REASON_WORDS = {
     "deferred_tax": ("how it counted deferred tax", "ডেফার্ড ট্যাক্সের হিসাব"),
     "lease": ("how it booked its leases", "লিজের হিসাব"),
     "share_money": ("share money not yet turned into shares", "শেয়ারে রূপান্তর না হওয়া শেয়ার মানি"),
-    "vat_tax": ("VAT and tax", "ভ্যাট আর কর"),
+    "vat_tax": ("VAT and tax", "ভ্যাট ও কর"),
     "unclaimed": ("unclaimed dividends", "দাবি না করা ডিভিডেন্ড"),
 }
 
@@ -123,4 +123,4 @@ def reason_phrase(keys: list[str], lang: str = "en", limit: int = 2) -> Optional
         return None
     if lang == "en":
         return words[0] if len(words) == 1 else f"{words[0]} and {words[1]}"
-    return words[0] if len(words) == 1 else f"{words[0]} আর {words[1]}"
+    return words[0] if len(words) == 1 else f"{words[0]} ও {words[1]}"

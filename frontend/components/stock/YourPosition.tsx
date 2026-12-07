@@ -19,15 +19,15 @@ interface Props {
 }
 
 const L = {
-  position: { en: "You own this share", bn: "এই শেয়ারটি আপনার আছে" },
+  position: { en: "You own this share", bn: "শেয়ারটি আপনার পোর্টফোলিওতে আছে" },
   shares: { en: "Shares", bn: "শেয়ার" },
   avgCost: { en: "Average price paid", bn: "গড় কেনার দাম" },
-  value: { en: "Value now", bn: "এখনকার মূল্য" },
+  value: { en: "Value now", bn: "বর্তমান মূল্য" },
   pl: { en: "Profit or loss", bn: "মুনাফা বা লোকসান" },
   portfolio: { en: "Open portfolio", bn: "পোর্টফোলিও দেখুন" },
   watching: { en: "On your watchlist", bn: "আপনার ওয়াচলিস্টে আছে" },
   sinceAdded: { en: "since you added it", bn: "যোগ করার পর থেকে" },
-  watchlist: { en: "See my shares", bn: "আমার শেয়ার দেখুন" },
+  watchlist: { en: "See my shares", bn: "ওয়াচলিস্ট দেখুন" },
 } as const;
 
 const t = (k: keyof typeof L) => <T en={L[k].en} bn={L[k].bn} />;

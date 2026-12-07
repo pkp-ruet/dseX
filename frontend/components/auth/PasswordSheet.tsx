@@ -74,17 +74,17 @@ export default function PasswordSheet({
   function reasonText(err: unknown): string {
     const msg = err instanceof Error ? err.message : "";
     const status = (err as { status?: number } | null)?.status;
-    if (msg === "current_password") return L("Your current password is not right.", "আপনার এখনকার পাসওয়ার্ডটি ঠিক নয়।");
+    if (msg === "current_password") return L("Your current password is not right.", "আপনার বর্তমান পাসওয়ার্ডটি সঠিক নয়।");
     if (msg === "confirm_google") return L("Confirm with Google to add a password.", "পাসওয়ার্ড যোগ করতে Google দিয়ে নিশ্চিত করুন।");
     if (msg === "google_mismatch")
       return L(
         "That Google account is not the one this account uses. Choose the Google account you sign in with.",
-        "এই Google অ্যাকাউন্টটি আপনার অ্যাকাউন্টের সাথে যুক্ত নয়। যে Google অ্যাকাউন্ট দিয়ে সাইন ইন করেন, সেটি বেছে নিন।",
+        "এই Google অ্যাকাউন্টটি আপনার অ্যাকাউন্টের সঙ্গে যুক্ত নয়। যে Google অ্যাকাউন্ট দিয়ে সাইন ইন করেন, সেটি বেছে নিন।",
       );
     if (msg === "google_invalid" || msg.includes("Google token"))
-      return L("Google could not confirm it was you. Please try again.", "Google নিশ্চিত করতে পারেনি। আবার চেষ্টা করুন।");
+      return L("Google could not confirm it was you. Please try again.", "Google আপনার পরিচয় নিশ্চিত করতে পারেনি। আবার চেষ্টা করুন।");
     if (status === 429) return L("Too many tries. Please wait a few minutes and try again.", "অনেকবার চেষ্টা হয়েছে। কয়েক মিনিট পর আবার চেষ্টা করুন।");
-    if (status === 503) return L("We couldn't reach Google right now. Please try again.", "এখন Google-এর সাথে যোগাযোগ করা যাচ্ছে না। আবার চেষ্টা করুন।");
+    if (status === 503) return L("We couldn't reach Google right now. Please try again.", "এখন Google-এর সঙ্গে যোগাযোগ করা যাচ্ছে না। আবার চেষ্টা করুন।");
     return L("We couldn't save your password. Please try again.", "পাসওয়ার্ড সেভ করা যায়নি। আবার চেষ্টা করুন।");
   }
 
@@ -100,12 +100,12 @@ export default function PasswordSheet({
         message: res.changed ? (
           <T
             en="Password changed. Your other phones and computers are signed out."
-            bn="পাসওয়ার্ড বদলানো হয়েছে। অন্য ফোন আর কম্পিউটার থেকে সাইন আউট হয়ে গেছে।"
+            bn="পাসওয়ার্ড বদলানো হয়েছে। অন্য সব ফোন ও কম্পিউটার থেকে আপনাকে সাইন আউট করা হয়েছে।"
           />
         ) : (
           <T
             en="Password saved. You can now sign in with your email and password too."
-            bn="পাসওয়ার্ড সেভ হয়েছে। এখন ইমেইল আর পাসওয়ার্ড দিয়েও সাইন ইন করতে পারবেন।"
+            bn="পাসওয়ার্ড সেভ হয়েছে। এখন ইমেইল ও পাসওয়ার্ড দিয়েও সাইন ইন করতে পারবেন।"
           />
         ),
       });
@@ -120,7 +120,7 @@ export default function PasswordSheet({
 
   function onGoogle(res: CredentialResponse) {
     if (!res.credential) {
-      setError(L("Google could not confirm it was you. Please try again.", "Google নিশ্চিত করতে পারেনি। আবার চেষ্টা করুন।"));
+      setError(L("Google could not confirm it was you. Please try again.", "Google আপনার পরিচয় নিশ্চিত করতে পারেনি। আবার চেষ্টা করুন।"));
       return;
     }
     void save({ google_id_token: res.credential });
@@ -160,12 +160,12 @@ export default function PasswordSheet({
           {hasPassword ? (
             <T
               en="Your other phones and computers will be signed out after the change."
-              bn="বদলানোর পর অন্য ফোন আর কম্পিউটার থেকে সাইন আউট হয়ে যাবে।"
+              bn="পাসওয়ার্ড বদলালে অন্য সব ফোন ও কম্পিউটার থেকে আপনাকে সাইন আউট করা হবে।"
             />
           ) : (
             <T
               en="With a password you can sign in with your email too, without Google. Google sign-in keeps working."
-              bn="পাসওয়ার্ড থাকলে Google ছাড়াও ইমেইল দিয়ে সাইন ইন করতে পারবেন। Google দিয়ে সাইন ইনও চলবে।"
+              bn="পাসওয়ার্ড থাকলে Google ছাড়াও ইমেইল দিয়ে সাইন ইন করতে পারবেন। Google দিয়ে সাইন ইনও আগের মতো চালু থাকবে।"
             />
           )}
         </p>
@@ -176,7 +176,7 @@ export default function PasswordSheet({
         {proof === "current" && (
           <div className="flex flex-col gap-1">
             <label htmlFor={`${ids}-cur`} className="text-sm font-medium text-text-main">
-              <T en="Current password" bn="এখনকার পাসওয়ার্ড" />
+              <T en="Current password" bn="বর্তমান পাসওয়ার্ড" />
             </label>
             <input
               id={`${ids}-cur`}
@@ -194,7 +194,7 @@ export default function PasswordSheet({
                 onClick={() => { setProof("google"); setError(""); }}
                 className="btn-link btn-sm self-start"
               >
-                <T en="Forgot it? Confirm with Google instead" bn="ভুলে গেছেন? এর বদলে Google দিয়ে নিশ্চিত করুন" />
+                <T en="Forgot it? Confirm with Google instead" bn="ভুলে গেছেন? Google দিয়ে নিশ্চিত করুন" />
               </button>
             )}
           </div>
@@ -262,13 +262,13 @@ export default function PasswordSheet({
                 <p className="text-sm font-semibold text-text-main">
                   <T
                     en="Last step: confirm it's you with Google. That saves the password."
-                    bn="শেষ ধাপ: Google দিয়ে নিশ্চিত করুন যে এটা আপনি। তাহলেই পাসওয়ার্ড সেভ হবে।"
+                    bn="শেষ ধাপ: Google দিয়ে আপনার পরিচয় নিশ্চিত করুন। তাহলেই পাসওয়ার্ড সেভ হবে।"
                   />
                 </p>
                 <div className="flex justify-center" aria-busy={saving}>
                   <GoogleLogin
                     onSuccess={onGoogle}
-                    onError={() => setError(L("Google could not confirm it was you. Please try again.", "Google নিশ্চিত করতে পারেনি। আবার চেষ্টা করুন।"))}
+                    onError={() => setError(L("Google could not confirm it was you. Please try again.", "Google আপনার পরিচয় নিশ্চিত করতে পারেনি। আবার চেষ্টা করুন।"))}
                     text="continue_with"
                     theme="outline"
                     shape="pill"
@@ -287,7 +287,7 @@ export default function PasswordSheet({
               <p className="text-sm text-text-main">
                 <T
                   en="Type your new password twice. Then you'll confirm it's you with Google."
-                  bn="নতুন পাসওয়ার্ড দুবার লিখুন। তারপর Google দিয়ে নিশ্চিত করবেন যে এটা আপনি।"
+                  bn="নতুন পাসওয়ার্ড দুবার লিখুন। এরপর Google দিয়ে আপনার পরিচয় নিশ্চিত করতে হবে।"
                 />
               </p>
             )}
@@ -297,7 +297,7 @@ export default function PasswordSheet({
                 onClick={() => { setProof("current"); setError(""); }}
                 className="btn-link btn-sm self-start"
               >
-                <T en="Use my current password instead" bn="এর বদলে এখনকার পাসওয়ার্ড দিন" />
+                <T en="Use my current password instead" bn="বর্তমান পাসওয়ার্ড ব্যবহার করুন" />
               </button>
             )}
           </div>

@@ -54,11 +54,11 @@ export default async function ResultsSeasonPage() {
             name={{ en: "Results season", bn: "ফলের মৌসুম" }}
             title={{
               en: `${n} companies have posted their results. See how each sector really did.`,
-              bn: `${n}টি কোম্পানি ফল দিয়েছে। প্রতিটি সেক্টর আসলে কেমন করল, দেখুন।`,
+              bn: `${n}টি কোম্পানি ফল দিয়েছে। প্রতিটি সেক্টর প্রকৃতপক্ষে কেমন করল, দেখুন।`,
             }}
             lead={{
               en: "Every report of the season in one place: who grew, who slipped, whose profit didn't come in as cash, and who cut the dividend.",
-              bn: "মৌসুমের প্রতিটি ফল এক জায়গায়: কে বাড়ল, কে পিছিয়ে পড়ল, কার মুনাফা নগদে আসেনি, আর কে ডিভিডেন্ড কমাল।",
+              bn: "মৌসুমের সব ফল এক জায়গায়: কোন কোম্পানি এগোল, কোনটি পিছিয়ে পড়ল, কার মুনাফা নগদে আসেনি, আর কে ডিভিডেন্ড কমাল।",
             }}
             taste={
               <div className="rr-taste">
@@ -77,7 +77,7 @@ export default async function ResultsSeasonPage() {
             }
             gets={[
               { en: "How every sector did, side by side", bn: "প্রতিটি সেক্টর কেমন করল, পাশাপাশি" },
-              { en: "The biggest rises and falls, and who turned to a loss", bn: "সবচেয়ে বেশি বাড়া ও কমা, আর কে লোকসানে গেল" },
+              { en: "The biggest rises and falls, and who turned to a loss", bn: "মুনাফায় সবচেয়ে বড় উত্থান ও পতন, আর কারা লোকসানে গেল" },
               { en: "Profit that did not come in as cash", bn: "যে মুনাফা নগদে আসেনি" },
               { en: "Dividends against last year, and who is still to report", bn: "গত বছরের তুলনায় ডিভিডেন্ড, আর কার ফল এখনো বাকি" },
             ]}
@@ -86,19 +86,19 @@ export default async function ResultsSeasonPage() {
         method={[
           {
             en: "We read every results notice companies post on DSE: the quarterly reports and the yearly results that come with the dividend.",
-            bn: "কোম্পানিগুলো ডিএসইতে যত ফলের নোটিশ দেয়, সব আমরা পড়ি: প্রান্তিকের ফল আর ডিভিডেন্ডের সঙ্গে আসা বছরের ফল।",
+            bn: "কোম্পানিগুলোর ডিএসইতে দেওয়া সব ফলের নোটিশ পড়া হয়: প্রান্তিকের ফল এবং ডিভিডেন্ডের সঙ্গে আসা বার্ষিক ফল।",
           },
           {
             en: "A season is every report for the same period. Each company is compared with the same months a year earlier.",
-            bn: "একই সময়ের সব ফল মিলে একটি মৌসুম। প্রতিটি কোম্পানির তুলনা এক বছর আগের একই মাসগুলোর সঙ্গে।",
+            bn: "একই সময়ের সব ফল মিলে একটি মৌসুম। প্রতিটি কোম্পানির ফল এক বছর আগের একই সময়ের সঙ্গে তুলনা করা হয়।",
           },
           {
             en: "Profit counts as up or down when it moved 10% or more. Under that, it is about the same.",
-            bn: "মুনাফা 10% বা তার বেশি বদলালে বেড়েছে বা কমেছে ধরা হয়। তার কম হলে প্রায় একই।",
+            bn: "মুনাফা 10% বা তার বেশি বদলালে বেড়েছে বা কমেছে ধরা হয়। তার কম হলে প্রায় অপরিবর্তিত।",
           },
           {
             en: "Banks, finance companies and insurers are left out of the cash check, because their cash works differently.",
-            bn: "ব্যাংক, আর্থিক প্রতিষ্ঠান আর বীমা কোম্পানিকে নগদের যাচাইয়ে রাখা হয়নি, কারণ তাদের নগদের হিসাব আলাদা।",
+            bn: "ব্যাংক, আর্থিক প্রতিষ্ঠান ও বীমা কোম্পানিকে নগদের হিসাবে রাখা হয়নি, কারণ এদের নগদের হিসাব ভিন্ন ধরনের।",
           },
         ]}
       >

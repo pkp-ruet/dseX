@@ -164,7 +164,7 @@ export default function WhatIfCard({
 
       note={L(
         "Try a sale or a buy and see how your check changes before you act.",
-        "একটি বিক্রি বা কেনা চেষ্টা করে দেখুন, কিছু করার আগেই যাচাই কেমন বদলায় জানুন।",
+        "একটি বিক্রি বা কেনা বসিয়ে দেখুন; বাস্তবে কিছু করার আগেই মূল্যায়ন কীভাবে বদলায়, জেনে নিন।",
       )}
       lang={lang}
       dataCard="what-if"
@@ -196,7 +196,7 @@ export default function WhatIfCard({
             {sellRow && (
               <>
                 <label htmlFor={`${ids}-sq`} className="mt-1 text-xs text-text-muted">
-                  {L("Shares", "শেয়ার")}
+                  {L("Shares", "শেয়ারের সংখ্যা")}
                 </label>
                 <input
                   id={`${ids}-sq`}
@@ -262,20 +262,20 @@ export default function WhatIfCard({
             job="watch" brief={BRIEF_CARD}
             lock="Portfolio: what-if"
             lines={[
-              { en: "How many of the 5 checks look fine after this change", bn: "এই পরিবর্তনের পর 5টি যাচাইয়ের কয়টি ঠিক থাকে" },
-              { en: "How your spread, company quality and price paid move", bn: "আপনার বণ্টন, কোম্পানির মান আর কেনার দাম কীভাবে বদলায়" },
+              { en: "How many of the 5 checks look fine after this change", bn: "এই পরিবর্তনের পর 5টি মানদণ্ডের কয়টিতে অবস্থা ভালো থাকে" },
+              { en: "How your spread, company quality and price paid move", bn: "বিনিয়োগের বণ্টন, কোম্পানির মান আর দাম কীভাবে বদলায়" },
             ]}
           >
           <div className="rounded-lg bg-surface-2 p-4" aria-live="polite">
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <h4 className="text-sm font-semibold text-text-main">{L("Checks that look fine", "যে যাচাই ঠিক আছে")}</h4>
+                <h4 className="text-sm font-semibold text-text-main">{L("Checks that look fine", "যে মানদণ্ডে অবস্থা ভালো")}</h4>
                 <p className={`text-sm font-semibold ${verdict.cls}`}>{verdict.text}</p>
                 {checksBefore && checksAfter && (checksBefore.lookMoney > 0 || checksAfter.lookMoney > 0) && (
                   <p className="nums text-xs text-text-muted">
                     {L(
                       `Needs a look: ${takaGroup(checksBefore.lookMoney)} → ${takaGroup(checksAfter.lookMoney)}`,
-                      `দেখা দরকার: ${takaGroup(checksBefore.lookMoney)} → ${takaGroup(checksAfter.lookMoney)}`,
+                      `নজর দেওয়া দরকার: ${takaGroup(checksBefore.lookMoney)} → ${takaGroup(checksAfter.lookMoney)}`,
                     )}
                   </p>
                 )}
@@ -288,7 +288,7 @@ export default function WhatIfCard({
                   <span className="sr-only">
                     {L(
                       `From ${checksBefore.fine} to ${checksAfter.fine} of ${checksAfter.total} checks looking fine`,
-                      `${checksAfter.total}টির মধ্যে ${checksBefore.fine}টি থেকে ${checksAfter.fine}টি যাচাই ঠিক`,
+                      `${checksAfter.total}টি মানদণ্ডের মধ্যে ভালো অবস্থা ${checksBefore.fine}টি থেকে ${checksAfter.fine}টি`,
                     )}
                   </span>
                 </div>
@@ -299,7 +299,7 @@ export default function WhatIfCard({
               <Delta label={L("Company quality", "কোম্পানির মান")} before={before.subScores.quality} after={after.subScores.quality} />
               <Delta label={L("Price today", "আজকের দাম")} before={before.subScores.price} after={after.subScores.price} />
               <Delta
-                label={L("Behaves like this many stocks", "যত শেয়ারের মতো আচরণ")}
+                label={L("Behaves like this many stocks", "কার্যত কয়টি শেয়ার")}
                 before={before.effectiveStocks}
                 after={after.effectiveStocks}
                 fmt={(v) => v.toFixed(1)}
@@ -331,7 +331,7 @@ export default function WhatIfCard({
         <p className="text-xs leading-relaxed text-text-muted">
           {L(
             "Priced at today's close, before fees. Nothing is saved; this is only a check, not advice.",
-            "আজকের সমাপনী দামে, খরচ বাদের আগে। কিছুই সেভ হয় না; এটি শুধু যাচাই, পরামর্শ নয়।",
+            "হিসাব আজকের সমাপনী দামে, খরচ ধরার আগে। কিছুই সেভ হয় না; এটি শুধু অনুশীলন, পরামর্শ নয়।",
           )}
         </p>
       </div>

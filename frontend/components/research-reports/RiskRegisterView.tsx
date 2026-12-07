@@ -95,7 +95,7 @@ function Inner({ data, quotes }: { data: RiskRegister; quotes?: Quotes | null })
         lead={
           <T
             en={`${data.flagged} of ${data.universe} graded companies have at least one of these. Tap one to see who.`}
-            bn={`রেটিং পাওয়া ${data.universe}টির মধ্যে ${data.flagged}টি কোম্পানির অন্তত একটি সমস্যা আছে। কারা, দেখতে একটিতে চাপুন।`}
+            bn={`রেটিং পাওয়া ${data.universe}টির মধ্যে ${data.flagged}টি কোম্পানির অন্তত একটি সমস্যা আছে। কোন কোম্পানি, তা দেখতে একটি ধরনে ট্যাপ করুন।`}
           />
         }
       >
@@ -167,7 +167,7 @@ function Inner({ data, quotes }: { data: RiskRegister; quotes?: Quotes | null })
           lead={
             <T
               en="Not in Z yet, but they show the signs that come before it."
-              bn="এখনো Z-এ নেই, কিন্তু Z-এ যাওয়ার আগের লক্ষণ দেখা যাচ্ছে।"
+              bn="এখনো Z ক্যাটাগরিতে নেই, তবে Z-এ যাওয়ার আগাম লক্ষণ দেখা যাচ্ছে।"
             />
           }
         >
@@ -214,7 +214,7 @@ function WeekCard({ week }: { week: RiskRegister["week"] }) {
         <p className="rr-fine">
           <T
             en={`On ${skipped.map((d) => d.en).join(", ")} our checks themselves changed, so moves from that day are left out.`}
-            bn={`${skipped.map((d) => d.bn).join(", ")} তারিখে আমাদের যাচাইয়ের নিয়ম বদলেছে, তাই সেদিনের পরিবর্তন বাদ রাখা হয়েছে।`}
+            bn={`${skipped.map((d) => d.bn).join(", ")} তারিখে আমাদের মূল্যায়নের নিয়ম বদলেছে, তাই সেদিনের পরিবর্তন বাদ রাখা হয়েছে।`}
           />
         </p>
       )}

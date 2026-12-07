@@ -31,7 +31,7 @@ export const FREE_WEEK_CTA: Record<"start" | "signup", { full: Bi; short: Bi }> 
 /** The fine print under a free-week button. */
 export const FREE_WEEK_FINE: Bi = {
   en: "Free for 7 days, once. No card, and nothing to cancel: it simply ends.",
-  bn: "একবার, 7 দিন ফ্রি। কার্ড লাগে না, বাতিলও করতে হয় না: সময় শেষে নিজেই বন্ধ হয়।",
+  bn: "একবারই, 7 দিন বিনা খরচে। কোনো কার্ড লাগে না, বাতিলও করতে হয় না: মেয়াদ শেষে নিজেই বন্ধ হয়ে যায়।",
 };
 
 /** "7 Dec" / "7 ডিসেম্বর": the free week's last day. */
@@ -45,7 +45,7 @@ export function startedWords(untilIso: string): Bi {
   const d = endWords(untilIso);
   return {
     en: `Premium is open until ${d.en}. Everything on this page is open now.`,
-    bn: `${d.bn} পর্যন্ত প্রিমিয়াম খোলা। এই পেজের সবকিছু এখন খোলা।`,
+    bn: `${d.bn} পর্যন্ত প্রিমিয়াম চালু। এই পেজের সবকিছু এখন আপনার জন্য খোলা।`,
   };
 }
 

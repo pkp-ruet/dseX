@@ -517,7 +517,7 @@ export function facts(inp: ReportInput): Facts {
     const g = inp.glance.get(h.code.toUpperCase());
     const lines: Bi[] = (g?.warnings?.items ?? []).map((i) => B(i.en, i.bn || i.en));
     if (h.flags.zCategory && !lines.length) {
-      lines.push(B("It is in Z category, because it skipped a dividend or an AGM.", "এটি Z ক্যাটাগরিতে, কারণ ডিভিডেন্ড দেয়নি বা এজিএম করেনি।"));
+      lines.push(B("It is in Z category, because it skipped a dividend or an AGM.", "ডিভিডেন্ড না দেওয়ায় বা এজিএম না করায় শেয়ারটি Z ক্যাটাগরিতে রয়েছে।"));
     }
     if (lines.length) serious.push({ h, lines });
     amber += g?.warnings?.amber ?? 0;
@@ -570,20 +570,20 @@ export function companiesLight(f: Facts): { word: Bi; tone: Tone } {
   const weak = (f.weakPct / f.gradedPct) * 100;
   if (weak > 30 || good < 40) return { word: B("Weak", "দুর্বল"), tone: "bad" };
   if (good >= 80 && weak === 0) return { word: B("Strong", "শক্তিশালী"), tone: "good" };
-  if (good >= 60 && weak <= 10) return { word: B("Mostly strong", "বেশিরভাগ শক্তিশালী"), tone: "good" };
+  if (good >= 60 && weak <= 10) return { word: B("Mostly strong", "বেশিরভাগই শক্তিশালী"), tone: "good" };
   return { word: B("Mixed", "মিশ্র"), tone: "fair" };
 }
 
 function spreadLight(f: Facts, s: SpreadIssue): { word: Bi; tone: Tone } {
   switch (s.kind) {
     case "stock":
-      return { word: B(`Leans on ${f.top!.code}`, `${f.top!.code}-এর ওপর বেশি ভর`), tone: s.tone };
+      return { word: B(`Leans on ${f.top!.code}`, `${f.top!.code}-এর ওপর বেশি নির্ভরতা`), tone: s.tone };
     case "sector": {
       const w = sectorWord(f.topSector!.name);
-      return { word: B(`Leans on ${w.en}`, `${w.bn}-এর ওপর বেশি ভর`), tone: s.tone };
+      return { word: B(`Leans on ${w.en}`, `${w.bn}-এর ওপর বেশি নির্ভরতা`), tone: s.tone };
     }
     case "finance":
-      return { word: B("Leans on banks", "ব্যাংকের ওপর বেশি ভর"), tone: s.tone };
+      return { word: B("Leans on banks", "ব্যাংকের ওপর বেশি নির্ভরতা"), tone: s.tone };
     case "few":
       return { word: B("Too few shares", "শেয়ার খুব কম"), tone: s.tone };
     default:
@@ -598,7 +598,7 @@ export function pricesLight(a: PortfolioAnalysis): { word: Bi; tone: Tone } {
   const p = a.subScores.price;
   if (p >= 7) return { word: B("Low", "কম"), tone: "good" };
   if (p >= 4) return { word: B("Fair", "ন্যায্য"), tone: "good" };
-  if (p >= 3) return { word: B("A bit high", "একটু বেশি"), tone: "fair" };
+  if (p >= 3) return { word: B("A bit high", "কিছুটা বেশি"), tone: "fair" };
   return { word: B("High", "বেশি"), tone: "bad" };
 }
 
@@ -607,7 +607,7 @@ function watchLight(f: Facts): { word: Bi; tone: Tone; count: number } {
   const n = codes.size;
   if (n === 0) return { word: B("Nothing urgent", "জরুরি কিছু নেই"), tone: "good", count: 0 };
   const bad = f.sellPct > 10 || f.seriousPct > 10;
-  return { word: B(`${n} to decide on`, `${n}টি নিয়ে সিদ্ধান্ত`), tone: bad ? "bad" : "fair", count: n };
+  return { word: B(`${n} to decide on`, `${n}টিতে সিদ্ধান্ত দরকার`), tone: bad ? "bad" : "fair", count: n };
 }
 
 // ── Builder ────────────────────────────────────────────────────────────────
@@ -634,7 +634,7 @@ export function buildPortfolioReport(inp: ReportInput): PortfolioReport {
     { key: "companies", label: B("Your companies", "আপনার কোম্পানি"), ...cl, href: "#ch-companies" },
     { key: "spread", label: B("Your spread", "টাকার বণ্টন"), ...sl, href: "#ch-spread" },
     { key: "prices", label: B("Prices today", "আজকের দাম"), ...pl, href: "#ch-prices" },
-    { key: "watch", label: B("To watch", "নজর রাখুন"), word: wl.word, tone: wl.tone, href: "#ch-watch" },
+    { key: "watch", label: B("To watch", "নজরে রাখার বিষয়"), word: wl.word, tone: wl.tone, href: "#ch-watch" },
   ];
 
   const answer = buildAnswer(inp, f, lights, issue);
@@ -690,7 +690,7 @@ function buildAnswer(inp: ReportInput, f: Facts, lights: PfLight[], issue: Sprea
     word = B("Needs care", "যত্ন দরকার");
     tone = "bad";
   } else if (bad.length === 1 || a.grade === "D" || a.grade === "F") {
-    word = B("Needs work", "কাজ দরকার");
+    word = B("Needs work", "উন্নতি দরকার");
     tone = "bad";
   } else if (fair.length > 0 || a.grade === "C") {
     word = B("Mostly fine", "মোটামুটি ঠিক আছে");
@@ -706,30 +706,30 @@ function buildAnswer(inp: ReportInput, f: Facts, lights: PfLight[], issue: Sprea
   const say: Record<LightKey, Bi | null> = {
     companies:
       lights[0].tone === "good"
-        ? B("Your money is mostly in strong companies.", "আপনার টাকার বেশিরভাগ শক্তিশালী কোম্পানিতে।")
+        ? B("Your money is mostly in strong companies.", "বিনিয়োগের বেশিরভাগই শক্তিশালী কোম্পানিতে রয়েছে।")
         : lights[0].tone === "neutral"
           ? B("We can't grade most of your companies yet.", "আপনার বেশিরভাগ কোম্পানির গ্রেড এখনো দেওয়া যায়নি।")
         : lights[0].tone === "fair"
-          ? B("Your companies are a mix of strong and weak.", "আপনার কোম্পানিগুলো শক্তিশালী আর দুর্বলের মিশেল।")
-          : B("Too much of your money is in weak companies.", "আপনার টাকার অনেকটা দুর্বল কোম্পানিতে।"),
+          ? B("Your companies are a mix of strong and weak.", "পোর্টফোলিওতে শক্তিশালী ও দুর্বল দুই ধরনের কোম্পানিই আছে।")
+          : B("Too much of your money is in weak companies.", "বিনিয়োগের বড় একটি অংশ দুর্বল কোম্পানিতে আটকে আছে।"),
     spread:
       issue.kind === "stock"
-        ? B(`Too much rides on ${f.top!.code}.`, `${f.top!.code}-এর ওপর বেশি টাকা নির্ভর করছে।`)
+        ? B(`Too much rides on ${f.top!.code}.`, `পোর্টফোলিও ${f.top!.code}-এর ওপর বেশি নির্ভরশীল।`)
         : issue.kind === "sector"
-          ? B(`Too much sits in ${sectorWord(f.topSector!.name).en}.`, `${sectorWord(f.topSector!.name).bn} সেক্টরে বেশি টাকা।`)
+          ? B(`Too much sits in ${sectorWord(f.topSector!.name).en}.`, `বিনিয়োগ ${sectorWord(f.topSector!.name).bn} সেক্টরে বেশি কেন্দ্রীভূত।`)
           : issue.kind === "finance"
-            ? B("More than half sits in banks and finance.", "অর্ধেকের বেশি টাকা ব্যাংক ও আর্থিক প্রতিষ্ঠানে।")
+            ? B("More than half sits in banks and finance.", "বিনিয়োগের অর্ধেকের বেশি রয়েছে ব্যাংক ও আর্থিক প্রতিষ্ঠানে।")
             : issue.kind === "few"
-              ? B(`It rests on only ${f.n} share${f.n === 1 ? "" : "s"}.`, `মাত্র ${f.n}টি শেয়ারের ওপর নির্ভর করছে।`)
-              : B("It is spread well.", "টাকা ভালোভাবে ছড়ানো।"),
+              ? B(`It rests on only ${f.n} share${f.n === 1 ? "" : "s"}.`, `পুরো বিনিয়োগ মাত্র ${f.n}টি শেয়ারের ওপর নির্ভর করছে।`)
+              : B("It is spread well.", "বিনিয়োগ ভালোভাবে ছড়ানো আছে।"),
     prices:
       lights[2].tone === "good"
-        ? B("Today's prices are fair for what they earn.", "তাদের আয়ের তুলনায় আজকের দাম ন্যায্য।")
+        ? B("Today's prices are fair for what they earn.", "মুনাফার তুলনায় আজকের দাম ন্যায্য।")
         : lights[2].tone === "neutral"
           ? null
           : lights[2].tone === "fair"
-            ? B("Some of your shares cost a lot today for what they earn.", "আপনার কিছু শেয়ারের দাম আজ তাদের আয়ের তুলনায় বেশি।")
-            : B("Most of your money is in shares that cost a lot today.", "আপনার বেশিরভাগ টাকা এমন শেয়ারে, যাদের দাম আজ বেশি।"),
+            ? B("Some of your shares cost a lot today for what they earn.", "কয়েকটি শেয়ারের দাম আজ মুনাফার তুলনায় বেশি।")
+            : B("Most of your money is in shares that cost a lot today.", "বিনিয়োগের বেশিরভাগই এমন শেয়ারে রয়েছে, যেগুলোর দাম আজ বেশি।"),
     watch:
       lights[3].tone === "good"
         ? null
@@ -741,7 +741,7 @@ function buildAnswer(inp: ReportInput, f: Facts, lights: PfLight[], issue: Sprea
   if (tone === "good") {
     line = B(
       "Strong companies, spread well and at fair prices today. Nothing needs you today.",
-      "শক্তিশালী কোম্পানি, ভালোভাবে ছড়ানো, আজকের দামও ন্যায্য। আজ আপনার কিছু করার নেই।",
+      "কোম্পানিগুলো শক্তিশালী, বিনিয়োগ ভালোভাবে ছড়ানো, আজকের দামও ন্যায্য। আজ কোনো পদক্ষেপের প্রয়োজন নেই।",
     );
   } else {
     const order = [...lights].sort((x, y) => ({ bad: 0, fair: 1, neutral: 2, good: 3 })[x.tone] - ({ bad: 0, fair: 1, neutral: 2, good: 3 })[y.tone]);
@@ -782,16 +782,16 @@ function companiesChapter(inp: ReportInput, f: Facts, light: { word: Bi; tone: T
           : B(`${nameOf(f.hs[0])} is not weak, but it is only average.`, `${nameOf(f.hs[0])} দুর্বল নয়, তবে মাঝারি মানের।`)
         : f.weakPct === 0
         ? f.goodPct >= 60
-          ? B("Most of your money is in strong companies, and none of them is weak.", "আপনার টাকার বেশিরভাগ শক্তিশালী কোম্পানিতে, আর কোনোটিই দুর্বল নয়।")
+          ? B("Most of your money is in strong companies, and none of them is weak.", "বিনিয়োগের বেশিরভাগই শক্তিশালী কোম্পানিতে, কোনোটিই দুর্বল নয়।")
           : B("None of your companies is weak, but many are only average.", "আপনার কোনো কোম্পানি দুর্বল নয়, তবে অনেকগুলো মাঝারি মানের।")
         : weakNames.length === 1
           ? B(
               `${f.goodPct >= 60 ? "Most of your money is in strong companies. " : ""}Only ${nameOf(weakNames[0])} is weak, and it holds ${takaGroup(valueOf(weakNames[0]))}.`,
-              `${f.goodPct >= 60 ? "আপনার টাকার বেশিরভাগ শক্তিশালী কোম্পানিতে। " : ""}শুধু ${nameOf(weakNames[0])} দুর্বল, আর এতে আছে ${takaGroup(valueOf(weakNames[0]))}।`,
+              `${f.goodPct >= 60 ? "বিনিয়োগের বেশিরভাগই শক্তিশালী কোম্পানিতে। " : ""}শুধু ${nameOf(weakNames[0])} দুর্বল, এতে রয়েছে আপনার ${takaGroup(valueOf(weakNames[0]))}।`,
             )
           : B(
               `${weakNames.length} of your companies are weak: ${names(weakNames).en}. Together they hold ${pct(f.weakPct)} of your money.`,
-              `আপনার ${weakNames.length}টি কোম্পানি দুর্বল: ${names(weakNames).bn}। এগুলোতে আপনার টাকার ${pct(f.weakPct)}।`,
+              `আপনার ${weakNames.length}টি কোম্পানি দুর্বল: ${names(weakNames).bn}। এগুলোতে রয়েছে আপনার বিনিয়োগের ${pct(f.weakPct)}।`,
             ),
     meaning: [
       B(
@@ -838,11 +838,11 @@ function companiesChapter(inp: ReportInput, f: Facts, light: { word: Bi; tone: T
   const profitTone: Tone = !known.length ? "neutral" : up.length > known.length / 2 ? "good" : down.length > known.length / 2 ? "bad" : "fair";
   const profit: PfRow = {
     key: "profit",
-    title: B("Is their profit growing?", "তাদের মুনাফা কি বাড়ছে?"),
+    title: B("Is their profit growing?", "কোম্পানিগুলোর মুনাফা কি বাড়ছে?"),
     word: !known.length
       ? B("No data yet", "এখনো তথ্য নেই")
       : profitTone === "good"
-        ? B("Mostly", "বেশিরভাগের")
+        ? B("Mostly", "বেশিরভাগের বাড়ছে")
         : profitTone === "bad"
           ? B("Mostly falling", "বেশিরভাগের কমছে")
           : B("Mixed", "মিশ্র"),
@@ -855,7 +855,7 @@ function companiesChapter(inp: ReportInput, f: Facts, light: { word: Bi; tone: T
               ? B("It made more profit this year than last.", "এ বছর গত বছরের চেয়ে বেশি মুনাফা করেছে।")
               : down.length
                 ? B("It made less profit this year than last.", "এ বছর গত বছরের চেয়ে কম মুনাফা করেছে।")
-                : B("Its profit is about the same as last year.", "এর মুনাফা গত বছরের প্রায় সমান।")
+                : B("Its profit is about the same as last year.", "মুনাফা গত বছরের প্রায় সমান রয়েছে।")
             : B(
                 `${up.length} of your ${known.length} companies made more profit this year than last.`,
                 `আপনার ${known.length}টি কোম্পানির ${up.length}টি গত বছরের চেয়ে এ বছর বেশি মুনাফা করেছে।`,
@@ -863,7 +863,7 @@ function companiesChapter(inp: ReportInput, f: Facts, light: { word: Bi; tone: T
           known.length === 1
             ? B("", "")
             : down.length
-            ? B(`${names(down.map((t) => t.h)).en} made less.`, `${names(down.map((t) => t.h)).bn} কম করেছে।`)
+            ? B(`${names(down.map((t) => t.h)).en} made less.`, `${names(down.map((t) => t.h)).bn} কম মুনাফা করেছে।`)
             : B("None made noticeably less.", "কোনোটিরই মুনাফা চোখে পড়ার মতো কমেনি।"),
         ]),
     meaning: [
@@ -873,7 +873,7 @@ function companiesChapter(inp: ReportInput, f: Facts, light: { word: Bi; tone: T
       ),
     ],
     watch: down.length
-      ? B(`If ${nameOf(down[0].h)}'s next results are weaker again, its grade can fall.`, `${nameOf(down[0].h)}-এর পরের ফলও দুর্বল হলে এর গ্রেড কমতে পারে।`)
+      ? B(`If ${nameOf(down[0].h)}'s next results are weaker again, its grade can fall.`, `${nameOf(down[0].h)}-এর পরের আর্থিক ফলও দুর্বল হলে গ্রেড কমতে পারে।`)
       : null,
     picture: known.length
       ? {
@@ -910,7 +910,7 @@ function companiesChapter(inp: ReportInput, f: Facts, light: { word: Bi; tone: T
   const worry = risky[0] ?? check[0] ?? null;
   const pay: PfRow = {
     key: "pay",
-    title: B("Will they keep paying you?", "তারা কি ডিভিডেন্ড দিয়ে যাবে?"),
+    title: B("Will they keep paying you?", "কোম্পানিগুলো কি ডিভিডেন্ড দিয়ে যাবে?"),
     word: !safe.length
       ? cash
         ? B("Pays you cash", "নগদ দেয়")
@@ -924,8 +924,8 @@ function companiesChapter(inp: ReportInput, f: Facts, light: { word: Bi; tone: T
     headline: !safe.length
       ? cash
         ? f.n === 1
-          ? B(`At today's price it pays you about ${takaGroup(cash)} a year in cash.`, `আজকের দামে এটি বছরে আপনাকে প্রায় ${takaGroup(cash)} নগদ দেয়।`)
-          : B(`At today's prices they pay you about ${takaGroup(cash)} a year in cash.`, `আজকের দামে তারা বছরে আপনাকে প্রায় ${takaGroup(cash)} নগদ দেয়।`)
+          ? B(`At today's price it pays you about ${takaGroup(cash)} a year in cash.`, `আজকের হিসাবে এই শেয়ার থেকে বছরে প্রায় ${takaGroup(cash)} নগদ ডিভিডেন্ড আসে।`)
+          : B(`At today's prices they pay you about ${takaGroup(cash)} a year in cash.`, `আজকের হিসাবে এই শেয়ারগুলো থেকে বছরে প্রায় ${takaGroup(cash)} নগদ ডিভিডেন্ড আসে।`)
         : B("None of your companies pays a regular cash dividend.", "আপনার কোনো কোম্পানি নিয়মিত নগদ ডিভিডেন্ড দেয় না।")
       : join([
           B(
@@ -933,11 +933,11 @@ function companiesChapter(inp: ReportInput, f: Facts, light: { word: Bi; tone: T
             `আপনার ${steady.length}টি কোম্পানি ডিভিডেন্ড দিয়ে যেতে পারবে বলে মনে হচ্ছে।`,
           ),
           worry
-            ? B(`${nameOf(worry.h)} is ${worry.s.level === "risk" ? "at risk" : "worth a check"}: ${lowerFirst(worry.s.line_en)}`, `${nameOf(worry.h)} ${worry.s.level === "risk" ? "ঝুঁকিতে" : "যাচাই করার মতো"}: ${worry.s.line_bn}`)
+            ? B(`${nameOf(worry.h)} is ${worry.s.level === "risk" ? "at risk" : "worth a check"}: ${lowerFirst(worry.s.line_en)}`, `${nameOf(worry.h)} ${worry.s.level === "risk" ? "ঝুঁকিতে" : "খতিয়ে দেখার মতো"}: ${worry.s.line_bn}`)
             : B("None looks at risk.", "কোনোটিই ঝুঁকিতে মনে হচ্ছে না।"),
         ]),
     meaning: cash && safe.length
-      ? [B(`At today's prices they pay you about ${takaGroup(cash)} a year in cash.`, `আজকের দামে তারা বছরে আপনাকে প্রায় ${takaGroup(cash)} নগদ দেয়।`)]
+      ? [B(`At today's prices they pay you about ${takaGroup(cash)} a year in cash.`, `আজকের হিসাবে এই শেয়ারগুলো থেকে বছরে প্রায় ${takaGroup(cash)} নগদ ডিভিডেন্ড আসে।`)]
       : [],
     watch: null,
     picture: safe.length
@@ -974,9 +974,9 @@ function companiesChapter(inp: ReportInput, f: Facts, light: { word: Bi; tone: T
       line:
         f.n === 1
           ? goodCount
-            ? B("Mostly strong or better on our checks", "আমাদের যাচাইয়ে বেশিরভাগ দিকে শক্তিশালী বা তার বেশি")
-            : B("Not mostly strong yet on our checks", "আমাদের যাচাইয়ে এখনো বেশিরভাগ দিকে শক্তিশালী নয়")
-          : B(`${goodCount} of ${f.n} are mostly strong or better`, `${f.n}টির মধ্যে ${goodCount}টি বেশিরভাগ দিকে শক্তিশালী বা তার বেশি`),
+            ? B("Mostly strong or better on our checks", "বেশিরভাগ দিকে শক্তিশালী বা তার চেয়ে ভালো")
+            : B("Not mostly strong yet on our checks", "এখনো বেশিরভাগ দিকে শক্তিশালী নয়")
+          : B(`${goodCount} of ${f.n} are mostly strong or better`, `${f.n}টির মধ্যে ${goodCount}টি বেশিরভাগ দিকে শক্তিশালী বা তার চেয়ে ভালো`),
     },
     rows,
   };
@@ -1002,27 +1002,27 @@ function spreadChapter(inp: ReportInput, f: Facts, issue: SpreadIssue, light: { 
   const oneTone: Tone = !top || f.n < 2 ? "neutral" : top.weightPct > ONE_SHARE_BAD_PCT ? "bad" : top.weightPct > ONE_SHARE_FAIR_PCT ? "fair" : "good";
   const one: PfRow = {
     key: "one",
-    title: B("How much rides on one share?", "একটি শেয়ারের ওপর কতটা নির্ভর?"),
-    word: oneTone === "good" ? B("Fine", "ঠিক আছে") : oneTone === "neutral" ? B("Only one share", "মাত্র একটি শেয়ার") : B("Too much", "বেশি"),
+    title: B("How much rides on one share?", "একটি শেয়ারের ওপর নির্ভরতা কতটা?"),
+    word: oneTone === "good" ? B("Fine", "ঠিক আছে") : oneTone === "neutral" ? B("Only one share", "মাত্র একটি শেয়ার") : B("Too much", "অতিরিক্ত"),
     tone: oneTone,
     headline: top
       ? oneTone === "good"
         ? B(
             `Your biggest share, ${nameOf(top)}, holds ${pct(top.weightPct)} of your money. Under a quarter is a comfortable size.`,
-            `আপনার সবচেয়ে বড় শেয়ার ${nameOf(top)}, এতে টাকার ${pct(top.weightPct)}। এক-চতুর্থাংশের কম হলে তা নিরাপদ।`,
+            `সবচেয়ে বড় বিনিয়োগ ${nameOf(top)}-এ, মোট টাকার ${pct(top.weightPct)}। এক-চতুর্থাংশের নিচে থাকলে তা নিরাপদ।`,
           )
         : B(
             `${nameOf(top)} holds ${pct(top.weightPct)} of your money. One bad result from this one company would hurt the whole portfolio.`,
-            `${nameOf(top)}-এ আপনার টাকার ${pct(top.weightPct)}। এই এক কোম্পানির একটি খারাপ ফল পুরো পোর্টফোলিওতে লাগবে।`,
+            `${nameOf(top)}-এ রয়েছে আপনার টাকার ${pct(top.weightPct)}। এই একটি কোম্পানির খারাপ ফলের ধাক্কা পুরো পোর্টফোলিওতে লাগবে।`,
           )
       : null,
-    meaning: [B("Keeping each share under a quarter of your money means no single company can sink you.", "প্রতিটি শেয়ার টাকার এক-চতুর্থাংশের নিচে রাখলে কোনো এক কোম্পানি একা বড় ক্ষতি করতে পারে না।")],
+    meaning: [B("Keeping each share under a quarter of your money means no single company can sink you.", "প্রতিটি শেয়ারে মোট টাকার এক-চতুর্থাংশের কম রাখলে কোনো একটি কোম্পানি একাই বড় ক্ষতি করতে পারে না।")],
     watch:
       top && top.weightPct > ONE_SHARE_FAIR_PCT
         ? top.signal.signal === "trim"
           ? B(
               `Its price is high now. Bringing ${top.code} down to a quarter would mean about ${takaGroup(((top.weightPct - ONE_SHARE_FAIR_PCT) / 100) * f.total)} less in it.`,
-              `এর দাম এখন বেশি। ${top.code} এক-চতুর্থাংশে নামালে এতে প্রায় ${takaGroup(((top.weightPct - ONE_SHARE_FAIR_PCT) / 100) * f.total)} কম থাকবে।`,
+              `দামও এখন বেশি। ${top.code}-এর ভাগ এক-চতুর্থাংশে নামালে সেখানে প্রায় ${takaGroup(((top.weightPct - ONE_SHARE_FAIR_PCT) / 100) * f.total)} কম থাকবে।`,
             )
           : B(
               `Putting your next buys into other shares brings ${top.code} down toward a quarter.`,
@@ -1044,7 +1044,7 @@ function spreadChapter(inp: ReportInput, f: Facts, issue: SpreadIssue, light: { 
   const move = ts && ts.weightPct > SECTOR_FAIR_PCT ? ((ts.weightPct - SECTOR_FAIR_PCT) / 100) * f.total : f.finPct > FIN_HEAVY_PCT ? ((f.finPct - FIN_HEAVY_PCT) / 100) * f.total : null;
   const sector: PfRow = {
     key: "sector",
-    title: B("Is one business too big?", "একটি ব্যবসায় কি বেশি টাকা?"),
+    title: B("Is one business too big?", "এক ব্যবসায় কি বেশি বিনিয়োগ?"),
     word: !ts
       ? null
       : secTone === "good"
@@ -1056,16 +1056,16 @@ function spreadChapter(inp: ReportInput, f: Facts, issue: SpreadIssue, light: { 
     headline: !ts
       ? null
       : secs.length < 2
-        ? B(`All your money is in ${sectorWord(ts.name).en}.`, `আপনার সব টাকা ${sectorWord(ts.name).bn} সেক্টরে।`)
+        ? B(`All your money is in ${sectorWord(ts.name).en}.`, `আপনার পুরো বিনিয়োগ ${sectorWord(ts.name).bn} সেক্টরে রয়েছে।`)
         : issue.kind === "finance"
           ? B(
               `Banks and finance hold ${takaGroup((f.finPct / 100) * f.total)}, more than half your money.${move ? ` Moving about ${takaGroup(move)} brings them under half.` : ""}`,
-              `ব্যাংক ও আর্থিক প্রতিষ্ঠানে আছে ${takaGroup((f.finPct / 100) * f.total)}, আপনার অর্ধেকের বেশি টাকা।${move ? ` প্রায় ${takaGroup(move)} সরালে অর্ধেকের নিচে আসে।` : ""}`,
+              `ব্যাংক ও আর্থিক প্রতিষ্ঠানে আছে ${takaGroup((f.finPct / 100) * f.total)}, আপনার অর্ধেকের বেশি টাকা।${move ? ` প্রায় ${takaGroup(move)} কমিয়ে আনলে তা অর্ধেকের নিচে নামে।` : ""}`,
             )
           : ts.weightPct > SECTOR_FAIR_PCT
             ? B(
                 `Your ${sectorWord(ts.name).en} shares hold ${takaGroup((ts.weightPct / 100) * f.total)}, ${pct(ts.weightPct)} of your money.${move ? ` Moving about ${takaGroup(move)} brings it under 40%.` : ""}`,
-                `${sectorWord(ts.name).bn} সেক্টরে আছে ${takaGroup((ts.weightPct / 100) * f.total)}, আপনার টাকার ${pct(ts.weightPct)}।${move ? ` প্রায় ${takaGroup(move)} সরালে 40%-এর নিচে আসে।` : ""}`,
+                `${sectorWord(ts.name).bn} সেক্টরে আছে ${takaGroup((ts.weightPct / 100) * f.total)}, আপনার টাকার ${pct(ts.weightPct)}।${move ? ` প্রায় ${takaGroup(move)} কমিয়ে আনলে তা 40%-এর নিচে নামে।` : ""}`,
               )
             : B(
                 `Your money sits in ${secs.length} different businesses. The biggest, ${sectorWord(ts.name).en}, holds ${pct(ts.weightPct)}.`,
@@ -1093,19 +1093,19 @@ function spreadChapter(inp: ReportInput, f: Facts, issue: SpreadIssue, light: { 
   const effTone: Tone = f.n < 2 ? "neutral" : eff >= MIN_SHARES ? "good" : eff >= 3 ? "fair" : "bad";
   const carry: PfRow = {
     key: "carry",
-    title: B("How many shares really carry your money?", "আসলে কয়টি শেয়ার আপনার টাকা বহন করছে?"),
+    title: B("How many shares really carry your money?", "আপনার টাকা কার্যত কয়টি শেয়ারে ছড়ানো?"),
     word: f.n < 2 ? null : B(`Like ${Math.min(eff, f.n)}`, `${Math.min(eff, f.n)}টির মতো`),
     tone: effTone,
     headline:
       f.n < 2
         ? null
         : eff >= f.n - 0.5
-          ? B(`Your ${f.n} shares each carry a fair part of your money.`, `আপনার ${f.n}টি শেয়ারের প্রতিটিতে টাকার একটি ন্যায্য অংশ আছে।`)
+          ? B(`Your ${f.n} shares each carry a fair part of your money.`, `আপনার ${f.n}টি শেয়ারের প্রতিটিতে মোট টাকার ন্যায্য অংশ রয়েছে।`)
           : B(
               `Your ${f.n} shares count like ${eff}, because the money isn't split evenly between them.`,
-              `আপনার ${f.n}টি শেয়ার ${eff}টির মতো কাজ করে, কারণ টাকা সমানভাবে ভাগ হয়নি।`,
+              `টাকা সমানভাবে ভাগ না হওয়ায় আপনার ${f.n}টি শেয়ার কার্যত ${eff}টির মতো কাজ করছে।`,
             ),
-    meaning: [B("Five or more shares that each carry a fair part is a safer spread.", "5টি বা বেশি শেয়ারে টাকা মোটামুটি সমান ভাগ হলে ঝুঁকি কম।")],
+    meaning: [B("Five or more shares that each carry a fair part is a safer spread.", "5টি বা তার বেশি শেয়ারে টাকা মোটামুটি সমানভাবে ভাগ করলে ঝুঁকি কমে।")],
     watch: null,
     picture:
       f.n < 2
@@ -1115,7 +1115,7 @@ function spreadChapter(inp: ReportInput, f: Facts, issue: SpreadIssue, light: { 
             label: `${f.n} shares, count like ${eff}`,
             rows: [
               { key: "own", name: B("Shares you own", "আপনার শেয়ার"), value: f.n, text: String(f.n) },
-              { key: "count", name: B("They count like", "কাজ করে যেন"), value: Math.min(eff, f.n), text: String(Math.min(eff, f.n)), me: true },
+              { key: "count", name: B("They count like", "কার্যত শেয়ার"), value: Math.min(eff, f.n), text: String(Math.min(eff, f.n)), me: true },
             ],
           },
     figures: [],
@@ -1174,7 +1174,7 @@ function pricesChapter(inp: ReportInput, f: Facts, light: { word: Bi; tone: Tone
       : join([
           B(
             `${lowOrFair} of your ${judgedNow.length} shares ${judgedNow.length === 1 ? "is" : "are"} at a low or fair price today, for what ${judgedNow.length === 1 ? "it earns" : "they earn"}.`,
-            `আপনার ${judgedNow.length}টি শেয়ারের ${lowOrFair}টির দাম আজ আয়ের তুলনায় কম বা ন্যায্য।`,
+            `আপনার ${judgedNow.length}টি শেয়ারের ${lowOrFair}টির দাম আজ মুনাফার তুলনায় কম বা ন্যায্য।`,
           ),
           dear.length
             ? B(
@@ -1186,11 +1186,11 @@ function pricesChapter(inp: ReportInput, f: Facts, light: { word: Bi; tone: Tone
     meaning: [
       B(
         "This is the same price check as on each stock page: the price against the company's profit and what it owns, next to its own usual price and similar companies.",
-        "প্রতিটি শেয়ারের পেজের মতো একই যাচাই: কোম্পানির মুনাফা আর সম্পদের তুলনায় দাম, এর নিজের স্বাভাবিক দাম আর একই ধরনের কোম্পানির পাশে।",
+        "শেয়ারের পেজের মতো এখানেও দাম মাপা হয় কোম্পানির মুনাফা ও সম্পদের তুলনায়, তার নিজের স্বাভাবিক দাম আর একই ধরনের কোম্পানির সঙ্গে মিলিয়ে।",
       ),
       B(
         "It is one of your five checks, so two people holding the same shares get the same answer, whatever each of them paid.",
-        "এটি আপনার 5টি যাচাইয়ের একটি, তাই একই শেয়ার যার কাছেই থাকুক, কে কত দামে কিনেছেন তাতে উত্তর বদলায় না।",
+        "এটি পোর্টফোলিওর 5টি মানদণ্ডের একটি। তাই একই শেয়ার যাঁর কাছেই থাকুক, কে কত দামে কিনেছেন তাতে উত্তর বদলায় না।",
       ),
     ],
     watch: dear.length
@@ -1242,14 +1242,14 @@ function pricesChapter(inp: ReportInput, f: Facts, light: { word: Bi; tone: Tone
   const paidTone: Tone = !judged.length ? "neutral" : over.length === 0 ? "good" : "fair";
   const paid: PfRow = {
     key: "paid",
-    title: B("Did you buy at fair prices?", "কি ন্যায্য দামে কিনেছেন?"),
+    title: B("Did you buy at fair prices?", "আপনি কি ন্যায্য দামে কিনেছেন?"),
     word: !judged.length
       ? B("Can't tell yet", "এখনো বলা যায় না")
       : over.length === 0
         ? B("Yes", "হ্যাঁ")
         : overShare < 30
           ? B("Mostly", "বেশিরভাগ")
-          : B("Some paid high", "কিছু বেশি দামে"),
+          : B("Some paid high", "কয়েকটি বেশি দামে"),
     tone: paidTone,
     headline: !judged.length
       ? null
@@ -1257,21 +1257,21 @@ function pricesChapter(inp: ReportInput, f: Facts, light: { word: Bi; tone: Tone
           youPaid != null && similar != null
             ? B(
                 `You paid about ${Math.round(youPaid)} years of their profit. Similar companies cost about ${Math.round(similar)} today.`,
-                `আপনি তাদের প্রায় ${Math.round(youPaid)} বছরের মুনাফার সমান দাম দিয়েছেন। একই ধরনের কোম্পানির দাম আজ প্রায় ${Math.round(similar)} বছরের।`,
+                `আপনার কেনা দাম উঠে আসতে কোম্পানিগুলোর প্রায় ${Math.round(youPaid)} বছরের মুনাফা লাগবে। একই ধরনের কোম্পানির ক্ষেত্রে আজ তা প্রায় ${Math.round(similar)} বছর।`,
               )
             : B("", ""),
           over.length
-            ? B(`You paid a high price for ${names(over).en}.`, `${names(over).bn}-এ বেশি দাম দিয়েছেন।`)
-            : B("None was bought at a high price.", "কোনোটিই বেশি দামে কেনা নয়।"),
+            ? B(`You paid a high price for ${names(over).en}.`, `${names(over).bn} কিনতে বেশি দাম দিয়েছেন।`)
+            : B("None was bought at a high price.", "কোনো শেয়ারই বেশি দামে কেনা হয়নি।"),
         ]),
     meaning: [
       B(
         "The fewer years of profit you pay for, the more room the price has to grow, and the less a bad year hurts.",
-        "যত কম বছরের মুনাফার সমান দাম দেবেন, দাম বাড়ার জায়গা তত বেশি, আর খারাপ বছরে ক্ষতি তত কম।",
+        "যত কম বছরের মুনাফায় দাম উঠে আসে, দাম বাড়ার সুযোগ তত বেশি, আর খারাপ বছরে ক্ষতিও তত কম।",
       ),
       B(
         "We measure it on each company's latest profit. It does not change your check: the check looks at today's price.",
-        "এটি প্রতিটি কোম্পানির সর্বশেষ মুনাফা ধরে মাপা। এতে আপনার যাচাই বদলায় না: যাচাই দেখে আজকের দাম।",
+        "হিসাবটি প্রতিটি কোম্পানির সর্বশেষ মুনাফা ধরে করা। এতে পোর্টফোলিওর মূল্যায়ন বদলায় না, কারণ মূল্যায়নে দেখা হয় আজকের দাম।",
       ),
     ],
     watch: null,
@@ -1375,7 +1375,7 @@ function pricesChapter(inp: ReportInput, f: Facts, light: { word: Bi; tone: Tone
         )
       : B("None of your shares is near its highest price of the past year.", "আপনার কোনো শেয়ার গত এক বছরের সর্বোচ্চ দামের কাছে নেই।"),
     meaning: high.length
-      ? [B("Near the top is a good moment to decide whether to book some profit, not a reason to buy more.", "সর্বোচ্চের কাছে থাকলে কিছু লাভ তুলবেন কি না ভাবার সময়, আরও কেনার নয়।")]
+      ? [B("Near the top is a good moment to decide whether to book some profit, not a reason to buy more.", "দাম সর্বোচ্চের কাছে থাকলে কিছু মুনাফা তুলে নেবেন কি না, তা ভাবার সময়; আরও কেনার সময় নয়।")]
       : [],
     watch: null,
     picture: null,
@@ -1476,13 +1476,13 @@ export function lossFacts(inp: ReportInput, f: Facts): LossFacts | null {
       why = B(lowerFirst(serious.lines[0].en).replace(/\.$/, ""), serious.lines[0].bn.replace(/।$/, ""));
     } else if (h.tierKey === "weak") {
       kind = "worse";
-      why = B("it is weak on our checks now", "এখন এটি আমাদের যাচাইয়ে দুর্বল");
+      why = B("it is weak on our checks now", "কোম্পানিটি এখন দুর্বল");
     } else if (profit != null && profit <= -25) {
       kind = "worse";
-      why = B("its profit fell by a quarter or more", "এর মুনাফা এক-চতুর্থাংশ বা তার বেশি কমেছে");
+      why = B("its profit fell by a quarter or more", "মুনাফা এক-চতুর্থাংশ বা তার বেশি কমেছে");
     } else if (h.signal.signal === "sell") {
       kind = "worse";
-      why = B("our checks have turned against it", "আমাদের যাচাই এখন এর বিপক্ষে");
+      why = B("our checks have turned against it", "আমাদের মূল্যায়ন এখন প্রতিকূল");
     } else if (GOOD_TIERS.has(h.tierKey) && (profit == null || profit > -10)) {
       kind = "price";
       why = B("it is still a strong company", "কোম্পানিটি এখনো শক্তিশালী");
@@ -1490,10 +1490,10 @@ export function lossFacts(inp: ReportInput, f: Facts): LossFacts | null {
       kind = "mixed";
       why =
         profit != null && profit <= -10
-          ? B("its profit is slipping", "এর মুনাফা কিছুটা কমছে")
+          ? B("its profit is slipping", "মুনাফা কিছুটা কমছে")
           : h.tierKey === "unscored"
-            ? B("we can't grade it yet", "এখনো এর গ্রেড দেওয়া যায়নি")
-            : B("it is an average company", "এটি মাঝারি মানের কোম্পানি");
+            ? B("we can't grade it yet", "এখনো গ্রেড দেওয়া যায়নি")
+            : B("it is an average company", "কোম্পানিটি মাঝারি মানের");
     }
     const div = Math.max(0, inp.divReceived?.get(h.code.toUpperCase()) ?? 0);
     const even = breakEvenNet(cost, h.qty, div, fee);
@@ -1578,13 +1578,13 @@ function lossChapter(inp: ReportInput, f: Facts, lf: LossFacts): PfChapter {
   // How far down are they?
   const down: PfRow = {
     key: "down",
-    title: B("How far down are they?", "কতটা লোকসানে আছে?"),
+    title: B("How far down are they?", "লোকসান কতটা?"),
     word: B(`${pct(downPct)} down`, `${pct(downPct)} কম`),
     tone: downPct >= 25 ? "bad" : "fair",
     headline: one
       ? B(
           `${nameOf(one.h)} is ${pct(one.downPct)} below what you paid. That is ${takaGroup(one.down)} less than you put in.`,
-          `${nameOf(one.h)} আপনার কেনা দামের চেয়ে ${pct(one.downPct)} কম। আপনি যা রেখেছিলেন, তার চেয়ে ${takaGroup(one.down)} কম।`,
+          `${nameOf(one.h)}-এর দাম আপনার কেনা দামের চেয়ে ${pct(one.downPct)} কম, অর্থাৎ বিনিয়োগের চেয়ে ${takaGroup(one.down)} কম।`,
         )
       : B(
           `${n} of your ${f.n} shares are below what you paid. Together they are ${takaGroup(lf.down)} down.`,
@@ -1593,7 +1593,7 @@ function lossChapter(inp: ReportInput, f: Facts, lf: LossFacts): PfChapter {
     meaning: [
       B(
         "A loss only becomes real when you sell. What matters now is whether the company behind each share is still worth waiting for.",
-        "বিক্রি না করা পর্যন্ত লোকসান কাগজে-কলমেই থাকে। এখন আসল প্রশ্ন, প্রতিটি শেয়ারের পেছনের কোম্পানির জন্য অপেক্ষা করা ঠিক হবে কি না।",
+        "বিক্রি না করা পর্যন্ত লোকসান শুধু হিসাবের খাতায় থাকে। এখন মূল প্রশ্ন হলো, প্রতিটি শেয়ারের পেছনের কোম্পানি অপেক্ষার যোগ্য কি না।",
       ),
     ],
     watch: null,
@@ -1675,33 +1675,33 @@ function lossChapter(inp: ReportInput, f: Facts, lf: LossFacts): PfChapter {
   const even: PfRow = {
     key: "even",
     title: B("What price gets your money back?", "কোন দামে আপনার টাকা ফিরবে?"),
-    word: near.length ? B(`${near.length} within 10%`, `${near.length}টি 10%-এর মধ্যে`) : B("All need 10% or more", "সবগুলোর 10%-এর বেশি দরকার"),
+    word: near.length ? B(`${near.length} within 10%`, `${near.length}টি 10%-এর মধ্যে`) : B("All need 10% or more", "সবগুলোরই 10%-এর বেশি দরকার"),
     tone: near.length ? "fair" : "bad",
     headline: one
       ? join([
           B(
             `${nameOf(one.h)} needs to rise ${pct(one.rise)}, to ${money(one.even)}, to give your money back after fees${one.div >= 1 ? ` and the ${takaGroup(one.div)} in dividends it has paid you` : ""}.`,
-            `ফি${one.div >= 1 ? ` আর এ পর্যন্ত পাওয়া ${takaGroup(one.div)} ডিভিডেন্ড` : ""} ধরে টাকা ফেরাতে ${nameOf(one.h)}-এর দাম ${pct(one.rise)} বাড়তে হবে, ${money(one.even)} পর্যন্ত।`,
+            `ফি${one.div >= 1 ? ` ও এ পর্যন্ত পাওয়া ${takaGroup(one.div)} ডিভিডেন্ড` : ""} হিসাবে ধরে, টাকা ফেরাতে ${nameOf(one.h)}-এর দাম ${pct(one.rise)} বেড়ে ${money(one.even)}-এ পৌঁছাতে হবে।`,
           ),
           one.hi52 != null
             ? one.hi52 >= one.even
-              ? B("It was above that price within the past year.", "গত এক বছরের মধ্যে দাম এর ওপরে ছিল।")
-              : B(`Its highest price this past year was ${money(one.hi52)}.`, `গত এক বছরে এর সর্বোচ্চ দাম ছিল ${money(one.hi52)}।`)
+              ? B("It was above that price within the past year.", "গত এক বছরের মধ্যে দাম এর ওপরেও উঠেছিল।")
+              : B(`Its highest price this past year was ${money(one.hi52)}.`, `গত এক বছরে সর্বোচ্চ দাম ছিল ${money(one.hi52)}।`)
             : B("", ""),
         ])
       : join([
           B(
             `${nameOf(closest.h)} is closest: it needs to rise ${pct(closest.rise)} to give your money back after fees.`,
-            `${nameOf(closest.h)} সবচেয়ে কাছে: ফি দেওয়ার পর টাকা ফেরাতে এর দাম ${pct(closest.rise)} বাড়তে হবে।`,
+            `${nameOf(closest.h)} সবচেয়ে কাছে: ফি দেওয়ার পর টাকা ফেরাতে দাম ${pct(closest.rise)} বাড়তে হবে।`,
           ),
-          B(`${nameOf(furthest.h)} is furthest: it needs ${pct(furthest.rise)}.`, `${nameOf(furthest.h)} সবচেয়ে দূরে: এর দরকার ${pct(furthest.rise)}।`),
+          B(`${nameOf(furthest.h)} is furthest: it needs ${pct(furthest.rise)}.`, `${nameOf(furthest.h)} সবচেয়ে দূরে: দাম বাড়তে হবে ${pct(furthest.rise)}।`),
         ]),
     meaning: [
       ...(reached.length && !one
         ? [
             B(
               `${reached.length} of them traded at that price within the past year, so it is not out of reach.`,
-              `এর ${reached.length}টি গত এক বছরের মধ্যে ওই দামে লেনদেন হয়েছে, তাই দামটি নাগালের বাইরে নয়।`,
+              `এগুলোর ${reached.length}টি গত এক বছরে ওই দামে লেনদেন হয়েছে, তাই দামটি নাগালের বাইরে নয়।`,
             ),
           ]
         : []),
@@ -1815,7 +1815,7 @@ function lossChapter(inp: ReportInput, f: Facts, lf: LossFacts): PfChapter {
     word: cash <= 0 ? B("Pays nothing", "কিছু দেয় না") : payTone === "good" ? B("Pays you to wait", "অপেক্ষার মধ্যেও দেয়") : B("Pays a little", "অল্প দেয়"),
     tone: payTone,
     headline: join([
-      B(`These shares are worth ${takaGroup(lf.value)} today.`, `এই শেয়ারগুলোর আজকের দাম ${takaGroup(lf.value)}।`),
+      B(`These shares are worth ${takaGroup(lf.value)} today.`, `এই শেয়ারগুলোর বর্তমান বাজারমূল্য ${takaGroup(lf.value)}।`),
       cash > 0
         ? B(`At last year's dividends they pay you about ${takaGroup(cash)} a year in cash.`, `গত বছরের ডিভিডেন্ড ধরলে এগুলো বছরে প্রায় ${takaGroup(cash)} নগদ দেয়।`)
         : B("They pay you no cash dividend while you wait.", "অপেক্ষার সময় এগুলো কোনো নগদ ডিভিডেন্ড দেয় না।"),
@@ -1825,7 +1825,7 @@ function lossChapter(inp: ReportInput, f: Facts, lf: LossFacts): PfChapter {
         ? [
             B(
               `Strong companies that pay steadily would pay about ${takaGroup(steadyCash)} a year on the same money, at today's prices.`,
-              `নিয়মিত ডিভিডেন্ড দেওয়া শক্তিশালী কোম্পানিতে একই টাকায় আজকের দামে বছরে প্রায় ${takaGroup(steadyCash)} আসত।`,
+              `নিয়মিত ডিভিডেন্ড দেওয়া শক্তিশালী কোম্পানিতে একই টাকা থাকলে আজকের দামে বছরে প্রায় ${takaGroup(steadyCash)} আসে।`,
             ),
           ]
         : []),
@@ -1911,8 +1911,8 @@ function problemSentence(h: HoldingInsight, item: ScoreItem | undefined): Bi {
   if (h.flags.zCategory && loss) return B(`${c} is in DSE's Z category and making a loss.`, `${c} DSE-এর Z ক্যাটাগরিতে আছে, আর লোকসানে চলছে।`);
   if (h.flags.zCategory) return B(`${c} is in DSE's Z category.`, `${c} DSE-এর Z ক্যাটাগরিতে আছে।`);
   if (loss) return B(`${c} made a loss in its latest results.`, `সর্বশেষ ফলে ${c} লোকসান করেছে।`);
-  if (h.signal.signal === "sell") return B(`${c} is marked Sell.`, `${c}-এ বিক্রির সংকেত।`);
-  if (h.tierKey === "weak") return B(`${c} is mostly weak on our checks.`, `আমাদের যাচাইয়ে ${c} বেশ দুর্বল।`);
+  if (h.signal.signal === "sell") return B(`${c} is marked Sell.`, `${c}-এ বিক্রির সংকেত রয়েছে।`);
+  if (h.tierKey === "weak") return B(`${c} is mostly weak on our checks.`, `${c} বেশিরভাগ দিকে দুর্বল।`);
   return B(`${c} is weaker than other companies in its business.`, `${c} নিজের ব্যবসার অন্য কোম্পানির চেয়ে দুর্বল।`);
 }
 
@@ -1926,7 +1926,7 @@ function pickSentence(code: string, item: ScoreItem | undefined, where: "same" |
   return join([
     B(
       `${code} is ${tier.en}${whereEn}${pw ? `, and its price is ${pw.en} today` : ""}.`,
-      `${code} ${tier.bn}${whereBn}${pw ? `, আর আজ এর দাম ${pw.bn}` : ""}।`,
+      `${code} ${tier.bn}${whereBn}${pw ? `, আর আজকের দাম ${pw.bn}` : ""}।`,
     ),
     y >= 1 ? B(`It pays about ${y.toFixed(1)}% a year in cash.`, `বছরে নগদ প্রায় ${y.toFixed(1)}% দেয়।`) : B("", ""),
   ]);
@@ -2013,7 +2013,7 @@ function buildWayBack(inp: ReportInput, f: Facts, lf: LossFacts, path: PfPathVie
       more: ex
         ? B(
             `Buying ${ex.q.toLocaleString("en-IN")} more at today's price brings it down to ${money(breakEvenNet(ex.x.cost + ex.spend, ex.x.h.qty + ex.q, ex.x.div, lf.fee))} (${signedPct(ex.rise)}), and keeps it under a fifth of your money.`,
-            `আজকের দামে আরও ${ex.q.toLocaleString("en-IN")}টি কিনলে এটি নামে ${money(breakEvenNet(ex.x.cost + ex.spend, ex.x.h.qty + ex.q, ex.x.div, lf.fee))}-এ (${signedPct(ex.rise)}), আর শেয়ারটি আপনার টাকার এক-পঞ্চমাংশের নিচে থাকে।`,
+            `আজকের দামে আরও ${ex.q.toLocaleString("en-IN")}টি কিনলে টাকা ফেরার দাম নামবে ${money(breakEvenNet(ex.x.cost + ex.spend, ex.x.h.qty + ex.q, ex.x.div, lf.fee))}-এ (${signedPct(ex.rise)}), আর শেয়ারটি আপনার টাকার এক-পঞ্চমাংশের নিচে থাকে।`,
           )
         : null,
     };
@@ -2039,7 +2039,7 @@ function buildWayBack(inp: ReportInput, f: Facts, lf: LossFacts, path: PfPathVie
       } else if (kind === "worse" && steady != null && steady > cash * 1.2) {
         note = B(
           `${xs.length === 1 ? "It pays" : "They pay"} ${cash >= 1 ? `about ${takaGroup(cash)}` : "nothing"} a year in cash. Strong companies that pay steadily would pay about ${takaGroup(steady)} on the same money, after tax.`,
-          `${xs.length === 1 ? "এটি" : "এগুলো"} বছরে ${cash >= 1 ? `প্রায় ${takaGroup(cash)}` : "কিছুই"} নগদ দেয়। নিয়মিত ডিভিডেন্ড দেওয়া শক্তিশালী কোম্পানি একই টাকায় কর কাটার পর প্রায় ${takaGroup(steady)} দিত।`,
+          `${xs.length === 1 ? "এটি" : "এগুলো"} বছরে ${cash >= 1 ? `প্রায় ${takaGroup(cash)}` : "কিছুই"} নগদ দেয়। নিয়মিত ডিভিডেন্ড দেওয়া শক্তিশালী কোম্পানি একই টাকায় কর কাটার পর প্রায় ${takaGroup(steady)} দেয়।`,
         );
       }
       return { kind, title: WAY_TITLE[kind], line: WAY_LINE[kind], down: xs.reduce((acc, x) => acc + x.down, 0), items, note };
@@ -2054,7 +2054,7 @@ function buildWayBack(inp: ReportInput, f: Facts, lf: LossFacts, path: PfPathVie
     watch: worse
       ? B(
           `Selling turns a paper loss into a real one. Buying more of ${worse.items[0].code} lowers its money-back price, but puts more of your money in a weaker company.`,
-          `বিক্রি করলে কাগজে-কলমের লোকসান আসল লোকসান হয়ে যায়। ${worse.items[0].code} আরও কিনলে টাকা ফেরার দাম কমে, কিন্তু দুর্বল কোম্পানিতে আপনার আরও টাকা আটকায়।`,
+          `বিক্রি করলে হিসাবের খাতার লোকসান প্রকৃত লোকসানে পরিণত হয়। ${worse.items[0].code} আরও কিনলে টাকা ফেরার দাম কমে, কিন্তু দুর্বল কোম্পানিতে আপনার আরও টাকা আটকায়।`,
         )
       : null,
   };
@@ -2085,7 +2085,7 @@ function buildPathView(inp: ReportInput, f: Facts): PfPathView | null {
       title = B(`Bring ${s.code} down to a quarter of your money`, `${s.code} কমিয়ে আপনার টাকার এক-চতুর্থাংশে আনুন`);
       const sw = s.sector ? sectorWord(s.sector.name) : null;
       why = join([
-        B(`It is ${pct(s.weight)} of your money, and its price is high or near its top this year.`, `এটি আপনার টাকার ${pct(s.weight)}, আর এর দাম এখন বেশি বা বছরের সর্বোচ্চের কাছে।`),
+        B(`It is ${pct(s.weight)} of your money, and its price is high or near its top this year.`, `আপনার টাকার ${pct(s.weight)} এতে রয়েছে, আর দাম এখন বেশি বা বছরের সর্বোচ্চের কাছে।`),
         sw && s.sector && s.sector.before > SECTOR_FAIR_PCT && Math.round(s.sector.after) < Math.round(s.sector.before)
           ? B(`Money in ${sw.en} drops from ${pct(s.sector.before)} to ${pct(s.sector.after)}.`, `${sw.bn} সেক্টরে টাকা ${pct(s.sector.before)} থেকে নেমে ${pct(s.sector.after)} হয়।`)
           : B("", ""),
@@ -2127,7 +2127,7 @@ function buildPathView(inp: ReportInput, f: Facts): PfPathView | null {
     const pl = sale ? (sale.price - (sale.avgCost as number)) * sale.qty : 0;
     const note: PfPathStepView["note"] =
       pl <= -1
-        ? { text: B(`This turns a ${takaGroup(-pl)} paper loss into a real one.`, `এতে কাগজে-কলমের ${takaGroup(-pl)} লোকসান আসল লোকসান হয়ে যায়।`), tone: "fair" }
+        ? { text: B(`This turns a ${takaGroup(-pl)} paper loss into a real one.`, `এতে হিসাবের খাতার ${takaGroup(-pl)} লোকসান প্রকৃত লোকসানে পরিণত হয়।`), tone: "fair" }
         : pl >= 1
           ? { text: B(`You keep about ${takaGroup(pl)} of profit on these.`, `এগুলোতে প্রায় ${takaGroup(pl)} লাভ হাতে আসে।`), tone: "good" }
           : null;
@@ -2155,7 +2155,7 @@ function buildPathView(inp: ReportInput, f: Facts): PfPathView | null {
 }
 
 const ACTION_WORD: Record<PfAction, Bi> = {
-  switch: B("Swap for a stronger one", "আরও শক্তিশালীতে বদলান"),
+  switch: B("Swap for a stronger one", "শক্তিশালী কোম্পানিতে বদলান"),
   sell: B("Sell", "বিক্রি"),
   trim: B("Sell some", "কিছুটা বিক্রি"),
   review: B("Read the warning", "সতর্কতাটি পড়ুন"),
@@ -2181,7 +2181,7 @@ function buildEach(inp: ReportInput, f: Facts, lf: LossFacts | null, path: PfPat
       continue;
     }
     const step = stepFor(path, code);
-    const stepLine = step ? B(`It is number ${step} in “What to do”.`, `“কী করবেন”-এর ${step} নম্বরে আছে।`) : B("", "");
+    const stepLine = step ? B(`It is number ${step} in “What to do”.`, `“করণীয়” তালিকার ${step} নম্বরে আছে।`) : B("", "");
     const line =
       action === "switch" && swap
         ? join([
@@ -2212,7 +2212,7 @@ function buildHealth(f: Facts, issue: SpreadIssue, lights: PfLight[], answer: Pf
     ct === "good"
       ? B("Most of your money is in strong companies", "আপনার বেশিরভাগ টাকা শক্তিশালী কোম্পানিতে")
       : ct === "fair"
-        ? B("Your companies are a mix of strong and weak", "আপনার কোম্পানিগুলো শক্তিশালী আর দুর্বলের মিশেল")
+        ? B("Your companies are a mix of strong and weak", "শক্তিশালী ও দুর্বল দুই ধরনের কোম্পানিই আছে")
         : ct === "bad"
           ? B("Too much of your money is in weak companies", "আপনার টাকার অনেকটা দুর্বল কোম্পানিতে")
           : B("We cannot grade most of your companies yet", "আপনার বেশিরভাগ কোম্পানির গ্রেড এখনো দেওয়া যায়নি");
@@ -2264,8 +2264,8 @@ function buildHealth(f: Facts, issue: SpreadIssue, lights: PfLight[], answer: Pf
   const toLook = checks.filter((c) => c.tone === "bad" || c.tone === "fair").length;
   const line =
     toLook === 0
-      ? B("All 4 checks look fine.", "4টি যাচাইয়ের সবগুলোই ঠিক আছে।")
-      : B(`${toLook} of 4 checks need a look.`, `4টি যাচাইয়ের ${toLook}টি দেখা দরকার।`);
+      ? B("All 4 checks look fine.", "4টি মানদণ্ডের সবগুলোতেই অবস্থা ভালো।")
+      : B(`${toLook} of 4 checks need a look.`, `4টি মানদণ্ডের ${toLook}টিতে নজর দেওয়া দরকার।`);
   return { grade: answer.grade, word: answer.word, tone: answer.tone, line, checks, toLook };
 }
 
@@ -2332,16 +2332,16 @@ function buildTodo(inp: ReportInput, f: Facts, path: PfPathView | null, each: Pf
   const none: Bi | null = total
     ? null
     : inp.analysis.grade === "A"
-      ? B("Nothing needs you today. Your grade is A.", "আজ আপনার কিছু করার নেই। আপনার গ্রেড A।")
+      ? B("Nothing needs you today. Your grade is A.", "আজ কোনো পদক্ষেপের প্রয়োজন নেই। আপনার গ্রেড A।")
       : B(
           `Nothing needs you today. No change we can stand behind lifts your grade from ${inp.analysis.grade} right now.`,
-          `আজ আপনার কিছু করার নেই। আমাদের যাচাই করা কোনো বদলে এখন আপনার গ্রেড ${inp.analysis.grade} থেকে বাড়ে না।`,
+          `আজ কোনো পদক্ষেপের প্রয়োজন নেই। আমাদের বিবেচনায় থাকা কোনো পরিবর্তনে গ্রেড এখন ${inp.analysis.grade} থেকে ওপরে ওঠে না।`,
         );
   return { items: shown, total, gradeLine, more: path?.more ?? buildPlan(inp).buys, none };
 }
 
 const STATUS_WORD: Record<PfAction, Bi> = {
-  switch: B("Swap for a stronger one", "আরও শক্তিশালীতে বদলান"),
+  switch: B("Swap for a stronger one", "শক্তিশালী কোম্পানিতে বদলান"),
   sell: B("Think about selling", "বিক্রির কথা ভাবুন"),
   trim: B("Sell some", "কিছুটা বিক্রি করুন"),
   review: B("Read the warning", "সতর্কতাটি পড়ুন"),
@@ -2372,7 +2372,7 @@ function buildStatus(inp: ReportInput, f: Facts, each: PfEach): Record<string, P
         kind: "watch",
         tone: "fair",
         word: B(`Results ${m.days <= 1 ? d.en : `on ${d.en}`}`, `ফল ${d.bn}`),
-        why: B("Its results come out soon. Check what they show.", "এর আর্থিক ফল শিগগির আসছে। কী দেখায়, তা দেখে নিন।"),
+        why: B("Its results come out soon. Check what they show.", "শিগগির আর্থিক ফল প্রকাশ হবে। ফলাফল কী বলছে, তা দেখে নিন।"),
       };
       continue;
     }
@@ -2391,7 +2391,7 @@ function buildStatus(inp: ReportInput, f: Facts, each: PfEach): Record<string, P
         kind: "watch",
         tone: "fair",
         word: B("Something to check", "একটি বিষয় দেখে নিন"),
-        why: B("We found a smaller thing worth a look on its stock page.", "এর পেজে দেখার মতো একটি ছোট বিষয় পেয়েছি।"),
+        why: B("We found a smaller thing worth a look on its stock page.", "শেয়ারের পেজে দেখার মতো একটি ছোট বিষয় পাওয়া গেছে।"),
       };
       continue;
     }
@@ -2407,7 +2407,7 @@ function watchChapter(inp: ReportInput, f: Facts, light: { word: Bi; tone: Tone;
   // only in the portfolio's Premium sections (the holding cards dropped the chip).
   const sell: PfRow = {
     key: "sell",
-    title: B("Is any share marked Sell?", "কোনো শেয়ারে কি বিক্রির সংকেত?"),
+    title: B("Is any share marked Sell?", "কোনো শেয়ারে কি বিক্রির সংকেত আছে?"),
     word: f.sells.length === 0 ? B("None", "কোনোটিতে নয়") : f.sells.length === 1 ? same(f.sells[0].code) : B(`${f.sells.length} shares`, `${f.sells.length}টি শেয়ার`),
     tone: f.sells.length ? "bad" : "good",
     headline:
@@ -2421,7 +2421,7 @@ function watchChapter(inp: ReportInput, f: Facts, light: { word: Bi; tone: Tone;
       ? [
           B(
             "A Sell mark goes away when the company climbs back to “Mixed” or better on our checks. Selling is always your call.",
-            "কোম্পানি আমাদের যাচাইয়ে আবার “মিশ্র” বা তার ওপরে উঠলে বিক্রির সংকেত চলে যায়। বিক্রি করবেন কি না, সিদ্ধান্ত সবসময় আপনার।",
+            "কোম্পানি আবার “মিশ্র” বা তার ওপরের গ্রুপে উঠলে বিক্রির সংকেত চলে যায়। বিক্রি করবেন কি না, সিদ্ধান্ত সবসময় আপনার।",
           ),
         ]
       : [],
@@ -2452,7 +2452,7 @@ function watchChapter(inp: ReportInput, f: Facts, light: { word: Bi; tone: Tone;
   );
   const warn: PfRow = {
     key: "warn",
-    title: B("Any warning signs?", "কোনো সতর্কসংকেত?"),
+    title: B("Any warning signs?", "কোনো সতর্কসংকেত আছে?"),
     word: f.serious.length
       ? B(`${f.serious.length} serious`, `${f.serious.length}টি গুরুতর`)
       : f.amber > 0
@@ -2496,8 +2496,8 @@ function watchChapter(inp: ReportInput, f: Facts, light: { word: Bi; tone: Tone;
       ...(inp.sinceLast && Math.abs(inp.sinceLast.delta) >= 1
         ? [
             inp.sinceLast.delta > 0
-              ? B(`Since your last visit, your money rose ${takaGroup(inp.sinceLast.delta)}.`, `আগের বার আসার পর আপনার টাকা বেড়েছে ${takaGroup(inp.sinceLast.delta)}।`)
-              : B(`Since your last visit, your money fell ${takaGroup(-inp.sinceLast.delta)}.`, `আগের বার আসার পর আপনার টাকা কমেছে ${takaGroup(-inp.sinceLast.delta)}।`),
+              ? B(`Since your last visit, your money rose ${takaGroup(inp.sinceLast.delta)}.`, `শেষবার আসার পর পোর্টফোলিওর মূল্য বেড়েছে ${takaGroup(inp.sinceLast.delta)}।`)
+              : B(`Since your last visit, your money fell ${takaGroup(-inp.sinceLast.delta)}.`, `শেষবার আসার পর পোর্টফোলিওর মূল্য কমেছে ${takaGroup(-inp.sinceLast.delta)}।`),
           ]
         : []),
       ...open.filter((e) => e.kind !== "answer" && e.kind !== "buylist").map((e) => B(`${e.title_en}. ${e.body_en}`, `${e.title_bn}। ${e.body_bn}`)),
@@ -2537,7 +2537,7 @@ function watchChapter(inp: ReportInput, f: Facts, light: { word: Bi; tone: Tone;
         locked: null,
       });
     } else {
-      dates.push({ key: `a-${h.code}`, date: ev.date, name: B(`${h.code} AGM`, `${h.code} এজিএম`), line: B("The yearly meeting, where the dividend is voted on.", "বার্ষিক সভা, যেখানে ডিভিডেন্ড অনুমোদন হয়।"), locked: null });
+      dates.push({ key: `a-${h.code}`, date: ev.date, name: B(`${h.code} AGM`, `${h.code} এজিএম`), line: B("The yearly meeting, where the dividend is voted on.", "বার্ষিক সাধারণ সভা, যেখানে ডিভিডেন্ড অনুমোদিত হয়।"), locked: null });
     }
   }
   for (const m of inp.results) {
@@ -2676,7 +2676,7 @@ function buildFindings(inp: ReportInput, f: Facts, lights: PfLight[], issue: Spr
       serious === warnings
         ? B(`We found ${serious} serious warning${s(serious)} on your shares.`, `আপনার শেয়ারে ${serious}টি গুরুতর সতর্কসংকেত পেয়েছি।`)
         : serious
-          ? B(`We found ${warnings} warnings on your shares, ${serious} of them serious.`, `আপনার শেয়ারে ${warnings}টি সতর্কসংকেত পেয়েছি, এর ${serious}টি গুরুতর।`)
+          ? B(`We found ${warnings} warnings on your shares, ${serious} of them serious.`, `আপনার শেয়ারে ${warnings}টি সতর্কসংকেত পেয়েছি, যার ${serious}টি গুরুতর।`)
           : B(`We found ${warnings} smaller warning${s(warnings)} on your shares.`, `আপনার শেয়ারে ${warnings}টি ছোট সতর্কসংকেত পেয়েছি।`),
       B("Which share each one is on, and what it means for your money.", "কোনটি কোন শেয়ারে, আর তাতে আপনার টাকার কী হতে পারে।"),
     );
@@ -2707,7 +2707,7 @@ function buildFindings(inp: ReportInput, f: Facts, lights: PfLight[], issue: Spr
         `We found ${picks} share${s(picks)} you can add to make your portfolio stronger.`,
         `আপনার পোর্টফোলিও আরও শক্তিশালী করতে ${picks}টি শেয়ার পেয়েছি, যেগুলো কিনতে পারেন।`,
       ),
-      B("Each one passed our safety checks, with how much to put in.", "প্রতিটি আমাদের নিরাপত্তা যাচাই পেরিয়েছে, সঙ্গে কত টাকা রাখবেন তাও।"),
+      B("Each one passed our safety checks, with how much to put in.", "প্রতিটি আমাদের নিরাপত্তা মানদণ্ডে উত্তীর্ণ; কত টাকা রাখবেন, তা-ও দেওয়া আছে।"),
     );
   }
 
@@ -2719,7 +2719,7 @@ function buildFindings(inp: ReportInput, f: Facts, lights: PfLight[], issue: Spr
       84,
       B(
         `${n} of your companies ${n === 1 ? "is" : "are"} weak on our checks, with ${money} of your money in ${n === 1 ? "it" : "them"}.`,
-        `আপনার ${n}টি কোম্পানি আমাদের যাচাইয়ে দুর্বল, এগুলোতে আছে আপনার ${money}।`,
+        `আপনার ${n}টি কোম্পানি দুর্বল, এগুলোতে রয়েছে আপনার ${money}।`,
       ),
       B("Which ones, and a stronger company in the same business.", "কোনগুলো, আর একই ব্যবসার কোন কোম্পানি বেশি শক্তিশালী।"),
     );
@@ -2744,7 +2744,7 @@ function buildFindings(inp: ReportInput, f: Facts, lights: PfLight[], issue: Spr
           : issue.kind === "finance"
             ? B("Too much of your money sits in banks and finance companies.", "আপনার টাকার বড় অংশ ব্যাংক আর আর্থিক প্রতিষ্ঠানে।")
             : B(`Your money is in only ${f.n} share${s(f.n)}, too few to be safe.`, `আপনার টাকা মাত্র ${f.n}টি শেয়ারে, নিরাপদ থাকার জন্য যা খুব কম।`);
-    add("spread", issue.tone === "bad" ? 83 : 70, title, B("How much to move, and where to.", "কত টাকা সরাবেন, আর কোথায়।"));
+    add("spread", issue.tone === "bad" ? 83 : 70, title, B("How much to move, and where to.", "কতটা বিনিয়োগ কমিয়ে আনবেন, আর কোথায় রাখবেন।"));
   }
 
   if (plan.moves.length) {
@@ -2756,10 +2756,10 @@ function buildFindings(inp: ReportInput, f: Facts, lights: PfLight[], issue: Spr
       first != null
         ? B(
             `Your plan has ${n} step${s(n)} to take first. The first one is about ${takaGroup(first)} of your money.`,
-            `আপনার পরিকল্পনায় প্রথমে করার মতো ${n}টি পদক্ষেপ। প্রথমটি আপনার প্রায় ${takaGroup(first)} নিয়ে।`,
+            `আপনার পরিকল্পনায় প্রথমে নেওয়ার মতো ${n}টি পদক্ষেপ রয়েছে। প্রথমটিতে জড়িত প্রায় ${takaGroup(first)}।`,
           )
-        : B(`Your plan has ${n} step${s(n)} to take first.`, `আপনার পরিকল্পনায় প্রথমে করার মতো ${n}টি পদক্ষেপ।`),
-      B("Each step in order, starting where the most money is at stake.", "প্রতিটি পদক্ষেপ ক্রম অনুযায়ী, যেখানে টাকা বেশি সেখান থেকে শুরু।"),
+        : B(`Your plan has ${n} step${s(n)} to take first.`, `আপনার পরিকল্পনায় প্রথমে নেওয়ার মতো ${n}টি পদক্ষেপ রয়েছে।`),
+      B("Each step in order, starting where the most money is at stake.", "প্রতিটি পদক্ষেপ ক্রম অনুযায়ী সাজানো; শুরু যেখানে টাকা সবচেয়ে বেশি জড়িত।"),
     );
   }
 
@@ -2814,8 +2814,8 @@ function buildFindings(inp: ReportInput, f: Facts, lights: PfLight[], issue: Spr
     "each",
     40,
     f.n === 1
-      ? B("We wrote what to do with your share.", "আপনার শেয়ারটি নিয়ে কী করবেন, তা লিখেছি।")
-      : B(`We wrote what to do with each of your ${f.n} shares.`, `আপনার ${f.n}টি শেয়ারের প্রতিটি নিয়ে কী করবেন, তা লিখেছি।`),
+      ? B("We wrote what to do with your share.", "আপনার শেয়ারটির করণীয় লিখে দিয়েছি।")
+      : B(`We wrote what to do with each of your ${f.n} shares.`, `আপনার ${f.n}টি শেয়ারের প্রতিটির করণীয় লিখে দিয়েছি।`),
     B("Keep, buy more, take some profit or sell, share by share.", "রাখবেন, আরও কিনবেন, কিছু লাভ তুলবেন, নাকি বিক্রি করবেন, প্রতিটি শেয়ার ধরে।"),
   );
   const companies = lights.find((l) => l.key === "companies");
@@ -2824,7 +2824,7 @@ function buildFindings(inp: ReportInput, f: Facts, lights: PfLight[], issue: Spr
     add(
       "strong",
       35,
-      B(`${good} of your ${f.n} companies are strong on our checks.`, `আপনার ${f.n}টি কোম্পানির ${good}টি আমাদের যাচাইয়ে শক্তিশালী।`),
+      B(`${good} of your ${f.n} companies are strong on our checks.`, `আপনার ${f.n}টি কোম্পানির ${good}টি শক্তিশালী।`),
       B("What keeps each one strong, and what would change it.", "প্রতিটি কেন শক্তিশালী, আর কী হলে তা বদলাবে।"),
     );
   }
@@ -2886,7 +2886,7 @@ function kindPhrase(kind: PortfolioWatchEvent["kind"] | "flip", n: number, cash:
     case "breakeven":
       return one ? B("a share back to your price", "একটি শেয়ার কেনা দামে ফিরেছে") : B(`${n} shares back to your price`, `${n}টি শেয়ার কেনা দামে ফিরেছে`);
     case "buy_now":
-      return one ? B("a watched share at a good price", "নজরের একটি শেয়ার ভালো দামে") : B(`${n} watched shares at a good price`, `নজরের ${n}টি শেয়ার ভালো দামে`);
+      return one ? B("a watched share at a good price", "ওয়াচলিস্টের একটি শেয়ার ভালো দামে") : B(`${n} watched shares at a good price`, `ওয়াচলিস্টের ${n}টি শেয়ার ভালো দামে`);
     case "sell":
       return one ? B("a sell alert", "একটি বিক্রির সতর্কতা") : B(`${n} sell alerts`, `${n}টি বিক্রির সতর্কতা`);
     default:
@@ -2962,8 +2962,8 @@ function buildPromo(
     const last = dayWords(results.map((m) => m.date).sort().slice(-1)[0]);
     soon =
       results.length === 1
-        ? B(`One of your shares posts results on ${last.en}. What it needs to show is in Premium.`, `${last.bn} আপনার একটি শেয়ারের আর্থিক ফল আসছে। কত মুনাফা হলে ফল ভালো, তা প্রিমিয়ামে।`)
-        : B(`${results.length} of your shares post results by ${last.en}. What they need to show is in Premium.`, `${last.bn}-এর মধ্যে আপনার ${results.length}টি শেয়ারের আর্থিক ফল আসছে। কত মুনাফা হলে ফল ভালো, তা প্রিমিয়ামে।`);
+        ? B(`One of your shares posts results on ${last.en}. What it needs to show is in Premium.`, `${last.bn} আপনার একটি শেয়ারের আর্থিক ফল আসছে। কত মুনাফা হলে ফল ভালো বলা যাবে, তা প্রিমিয়ামে দেখুন।`)
+        : B(`${results.length} of your shares post results by ${last.en}. What they need to show is in Premium.`, `${last.bn}-এর মধ্যে আপনার ${results.length}টি শেয়ারের আর্থিক ফল আসছে। কত মুনাফা হলে ফল ভালো বলা যাবে, তা প্রিমিয়ামে দেখুন।`);
   } else if (firstRecord) {
     const cash = records.reduce((a, r) => a + r.cash, 0);
     const when = dayWords(firstRecord);
@@ -2972,11 +2972,11 @@ function buildPromo(
       records.length === 1
         ? B(
             `A record date on one of your shares falls on ${when.en}${money.en}. Whether the company can keep paying is in Premium.`,
-            `${when.bn} আপনার একটি শেয়ারের রেকর্ড ডেট${money.bn}। কোম্পানিটি এভাবে দিয়ে যেতে পারবে কি না, তা প্রিমিয়ামে।`,
+            `${when.bn} আপনার একটি শেয়ারের রেকর্ড ডেট${money.bn}। কোম্পানিটি এভাবে ডিভিডেন্ড দিয়ে যেতে পারবে কি না, তা প্রিমিয়ামে দেখুন।`,
           )
         : B(
             `${records.length} of your shares have a record date from ${when.en}${money.en}. Whether each company can keep paying is in Premium.`,
-            `${when.bn} থেকে আপনার ${records.length}টি শেয়ারের রেকর্ড ডেট${money.bn}। প্রতিটি কোম্পানি এভাবে দিয়ে যেতে পারবে কি না, তা প্রিমিয়ামে।`,
+            `${when.bn} থেকে আপনার ${records.length}টি শেয়ারের রেকর্ড ডেট${money.bn}। প্রতিটি কোম্পানি এভাবে ডিভিডেন্ড দিয়ে যেতে পারবে কি না, তা প্রিমিয়ামে দেখুন।`,
           );
   }
 

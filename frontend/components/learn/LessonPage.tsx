@@ -106,7 +106,7 @@ export default function LessonPage({ lesson, lang }: { lesson: Lesson; lang: Lan
           {lesson.words?.length ? (
             <section className="lz-words" aria-labelledby="lz-words-h">
               <h2 id="lz-words-h" className="lz-h3">
-                {say("Words in this post", "এই লেখার শব্দ")}
+                {say("Words in this post", "এই লেখার পরিভাষা")}
               </h2>
               <dl>
                 {lesson.words.map((w, i) => (
@@ -176,8 +176,8 @@ export default function LessonPage({ lesson, lang }: { lesson: Lesson; lang: Lan
           <h1 className="lz-h1">{title}</h1>
           <p className="lz-dek">{lesson.summary[lang]}</p>
           <p className="lz-meta">
-            <span>{say(`${lesson.minutes} min read`, `${lesson.minutes} মিনিটে পড়া`)}</span>
-            <span>{say(`Checked ${checked}`, `যাচাই: ${checked}`)}</span>
+            <span>{say(`${lesson.minutes} min read`, `পড়তে ${lesson.minutes} মিনিট`)}</span>
+            <span>{say(`Checked ${checked}`, `তথ্য হালনাগাদ: ${checked}`)}</span>
           </p>
         </header>
 
@@ -210,7 +210,7 @@ export default function LessonPage({ lesson, lang }: { lesson: Lesson; lang: Lan
         {lesson.faqs?.length ? (
           <section className="lz-faq" aria-labelledby="lz-faq-h">
             <h2 id="lz-faq-h" className="lz-h3">
-              {say("Questions people ask", "যে প্রশ্নগুলো সবাই করেন")}
+              {say("Questions people ask", "পাঠকদের সাধারণ প্রশ্ন")}
             </h2>
             {lesson.faqs.map((f, i) => (
               <details key={i} className="lz-faq-row">
@@ -243,7 +243,7 @@ export default function LessonPage({ lesson, lang }: { lesson: Lesson; lang: Lan
               <span className="ln-next-d">
                 {say(
                   "You have read every post here. Use what you learned on any share's page.",
-                  "এখানকার সব লেখা পড়া হলো। যা শিখলেন, যেকোনো শেয়ারের পেজে কাজে লাগান।",
+                  "এই অংশের সব লেখা পড়া শেষ। যা শিখলেন, এবার যেকোনো শেয়ারের পেজে কাজে লাগান।",
                 )}
               </span>
             </Link>
@@ -258,7 +258,7 @@ export default function LessonPage({ lesson, lang }: { lesson: Lesson; lang: Lan
         <p className="lz-fine">
           {say(
             `We checked the facts in this post on ${checked}. Fees and rules change, so your broker has today's figures. This is general learning, not investment advice.`,
-            `এই লেখার তথ্য আমরা যাচাই করেছি ${checked}। ফি আর নিয়ম বদলায়, তাই বর্তমান হিসাব আপনার ব্রোকারের কাছে জেনে নিন। এটি সাধারণ শিক্ষার জন্য, বিনিয়োগের পরামর্শ নয়।`,
+            `এই লেখার তথ্য সর্বশেষ মিলিয়ে দেখা হয়েছে ${checked}। ফি ও নিয়ম সময়ের সঙ্গে বদলায়, তাই সর্বশেষ হিসাব আপনার ব্রোকারের কাছ থেকে জেনে নিন। লেখাটি সাধারণ শিক্ষার জন্য, বিনিয়োগের পরামর্শ হিসেবে নয়।`,
           )}
         </p>
       </article>

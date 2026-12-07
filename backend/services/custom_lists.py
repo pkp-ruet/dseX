@@ -74,17 +74,17 @@ def _grade(v) -> Check:
              60: ("Mostly strong or better", "বেশিরভাগ দিকে শক্তিশালী বা তার ওপরে"),
              75: ("Strong all round", "সব দিকে শক্তিশালী")}[v]
     return rl.grade_at_least(v, f"{words[0]} on our checks: a score of {v} or more",
-                             f"আমাদের যাচাইয়ে {words[1]}: স্কোর {v} বা তার বেশি")
+                             f"আমাদের মূল্যায়নে {words[1]}: স্কোর {v} বা তার বেশি")
 
 
 def _pe_max(v) -> Check:
     def fn(f, ctx):
         pe = _n(f.get("current_pe"))
         if pe is None or pe <= 0:
-            return False, "No P/E: a loss, or no figures", "পিই নেই: লোকসান, বা হিসাব নেই"
-        return pe <= v, f"Price is {_r(pe)} times its yearly profit", f"দাম বার্ষিক মুনাফার {_r(pe)} গুণ"
+            return False, "No P/E: a loss, or no figures", "পিই নেই: লোকসান বা হিসাব নেই"
+        return pe <= v, f"Price is {_r(pe)} times its yearly profit", f"পিই {_r(pe)}"
     return Check(f"pe_max_{v}", f"Price is {v} times yearly profit or less",
-                 f"দাম বার্ষিক মুনাফার {v} গুণ বা তার কম", fn)
+                 f"পিই {v} বা তার কম", fn)
 
 
 def _yield_min(v) -> Check:
@@ -99,22 +99,22 @@ def _paid_years(v) -> Check:
     def fn(f, ctx):
         n = f.get("paid_years")
         if n is None:
-            return False, "Paid in 2 or fewer of the last 5 years", "গত 5 বছরে 2 বা তার কম বছর দিয়েছে"
-        return n >= v, f"Paid in {n} of the last 5 years", f"গত 5 বছরের {n} বছর দিয়েছে"
+            return False, "Paid in 2 or fewer of the last 5 years", "গত 5 বছরে 2 বছর বা তার কম দিয়েছে"
+        return n >= v, f"Paid in {n} of the last 5 years", f"গত 5 বছরের মধ্যে {n} বছর দিয়েছে"
     return Check(f"paid_years_{v}", f"Paid a cash dividend in at least {v} of the last 5 years",
-                 f"গত 5 বছরের অন্তত {v} বছর নগদ ডিভিডেন্ড দিয়েছে", fn)
+                 f"গত 5 বছরের মধ্যে অন্তত {v} বছর নগদ ডিভিডেন্ড দিয়েছে", fn)
 
 
 def _profit_min(v) -> Check:
     def fn(f, ctx):
         val, en, bn = rl.profit_trend(f)
         if val is None:
-            return False, "No profit figure to compare", "তুলনার মতো মুনাফার হিসাব নেই"
+            return False, "No profit figure to compare", "তুলনা করার মতো মুনাফার হিসাব নেই"
         word = "up" if val >= 0 else "down"
-        word_bn = "বেশি" if val >= 0 else "কম"
+        word_bn = "বেড়েছে" if val >= 0 else "কমেছে"
         return val >= v, f"Profit {word} {_r(abs(val), 0)}% ({en})", f"মুনাফা {_r(abs(val), 0)}% {word_bn} ({bn})"
     label_en = "Profit has not fallen" if v == 0 else f"Profit up at least {v}% on last year"
-    label_bn = "মুনাফা কমেনি" if v == 0 else f"গত বছরের চেয়ে মুনাফা অন্তত {v}% বেশি"
+    label_bn = "মুনাফা কমেনি" if v == 0 else f"গত বছরের চেয়ে মুনাফা অন্তত {v}% বেড়েছে"
     return Check(f"profit_min_{v}", label_en, label_bn, fn)
 
 
@@ -122,20 +122,20 @@ def _roe_min(v) -> Check:
     def fn(f, ctx):
         roe = _n(f.get("roe_pct"))
         if roe is None:
-            return False, "No figure to check", "যাচাইয়ের মতো হিসাব নেই"
-        return roe >= v, f"Earns {_r(roe)}% a year on shareholders' money", f"শেয়ারহোল্ডারদের টাকায় বছরে {_r(roe)}% মুনাফা"
+            return False, "No figure to check", "বিচার করার মতো হিসাব নেই"
+        return roe >= v, f"Earns {_r(roe)}% a year on shareholders' money", f"নিজস্ব মূলধনে বছরে {_r(roe)}% মুনাফা"
     return Check(f"roe_min_{v}", f"Earns at least {v}% a year on shareholders' money",
-                 f"শেয়ারহোল্ডারদের টাকায় বছরে অন্তত {v}% মুনাফা", fn)
+                 f"নিজস্ব মূলধনে বছরে অন্তত {v}% মুনাফা", fn)
 
 
 def _below_high(v) -> Check:
     def fn(f, ctx):
         d = _n(f.get("pct_below_high"))
         if d is None:
-            return False, "No 1-year high to compare", "তুলনার মতো এক বছরের সর্বোচ্চ দাম নেই"
-        return d >= v, f"{_r(d, 0)}% below its 1-year high", f"এক বছরের সর্বোচ্চের চেয়ে {_r(d, 0)}% কম"
+            return False, "No 1-year high to compare", "তুলনা করার মতো এক বছরের সর্বোচ্চ দাম নেই"
+        return d >= v, f"{_r(d, 0)}% below its 1-year high", f"দাম এক বছরের সর্বোচ্চের চেয়ে {_r(d, 0)}% নিচে"
     return Check(f"below_high_{v}", f"Price at least {v}% below its 1-year high",
-                 f"দাম এক বছরের সর্বোচ্চের চেয়ে অন্তত {v}% কম", fn)
+                 f"দাম এক বছরের সর্বোচ্চের চেয়ে অন্তত {v}% নিচে", fn)
 
 
 _TURNOVER_WORDS = {1: ("৳10 lakh", "৳10 লাখ"), 5: ("৳50 lakh", "৳50 লাখ"), 10: ("৳1 crore", "৳1 কোটি")}
@@ -145,11 +145,11 @@ def _turnover(v) -> Check:
     def fn(f, ctx):
         t = _n(f.get("turnover_mn"))
         if t is None:
-            return False, "Hardly traded", "প্রায় লেনদেন হয় না"
+            return False, "Hardly traded", "লেনদেন হয় না বললেই চলে"
         en, bn = rl._taka_turnover(t)
-        return t >= v, f"{en} traded a day", f"দিনে {bn} লেনদেন"
+        return t >= v, f"{en} traded a day", f"দিনে {bn} লেনদেন হয়"
     w_en, w_bn = _TURNOVER_WORDS[v]
-    return Check(f"turnover_{v}", f"Trades at least {w_en} a day", f"দিনে অন্তত {w_bn} লেনদেন", fn)
+    return Check(f"turnover_{v}", f"Trades at least {w_en} a day", f"দিনে অন্তত {w_bn} লেনদেন হয়", fn)
 
 
 _MCAP_WORDS = {1000: ("৳100 crore", "৳100 কোটি"), 5000: ("৳500 crore", "৳500 কোটি"),
@@ -171,7 +171,7 @@ def _mcap(v) -> Check:
 def _debt(v) -> Check:
     if v == "none":
         return Check("debt_none", "Almost no loans: under 5% of its market value, for regular businesses only",
-                     "প্রায় কোনো ঋণ নেই: বাজার মূলধনের 5%-এর কম, শুধু সাধারণ ব্যবসার ক্ষেত্রে", rl._no_loans)
+                     "ঋণ নেই বললেই চলে: বাজার মূলধনের 5%-এর কম (শুধু সাধারণ ব্যবসার ক্ষেত্রে)", rl._no_loans)
     return rl.DEBT_OK
 
 
@@ -181,7 +181,7 @@ def _category(v) -> Check:
             cat = (f.get("cat") or "").strip().upper()
             return cat == "A", f"Category {cat or 'not shown'}", f"{cat or 'অজানা'} ক্যাটাগরি"
         return Check("cat_a", "In category A: pays dividends and holds its AGM on time",
-                     "A ক্যাটাগরিতে: নিয়মিত ডিভিডেন্ড দেয় ও সময়মতো এজিএম করে", fn)
+                     "A ক্যাটাগরিতে আছে: নিয়মিত ডিভিডেন্ড দেয় ও সময়মতো এজিএম করে", fn)
     return rl.NOT_Z
 
 
@@ -210,7 +210,7 @@ def _sector(v) -> Check:
         joined_bn = " বা ".join([", ".join(names_bn[:-1]), names_bn[-1]]) if len(names) > 1 else ""
         return Check("sector", f"In the {joined} sectors", f"{joined_bn} সেক্টরে", fn)
     return Check("sector", f"In one of {len(names)} sectors: {', '.join(names)}",
-                 f"{len(names)}টি সেক্টরের একটিতে: {', '.join(names_bn)}", fn)
+                 f"{len(names)}টি সেক্টরের যেকোনো একটিতে: {', '.join(names_bn)}", fn)
 
 
 # ---------------------------------------------------------------------------
@@ -245,7 +245,7 @@ def _quarter_better(f, ctx):
     if not ok:
         return ok, en, bn
     v = _n(f.get("interim_eps_yoy_pct")) or 0.0
-    word, word_bn = ("up", "বেশি") if v >= 0 else ("down", "কম")
+    word, word_bn = ("up", "বেড়েছে") if v >= 0 else ("down", "কমেছে")
     return (v >= 0, f"Profit so far this year {word} {_r(abs(v), 0)}% on last year ({en})",
             f"এ বছর এ পর্যন্ত মুনাফা গত বছরের চেয়ে {_r(abs(v), 0)}% {word_bn} ({bn})")
 
@@ -258,7 +258,7 @@ CATALOG: list[CheckDef] = [
     CheckDef("buy_today", "quality", "A Buy signal today", "আজ কেনার সংকেত",
              _ok_fn(Check("buy_today", "Has a Buy signal today", "আজ কেনার সংকেত আছে", _buy_today)), premium=True,
              menu=False),
-    CheckDef("roe_min", "quality", "Return on shareholders' money", "শেয়ারহোল্ডারদের টাকায় মুনাফার হার", _roe_min,
+    CheckDef("roe_min", "quality", "Return on shareholders' money", "নিজস্ব মূলধনে মুনাফার হার", _roe_min,
              [Option(10, "10%+", "10%+"), Option(15, "15%+", "15%+"), Option(20, "20%+", "20%+")], 15),
     CheckDef("no_governance", "quality", "No auditor or regulator warnings", "নিরীক্ষক বা নিয়ন্ত্রকের কোনো সতর্কতা নেই",
              _ok_fn(rl.NO_GOVERNANCE), premium=True),
@@ -268,7 +268,7 @@ CATALOG: list[CheckDef] = [
              [Option(8, "8 or less", "8 বা কম"), Option(10, "10 or less", "10 বা কম"), Option(15, "15 or less", "15 বা কম"),
               Option(20, "20 or less", "20 বা কম")], 10),
     CheckDef("cheaper_than_own", "price", "Cheaper than usual for it", "নিজের স্বাভাবিকের চেয়ে কম দাম",
-             _ok_fn(Check("cheaper_than_own", "Priced below its own usual level", "দাম নিজের স্বাভাবিক মাত্রার চেয়ে কম",
+             _ok_fn(Check("cheaper_than_own", "Priced below its own usual level", "দাম নিজের স্বাভাবিক স্তরের চেয়ে কম",
                           rl._cheaper_than_own)), premium=True),
     CheckDef("cheaper_than_sector", "price", "Cheaper than its sector", "সেক্টরের চেয়ে কম দাম",
              _ok_fn(Check("cheaper_than_sector", "Priced below its sector", "দাম নিজের সেক্টরের চেয়ে কম",
@@ -277,7 +277,7 @@ CATALOG: list[CheckDef] = [
              [Option(10, "10%+", "10%+"), Option(20, "20%+", "20%+"), Option(30, "30%+", "30%+")], 20),
     CheckDef("lower_half", "price", "Price in the lower half of its year", "দাম বছরের নিচের অর্ধেকে",
              _ok_fn(Check("lower_half", "Price in the lower half of its 1-year range",
-                          "দাম এক বছরের ওঠানামার নিচের অর্ধেকে", _lower_half))),
+                          "দাম এক বছরের ওঠানামার নিচের অর্ধেকে রয়েছে", _lower_half))),
     # Dividends
     CheckDef("yield_min", "dividends", "Cash dividend a year", "বছরে নগদ ডিভিডেন্ড", _yield_min,
              [Option(2, "2%+", "2%+"), Option(4, "4%+", "4%+"), Option(6, "6%+", "6%+"), Option(8, "8%+", "8%+")], 4),
@@ -287,17 +287,17 @@ CATALOG: list[CheckDef] = [
     CheckDef("affordable", "dividends", "Dividend is affordable", "ডিভিডেন্ড সামর্থ্যের মধ্যে",
              _ok_fn(Check("affordable", "Pays out no more than 70% of its profit", "মুনাফার 70%-এর বেশি ডিভিডেন্ড দেয় না",
                           rl._affordable))),
-    CheckDef("cash_backed", "dividends", "Dividend backed by real cash", "ডিভিডেন্ডের পেছনে আসল নগদ",
-             _ok_fn(Check("cash_backed", "The dividend is backed by real cash", "ডিভিডেন্ডের পেছনে আসল নগদ আয় আছে",
+    CheckDef("cash_backed", "dividends", "Dividend backed by real cash", "নগদ আয় থেকে ডিভিডেন্ড",
+             _ok_fn(Check("cash_backed", "The dividend is backed by real cash", "ডিভিডেন্ড দেওয়া হচ্ছে নগদ আয় থেকে",
                           rl._cash_backed)), premium=True),
     # Profit
     CheckDef("profitable", "growth", "Makes a profit", "মুনাফায় আছে", _ok_fn(rl.PROFITABLE)),
     CheckDef("profit_min", "growth", "Profit against last year", "গত বছরের তুলনায় মুনাফা", _profit_min,
-             [Option(0, "Not down", "কমেনি"), Option(10, "Up 10%+", "10%+ বেশি"), Option(25, "Up 25%+", "25%+ বেশি")], 10),
+             [Option(0, "Not down", "কমেনি"), Option(10, "Up 10%+", "10%+ বেড়েছে"), Option(25, "Up 25%+", "25%+ বেড়েছে")], 10),
     CheckDef("growing", "growth", "Profit grew over 5 years", "5 বছরে মুনাফা বেড়েছে",
              _ok_fn(Check("growing", "Profit has grown over the last 5 years", "গত 5 বছরে মুনাফা বেড়েছে", rl._growing))),
-    CheckDef("steady", "growth", "No big fall in profit", "মুনাফা বড় করে কমেনি",
-             _ok_fn(Check("steady", "No big fall in profit along the way", "এই সময়ে মুনাফা কখনো বড় করে কমেনি", rl._steady)),
+    CheckDef("steady", "growth", "No big fall in profit", "মুনাফায় বড় পতন নেই",
+             _ok_fn(Check("steady", "No big fall in profit along the way", "এই সময়ে মুনাফা কখনো বড় মাত্রায় কমেনি", rl._steady)),
              premium=True),
     CheckDef("quarter_better", "growth", "Latest quarter is better", "সর্বশেষ প্রান্তিক ভালো",
              _ok_fn(Check("quarter_better", "Profit so far this year is above the same months last year",
@@ -307,7 +307,7 @@ CATALOG: list[CheckDef] = [
                           "সর্বশেষ প্রতিবেদনে উদ্যোক্তা-পরিচালকরা শেয়ার বাড়িয়েছেন", _owners_buying)), premium=True),
     # Safety
     CheckDef("debt", "safety", "Loans", "ঋণ", _debt,
-             [Option("ok", "Less than its kept profit", "জমানো মুনাফার চেয়ে কম"), Option("none", "Almost none", "প্রায় নেই")],
+             [Option("ok", "Less than its kept profit", "রিজার্ভের চেয়ে কম"), Option("none", "Almost none", "নেই বললেই চলে")],
              "ok"),
     CheckDef("category", "safety", "DSE category", "ডিএসই ক্যাটাগরি", _category,
              [Option("not_z", "Anything but Z", "Z ছাড়া যেকোনো"), Option("a_only", "A only", "শুধু A")], "not_z"),
@@ -329,7 +329,7 @@ SORTS = {
     "cheap": ("Cheapest for its profit first", "মুনাফার তুলনায় কম দাম আগে",
               lambda f: -(_n(f.get("current_pe")) or 1e9) if (_n(f.get("current_pe")) or 0) > 0 else -1e9),
     "size": ("Largest first", "সবচেয়ে বড় আগে", lambda f: _n(f.get("mcap_mn")) or 0.0),
-    "growth": ("Fastest profit growth first", "মুনাফা দ্রুত বাড়ছে, এমন আগে",
+    "growth": ("Fastest profit growth first", "দ্রুত মুনাফা বৃদ্ধি আগে",
                lambda f: rl.profit_trend(f)[0] if rl.profit_trend(f)[0] is not None else -1e9),
 }
 DEFAULT_SORT = "score"
@@ -376,11 +376,11 @@ QUESTIONS: list[Question] = [
              "Our grade, from its yearly accounts", "বার্ষিক হিসাব দেখে আমাদের গ্রেড", *DONT_MIND, (
                  Level("Good", "ভালো", "Good company", "ভালো কোম্পানি",
                        "Mostly strong or better on our checks: 60 or more out of 100",
-                       "আমাদের যাচাইয়ে বেশিরভাগ দিকে শক্তিশালী বা তার বেশি: 100-এ 60 বা তার বেশি",
+                       "আমাদের মূল্যায়নে বেশিরভাগ দিকে শক্তিশালী বা তার ওপরে: স্কোর 100-এ 60 বা তার বেশি",
                        (_q("grade", 60),)),
                  Level("Very good", "খুব ভালো", "Very good company", "খুব ভালো কোম্পানি",
                        "Strong all round on our checks: 75 or more out of 100",
-                       "আমাদের যাচাইয়ে সব দিকে শক্তিশালী: 100-এ 75 বা তার বেশি",
+                       "আমাদের মূল্যায়নে সব দিকে শক্তিশালী: স্কোর 100-এ 75 বা তার বেশি",
                        (_q("grade", 75),)),
              )),
     Question("price", "Is the price low?", "দাম কি কম?",
@@ -390,49 +390,49 @@ QUESTIONS: list[Question] = [
                        (_q("not_expensive"),)),
                  Level("Low", "কম", "Low price", "কম দাম",
                        "The price is low: about 10 years of profit or less",
-                       "দাম কম: মোটামুটি 10 বছরের মুনাফা বা তার কম",
+                       "দাম কম: পিই মোটামুটি 10 বা তার কম",
                        (_q("not_expensive"), _q("pe_max", 10))),
              )),
-    Question("dividends", "Does it pay cash every year?", "প্রতি বছর নগদ টাকা দেয়?",
+    Question("dividends", "Does it pay cash every year?", "প্রতি বছর নগদ ডিভিডেন্ড দেয়?",
              "The cash dividend it pays to shareholders", "শেয়ারহোল্ডারদের দেওয়া নগদ ডিভিডেন্ড", *DONT_MIND, (
                  Level("Yes", "হ্যাঁ", "Pays every year", "প্রতি বছর দেয়",
                        "Paid cash in each of the last 5 years, and can afford it",
-                       "গত 5 বছরের প্রতি বছর নগদ দিয়েছে, আর তা সামর্থ্যের মধ্যে",
+                       "গত 5 বছরের প্রতিটিতে নগদ ডিভিডেন্ড দিয়েছে, তাও সামর্থ্যের মধ্যে",
                        (_q("paid_years", 5), _q("affordable"))),
                  Level("Yes, 4% or more", "হ্যাঁ, 4% বা বেশি", "Pays 4%+ a year", "বছরে 4%+ দেয়",
                        "Pays every year: at least ৳400 a year on ৳10,000",
-                       "প্রতি বছর দেয়: ৳10,000-এ বছরে অন্তত ৳400",
+                       "প্রতি বছর দেয়: ৳10,000 বিনিয়োগে বছরে অন্তত ৳400",
                        (_q("paid_years", 5), _q("affordable"), _q("yield_min", 4))),
              )),
     Question("growth", "Is profit going up?", "মুনাফা কি বাড়ছে?",
              "Profit this year, and over the last 5 years", "এ বছরের আর গত 5 বছরের মুনাফা", *DONT_MIND, (
                  Level("Not going down", "কমছে না", "Profit steady", "মুনাফা স্থির",
-                       "Makes a profit, and no less than last year", "মুনাফায় আছে, গত বছরের চেয়ে কম নয়",
+                       "Makes a profit, and no less than last year", "মুনাফায় আছে, গত বছরের চেয়ে কমেনি",
                        (_q("profitable"), _q("profit_min", 0))),
                  Level("Going up", "বাড়ছে", "Profit rising", "মুনাফা বাড়ছে",
                        "More profit than 5 years ago, and no less than last year",
-                       "5 বছর আগের চেয়ে বেশি মুনাফা, আর গত বছরের চেয়েও কম নয়",
+                       "মুনাফা 5 বছর আগের চেয়ে বেশি, গত বছরের চেয়েও কমেনি",
                        (_q("profitable"), _q("profit_min", 0), _q("growing"))),
              )),
     Question("safety", "How safe is it?", "কতটা নিরাপদ?",
              "Its loans, its DSE category and its accounts", "ঋণ, ডিএসই ক্যাটাগরি আর হিসাব", *DONT_MIND, (
                  Level("Safe", "নিরাপদ", "Safe", "নিরাপদ",
                        "Not in the risky Z category, loans under control, accounts up to date",
-                       "ঝুঁকির Z ক্যাটাগরিতে নয়, ঋণ নিয়ন্ত্রণে, হিসাব হালনাগাদ",
+                       "Z ক্যাটাগরিতে নেই, ঋণ নিয়ন্ত্রণে, হিসাব হালনাগাদ",
                        (_q("category", "not_z"), _q("debt", "ok"), _q("fresh"))),
                  Level("Very safe", "খুব নিরাপদ", "Very safe", "খুব নিরাপদ",
                        "Category A, almost no loans and accounts up to date. Banks and insurers are left out.",
-                       "A ক্যাটাগরি, প্রায় কোনো ঋণ নেই, হিসাব হালনাগাদ। ব্যাংক ও বিমা কোম্পানি বাদ।",
+                       "A ক্যাটাগরি, ঋণ নেই বললেই চলে, হিসাব হালনাগাদ। ব্যাংক ও বিমা কোম্পানি বাদ।",
                        (_q("category", "a_only"), _q("debt", "none"), _q("fresh"))),
              )),
-    Question("trading", "Can you buy and sell it easily?", "সহজে কেনা-বেচা যায়?",
-             "How much is bought and sold each day", "প্রতিদিন কত টাকার কেনাবেচা হয়", *DONT_MIND, (
-                 Level("Yes", "হ্যাঁ", "Easy to trade", "সহজে কেনা-বেচা",
-                       "At least ৳50 lakh bought and sold every day", "প্রতিদিন অন্তত ৳50 লাখের কেনাবেচা",
+    Question("trading", "Can you buy and sell it easily?", "সহজে কেনাবেচা করা যায়?",
+             "How much is bought and sold each day", "প্রতিদিন কত টাকার লেনদেন হয়", *DONT_MIND, (
+                 Level("Yes", "হ্যাঁ", "Easy to trade", "সহজে কেনাবেচা",
+                       "At least ৳50 lakh bought and sold every day", "প্রতিদিন অন্তত ৳50 লাখ লেনদেন",
                        (_q("turnover", 5),)),
                  Level("Yes, big company", "হ্যাঁ, বড় কোম্পানি", "Big company", "বড় কোম্পানি",
                        "A company worth ৳500 crore or more, with ৳1 crore or more traded every day",
-                       "৳500 কোটি বা তার বেশি মূলধনের কোম্পানি, প্রতিদিন ৳1 কোটি বা তার বেশি কেনাবেচা",
+                       "৳500 কোটি বা তার বেশি বাজার মূলধনের কোম্পানি, প্রতিদিন ৳1 কোটি বা তার বেশি লেনদেন",
                        (_q("mcap", 5000), _q("turnover", 10))),
              )),
 ]

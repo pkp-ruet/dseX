@@ -77,9 +77,9 @@ def assess(*, today: date, category: Optional[str], last_decided: Optional[date]
                 "en": f"Its year ended on {_en(due_from)}, about {m} months ago, and it has not announced "
                       "that year's results or dividend yet. DSE moves a company to Z when it misses the AGM "
                       "or the year's dividend decision.",
-                "bn": f"এর বছর শেষ হয়েছে {_bn(due_from)}, প্রায় {m} মাস আগে, কিন্তু সে বছরের আর্থিক ফল বা "
-                      "ডিভিডেন্ড এখনো জানায়নি। এজিএম বা বছরের ডিভিডেন্ডের সিদ্ধান্ত না হলে ডিএসই কোম্পানিকে Z "
-                      "ক্যাটাগরিতে নেয়।",
+                "bn": f"হিসাব বছর শেষ হয়েছে {_bn(due_from)}, প্রায় {m} মাস আগে; অথচ সে বছরের আর্থিক ফল বা "
+                      "ডিভিডেন্ড এখনো ঘোষণা করা হয়নি। এজিএম বা বছরের ডিভিডেন্ড সিদ্ধান্ত না হলে ডিএসই কোম্পানিকে Z "
+                      "ক্যাটাগরিতে নামিয়ে দেয়।",
             })
 
     if closed_visit is not None and (today - closed_visit).days <= VISIT_DAYS:
@@ -96,7 +96,7 @@ def assess(*, today: date, category: Optional[str], last_decided: Optional[date]
             "key": "losses", "level": "red",
             "en": "Its losses so far are bigger than all the money its shareholders put in. "
                   "That is one of DSE's reasons for category Z.",
-            "bn": "এ পর্যন্ত এর লোকসান শেয়ারহোল্ডারদের দেওয়া মোট মূলধনের চেয়েও বেশি। এটি Z ক্যাটাগরির একটি কারণ।",
+            "bn": "এ পর্যন্ত জমা লোকসান শেয়ারহোল্ডারদের দেওয়া মোট মূলধনের চেয়েও বেশি, যা Z ক্যাটাগরিতে যাওয়ার একটি কারণ।",
         })
 
     if data_age_years is not None and data_age_years >= 2:
@@ -105,7 +105,7 @@ def assess(*, today: date, category: Optional[str], last_decided: Optional[date]
         reasons.append({
             "key": "old_accounts", "level": "amber",
             "en": f"Its latest audited accounts{yr}. A company that stops reporting usually stops holding AGMs too.",
-            "bn": f"এর সর্বশেষ নিরীক্ষিত হিসাব{yr_bn}। যে কোম্পানি হিসাব দেওয়া বন্ধ করে, সাধারণত তার এজিএমও হয় না।",
+            "bn": f"সর্বশেষ নিরীক্ষিত হিসাব{yr_bn}। যে কোম্পানি হিসাব প্রকাশ বন্ধ করে, সাধারণত তার এজিএমও হয় না।",
         })
 
     if not any(r["level"] == "red" or r["key"] == "late_year" for r in reasons):

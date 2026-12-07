@@ -47,12 +47,12 @@ export default function AnalysisBody({
       <section className="an-why" aria-labelledby="an-why-t">
         <div className="an-why-head">
           <h2 id="an-why-t">
-            <T en="Why we say this" bn="কেন এমন বলছি" />
+            <T en="Why we say this" bn="মূল্যায়নের ভিত্তি" />
           </h2>
           <p>
             <T
               en="The six things we look at, each in a line and a picture. Every figure is in the numbers at the bottom of the page."
-              bn="যে ছয়টি দিক আমরা দেখি, প্রতিটি এক লাইনে আর একটি ছবিতে। সব সংখ্যা পেজের নিচে দেওয়া আছে।"
+              bn="ছয়টি দিকের মূল্যায়ন, প্রতিটি এক লাইনে ও একটি চিত্রে। সব সংখ্যা পেজের নিচে দেওয়া আছে।"
             />
           </p>
         </div>

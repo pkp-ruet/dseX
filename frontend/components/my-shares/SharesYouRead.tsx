@@ -57,10 +57,10 @@ export default function SharesYouRead({ exclude }: { exclude?: Set<string> }) {
           {changed > 0 ? (
             <T
               en={`Our analysis changed on ${changed} since you last looked`}
-              bn={`শেষ দেখার পর ${changed}টিতে আমাদের বিশ্লেষণ বদলেছে`}
+              bn={`শেষবার দেখার পর ${changed}টিতে আমাদের বিশ্লেষণ বদলেছে`}
             />
           ) : (
-            <T en="Nothing changed since you last looked" bn="শেষ দেখার পর কিছু বদলায়নি" />
+            <T en="Nothing changed since you last looked" bn="শেষবার দেখার পর কিছু বদলায়নি" />
           )}
         </span>
       </div>
@@ -82,7 +82,7 @@ export default function SharesYouRead({ exclude }: { exclude?: Set<string> }) {
                       </>
                     )}
                     {" · "}
-                    <T en={`last looked ${d.en}`} bn={`শেষ দেখা ${d.bn}`} />
+                    <T en={`last looked ${d.en}`} bn={`শেষবার দেখেছেন ${d.bn}`} />
                   </span>
                   {n > 0 && premium && (
                     <ul className="my-read-ch">
@@ -118,7 +118,7 @@ export default function SharesYouRead({ exclude }: { exclude?: Set<string> }) {
           <p>
             <T
               en="Premium shows what changed on each one, and tells you when our view of a share you read changes."
-              bn="প্রতিটিতে কী বদলেছে প্রিমিয়াম দেখায়, আর আপনার পড়া শেয়ারে আমাদের মত বদলালে জানিয়ে দেয়।"
+              bn="প্রতিটি শেয়ারে কী বদলেছে, প্রিমিয়াম তা দেখায়। আপনার পড়া শেয়ারে আমাদের মূল্যায়ন বদলালে জানিয়েও দেয়।"
             />
           </p>
           <PremiumGo

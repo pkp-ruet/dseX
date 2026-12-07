@@ -123,7 +123,7 @@ export default function SectorHighlights({
           note={
             <T
               en="Before tax. A high yield often means the price has fallen."
-              bn="কর কাটার আগে। বেশি ইল্ড মানে প্রায়ই দাম কমে গেছে।"
+              bn="কর কাটার আগের হিসাব। ইল্ড বেশি হওয়ার কারণ প্রায়ই দাম কমে যাওয়া।"
             />
           }
           stocks={topDividend}

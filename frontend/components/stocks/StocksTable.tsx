@@ -156,8 +156,8 @@ export default function StocksTable({ items, warnings }: { items: DirectoryItem[
           aria-label={L("Warnings", "সতর্কতা")}
         >
           <option value="all">{L("All companies", "সব কোম্পানি")}</option>
-          <option value="hide">{L(`Hide the ${warnCount} with a warning`, `সতর্কতার ${warnCount}টি বাদ দিন`)}</option>
-          <option value="only">{L(`Only the ${warnCount} with a warning`, `শুধু সতর্কতার ${warnCount}টি`)}</option>
+          <option value="hide">{L(`Hide the ${warnCount} with a warning`, `সতর্কতাসহ ${warnCount}টি বাদ দিন`)}</option>
+          <option value="only">{L(`Only the ${warnCount} with a warning`, `শুধু সতর্কতাসহ ${warnCount}টি`)}</option>
         </select>
 
         <div className="dt-pills" role="group" aria-label={L("Market category", "ক্যাটাগরি")}>

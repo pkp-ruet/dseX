@@ -20,10 +20,10 @@ export interface DateItem {
 }
 
 const RESULTS_WORDS: Record<UpcomingResult["purpose"], Bi> = {
-  q1: { en: "First-quarter results meeting", bn: "প্রথম প্রান্তিকের ফলের বোর্ড সভা" },
-  q2: { en: "Half-year results meeting", bn: "অর্ধবার্ষিক ফলের বোর্ড সভা" },
-  q3: { en: "Third-quarter results meeting", bn: "তৃতীয় প্রান্তিকের ফলের বোর্ড সভা" },
-  annual: { en: "Yearly results meeting", bn: "বার্ষিক ফলের বোর্ড সভা" },
+  q1: { en: "First-quarter results meeting", bn: "প্রথম প্রান্তিকের ফলের পর্ষদ সভা" },
+  q2: { en: "Half-year results meeting", bn: "অর্ধবার্ষিক ফলের পর্ষদ সভা" },
+  q3: { en: "Third-quarter results meeting", bn: "তৃতীয় প্রান্তিকের ফলের পর্ষদ সভা" },
+  annual: { en: "Yearly results meeting", bn: "বার্ষিক ফলের পর্ষদ সভা" },
 };
 
 /** Whole days from `fromIso` to `iso` (both YYYY-MM-DD). */
@@ -57,7 +57,7 @@ export function buildDates(todayIso: string, results: UpcomingResult[], own: Cor
     out.push({
       iso: r.date,
       code: r.code,
-      what: RESULTS_WORDS[r.purpose] ?? { en: "Results meeting", bn: "ফলের বোর্ড সভা" },
+      what: RESULTS_WORDS[r.purpose] ?? { en: "Results meeting", bn: "ফলের পর্ষদ সভা" },
       href: `/stock/${encodeURIComponent(r.code)}#results`,
     });
   }

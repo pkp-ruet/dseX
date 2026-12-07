@@ -313,11 +313,11 @@ export function reasonPart(key: string, v: Record<string, Figure>, def?: Screene
     case "cash_backed":
       return x === "yes" ? { en: "Profit came in as cash", bn: "মুনাফা নগদে এসেছে" }
         : x === "partly" ? { en: "Profit partly in cash", bn: "মুনাফার কিছুটা নগদে এসেছে" }
-        : { en: "Profit mostly on paper", bn: "মুনাফা বেশিরভাগই কাগজে" };
+        : { en: "Profit mostly on paper", bn: "মুনাফার বেশিরভাগই শুধু হিসাবে" };
     case "owners":
-      return x === "bought" ? { en: "Owners bought more than they sold", bn: "মালিকরা বেচার চেয়ে বেশি কিনেছেন" }
-        : x === "sold" ? { en: "Owners sold more than they bought", bn: "মালিকরা কেনার চেয়ে বেশি বেচেছেন" }
-        : { en: "No trades by its owners", bn: "মালিকদের কোনো লেনদেন নেই" };
+      return x === "bought" ? { en: "Owners bought more than they sold", bn: "উদ্যোক্তা-পরিচালকরা বিক্রির চেয়ে বেশি কিনেছেন" }
+        : x === "sold" ? { en: "Owners sold more than they bought", bn: "উদ্যোক্তা-পরিচালকরা কেনার চেয়ে বেশি বিক্রি করেছেন" }
+        : { en: "No trades by its owners", bn: "উদ্যোক্তা-পরিচালকদের কোনো লেনদেন নেই" };
   }
   if (n == null) return null;
   switch (key) {
@@ -326,10 +326,10 @@ export function reasonPart(key: string, v: Record<string, Figure>, def?: Screene
     case "change":
       return { en: `Today ${n > 0 ? "+" : ""}${r1(n)}%`, bn: `আজ ${n > 0 ? "+" : ""}${r1(n)}%` };
     case "pe":
-      return { en: `Price is ${r1(n)} years of profit`, bn: `দামে ${r1(n)} বছরের মুনাফা` };
+      return { en: `Price is ${r1(n)} years of profit`, bn: `পিই ${r1(n)}` };
     case "pb":
-      return n < 1 ? { en: "Priced under what it owns", bn: "সম্পদের চেয়ে কম দামে" }
-        : { en: `Priced at ${trim(n, 1)} times what it owns`, bn: `সম্পদের ${trim(n, 1)} গুণ দামে` };
+      return n < 1 ? { en: "Priced under what it owns", bn: "এনএভির চেয়ে কম দামে" }
+        : { en: `Priced at ${trim(n, 1)} times what it owns`, bn: `দাম এনএভির ${trim(n, 1)} গুণ` };
     case "range_pos": {
       const price = numOf(v.price), lo = numOf(v.lo52), hi = numOf(v.hi52);
       if (n <= 50 && price && lo && lo > 0) {
@@ -351,17 +351,17 @@ export function reasonPart(key: string, v: Record<string, Figure>, def?: Screene
       return n < 0.5 ? { en: "At its 52-week low", bn: "52 সপ্তাহের সর্বনিম্ন দামে" }
         : { en: `${r1(n)}% above its 52-week low`, bn: `52 সপ্তাহের সর্বনিম্নের চেয়ে ${r1(n)}% ওপরে` };
     case "owners_pct":
-      return { en: `Founders and directors own ${r0(n)}%`, bn: `উদ্যোক্তা ও পরিচালকদের হাতে ${r0(n)}%` };
+      return { en: `Founders and directors own ${r0(n)}%`, bn: `উদ্যোক্তা-পরিচালকদের হাতে ${r0(n)}% শেয়ার` };
     case "ret_1y":
       return n >= 0 ? { en: `Price up ${r0(n)}% in a year`, bn: `1 বছরে দাম ${r0(n)}% বেড়েছে` }
         : { en: `Price down ${r0(-n)}% in a year`, bn: `1 বছরে দাম ${r0(-n)}% কমেছে` };
     case "yield":
-      return n > 0 ? { en: `${r1(n)}% a year in cash`, bn: `বছরে ${r1(n)}% নগদ` }
+      return n > 0 ? { en: `${r1(n)}% a year in cash`, bn: `বছরে ${r1(n)}% নগদ ডিভিডেন্ড` }
         : { en: "No cash dividend", bn: "নগদ ডিভিডেন্ড নেই" };
     case "paid":
-      return n >= 5 ? { en: "Paid cash all 5 years", bn: "5 বছরই নগদ দিয়েছে" }
-        : n >= 3 ? { en: `Paid cash ${n} of 5 years`, bn: `5 বছরে ${n} বছর নগদ দিয়েছে` }
-        : { en: "Paid cash 2 of 5 years or fewer", bn: "5 বছরে 2 বছর বা কম নগদ দিয়েছে" };
+      return n >= 5 ? { en: "Paid cash all 5 years", bn: "টানা 5 বছর নগদ ডিভিডেন্ড দিয়েছে" }
+        : n >= 3 ? { en: `Paid cash ${n} of 5 years`, bn: `5 বছরের ${n} বছর নগদ ডিভিডেন্ড দিয়েছে` }
+        : { en: "Paid cash 2 of 5 years or fewer", bn: "5 বছরের 2 বছর বা তার কম নগদ ডিভিডেন্ড দিয়েছে" };
     case "record_days": {
       const when = n === 0 ? { en: "Record date today", bn: "আজ রেকর্ড ডেট" }
         : n === 1 ? { en: "Record date tomorrow", bn: "আগামীকাল রেকর্ড ডেট" }
@@ -377,14 +377,14 @@ export function reasonPart(key: string, v: Record<string, Figure>, def?: Screene
         : n > 0 ? { en: `Profit up ${r0(n)}%`, bn: `মুনাফা ${r0(n)}% বেড়েছে` }
         : { en: `Profit down ${r0(-n)}%`, bn: `মুনাফা ${r0(-n)}% কমেছে` };
     case "roe":
-      return { en: `Earns ${r0(n)}% on its owners' money`, bn: `মালিকদের টাকায় ${r0(n)}% মুনাফা` };
+      return { en: `Earns ${r0(n)}% on its owners' money`, bn: `নিজস্ব মূলধনে ${r0(n)}% মুনাফা` };
     case "mcap":
-      return { en: `Worth ${fmt(n, "crore", 0)}`, bn: `মূল্য ${fmt(n, "crore", 0, true)}` };
+      return { en: `Worth ${fmt(n, "crore", 0)}`, bn: `বাজার মূলধন ${fmt(n, "crore", 0, true)}` };
     case "turnover":
       return { en: `${fmt(n, "lakh", 0)} traded a day`, bn: `দিনে ${fmt(n, "lakh", 0, true)} লেনদেন` };
     case "loans":
-      return n < 1 ? { en: "Almost no loans", bn: "প্রায় ঋণ নেই" }
-        : { en: `Loans ${r0(n)}% of its value`, bn: `ঋণ বাজারমূল্যের ${r0(n)}%` };
+      return n < 1 ? { en: "Almost no loans", bn: "ঋণ প্রায় নেই" }
+        : { en: `Loans ${r0(n)}% of its value`, bn: `ঋণ বাজার মূলধনের ${r0(n)}%` };
   }
   if (!def) return null;
   const w = figureWords(x, def);
@@ -478,22 +478,22 @@ export function keyOf(list: ScreenerReady | undefined, sort: string | null, defs
 
 /** The key figure's column name in plain words (+ the unit when the cells are bare numbers). */
 const KEY_HEAD: Record<string, Bi> = {
-  pe: { en: "Years of profit (P/E)", bn: "কত বছরের মুনাফা (পিই)" },
-  pb: { en: "Price vs what it owns (P/B)", bn: "সম্পদের তুলনায় দাম (পিবি)" },
-  yield: { en: "Cash a year", bn: "বছরে নগদ" },
-  paid: { en: "Years it paid cash", bn: "যত বছর নগদ দিয়েছে" },
+  pe: { en: "Years of profit (P/E)", bn: "পিই" },
+  pb: { en: "Price vs what it owns (P/B)", bn: "পিবি" },
+  yield: { en: "Cash a year", bn: "ডিভিডেন্ড ইল্ড" },
+  paid: { en: "Years it paid cash", bn: "নগদ ডিভিডেন্ডের বছর" },
   record_days: { en: "Record date in", bn: "রেকর্ড ডেট বাকি" },
-  mcap: { en: "Company value", bn: "কোম্পানির মূল্য" },
+  mcap: { en: "Company value", bn: "বাজার মূলধন" },
   turnover: { en: "Traded a day", bn: "দিনে লেনদেন" },
-  profit_change: { en: "Profit change", bn: "মুনাফা বদল" },
-  loans: { en: "Loans vs its value", bn: "মূল্যের তুলনায় ঋণ" },
+  profit_change: { en: "Profit change", bn: "মুনাফার পরিবর্তন" },
+  loans: { en: "Loans vs its value", bn: "বাজার মূলধনে ঋণ" },
   owners_pct: { en: "Founders own", bn: "উদ্যোক্তাদের হাতে" },
   from_high: { en: "Below 52-week high", bn: "52 সপ্তাহের সর্বোচ্চ থেকে নিচে" },
   from_low: { en: "Above 52-week low", bn: "52 সপ্তাহের সর্বনিম্ন থেকে ওপরে" },
   range_pos: { en: "Place in its year", bn: "বছরে দামের অবস্থান" },
-  ret_1y: { en: "1-year change", bn: "1 বছরের বদল" },
+  ret_1y: { en: "1-year change", bn: "1 বছরে পরিবর্তন" },
   eps: { en: "Profit a share", bn: "শেয়ারপ্রতি মুনাফা" },
-  roe: { en: "Profit on owners' money", bn: "মালিকদের টাকায় মুনাফা" },
+  roe: { en: "Profit on owners' money", bn: "নিজস্ব মূলধনে মুনাফা" },
   score: { en: "Our score", bn: "আমাদের স্কোর" },
 };
 

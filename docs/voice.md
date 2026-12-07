@@ -3,6 +3,10 @@
 How every sentence on the site is written, in English and in Bengali. Decided
 2026-10-27. CLAUDE.md links here; read it before writing or changing copy.
 
+**Bengali has its own guide since 2026-12-07: `docs/voice-bn.md`** (the
+"business desk" voice, its word list and the lint guards). Where the two
+disagree on Bengali, that one wins.
+
 ## One language per page
 
 The reader picks English or বাংলা with the switch in the navbar. Everything on

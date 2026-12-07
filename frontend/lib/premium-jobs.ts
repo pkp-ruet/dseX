@@ -22,13 +22,13 @@ export type Job = "understand" | "find" | "watch";
 // be looked at for free; Premium tells you what to do and brings it to you.
 export const PREMIUM_RULE: Bi = {
   en: "Look for free. Premium tells you what to do.",
-  bn: "দেখা ফ্রি। কী করবেন, তা জানায় প্রিমিয়াম।",
+  bn: "দেখা ফ্রি। করণীয় জানায় প্রিমিয়াম।",
 };
 
 export const JOBS: Record<Job, { name: Bi; line: Bi }> = {
   understand: {
     name: { en: "Understand", bn: "বুঝুন" },
-    line: { en: "Why we say it, on any share", bn: "যেকোনো শেয়ারে আমরা কেন এমন বলছি" },
+    line: { en: "Why we say it, on any share", bn: "যেকোনো শেয়ারে আমাদের মূল্যায়নের কারণ" },
   },
   find: {
     name: { en: "Find", bn: "খুঁজুন" },
@@ -37,7 +37,7 @@ export const JOBS: Record<Job, { name: Bi; line: Bi }> = {
   watch: {
     // "Alerts", not "Watch": Watch is the share's button (2026-11-25).
     name: { en: "Alerts", bn: "অ্যালার্ট" },
-    line: { en: "Your shares checked every day", bn: "আপনার শেয়ার প্রতিদিন যাচাই" },
+    line: { en: "Your shares checked every day", bn: "প্রতিদিন আপনার শেয়ারে নজরদারি" },
   },
 };
 
@@ -50,33 +50,33 @@ export const JOB_EXPLAIN: Record<Job, { what: Bi; gets: Bi[] }> = {
   understand: {
     what: {
       en: "We read the company's results, notices and price history for you, and explain in plain words what they mean: is the price fair, is the dividend safe, and what to keep an eye on.",
-      bn: "আমরা কোম্পানির আর্থিক ফল, নোটিশ আর দামের ইতিহাস আপনার হয়ে পড়ি, তারপর সহজ ভাষায় বুঝিয়ে বলি এর মানে কী: দাম ঠিক আছে কি না, ডিভিডেন্ড নিরাপদ কি না, আর কোন দিকে খেয়াল রাখবেন।",
+      bn: "কোম্পানির আর্থিক ফল, নোটিশ ও দামের ইতিহাস আমরা আপনার হয়ে পড়ি এবং সহজ ভাষায় এর অর্থ বুঝিয়ে বলি: দাম ন্যায্য কি না, ডিভিডেন্ড নিরাপদ কি না, আর কোন দিকে নজর রাখা দরকার।",
     },
     gets: [
       { en: "Answers in plain words", bn: "সহজ ভাষায় উত্তর" },
-      { en: "Updated every trading day", bn: "প্রতি লেনদেনের দিনে নতুন করে" },
+      { en: "Updated every trading day", bn: "প্রতি কার্যদিবসে হালনাগাদ" },
       { en: "On every DSE share", bn: "ডিএসইর সব শেয়ারে" },
     ],
   },
   find: {
     what: {
       en: "We check every company on the DSE each day and show you the full list of shares that pass, with the reason each one is there.",
-      bn: "আমরা প্রতিদিন ডিএসইর সব কোম্পানি যাচাই করি, আর যেগুলো পাস করে তার পুরো তালিকা দেখাই, প্রতিটি কেন তালিকায় আছে তা সহ।",
+      bn: "আমরা প্রতিদিন ডিএসইর সব কোম্পানি যাচাই করি। যেগুলো সব মানদণ্ডে উত্তীর্ণ হয়, তার পূর্ণ তালিকা দেখাই, প্রতিটি কেন তালিকায় আছে তার কারণসহ।",
     },
     gets: [
       { en: "The full list, not just 3", bn: "শুধু 3টি নয়, পুরো তালিকা" },
       { en: "Why each share is there", bn: "প্রতিটি শেয়ার কেন আছে" },
-      { en: "Checked every trading day", bn: "প্রতি লেনদেনের দিনে যাচাই" },
+      { en: "Checked every trading day", bn: "প্রতি কার্যদিবসে পরীক্ষা" },
     ],
   },
   watch: {
     what: {
       en: "We look after your shares every trading day: we tell you when something changes, check your portfolio five ways, and show what needs your attention, so you don't have to search for it yourself.",
-      bn: "আমরা প্রতি লেনদেনের দিনে আপনার শেয়ারের খেয়াল রাখি: কিছু বদলালে জানাই, পাঁচভাবে পোর্টফোলিও যাচাই করি, আর কোথায় নজর দেওয়া দরকার তা দেখাই, যাতে আপনাকে নিজে খুঁজতে না হয়।",
+      bn: "প্রতি কার্যদিবসে আমরা আপনার শেয়ারে নজর রাখি: কিছু বদলালে জানাই, পাঁচটি দিক থেকে পোর্টফোলিও পরীক্ষা করি এবং কোথায় মনোযোগ দেওয়া দরকার তা দেখাই। আপনাকে নিজে খুঁজতে হয় না।",
     },
     gets: [
-      { en: "Checked after every trading day", bn: "প্রতি লেনদেনের পরে যাচাই" },
-      { en: "A notification when it matters", bn: "দরকারি খবরে নোটিফিকেশন" },
+      { en: "Checked after every trading day", bn: "প্রতিদিন লেনদেন শেষে পরীক্ষা" },
+      { en: "A notification when it matters", bn: "জরুরি খবরে নোটিফিকেশন" },
       { en: "What needs your attention", bn: "কোথায় নজর দেবেন" },
     ],
   },

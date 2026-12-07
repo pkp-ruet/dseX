@@ -30,7 +30,7 @@ export const RULE_KINDS: RuleKind[] = [
   { key: "dividend_cut", label: { en: "The dividend is cut or skipped", bn: "ডিভিডেন্ড কমালে বা না দিলে" } },
   { key: "last_day", label: { en: "Tomorrow is the last day to buy for a dividend", bn: "কাল ডিভিডেন্ড পেতে কেনার শেষ দিন হলে" } },
   { key: "day_drop", label: { en: "It falls {v}% or more in a day", bn: "এক দিনে দাম {v}% বা বেশি কমলে" }, value: 5, values: [3, 5, 8] },
-  { key: "breakeven", label: { en: "It is back to the price I paid", bn: "আমার কেনা দামে ফিরলে" }, held: true },
+  { key: "breakeven", label: { en: "It is back to the price I paid", bn: "কেনা দামে ফিরলে" }, held: true },
   { key: "grade_up", label: { en: "Our grade moves up", bn: "আমাদের গ্রেড উঠলে" } },
   { key: "z_category", label: { en: "It moves to the Z category", bn: "জেড ক্যাটাগরিতে গেলে" } },
   { key: "owners_selling", label: { en: "Founders or directors announce a sale", bn: "উদ্যোক্তা বা পরিচালক বিক্রির ঘোষণা দিলে" } },

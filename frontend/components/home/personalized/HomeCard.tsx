@@ -126,14 +126,14 @@ export default function HomeCard({
       "clay",
       <>
         {eyebrow(<IconStar size={16} />, bn ? "প্রথম ধাপ" : "Your first step")}
-        <h3 className="hm-sl-title">{bn ? "আপনার শেয়ার যোগ করুন, বা কয়েকটিতে নজর রাখুন" : "Add your shares, or watch a few"}</h3>
+        <h3 className="hm-sl-title">{bn ? "আপনার শেয়ার যোগ করুন, অথবা কয়েকটি নজরে রাখুন" : "Add your shares, or watch a few"}</h3>
         <p className="hm-sl-body">
           {bn
-            ? "প্রতিদিন বাজার বন্ধের পর আমরা সেগুলো দেখি, আর আর্থিক ফল, ডিভিডেন্ড বা সতর্কতা এলে এখানে জানাই।"
+            ? "প্রতিদিন লেনদেন শেষে সেগুলো পর্যালোচনা করা হয়। আর্থিক ফল, ডিভিডেন্ড বা সতর্কতা এলে এখানেই জানানো হবে।"
             : "We check them after every close and tell you here when results, a dividend or a warning comes."}
         </p>
         <div className="hm-sl-acts">
-          <Button href="/portfolio">{bn ? "আমার শেয়ার যোগ করুন" : "Add the shares I own"}</Button>
+          <Button href="/portfolio">{bn ? "কেনা শেয়ার যোগ করুন" : "Add the shares I own"}</Button>
           <Button href="/my" variant="quiet">
             {bn ? "শেয়ারে নজর রাখুন" : "Watch a share"}
           </Button>
@@ -156,7 +156,7 @@ export default function HomeCard({
     const tips: { href: string; en: string; bn: string; key: string }[] = [
       { key: "portfolio", href: "/portfolio#ch-answer", en: "Your portfolio check", bn: "আপনার পোর্টফোলিও যাচাই" },
       { key: "buy-list", href: "/buy-list", en: "Today's Buy List", bn: "আজকের কেনার তালিকা" },
-      { key: "analysis", href: "/dsestockranking", en: "Our full analysis of any share", bn: "যেকোনো শেয়ারে আমাদের পুরো বিশ্লেষণ" },
+      { key: "analysis", href: "/dsestockranking", en: "Our full analysis of any share", bn: "যেকোনো শেয়ারের পূর্ণ বিশ্লেষণ" },
       { key: "calendar", href: "/dividend-calendar", en: "Every dividend coming up", bn: "সামনের সব ডিভিডেন্ড" },
     ];
     return frame(
@@ -167,7 +167,7 @@ export default function HomeCard({
         <h3 className="hm-sl-title">{bn ? "এগুলো দিয়ে শুরু করুন" : "Try these first"}</h3>
         <p className="hm-sl-body">
           {bn
-            ? `প্রিমিয়াম ${fw?.days_left ?? 7} দিন খোলা। পাঠকেরা এই চারটি সবচেয়ে বেশি ব্যবহার করেন।`
+            ? `আরও ${fw?.days_left ?? 7} দিন প্রিমিয়াম খোলা থাকবে। পাঠকেরা এই চারটি অংশ সবচেয়ে বেশি ব্যবহার করেন।`
             : `Premium is open for ${fw?.days_left ?? 7} more days. These are the four parts readers use most.`}
         </p>
         <div className="hm-sl-acts">
@@ -218,7 +218,7 @@ export default function HomeCard({
           <h3 className="hm-sl-title">{bn ? "আইফোনে নোটিফিকেশন পান" : "Get notifications on your iPhone"}</h3>
           <p className="hm-sl-body">
             {bn
-              ? "Share, তারপর Add to Home Screen চাপুন। এরপর সেখান থেকে TopStockBD খুলে নোটিফিকেশন চালু করুন।"
+              ? "Share-এ ট্যাপ করুন, তারপর Add to Home Screen। এরপর হোম স্ক্রিন থেকে TopStockBD খুলে নোটিফিকেশন চালু করুন।"
               : "Tap Share, then Add to Home Screen, and open TopStockBD from there. Then you can turn them on."}
           </p>
           <div className="hm-sl-acts">
@@ -233,13 +233,13 @@ export default function HomeCard({
           <h3 className="hm-sl-title">{bn ? "আপনার শেয়ারের নোটিফিকেশন চালু করুন" : "Turn on notifications for your shares"}</h3>
           <p className="hm-sl-body">
             {bn
-              ? "আপনার প্রাইস অ্যালার্ট, ডিভিডেন্ড আর শেয়ারে কী বদলাল, এই ফোনেই। চাইলে যেকোনো সময় বন্ধ করতে পারবেন।"
+              ? "প্রাইস অ্যালার্ট, ডিভিডেন্ড ও আপনার শেয়ারের পরিবর্তনের খবর এই ফোনেই পাবেন। চাইলে যেকোনো সময় বন্ধ করা যাবে।"
               : "Your price alerts, dividends and what changed on your shares, on this phone. You can turn them off any time."}
           </p>
           {pushFailed && (
             <p className="hm-sl-small text-negative">
               {bn
-                ? "চালু করা যায়নি। ব্রাউজার আটকে দিলে এই সাইটের নোটিফিকেশন চালু করে আবার চেষ্টা করুন।"
+                ? "চালু করা যায়নি। ব্রাউজার আটকে দিয়ে থাকলে এই সাইটের নোটিফিকেশনের অনুমতি দিয়ে আবার চেষ্টা করুন।"
                 : "We couldn't turn them on. If your browser blocked them, allow notifications for this site and try again."}
             </p>
           )}

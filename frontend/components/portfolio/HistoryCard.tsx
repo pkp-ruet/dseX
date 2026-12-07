@@ -80,7 +80,7 @@ export default function HistoryCard({
 
       note={L(
         "Every buy, sale, dividend and bonus, newest first.",
-        "প্রতিটি কেনা, বেচা, ডিভিডেন্ড আর বোনাস, নতুনগুলো আগে।",
+        "প্রতিটি কেনা, বিক্রি, ডিভিডেন্ড ও বোনাস, নতুনগুলো আগে।",
       )}
       right={
         <Link href={statementHref} className={`pf-link ${bnText}`} lang={bn ? "bn" : undefined}>
@@ -148,7 +148,7 @@ export default function HistoryCard({
         <p className="pf-fine">
           {L(
             "Removing a row only changes this list. To change your shares, edit the holding itself.",
-            "সারি মুছলে শুধু এই তালিকা বদলায়। শেয়ারের সংখ্যা বদলাতে হোল্ডিংটি এডিট করুন।",
+            "সারি মুছলে শুধু এই তালিকা বদলায়। শেয়ারের সংখ্যা বদলাতে শেয়ারটির তথ্য সম্পাদনা করুন।",
           )}
         </p>
       </div>

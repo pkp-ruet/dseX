@@ -23,13 +23,13 @@ export function groupTitle(g: ForYouGroup): Bi {
     case "own":
       return { en: `Because you own ${a}`, bn: `যেহেতু আপনার কাছে ${a} আছে` };
     case "follow":
-      return { en: `Because you follow ${a}`, bn: `যেহেতু আপনি ${a} ফলো করেন` };
+      return { en: `Because you follow ${a}`, bn: `যেহেতু ${a} আপনার ওয়াচলিস্টে আছে` };
     case "read":
       return g.days && g.days >= 2
         ? { en: `Because you looked at ${a} on ${g.days} days`, bn: `যেহেতু আপনি ${g.days} দিন ${a} দেখেছেন` }
         : { en: `Because you looked at ${a}`, bn: `যেহেতু আপনি সম্প্রতি ${a} দেখেছেন` };
     default:
-      return { en: "To fill a gap in your money", bn: "আপনার টাকার একটি ফাঁক পূরণে" };
+      return { en: "To fill a gap in your money", bn: "আপনার পোর্টফোলিওর একটি ঘাটতি পূরণে" };
   }
 }
 
@@ -71,7 +71,7 @@ function PickPanel({ pick, onHide }: { pick: ForYouPick; onHide?: (p: ForYouPick
             </button>
           )}
           <span className="fu-follow">
-            <T en="Follow" bn="ফলো" />
+            <T en="Follow" bn="নজর রাখুন" />
             <StarButton code={pick.code} />
           </span>
         </span>

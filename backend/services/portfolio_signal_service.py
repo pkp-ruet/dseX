@@ -215,7 +215,7 @@ def check_and_notify(not_before_dhaka_hour: Optional[int] = None) -> dict:
                     f"{names} are now marked Sell. Please read the reasons on their pages before you decide.")
         else:
             title = "আপনার পোর্টফোলিওর একটি সংকেত বদলেছে"
-            body = f"{names}-এ এখন বিক্রির সংকেত আছে। সিদ্ধান্তের আগে শেয়ারের পেজে কারণটি পড়ে নিন।"
+            body = f"{names}-এ এখন বিক্রির সংকেত। সিদ্ধান্ত নেওয়ার আগে শেয়ারের পেজে কারণটি পড়ে নিন।"
         payload = {
             "title": title,
             "body": body,

@@ -90,10 +90,10 @@ TRAIT_MIN_LEVEL = {"price": 2, "dividends": 1, "growth": 1, "safety": 1, "tradin
 def _buy(f, ctx):
     sig = f.get("signal")
     if sig == "buy":
-        return True, "Good company, fair price today", "ভালো কোম্পানি, আজ ঠিকঠাক দাম"
+        return True, "Good company, fair price today", "ভালো কোম্পানি, আজকের দামও ন্যায্য"
     if sig == "sell":
         return False, "The business is weak", "ব্যবসা দুর্বল"
-    return False, "Not at a good price today", "আজ দাম সুবিধার নয়"
+    return False, "Not at a good price today", "আজকের দাম সুবিধাজনক নয়"
 
 
 def completeness(f: dict) -> Optional[float]:
@@ -112,20 +112,20 @@ def completeness(f: dict) -> Optional[float]:
 def _enough_data(f, ctx):
     dc = completeness(f)
     if dc is None:
-        return False, "Too few figures to trust the grade", "গ্রেডে ভরসা করার মতো যথেষ্ট তথ্য নেই"
+        return False, "Too few figures to trust the grade", "গ্রেডের ওপর আস্থা রাখার মতো যথেষ্ট তথ্য নেই"
     pct = _r(dc * 100, 0)
     return dc >= MIN_COMPLETENESS, f"{pct}% of the figures we check are there", \
-        f"আমরা যে তথ্য দেখি তার {pct}% আছে"
+        f"মূল্যায়নের তথ্যের {pct}% পাওয়া গেছে"
 
 
 ENOUGH_DATA = rl.Check("enough_data", "We have enough of its figures to trust the grade",
-                       "গ্রেডে ভরসা করার মতো যথেষ্ট তথ্য আছে", _enough_data)
+                       "গ্রেডের ওপর আস্থা রাখার মতো যথেষ্ট তথ্য আছে", _enough_data)
 
 GATE: list[rl.Check] = [
     # The Buy signal underneath; worded without it since 2026-11-01 (Buy /
     # Sell shows only in the stock report and the portfolio's Premium parts).
     rl.Check("buy", "A good company at a fair price today, traded enough, not at its yearly top",
-             "ভালো কোম্পানি, আজ ঠিকঠাক দাম, যথেষ্ট লেনদেন, বছরের সর্বোচ্চে নয়", _buy),
+             "ভালো কোম্পানি, আজকের দাম ন্যায্য, যথেষ্ট লেনদেন হয়, দাম বছরের সর্বোচ্চে নয়", _buy),
     rl.PROFITABLE,
     rl.NO_GOVERNANCE,
     rl.DEBT_OK,
@@ -139,14 +139,14 @@ def _strong_company(f, ctx):
     if key == "unknown":
         return False, "Not graded", "গ্রেড নেই"
     return (key in ("good", "excellent"),
-            f"We grade it {TIER_WORDS[key].lower()}", f"আমাদের গ্রেডে {TIER_WORDS_BN[key]}")
+            f"We grade it {TIER_WORDS[key].lower()}", f"গ্রেড: {TIER_WORDS_BN[key]}")
 
 
 # "Picked for you": no price test. A strong company is worth knowing about
 # whatever it costs today; whether to buy it now is the Buy List's question.
 EXPLORE_GATE: list[rl.Check] = [
     rl.Check("strong", "A company we grade mostly strong or better",
-             "আমাদের গ্রেডে বেশিরভাগ দিকে শক্তিশালী বা তার বেশি", _strong_company),
+             "গ্রেড বেশিরভাগ দিকে শক্তিশালী বা তার ওপরে", _strong_company),
     rl.PROFITABLE,
     rl.NO_GOVERNANCE,
     rl.DEBT_OK,
@@ -399,11 +399,11 @@ def _price_point(c: dict) -> Optional[dict]:
     yrs = max(1, round(pe))
     if own and own > 0 and pe < own and round(own) > yrs:
         return _pt(f"You pay {yrs} years of its profit; it is usually {round(own)}",
-                   f"দাম এখন এর {yrs} বছরের মুনাফার সমান; সাধারণত থাকে {round(own)} বছরের")
+                   f"পিই এখন {yrs}, যেখানে স্বাভাবিক পিই {round(own)}")
     if sect and sect > 0 and pe < sect and round(sect) > yrs:
         return _pt(f"You pay {yrs} years of its profit; similar companies cost {round(sect)}",
-                   f"দাম এখন এর {yrs} বছরের মুনাফার সমান; একই সেক্টরের কোম্পানিতে {round(sect)} বছরের")
-    return _pt(f"You pay {yrs} years of its profit", f"দাম এখন এর {yrs} বছরের মুনাফার সমান")
+                   f"পিই এখন {yrs}, একই সেক্টরের কোম্পানিগুলোর {round(sect)}")
+    return _pt(f"You pay {yrs} years of its profit", f"পিই এখন {yrs}")
 
 
 def _dividend_point(c: dict) -> Optional[dict]:
@@ -412,22 +412,22 @@ def _dividend_point(c: dict) -> Optional[dict]:
         return None
     per = c.get("cash_per_10k")
     tail_en = f", about ৳{per:,} on ৳10,000" if per else ""
-    tail_bn = f", ৳10,000-এ প্রায় ৳{per:,}" if per else ""
-    return _pt(f"Pays {_r(y)}% a year in cash before tax{tail_en}", f"কর কাটার আগে বছরে {_r(y)}% নগদ ডিভিডেন্ড{tail_bn}")
+    tail_bn = f", ৳10,000 বিনিয়োগে প্রায় ৳{per:,}" if per else ""
+    return _pt(f"Pays {_r(y)}% a year in cash before tax{tail_en}", f"করের আগে বছরে {_r(y)}% নগদ ডিভিডেন্ড{tail_bn}")
 
 
 def _profit_point(c: dict) -> Optional[dict]:
     v, en, bn = rl.profit_trend(c)
     if v is None or v < 5:
         return None
-    return _pt(f"Profit up {_r(v, 0)}% ({en})", f"মুনাফা {_r(v, 0)}% বেশি ({bn})")
+    return _pt(f"Profit up {_r(v, 0)}% ({en})", f"মুনাফা বেড়েছে {_r(v, 0)}% ({bn})")
 
 
 def _room_point(c: dict) -> Optional[dict]:
     d = _n(c.get("pct_below_high"))
     if d is None or d < 10:
         return None
-    return _pt(f"{_r(d, 0)}% below its 1-year high", f"এক বছরের সর্বোচ্চ দামের চেয়ে {_r(d, 0)}% কম")
+    return _pt(f"{_r(d, 0)}% below its 1-year high", f"এক বছরের সর্বোচ্চ দামের চেয়ে {_r(d, 0)}% নিচে")
 
 
 def _fair_point(c: dict) -> Optional[dict]:
@@ -497,10 +497,10 @@ def _graded(c: dict, explore: bool = False) -> tuple[str, str]:
     """ "We grade it mostly strong, and its price is low." (explore: no price) """
     g_en, g_bn = group_words(c)
     if explore:
-        return f"We grade it {g_en.lower()}.", f"আমাদের গ্রেডে এটি {g_bn}।"
+        return f"We grade it {g_en.lower()}.", f"গ্রেড অনুযায়ী কোম্পানিটি {g_bn}।"
     p_en, p_bn = _PRICE_IS[pick_price_word(c)]
     return (f"We grade it {g_en.lower()}, and {p_en}.",
-            f"আমাদের গ্রেডে এটি {g_bn}, {p_bn}।")
+            f"গ্রেড অনুযায়ী কোম্পানিটি {g_bn}, {p_bn}।")
 
 
 def _top_why(c: dict, lv: Optional[dict], explore: bool = False) -> tuple[str, str, Optional[str]]:
@@ -520,15 +520,15 @@ def _top_why(c: dict, lv: Optional[dict], explore: bool = False) -> tuple[str, s
     if (lv.get("dividends") or 0) >= 2 and y:
         extra, said = (f"and it pays {_r(y)}% a year in cash", f"বছরে {_r(y)}% নগদ ডিভিডেন্ড দেয়"), "dividends"
     elif trend is not None and trend >= 15:
-        extra, said = (f"with profit up {_r(trend, 0)}% ({t_en})", f"মুনাফা {_r(trend, 0)}% বেশি ({t_bn})"), "growth"
+        extra, said = (f"with profit up {_r(trend, 0)}% ({t_en})", f"মুনাফা বেড়েছে {_r(trend, 0)}% ({t_bn})"), "growth"
     elif below is not None and below >= 20 and not explore:
-        extra, said = (f"{_r(below, 0)}% below its 1-year high", f"এক বছরের সর্বোচ্চের চেয়ে {_r(below, 0)}% কম"), "room"
+        extra, said = (f"{_r(below, 0)}% below its 1-year high", f"দাম এক বছরের সর্বোচ্চের চেয়ে {_r(below, 0)}% নিচে"), "room"
     elif (lv.get("trading") or 0) >= 2:
-        extra = ("and one of the market's big, easy-to-trade names", "বাজারের বড়, সহজে কেনাবেচার শেয়ার")
+        extra = ("and one of the market's big, easy-to-trade names", "বাজারের বড় ও সহজে কেনাবেচা করা যায় এমন শেয়ার")
     elif (lv.get("safety") or 0) >= 2:
-        extra = ("with almost no loans", "প্রায় কোনো ঋণ নেই")
+        extra = ("with almost no loans", "ঋণ নেই বললেই চলে")
     elif explore and c.get("paid_years") == 5:
-        extra = ("and it has paid cash every year for 5 years", "গত 5 বছর প্রতি বছর নগদ ডিভিডেন্ড দিয়েছে")
+        extra = ("and it has paid cash every year for 5 years", "টানা 5 বছর নগদ ডিভিডেন্ড দিয়েছে")
     if explore:
         head = (("A company strong all round", "সব দিকে শক্তিশালী কোম্পানি") if s >= 75
                 else ("A mostly strong company", "বেশিরভাগ দিকে শক্তিশালী কোম্পানি"))
@@ -556,32 +556,32 @@ def words(c: dict, kind: str, anchor: Optional[str], shared: list[dict], prof: d
         if w:
             why = (f"You already own it, and it is only {_r(w, 0)}% of your money. "
                    f"At today's price it still passes all {N_CHECKS} of our checks.",
-                   f"শেয়ারটি আপনার কাছে আছে, আর এটি আপনার টাকার মাত্র {_r(w, 0)}%। "
-                   f"আজকের দামেও এটি আমাদের {N_CHECKS}টি যাচাইয়ের সবগুলো পার করে।")
+                   f"শেয়ারটি আপনার পোর্টফোলিওতে আছে, তবে বিনিয়োগের মাত্র {_r(w, 0)}%। "
+                   f"আজকের দামেও আমাদের {N_CHECKS}টি মানদণ্ডের সবগুলোতে উত্তীর্ণ।")
         else:
             why = (f"You already own it, and at today's price it still passes all {N_CHECKS} of our checks.",
-                   f"শেয়ারটি আপনার কাছে আছে, আর আজকের দামেও এটি আমাদের {N_CHECKS}টি যাচাইয়ের সবগুলো পার করে।")
+                   f"শেয়ারটি আপনার পোর্টফোলিওতে আছে, আর আজকের দামেও আমাদের {N_CHECKS}টি মানদণ্ডের সবগুলোতে উত্তীর্ণ।")
     elif kind == "watched":
         tag = ("On your watchlist", "আপনার ওয়াচলিস্টে")
         why = (f"You follow it, and today it passes all {N_CHECKS} of our checks. {g_en}",
-               f"আপনি শেয়ারটি ফলো করছেন, আর আজ এটি আমাদের {N_CHECKS}টি যাচাইয়ের সবগুলো পার করেছে। {g_bn}")
+               f"শেয়ারটি আপনার ওয়াচলিস্টে আছে, আর আজ আমাদের {N_CHECKS}টি মানদণ্ডের সবগুলোতে উত্তীর্ণ। {g_bn}")
     elif kind == "upgrade":
         a_key = tier_key(anchor_score)
         tag = (f"Stronger than {anchor}", f"{anchor}-এর চেয়ে শক্তিশালী")
         if a_key == "unknown":
-            a_en, a_bn = "which we have not graded", "যার গ্রেড আমাদের কাছে নেই"
+            a_en, a_bn = "which we have not graded", "যার কোনো গ্রেড আমরা দিইনি"
         else:
             a_en = f"which we grade {TIER_WORDS[a_key].lower()}"
-            a_bn = f"আমাদের গ্রেডে যা {TIER_WORDS_BN[a_key]}"
+            a_bn = f"যার গ্রেড {TIER_WORDS_BN[a_key]}"
         mine_en, mine_bn = group_words(c)
         why = (f"It is in the same business as {anchor}, {a_en}. This one we grade {mine_en.lower()}.",
-               f"এটি {anchor}-এর মতো একই ব্যবসায়, {a_bn}। এটি আমাদের গ্রেডে {mine_bn}।")
+               f"{anchor}-এর একই ব্যবসায় আছে, {a_bn}। এই কোম্পানির গ্রেড {mine_bn}।")
         skip = ("grade",)
     elif kind == "similar":
         own = anchor in prof["held"]
         tag = (f"Like {anchor}", f"{anchor}-এর মতো")
         why = (f"It is in the same business as {anchor}, which you {'own' if own else 'follow'}. {g_en}",
-               f"আপনার {'কেনা' if own else 'ফলো করা'} {anchor}-এর মতো একই ব্যবসা। {g_bn}")
+               f"আপনার {'পোর্টফোলিওর' if own else 'ওয়াচলিস্টের'} {anchor}-এর একই ব্যবসা। {g_bn}")
     elif kind == "style":
         t = shared[0]
         lead = t["key"]
@@ -594,14 +594,14 @@ def words(c: dict, kind: str, anchor: Optional[str], shared: list[dict], prof: d
         if top[0] and top[1]["pct"] > 0:
             pct = _r(top[1]["pct"], 0)
             why = (f"{pct}% of your money is in {top[0]}. This one adds {sec}, a business none of your stocks are in.",
-                   f"আপনার টাকার {pct}% আছে {_sector_bn_name(top[0])} সেক্টরে। এটি যোগ করে {sec_bn}, "
+                   f"আপনার বিনিয়োগের {pct}% {_sector_bn_name(top[0])} সেক্টরে। এটি যোগ করবে {sec_bn}, "
                    f"যে ব্যবসায় আপনার কোনো শেয়ার নেই।")
         else:
             why = (f"Adds {sec}, a business none of your stocks are in.",
-                   f"{sec_bn} সেক্টর যোগ হয়, আপনার কোনো শেয়ার এই ব্যবসায় নেই।")
+                   f"{sec_bn} সেক্টর যোগ হবে, যে ব্যবসায় আপনার কোনো শেয়ার নেই।")
     else:
         if explore:
-            tag = ("Worth a look", "দেখার মতো")
+            tag = ("Worth a look", "দেখে রাখার মতো")
         else:
             tag = ("Strong pick" if c.get("strength") == "strong" else "Top pick",
                    "জোরালো বাছাই" if c.get("strength") == "strong" else "সেরা বাছাই")
@@ -651,8 +651,8 @@ def _company_row(c: dict) -> dict:
     weak = [k for k, v in vals.items() if v < gr.WEAK_BELOW]
     note = None
     if vals and len(strong) == len(vals):
-        note = (("Strong on all four of our business checks.", "ব্যবসার চারটি যাচাইয়েই শক্তিশালী।") if len(vals) == 4
-                else ("Strong on every check we can measure.", "যেসব যাচাই করা যায়, তার সবগুলোতেই শক্তিশালী।"))
+        note = (("Strong on all four of our business checks.", "ব্যবসার চারটি মানদণ্ডেই শক্তিশালী।") if len(vals) == 4
+                else ("Strong on every check we can measure.", "যেসব মানদণ্ডে মাপা যায়, তার সবগুলোতেই শক্তিশালী।"))
     elif strong:
         # Name every check, so a group never reads as more (or less) than its
         # checks: "Strong on finances and dividends; fair on profit".
@@ -677,21 +677,21 @@ def _explore_price_row(c: dict) -> dict:
     label = ("Price for its profit", "মুনাফার তুলনায় দাম")
     if pe is None or pe <= 0:
         return _row("price", label, ("Can't tell", "বলা যায় না"),
-                    ("No recent profit to measure the price against.", "দাম মাপার মতো সাম্প্রতিক মুনাফা নেই।"), "neutral")
+                    ("No recent profit to measure the price against.", "দাম বিচারের মতো সাম্প্রতিক মুনাফা নেই।"), "neutral")
     yrs = max(1, round(pe))
     cmp_en, cmp_bn = [], []
     if own and own > 0:
         cmp_en.append(f"it usually costs {round(own)}")
-        cmp_bn.append(f"সাধারণত থাকে {round(own)} বছরের")
+        cmp_bn.append(f"স্বাভাবিক পিই {round(own)}")
     if sect and sect > 0:
         cmp_en.append(f"similar companies cost {round(sect)}")
-        cmp_bn.append(f"একই সেক্টরের কোম্পানিতে {round(sect)} বছরের")
+        cmp_bn.append(f"একই সেক্টরের কোম্পানিগুলোর পিই {round(sect)}")
     if cmp_en:
         s = "; ".join(cmp_en)
         note = (s[0].upper() + s[1:] + ".", "; ".join(cmp_bn) + "।")
     else:
-        note = ("What today's price pays for each year of its profit.", "আজকের দামে এর কত বছরের মুনাফা কিনছেন।")
-    return _row("price", label, (f"{yrs} years of profit", f"{yrs} বছরের মুনাফা"), note, "neutral")
+        note = ("What today's price pays for each year of its profit.", "আজকের দামে শেয়ারের পিই।")
+    return _row("price", label, (f"{yrs} years of profit", f"পিই {yrs}"), note, "neutral")
 
 
 def _price_row(c: dict) -> dict:
@@ -704,14 +704,14 @@ def _price_row(c: dict) -> dict:
     if pe is not None and pe > 0:
         yrs = max(1, round(pe))
         en = [f"You pay {yrs} years of its profit."]
-        bn = [f"দাম এখন এর {yrs} বছরের মুনাফার সমান।"]
+        bn = [f"পিই এখন {yrs}।"]
         cmp_en, cmp_bn = [], []
         if own and own > 0:
             cmp_en.append(f"it usually costs {round(own)}")
-            cmp_bn.append(f"সাধারণত থাকে {round(own)} বছরের")
+            cmp_bn.append(f"স্বাভাবিক পিই {round(own)}")
         if sect and sect > 0:
             cmp_en.append(f"similar companies cost {round(sect)}")
-            cmp_bn.append(f"একই সেক্টরের কোম্পানিতে {round(sect)} বছরের")
+            cmp_bn.append(f"একই সেক্টরের কোম্পানিগুলোর পিই {round(sect)}")
         if cmp_en:
             s = "; ".join(cmp_en)
             en.append(s[0].upper() + s[1:] + ".")
@@ -724,7 +724,7 @@ def _profit_row(c: dict) -> dict:
     v, _en, _bn = rl.profit_trend(c)
     if v is None:
         return _row("profit", ("Profit", "মুনাফা"), ("No new figure", "নতুন হিসাব নেই"),
-                    ("No recent report to compare with a year before.", "আগের বছরের সাথে তুলনার মতো নতুন হিসাব নেই।"),
+                    ("No recent report to compare with a year before.", "আগের বছরের সঙ্গে তুলনা করার মতো নতুন আর্থিক ফল নেই।"),
                     "neutral")
     if _n(c.get("interim_eps_yoy_pct")) is not None and c.get("interim_label_en"):
         note = (f"In the {c['interim_label_en']}, against the same months a year before.",
@@ -733,11 +733,11 @@ def _profit_row(c: dict) -> dict:
         note = ("So far this year, against the same months a year before.",
                 "এ বছর এ পর্যন্ত, আগের বছরের একই সময়ের তুলনায়।")
     else:
-        note = ("In its last full year, against the year before.", "গত পুরো বছরে, তার আগের বছরের তুলনায়।")
+        note = ("In its last full year, against the year before.", "গত পুরো বছরের হিসাব, তার আগের বছরের তুলনায়।")
     if v >= STEADY_PCT:
-        value, tone = (f"Up {_r(v, 0)}%", f"{_r(v, 0)}% বেশি"), "good"
+        value, tone = (f"Up {_r(v, 0)}%", f"{_r(v, 0)}% বেড়েছে"), "good"
     elif v <= -STEADY_PCT:
-        value, tone = (f"Down {_r(abs(v), 0)}%", f"{_r(abs(v), 0)}% কম"), "watch"
+        value, tone = (f"Down {_r(abs(v), 0)}%", f"{_r(abs(v), 0)}% কমেছে"), "watch"
     else:
         value, tone = ("About the same", "প্রায় একই"), "neutral"
     return _row("profit", ("Profit", "মুনাফা"), value, note, tone)
@@ -752,14 +752,14 @@ def _cash_row(c: dict) -> dict:
     per = c.get("cash_per_10k")
     en = [f"About ৳{per:,} a year on every ৳10,000, before tax." if per
           else "A year, on today's price, before tax."]
-    bn = [f"প্রতি ৳10,000-এ বছরে প্রায় ৳{per:,}, কর কাটার আগে।" if per
-          else "বছরে, আজকের দামে, কর কাটার আগে।"]
+    bn = [f"৳10,000 বিনিয়োগে বছরে প্রায় ৳{per:,}, করের আগে।" if per
+          else "আজকের দামে বছরে, করের আগে।"]
     if paid == 5:
         en.append("Paid cash in each of the last 5 years.")
-        bn.append("গত 5 বছরের প্রতি বছরই নগদ দিয়েছে।")
+        bn.append("গত 5 বছরের প্রতিটিতে নগদ ডিভিডেন্ড দিয়েছে।")
     elif paid:
         en.append(f"Paid cash in {paid} of the last 5 years.")
-        bn.append(f"গত 5 বছরের {paid} বছরে নগদ দিয়েছে।")
+        bn.append(f"গত 5 বছরের মধ্যে {paid} বছর নগদ ডিভিডেন্ড দিয়েছে।")
     return _row("cash", ("Cash dividend", "নগদ ডিভিডেন্ড"), (f"{_r(y)}% a year", f"বছরে {_r(y)}%"),
                 (" ".join(en), " ".join(bn)), "good" if y >= 4 else "neutral")
 
@@ -785,7 +785,7 @@ def keywords(c: dict, lv: Optional[dict] = None, explore: bool = False) -> list[
         if y is not None and y >= 4:
             found.append({"en": f"Pays {_r(y)}% a year", "bn": f"বছরে {_r(y)}% নগদ", "tone": "good"})
         if trend is not None and trend >= 15:
-            found.append({"en": f"Profit up {_r(trend, 0)}%", "bn": f"মুনাফা {_r(trend, 0)}% বেশি", "tone": "good"})
+            found.append({"en": f"Profit up {_r(trend, 0)}%", "bn": f"মুনাফা বেড়েছে {_r(trend, 0)}%", "tone": "good"})
         if (lv.get("safety") or 0) >= 2:
             found.append({"en": "Almost no loans", "bn": "প্রায় ঋণমুক্ত", "tone": "good"})
         if c.get("paid_years") == 5:
@@ -801,9 +801,9 @@ def keywords(c: dict, lv: Optional[dict] = None, explore: bool = False) -> list[
     if y is not None and y >= 4:
         out.append({"en": f"Pays {_r(y)}% a year", "bn": f"বছরে {_r(y)}% নগদ", "tone": "good"})
     elif trend is not None and trend >= 15:
-        out.append({"en": f"Profit up {_r(trend, 0)}%", "bn": f"মুনাফা {_r(trend, 0)}% বেশি", "tone": "good"})
+        out.append({"en": f"Profit up {_r(trend, 0)}%", "bn": f"মুনাফা বেড়েছে {_r(trend, 0)}%", "tone": "good"})
     elif below is not None and below >= 20:
-        out.append({"en": f"{_r(below, 0)}% under its high", "bn": f"সর্বোচ্চের চেয়ে {_r(below, 0)}% কম", "tone": "neutral"})
+        out.append({"en": f"{_r(below, 0)}% under its high", "bn": f"সর্বোচ্চের চেয়ে {_r(below, 0)}% নিচে", "tone": "neutral"})
     elif (lv.get("safety") or 0) >= 2:
         out.append({"en": "Almost no loans", "bn": "প্রায় ঋণমুক্ত", "tone": "good"})
     elif c.get("paid_years") == 5:
@@ -827,13 +827,13 @@ def fair_range(c: dict) -> Optional[dict]:
 # Short names for the gate's checks on a pick's card; the value under each is
 # the company's own figure.
 _CHECK_SHORT = {
-    "buy": ("A good company at the right price", "ভালো কোম্পানি, ঠিক দাম"),
-    "strong": ("Mostly strong or better", "বেশিরভাগ দিকে শক্তিশালী বা তার বেশি"),
+    "buy": ("A good company at the right price", "ভালো কোম্পানি, ন্যায্য দাম"),
+    "strong": ("Mostly strong or better", "বেশিরভাগ দিকে শক্তিশালী বা তার ওপরে"),
     "traded": ("Trades enough", "যথেষ্ট লেনদেন হয়"),
     "profitable": ("Makes a profit", "মুনাফায় আছে"),
     "no_governance": ("No warnings in a year", "এক বছরে কোনো সতর্কতা নেই"),
     "debt_ok": ("Loans in check", "ঋণ নিয়ন্ত্রণে"),
-    "enough_data": ("Enough figures to trust", "ভরসা করার মতো যথেষ্ট তথ্য"),
+    "enough_data": ("Enough figures to trust", "আস্থা রাখার মতো যথেষ্ট তথ্য"),
 }
 
 
@@ -847,7 +847,7 @@ def _buy_line(c: dict) -> tuple[str, str]:
         t_en, t_bn = rl._taka_turnover(t)
         if below is not None:
             en.append(f"{t_en} traded a day, {_r(below, 0)}% under its 1-year high.")
-            bn.append(f"দিনে {t_bn} লেনদেন হয়; এক বছরের সর্বোচ্চ দামের চেয়ে {_r(below, 0)}% কম।")
+            bn.append(f"দিনে {t_bn} লেনদেন হয়, দাম এক বছরের সর্বোচ্চের চেয়ে {_r(below, 0)}% নিচে।")
         else:
             en.append(f"{t_en} traded a day.")
             bn.append(f"দিনে {t_bn} লেনদেন হয়।")
@@ -1008,17 +1008,17 @@ def note(passed: int, explore: bool = False) -> Optional[dict]:
     if explore:
         if passed == 0:
             return _pt("No company passes every check today, so there is nothing to show.",
-                       "আজ কোনো কোম্পানি সব যাচাই পার হয়নি, তাই দেখানোর মতো কিছু নেই।")
+                       "আজ কোনো কোম্পানি সব মানদণ্ডে উত্তীর্ণ হয়নি, তাই দেখানোর মতো কিছু নেই।")
         if passed < FEW_PASS:
             return _pt(f"Only {passed} companies pass every check today. We don't lower the bar to fill the list.",
-                       f"আজ মাত্র {passed}টি কোম্পানি সব যাচাই পার হয়েছে। তালিকা ভরাতে আমরা মান কমাই না।")
+                       f"আজ মাত্র {passed}টি কোম্পানি সব মানদণ্ডে উত্তীর্ণ। তালিকা ভরাতে আমরা মান কমাই না।")
         return None
     if passed == 0:
         return _pt("No stock passes every check today, so we pick nothing. When good companies get cheaper, picks appear here.",
-                   "আজ কোনো শেয়ার সব যাচাই পার হয়নি, তাই কিছু বাছাই করা হয়নি। ভালো কোম্পানির দাম কমলে এখানে বাছাই আসবে।")
+                   "আজ কোনো শেয়ার সব মানদণ্ডে উত্তীর্ণ হয়নি, তাই কিছু বাছাই করা হয়নি। ভালো কোম্পানির দাম কমলে এখানে বাছাই দেখা যাবে।")
     if passed < FEW_PASS:
         return _pt(f"Only {passed} stocks pass every check today. We don't lower the bar to fill the list.",
-                   f"আজ মাত্র {passed}টি শেয়ার সব যাচাই পার হয়েছে। তালিকা ভরাতে আমরা মান কমাই না।")
+                   f"আজ মাত্র {passed}টি শেয়ার সব মানদণ্ডে উত্তীর্ণ। তালিকা ভরাতে আমরা মান কমাই না।")
     return None
 
 
@@ -1083,27 +1083,27 @@ def gaps(rows: list[dict]) -> dict:
     if 0 < n < 5:
         out.append({"key": "few",
                     "en": f"You own {n} share{'' if n == 1 else 's'}. Aim for 5–8, so one bad company cannot drag your whole portfolio down.",
-                    "bn": f"আপনার কাছে {n}টি শেয়ার আছে। 5–8টি রাখার চেষ্টা করুন, যাতে একটি খারাপ কোম্পানি পুরো পোর্টফোলিওকে নিচে টেনে নামাতে না পারে।"})
+                    "bn": f"আপনার পোর্টফোলিওতে {n}টি শেয়ার আছে। 5–8টি শেয়ার রাখা ভালো, তাতে একটি দুর্বল কোম্পানি পুরো পোর্টফোলিওর ক্ষতি করতে পারে না।"})
     if heavy:
         pct = _r(top[1], 0)
         out.append({"key": "heavy_sector",
                     "en": f"{pct}% of your money is in {heavy}, so your next buy is best made in a different sector.",
-                    "bn": f"আপনার টাকার {pct}% আছে {heavy} সেক্টরে, তাই পরের কেনাটি অন্য কোনো সেক্টরে হলে ভালো।"})
+                    "bn": f"আপনার বিনিয়োগের {pct}% {heavy} সেক্টরে, তাই পরের শেয়ারটি অন্য সেক্টর থেকে কেনা ভালো।"})
     heavy_is_fin = heavy is not None and any(r["sector"] == heavy and r["sector_class"] in _FINANCIAL for r in rows)
     if fin_heavy and fin_pct - (top[1] if heavy_is_fin else 0.0) > 5:
         pct = _r(fin_pct, 0)
         out.append({"key": "financials",
                     "en": f"{pct}% of your money is in banks, finance companies and insurers. They move together, so these ideas leave them out.",
-                    "bn": f"আপনার টাকার {pct}% আছে ব্যাংক, আর্থিক প্রতিষ্ঠান আর বিমায়। এরা একসঙ্গে ওঠানামা করে, তাই এই প্রস্তাবগুলোতে এদের রাখা হয়নি।"})
+                    "bn": f"আপনার বিনিয়োগের {pct}% ব্যাংক, আর্থিক প্রতিষ্ঠান ও বিমা কোম্পানিতে। এগুলোর দাম সাধারণত একসঙ্গে ওঠানামা করে, তাই এই প্রস্তাবে এগুলো রাখা হয়নি।"})
     if swap:
         codes = [r["code"] for r in swap]
         out.append({"key": "swap",
                     "en": f"{_names(codes)} {'is' if len(codes) == 1 else 'are'} rated weak or in DSE's Z category. A stronger company in the same line of business could put that money to better use.",
-                    "bn": f"{_names(codes, True)} দুর্বল রেটিং বা ডিএসই-র Z ক্যাটাগরিতে আছে। একই ধরনের ব্যবসার কোনো শক্তিশালী কোম্পানিতে সেই টাকা বেশি কাজে লাগতে পারে।"})
+                    "bn": f"{_names(codes, True)} দুর্বল গ্রেডে বা ডিএসইর Z ক্যাটাগরিতে আছে। একই ব্যবসার কোনো শক্তিশালী কোম্পানিতে সেই টাকা আরও ভালোভাবে খাটানো যায়।"})
     if no_payer:
         out.append({"key": "dividend",
                     "en": "None of your shares pays a steady dividend. One steady payer would bring in cash every year.",
-                    "bn": "আপনার কোনো শেয়ার নিয়মিত ডিভিডেন্ড দেয় না। নিয়মিত ডিভিডেন্ড দেয় এমন একটি শেয়ার প্রতি বছর নগদ টাকা আনবে।"})
+                    "bn": "আপনার কোনো শেয়ার নিয়মিত ডিভিডেন্ড দেয় না। নিয়মিত ডিভিডেন্ড দেওয়া একটি শেয়ার থেকে প্রতি বছর নগদ আয় আসবে।"})
     return {"gaps": out, "heavy": heavy, "fin_heavy": fin_heavy, "swap": swap, "no_payer": no_payer,
             "spread": n < 5 or heavy is not None or fin_heavy}
 
@@ -1192,7 +1192,7 @@ def portfolio_plan(rows: list[dict], cands: list[dict], levels: dict[str, dict],
         if c:
             take(_idea(explained[c["code"]], "swap",
                        f"A stronger company in the same business as {r['code']}, where that money could work harder.",
-                       f"{r['code']}-এর মতো একই ব্যবসার একটি শক্তিশালী কোম্পানি, যেখানে সেই টাকা বেশি কাজে লাগতে পারে।",
+                       f"{r['code']}-এর একই ব্যবসার একটি শক্তিশালী কোম্পানি, যেখানে সেই টাকা আরও ভালোভাবে খাটানো যায়।",
                        r["code"], size(_n(c.get("ltp")), total, nh, r["value"]),
                        (f"Instead of {r['code']}", f"{r['code']}-এর বদলে")))
 
@@ -1203,8 +1203,8 @@ def portfolio_plan(rows: list[dict], cands: list[dict], levels: dict[str, dict],
             base = explained[c["code"]]
             take(_idea(base | {"points": points(c, "dividends", ("growth",))}, "dividend",
                        "Pays a steady dividend it can afford, so cash comes in every year.",
-                       "সামর্থ্যের মধ্যে নিয়মিত ডিভিডেন্ড দেয়, তাই প্রতি বছর নগদ টাকা আসে।",
-                       None, size(_n(c.get("ltp")), total, nh), ("Pays you cash", "নগদ টাকা দেয়")))
+                       "সামর্থ্যের মধ্যে নিয়মিত ডিভিডেন্ড দেয়, তাই প্রতি বছর নগদ আয় আসে।",
+                       None, size(_n(c.get("ltp")), total, nh), ("Pays you cash", "নগদ আয় দেয়")))
 
     if g["spread"]:
         for c in pool:
@@ -1215,7 +1215,7 @@ def portfolio_plan(rows: list[dict], cands: list[dict], levels: dict[str, dict],
             sec, sec_bn = c.get("sector") or "", _sector_bn(c)
             take(_idea(explained[c["code"]], "new_sector",
                        f"Adds a sector you don't own yet: {sec}.",
-                       f"এমন একটি সেক্টর যোগ করে যা আপনার এখনো নেই: {sec_bn}।",
+                       f"পোর্টফোলিওতে নতুন সেক্টর যোগ হবে: {sec_bn}।",
                        None, size(_n(c.get("ltp")), total, nh), ("New sector", "নতুন সেক্টর")))
         for c in pool:
             if len(ideas) >= n:
@@ -1226,9 +1226,9 @@ def portfolio_plan(rows: list[dict], cands: list[dict], levels: dict[str, dict],
             take(_idea(explained[c["code"]], "spread",
                        f"Outside {heavy}, where most of your money is." if heavy
                        else "A good company at a good price, outside what you already own.",
-                       f"{heavy}-এর বাইরে, যেখানে আপনার বেশিরভাগ টাকা।" if heavy
-                       else "ভালো দামে ভালো কোম্পানি, আপনার যা আছে তার বাইরে।",
-                       None, size(_n(c.get("ltp")), total, nh), ("Spreads your money", "টাকা ছড়ায়")))
+                       f"{heavy} সেক্টরের বাইরের শেয়ার, যেখানে আপনার বিনিয়োগের বেশিরভাগ।" if heavy
+                       else "ভালো দামে ভালো কোম্পানি, আপনার পোর্টফোলিওর বাইরের।",
+                       None, size(_n(c.get("ltp")), total, nh), ("Spreads your money", "বিনিয়োগ ছড়ায়")))
 
     out_gaps = list(g["gaps"])
     if g["swap"] and not any(i["kind"] == "swap" for i in ideas):
@@ -1238,14 +1238,14 @@ def portfolio_plan(rows: list[dict], cands: list[dict], levels: dict[str, dict],
             if gp["key"] == "swap":
                 out_gaps[i] = {"key": "swap",
                                "en": f"{_names(codes)} {'is' if one else 'are'} rated weak or in DSE's Z category. The money in {'it' if one else 'them'} could work harder in a stronger company.",
-                               "bn": f"{_names(codes, True)} দুর্বল রেটিং বা ডিএসই-র Z ক্যাটাগরিতে আছে। এই টাকা কোনো শক্তিশালী কোম্পানিতে বেশি কাজে লাগতে পারে।"}
+                               "bn": f"{_names(codes, True)} দুর্বল গ্রেডে বা ডিএসইর Z ক্যাটাগরিতে আছে। এই টাকা কোনো শক্তিশালী কোম্পানিতে আরও ভালোভাবে খাটানো যায়।"}
 
     none_reason = None
     if not ideas:
         none_reason = (
             _pt("No stock passes every check today, so there is nothing to suggest. When good companies get cheaper, ideas appear here.",
-                "আজ কোনো শেয়ার সব যাচাই পার হয়নি, তাই কিছু বলার নেই। ভালো কোম্পানির দাম কমলে এখানে আইডিয়া আসবে।")
+                "আজ কোনো শেয়ার সব মানদণ্ডে উত্তীর্ণ হয়নি, তাই প্রস্তাব দেওয়ার মতো কিছু নেই। ভালো কোম্পানির দাম কমলে এখানে প্রস্তাব দেখা যাবে।")
             if not cands else
             _pt(f"{len(cands)} stocks pass every check today, but none of them fills these gaps without adding to what you already have too much of. Waiting is fine.",
-                f"আজ {len(cands)}টি শেয়ার সব যাচাই পার হয়েছে, কিন্তু আপনার যা বেশি আছে তা না বাড়িয়ে এই ফাঁক ভরে এমন কোনোটি নেই। অপেক্ষা করাও ঠিক আছে।"))
+                f"আজ {len(cands)}টি শেয়ার সব মানদণ্ডে উত্তীর্ণ, কিন্তু আপনার পোর্টফোলিওতে যা আগে থেকেই বেশি, তা না বাড়িয়ে এই ঘাটতি পূরণ করে এমন কোনোটি নেই। অপেক্ষা করাও একটি বিকল্প।"))
     return {"gaps": out_gaps, "picks": ideas, "buys": buys, "passed": len(cands), "none_reason": none_reason}

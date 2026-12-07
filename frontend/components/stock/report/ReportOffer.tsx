@@ -71,7 +71,7 @@ export default function ReportOffer({
             {left > 0 ? (
               <T
                 en={`You have ${left} free ${left === 1 ? "analysis" : "analyses"} left this month. The next share you open uses one.`}
-                bn={`এ মাসে আরও ${left}টি ফ্রি বিশ্লেষণ বাকি। পরের যে শেয়ারটি খুলবেন, তাতে একটি খরচ হবে।`}
+                bn={`এ মাসে আরও ${left}টি ফ্রি বিশ্লেষণ বাকি আছে। পরের শেয়ারটি খুললে একটি ব্যবহার হবে।`}
               />
             ) : (
               <T
@@ -89,7 +89,7 @@ export default function ReportOffer({
       </div>
       <p className="mt-3 text-sm text-text-muted">
         <FreeWeekFine>
-          <T en="Pay by bKash, Nagad or bank transfer. Nothing renews by itself." bn="bKash, Nagad বা ব্যাংক ট্রান্সফারে টাকা দিতে পারবেন। মেয়াদ শেষে নিজে থেকে নবায়ন হয় না।" />
+          <T en="Pay by bKash, Nagad or bank transfer. Nothing renews by itself." bn="বিকাশ, নগদ বা ব্যাংক ট্রান্সফারে মূল্য পরিশোধ করা যায়। মেয়াদ শেষে স্বয়ংক্রিয়ভাবে নবায়ন হয় না।" />
         </FreeWeekFine>
       </p>
     </div>

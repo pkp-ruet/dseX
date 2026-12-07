@@ -44,7 +44,7 @@ export default function DaysLeft({ date, kind = "left", className = "" }: Props)
   return (
     <span className={className}>
       {kind === "buy" ? (
-        <T en={`${days} ${unit} left to buy`} bn={`কেনার জন্য আর ${days} দিন`} />
+        <T en={`${days} ${unit} left to buy`} bn={`কেনার জন্য বাকি ${days} দিন`} />
       ) : (
         <T en={`${days} ${unit} left`} bn={`আর ${days} দিন`} />
       )}

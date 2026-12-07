@@ -10,7 +10,7 @@ export const BASICS_8: Lesson = {
   title: l("When to sell a share", "কখন শেয়ার বিক্রি করবেন"),
   summary: l(
     "The good reasons to sell, the common bad ones, what to do with a share in a loss, and a short check before you press Sell.",
-    "বিক্রির ভালো কারণ, সাধারণ ভুল কারণ, লোকসানে থাকা শেয়ার নিয়ে কী করবেন, আর বিক্রি চাপার আগে ছোট একটি যাচাই।",
+    "কখন বিক্রি করা যুক্তিসংগত, কোন কারণে বিক্রি সাধারণত ভুল হয়, লোকসানে থাকা শেয়ার নিয়ে করণীয়, আর বিক্রির আদেশ দেওয়ার আগে কয়েকটি বিষয় মিলিয়ে নেওয়া।",
   ),
   minutes: 6,
   checked: "2026-11-25",
@@ -28,10 +28,10 @@ export const BASICS_8: Lesson = {
       heading: l("Good reasons to sell", "বিক্রির ভালো কারণ"),
       blocks: [
         list(
-          ["**The company got worse.** Profit falling for years, a loss, a serious warning from its auditor, or a move to Z category.", "**কোম্পানির অবস্থা খারাপ হয়েছে।** কয়েক বছর ধরে মুনাফা কমছে, লোকসান, নিরীক্ষকের গুরুতর সতর্কতা, বা Z ক্যাটাগরিতে নেমে যাওয়া।"],
-          ["**The price ran far ahead of the company.** You pay many more years of profit than it has ever been worth.", "**দাম কোম্পানির চেয়ে অনেক এগিয়ে গেছে।** কখনো যত বছরের মুনাফার দাম ছিল, তার চেয়ে অনেক বেশি দিতে হচ্ছে।"],
-          ["**One share has grown too big.** It is over a quarter of your money; selling a part brings it back.", "**একটি শেয়ার খুব বড় হয়ে গেছে।** টাকার এক-চতুর্থাংশের বেশি; কিছু বিক্রি করলে ভারসাম্য ফেরে।"],
-          ["**You need the money for something planned.** A house, a wedding, school fees.", "**পরিকল্পিত কোনো কাজে টাকা দরকার।** বাড়ি, বিয়ে, পড়াশোনার খরচ।"],
+          ["**The company got worse.** Profit falling for years, a loss, a serious warning from its auditor, or a move to Z category.", "**কোম্পানির অবস্থার অবনতি হয়েছে।** কয়েক বছর ধরে মুনাফা কমছে, লোকসান হয়েছে, নিরীক্ষক গুরুতর আপত্তি তুলেছেন, বা কোম্পানিটি Z ক্যাটাগরিতে নেমে গেছে।"],
+          ["**The price ran far ahead of the company.** You pay many more years of profit than it has ever been worth.", "**দাম কোম্পানির আয়কে অনেক ছাড়িয়ে গেছে।** পিই এখন কোম্পানির অতীতের যেকোনো সময়ের চেয়ে অনেক বেশি।"],
+          ["**One share has grown too big.** It is over a quarter of your money; selling a part brings it back.", "**একটি শেয়ারের অংশ খুব বড় হয়ে গেছে।** এটি এখন আপনার টাকার এক-চতুর্থাংশের বেশি; কিছুটা বিক্রি করলে ভারসাম্য ফেরে।"],
+          ["**You need the money for something planned.** A house, a wedding, school fees.", "**পরিকল্পিত কোনো কাজে টাকা দরকার।** যেমন বাড়ি, বিয়ে বা পড়াশোনার খরচ।"],
         ),
       ],
     },
@@ -40,8 +40,8 @@ export const BASICS_8: Lesson = {
       blocks: [
         list(
           ["The price fell a little this week.", "এই সপ্তাহে দাম একটু কমেছে।"],
-          ["A rumour, or everyone in a group is selling.", "গুজব, বা কোনো গ্রুপে সবাই বিক্রি করছে।"],
-          ["Selling a strong company too early just to take a small profit.", "সামান্য মুনাফা তুলতে শক্তিশালী কোম্পানি খুব আগেভাগে বিক্রি করা।"],
+          ["A rumour, or everyone in a group is selling.", "কোনো গুজব শুনেছেন, বা কোনো গ্রুপে সবাই বিক্রি করছেন।"],
+          ["Selling a strong company too early just to take a small profit.", "সামান্য মুনাফা তুলতে শক্তিশালী কোম্পানির শেয়ার খুব আগেভাগে বিক্রি করে দিচ্ছেন।"],
         ),
       ],
     },
@@ -50,48 +50,48 @@ export const BASICS_8: Lesson = {
       blocks: [
         p(
           "What you paid doesn't matter to the share. Ask one question: **would I buy this company today, at today's price?**",
-          "আপনি কত দিয়ে কিনেছেন, শেয়ারের কাছে তার কোনো মূল্য নেই। একটি প্রশ্ন করুন: **আজকের দামে কি আমি আজ এই কোম্পানি কিনতাম?**",
+          "আপনি কত দামে কিনেছেন, তাতে শেয়ারের দামের কিছু যায়-আসে না। নিজেকে একটি প্রশ্ন করুন: **আজকের দামে কি আজ এই কোম্পানির শেয়ার কিনব?**",
         ),
         list(
-          ["**Yes,** the company is still strong and only the price fell: holding, or adding a little within your limits, is reasonable.", "**হ্যাঁ,** কোম্পানি এখনো শক্তিশালী, শুধু দাম কমেছে: ধরে রাখা, বা নিজের সীমার মধ্যে একটু যোগ করা যুক্তিসংগত।"],
-          ["**No,** the company itself has weakened: waiting to “get back to my price” often means losing more.", "**না,** কোম্পানি নিজেই দুর্বল হয়েছে: “আমার দামে ফিরুক” বলে অপেক্ষা করলে প্রায়ই আরও লোকসান হয়।"],
+          ["**Yes,** the company is still strong and only the price fell: holding, or adding a little within your limits, is reasonable.", "**হ্যাঁ,** কোম্পানি এখনো শক্তিশালী, শুধু দাম কমেছে। এ অবস্থায় শেয়ার ধরে রাখা, বা নিজের সীমার মধ্যে আরও কিছু কেনা যুক্তিসংগত।"],
+          ["**No,** the company itself has weakened: waiting to “get back to my price” often means losing more.", "**না,** কোম্পানি নিজেই দুর্বল হয়ে পড়েছে। এ অবস্থায় কেনা দামে ফেরার আশায় অপেক্ষা করলে প্রায়ই লোকসান আরও বাড়ে।"],
         ),
       ],
     },
     {
-      heading: l("Before you press Sell", "বিক্রি চাপার আগে"),
+      heading: l("Before you press Sell", "বিক্রির আদেশ দেওয়ার আগে"),
       blocks: [
         steps(
-          ["Check the latest results and news", "সর্বশেষ ফল আর খবর দেখুন", "Did something about the company change, or only the price?", "কোম্পানির কিছু বদলেছে, নাকি শুধু দাম?"],
-          ["Check for a dividend coming", "ডিভিডেন্ড আসছে কি না দেখুন", "Selling just before a record date gives up a dividend you were about to get.", "রেকর্ড ডেটের ঠিক আগে বিক্রি করলে পেতে যাওয়া ডিভিডেন্ড ছেড়ে দিতে হয়।"],
-          ["Decide all or part", "সব নাকি কিছু, ঠিক করুন", "Selling part is often enough.", "অনেক সময় কিছুটা বিক্রিই যথেষ্ট।"],
-          ["Use a limit price", "লিমিট দাম দিন"],
+          ["Check the latest results and news", "সর্বশেষ ফল আর খবর দেখুন", "Did something about the company change, or only the price?", "বদল কি কোম্পানিতে এসেছে, নাকি শুধু দামে?"],
+          ["Check for a dividend coming", "ডিভিডেন্ড আসছে কি না দেখুন", "Selling just before a record date gives up a dividend you were about to get.", "রেকর্ড ডেটের ঠিক আগে বিক্রি করলে প্রাপ্য ডিভিডেন্ড হাতছাড়া হয়।"],
+          ["Decide all or part", "সব বিক্রি করবেন, নাকি একটি অংশ, ঠিক করুন", "Selling part is often enough.", "অনেক সময় কিছুটা বিক্রিই যথেষ্ট।"],
+          ["Use a limit price", "লিমিট দামে আদেশ দিন"],
         ),
         tip(
           "Set what we tell you about each share: a fall in its grade or a serious problem reaches you the same day, so you don't have to watch the price.",
-          "প্রতিটি শেয়ার নিয়ে আমরা কী জানাব তা ঠিক করে দিন: গ্রেড কমা বা গুরুতর সমস্যা সেদিনই আপনার কাছে পৌঁছাবে, দাম পাহারা দিতে হবে না।",
+          "প্রতিটি শেয়ার নিয়ে কোন খবর পেতে চান, তা ঠিক করে দিন। গ্রেড কমলে বা গুরুতর সমস্যা দেখা দিলে সেদিনই আপনাকে জানানো হবে; সারাক্ষণ দামের দিকে নজর রাখতে হবে না।",
         ),
       ],
     },
   ],
   keyPoints: [
-    l("Sell when the company gets worse, the price runs far ahead, a share grows too big, or you need the money.", "বিক্রি করুন যখন কোম্পানি খারাপ হয়, দাম অনেক এগিয়ে যায়, একটি শেয়ার খুব বড় হয়, বা টাকা দরকার।"),
-    l("A small fall or a rumour is rarely a good reason.", "সামান্য দাম কমা বা গুজব খুব কমই ভালো কারণ।"),
-    l("For a share in a loss, ask whether you would buy it today.", "লোকসানে থাকা শেয়ারের জন্য প্রশ্ন করুন, আজ কি কিনতেন।"),
+    l("Sell when the company gets worse, the price runs far ahead, a share grows too big, or you need the money.", "বিক্রি করুন, যখন কোম্পানির অবস্থা খারাপ হয়, দাম আয়কে অনেক ছাড়িয়ে যায়, কোনো শেয়ারের অংশ খুব বড় হয়ে ওঠে, বা টাকার প্রয়োজন পড়ে।"),
+    l("A small fall or a rumour is rarely a good reason.", "দাম সামান্য কমলে বা গুজব শুনলে বিক্রি করা খুব কমই সঠিক সিদ্ধান্ত হয়।"),
+    l("For a share in a loss, ask whether you would buy it today.", "লোকসানে থাকা শেয়ার নিয়ে নিজেকে প্রশ্ন করুন: আজকের দামে কি এটি কিনতেন?"),
   ],
   tryIt: {
-    text: l("Choose what we tell you about each of your shares: results, a grade change, a serious problem, a big fall.", "আপনার প্রতিটি শেয়ার নিয়ে কী জানাব ঠিক করুন: ফল, গ্রেড বদল, গুরুতর সমস্যা, বড় দরপতন।"),
+    text: l("Choose what we tell you about each of your shares: results, a grade change, a serious problem, a big fall.", "প্রতিটি শেয়ার নিয়ে কোন খবর পেতে চান, বেছে নিন: আর্থিক ফল, গ্রেডের পরিবর্তন, গুরুতর সমস্যা, বড় দরপতন।"),
     label: l("Open My shares", "আমার শেয়ার খুলুন"),
     href: "/my",
   },
   faqs: [
     {
       q: l("Should I sell a share that is in a loss?", "লোকসানে থাকা শেয়ার কি বিক্রি করব?"),
-      a: l("Ask whether you would buy it today at today's price. If the company is still strong, holding is reasonable; if it has weakened, waiting for your price often costs more.", "প্রশ্ন করুন, আজকের দামে কি আজ কিনতেন। কোম্পানি শক্তিশালী থাকলে ধরে রাখা যুক্তিসংগত; দুর্বল হলে নিজের দামের অপেক্ষায় প্রায়ই আরও ক্ষতি হয়।"),
+      a: l("Ask whether you would buy it today at today's price. If the company is still strong, holding is reasonable; if it has weakened, waiting for your price often costs more.", "নিজেকে প্রশ্ন করুন, আজকের দামে কি শেয়ারটি কিনতেন। কোম্পানি শক্তিশালী থাকলে ধরে রাখা যুক্তিসংগত। দুর্বল হয়ে পড়লে কেনা দামে ফেরার অপেক্ষায় প্রায়ই লোকসান আরও বাড়ে।"),
     },
     {
       q: l("When should I take profit?", "কখন মুনাফা তুলব?"),
-      a: l("When the price runs far above what the company earns, or one share grows past a quarter of your money. Selling a part is often enough.", "যখন দাম কোম্পানির আয়ের তুলনায় অনেক বেড়ে যায়, বা একটি শেয়ার টাকার এক-চতুর্থাংশ পার হয়। অনেক সময় কিছুটা বিক্রিই যথেষ্ট।"),
+      a: l("When the price runs far above what the company earns, or one share grows past a quarter of your money. Selling a part is often enough.", "যখন দাম কোম্পানির আয়ের তুলনায় অনেক বেড়ে যায়, বা কোনো একটি শেয়ার আপনার টাকার এক-চতুর্থাংশ ছাড়িয়ে যায়। অনেক সময় কিছুটা বিক্রি করাই যথেষ্ট।"),
     },
   ],
 };

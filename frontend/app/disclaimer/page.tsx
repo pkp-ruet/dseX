@@ -62,7 +62,7 @@ const RESEARCH_STEPS: { en: string; bn: string }[] = [
   },
   {
     en: "Understand how much risk you can take and what you want from investing",
-    bn: "আপনি কতটা ঝুঁকি নিতে পারেন আর বিনিয়োগ থেকে কী চান, তা বুঝে নিন",
+    bn: "আপনি কতটা ঝুঁকি নিতে পারেন এবং বিনিয়োগ থেকে কী চান, তা বুঝে নিন",
   },
   {
     en: "Think about how each investment fits your wider portfolio",
@@ -102,10 +102,10 @@ export default function DisclaimerPage() {
               }
               bn={
                 <>
-                  TopStockBD কোনো <strong className={B}>আর্থিক পরামর্শদাতা নয়</strong>, বিনিয়োগ পরামর্শদাতা,
-                  ব্রোকার বা ডিলারও নয়। এই ওয়েবসাইটের কোনো কিছুই, আমাদের গ্রেড, স্কোর, র‍্যাঙ্কিং, কেনার তালিকা,
-                  আমাদের বিশ্লেষণ, কেনা যায় কি না সেই উত্তর ও যে দামের নিচে আমরা কিনতাম, আপনার জন্য বাছাই করা
-                  কোম্পানি, আমাদের বানানো পোর্টফোলিও বা অন্য যেকোনো বিষয়বস্তুসহ, আর্থিক, বিনিয়োগ বা ট্রেডিং পরামর্শ নয়, অন্য
+                  TopStockBD কোনো <strong className={B}>আর্থিক পরামর্শদাতা নয়</strong>; বিনিয়োগ পরামর্শদাতা,
+                  ব্রোকার বা ডিলারও নয়। আমাদের গ্রেড, স্কোর, র‍্যাঙ্কিং, কেনার তালিকা, বিশ্লেষণ, শেয়ার কেনা যায় কি না
+                  সেই উত্তর ও যে দামের নিচে কেনার কথা আমরা বলি, আপনার জন্য বাছাই করা কোম্পানি, আমাদের তৈরি পোর্টফোলিও
+                  বা অন্য যেকোনো বিষয়বস্তুসহ এই ওয়েবসাইটের কোনো কিছুই আর্থিক, বিনিয়োগ বা ট্রেডিং পরামর্শ নয়, কিংবা অন্য
                   কোনো ধরনের পরামর্শও নয়।
                 </>
               }
@@ -122,8 +122,8 @@ export default function DisclaimerPage() {
               }
               bn={
                 <>
-                  TopStockBD-তে প্রকাশিত সব তথ্য, স্কোর ও বিশ্লেষণ <strong className={B}>শুধু তথ্য জানানোর জন্য</strong>।
-                  শুধু এখানে যা পড়লেন তার ভিত্তিতে বিনিয়োগের কোনো সিদ্ধান্ত নেবেন না।
+                  TopStockBD-তে প্রকাশিত সব তথ্য, স্কোর ও বিশ্লেষণ <strong className={B}>কেবল তথ্য প্রদানের উদ্দেশ্যে</strong>।
+                  শুধু এখানে পড়া তথ্যের ভিত্তিতে বিনিয়োগের কোনো সিদ্ধান্ত নেবেন না।
                 </>
               }
             />
@@ -140,7 +140,7 @@ export default function DisclaimerPage() {
           <p className={P}>
             <T
               en="The stock score and every other figure on TopStockBD are based on past financial data. They show how a company has performed in the past, not how its share price will move in the future. A high score does not mean a share will go up, and a low score does not mean it will go down."
-              bn="TopStockBD-এর শেয়ার স্কোর আর অন্য সব সংখ্যা অতীতের আর্থিক তথ্যের ওপর ভিত্তি করে তৈরি। এগুলো দেখায় কোম্পানি অতীতে কেমন করেছে, ভবিষ্যতে শেয়ারের দাম কোন দিকে যাবে তা নয়। বেশি স্কোর মানে দাম বাড়বে, এমন নয়; কম স্কোর মানে দাম কমবে, এমনও নয়।"
+              bn="TopStockBD-এর শেয়ার স্কোর ও অন্য সব সংখ্যা অতীতের আর্থিক তথ্যের ভিত্তিতে তৈরি। এগুলো দেখায় কোম্পানি অতীতে কেমন করেছে; ভবিষ্যতে শেয়ারের দাম কোন দিকে যাবে, তা নয়। স্কোর বেশি হলেই দাম বাড়বে, এমন নয়; স্কোর কম হলেই দাম কমবে, এমনও নয়।"
             />
           </p>
           <p className={P}>
@@ -153,18 +153,18 @@ export default function DisclaimerPage() {
 
         <section className="space-y-3.5">
           <h2 className={H2}>
-            <T en="Our grades, lists and answers" bn="আমাদের গ্রেড, তালিকা আর উত্তর" />
+            <T en="Our grades, lists and answers" bn="আমাদের গ্রেড, তালিকা ও উত্তর" />
           </h2>
           <p className={P}>
             <T
               en="Our grades, the Buy List, the answer on each stock page, the buy-under price, the portfolio check and the companies we pick for you all come from fixed rules applied to published figures. They are our reading of those figures, the same for everyone who sees them. They do not know your money, your goals or how much risk you can take, and they can be wrong."
-              bn="আমাদের গ্রেড, কেনার তালিকা, প্রতিটি স্টক পেজের উত্তর, যে দামের নিচে কেনা যায়, পোর্টফোলিও যাচাই আর আপনার জন্য বাছাই করা কোম্পানি, সবই প্রকাশিত সংখ্যার ওপর নির্দিষ্ট নিয়ম খাটিয়ে তৈরি। এগুলো ওই সংখ্যা নিয়ে আমাদের পড়া, যে-ই দেখুক সবার জন্য একই। এগুলো আপনার টাকা, লক্ষ্য বা কতটা ঝুঁকি নিতে পারেন তা জানে না, আর ভুলও হতে পারে।"
+              bn="আমাদের গ্রেড, কেনার তালিকা, প্রতিটি শেয়ারের পেজের উত্তর, যে দামের নিচে কেনা যায় সেই দাম, পোর্টফোলিও যাচাই ও আপনার জন্য বাছাই করা কোম্পানি, সবই প্রকাশিত সংখ্যায় নির্দিষ্ট নিয়ম প্রয়োগ করে তৈরি। এগুলো ওই সংখ্যা সম্পর্কে আমাদের মূল্যায়ন, যিনিই দেখুন, সবার জন্য একই। আপনার টাকার পরিমাণ, লক্ষ্য বা ঝুঁকি নেওয়ার সামর্থ্য এতে বিবেচনা করা হয় না, এবং এগুলো ভুলও হতে পারে।"
             />
           </p>
           <p className={P}>
             <T
               en="Paying for Premium does not make any of it advice. Premium opens more of our reading; it does not change what it is."
-              bn="প্রিমিয়ামের জন্য টাকা দিলেও এর কোনোটি পরামর্শ হয়ে যায় না। প্রিমিয়াম আমাদের পড়ার আরও বেশি অংশ খুলে দেয়; এর ধরন বদলায় না।"
+              bn="প্রিমিয়ামের জন্য টাকা দিলেও এর কোনোটিই পরামর্শে পরিণত হয় না। প্রিমিয়াম আমাদের মূল্যায়নের আরও বেশি অংশ খুলে দেয়; এর প্রকৃতি বদলায় না।"
             />
           </p>
         </section>

@@ -39,7 +39,7 @@ KINDS: dict[str, dict] = {
                  "base": None},
     "day_drop": {"en": "It falls {v}% or more in a day", "bn": "এক দিনে দাম {v}% বা বেশি কমলে",
                  "value": 5, "values": [3, 5, 8], "base": "drop"},
-    "breakeven": {"en": "It is back to the price I paid", "bn": "আমার কেনা দামে ফিরলে", "base": "breakeven"},
+    "breakeven": {"en": "It is back to the price I paid", "bn": "কেনা দামে ফিরলে", "base": "breakeven"},
     "grade_up": {"en": "Our grade moves up", "bn": "আমাদের গ্রেড উঠলে", "base": "grade"},
     "z_category": {"en": "It moves to the Z category", "bn": "জেড ক্যাটাগরিতে গেলে", "base": "category"},
     "owners_selling": {"en": "Founders or directors announce a sale", "bn": "উদ্যোক্তা বা পরিচালক বিক্রির ঘোষণা দিলে",
@@ -64,8 +64,8 @@ MAX_RULES = 100
 LIMIT_DETAIL = "limit_reached:alerts"  # the shared cap with price alerts
 
 _GRADE_ORDER = ["weak", "average", "good", "excellent"]
-_NAMES = {"excellent": ("Strong all round", "শক্তিশালী"), "good": ("Mostly strong", "বেশ শক্তিশালী"),
-          "average": ("Mixed", "মিশ্র"), "weak": ("Mostly weak", "বেশ দুর্বল")}
+_NAMES = {"excellent": ("Strong all round", "সব দিকে শক্তিশালী"), "good": ("Mostly strong", "বেশিরভাগ দিকে শক্তিশালী"),
+          "average": ("Mixed", "মিশ্র"), "weak": ("Mostly weak", "বেশিরভাগ দিকে দুর্বল")}
 FRESH_DAYS = 3  # a declaration / sale notice counts as news this many days
 
 
@@ -231,7 +231,7 @@ def fire(code: str, rule: dict, facts: dict, day: str, today: date, events: list
             return None
         a, b = _NAMES[ch["from_tier"]], _NAMES[ch["to_tier"]]
         return _ev(kind, code, day, "good" if better else "bad",
-                   f"{code} moved from “{a[0]}” to “{b[0]}”", f"{code} “{a[1]}” থেকে “{b[1]}”-এ গেছে")
+                   f"{code} moved from “{a[0]}” to “{b[0]}”", f"{code} “{a[1]}” থেকে “{b[1]}” গ্রুপে গেছে")
     if kind == "red_flag":
         rf = (facts.get("red_flags") or {}).get(code)
         if not rf:
@@ -241,12 +241,12 @@ def fire(code: str, rule: dict, facts: dict, day: str, today: date, events: list
             return None
         en, bn = items[0].get("en"), items[0].get("bn")
         return _ev(kind, code, str(rf.get("day") or day)[:10], "bad", f"{code}: a serious problem was found",
-                   f"{code}: গুরুতর একটি সমস্যা ধরা পড়েছে", en, bn or en)
+                   f"{code}-এ একটি গুরুতর সমস্যা ধরা পড়েছে", en, bn or en)
     if kind == "z_category":
         cat = (facts.get("category") or {}).get(code)
         if not cat or str(cat[1]).upper() != "Z" or str(cat[0]).upper() == "Z":
             return None
-        return _ev(kind, code, day, "bad", f"{code} moved to the Z category", f"{code} জেড ক্যাটাগরিতে গেছে")
+        return _ev(kind, code, day, "bad", f"{code} moved to the Z category", f"{code} জেড ক্যাটাগরিতে নেমে গেছে")
     if kind == "day_drop":
         p = (facts.get("prices") or {}).get(code) or {}
         if str(p.get("date") or "")[:10] != str(facts.get("trade_day") or day)[:10]:
@@ -258,13 +258,13 @@ def fire(code: str, rule: dict, facts: dict, day: str, today: date, events: list
         if not isinstance(cp, (int, float)) or cp > -float(v or KINDS[kind]["value"]):
             return None
         return _ev(kind, code, day, "bad", f"{code} fell {abs(cp):.1f}% today, to {_taka(p.get('ltp'))}",
-                   f"{code}-এর দাম আজ {abs(cp):.1f}% কমে {_taka(p.get('ltp'))} হয়েছে")
+                   f"{code}-এর দর আজ {abs(cp):.1f}% কমে {_taka(p.get('ltp'))}-এ নেমেছে")
     if kind == "breakeven":
         back = next((e for e in events if e.get("kind") == "breakeven" and e.get("code") == code), None)
         if not back:
             return None
         return _ev(kind, code, day, "good", back.get("title_en") or f"{code} is back to the price you paid",
-                   back.get("title_bn") or f"{code} আপনার কেনা দামে ফিরেছে",
+                   back.get("title_bn") or f"{code} আপনার ক্রয়মূল্যে ফিরেছে",
                    back.get("body_en"), back.get("body_bn"))
     if kind in ("dividend", "dividend_cut"):
         d = (facts.get("declared") or {}).get(code)
@@ -287,10 +287,10 @@ def fire(code: str, rule: dict, facts: dict, day: str, today: date, events: list
         if cash <= 0:
             return _ev(kind, code, key, "bad", f"{code} declared no cash dividend this time",
                        f"{code} এবার কোনো নগদ ডিভিডেন্ড দেয়নি",
-                       f"Last time it paid {before:g}% in cash.", f"আগেরবার নগদ দিয়েছিল {before:g}%।")
+                       f"Last time it paid {before:g}% in cash.", f"আগেরবার নগদ ডিভিডেন্ড ছিল {before:g}%।")
         return _ev(kind, code, key, "bad", f"{code} cut its cash dividend to {cash:g}%",
                    f"{code} নগদ ডিভিডেন্ড কমিয়ে {cash:g}% করেছে",
-                   f"Last time it paid {before:g}%.", f"আগেরবার দিয়েছিল {before:g}%।")
+                   f"Last time it paid {before:g}%.", f"আগেরবার নগদ ডিভিডেন্ড ছিল {before:g}%।")
     if kind == "last_day":
         nxt = next_trading_day(today).isoformat()
         row = next((r for r in (facts.get("buy_rows") or {}).get(code) or []
@@ -310,7 +310,7 @@ def fire(code: str, rule: dict, facts: dict, day: str, today: date, events: list
         line = (ch or {}).get("line") or {}
         return _ev(kind, code, f"{to['en']}-{ch.get('day') or day}", "watch",
                    f"Our view of {code}'s price changed: now {to['en']}",
-                   f"{code}-এর দাম নিয়ে আমাদের মত বদলেছে: এখন {to.get('bn') or to['en']}",
+                   f"{code}-এর দাম নিয়ে আমাদের মূল্যায়ন বদলেছে: এখন {to.get('bn') or to['en']}",
                    f"It was {frm['en']}. {line.get('en') or ''}".strip(),
                    f"আগে ছিল {frm.get('bn') or frm['en']}। {line.get('bn') or ''}".strip())
     if kind == "owners_selling":

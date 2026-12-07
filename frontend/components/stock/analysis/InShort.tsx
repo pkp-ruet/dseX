@@ -102,7 +102,7 @@ export default function InShort({
             </ul>
           ) : (
             <p className="an-none">
-              <T en="Nothing stands out as strong on our checks." bn="আমাদের যাচাইয়ে আলাদা করে শক্তিশালী কিছু নেই।" />
+              <T en="Nothing stands out as strong on our checks." bn="আলাদা করে বলার মতো শক্তিশালী দিক পাওয়া যায়নি।" />
             </p>
           )}
         </div>
@@ -121,7 +121,7 @@ export default function InShort({
             </ul>
           ) : (
             <p className="an-none">
-              <T en="Nothing worth a warning on our checks." bn="আমাদের যাচাইয়ে সতর্ক হওয়ার মতো কিছু নেই।" />
+              <T en="Nothing worth a warning on our checks." bn="সতর্ক হওয়ার মতো কিছু পাওয়া যায়নি।" />
             </p>
           )}
         </div>

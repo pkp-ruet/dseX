@@ -40,9 +40,9 @@ const TRANSFERS: { key: BankTransfer; en: string; bn: string }[] = [
 
 const ERRORS: Record<string, { en: string; bn: string }> = {
   bad_sender: { en: "That does not look like a mobile number. Please type all 11 digits, such as 01712345678.", bn: "মোবাইল নম্বরটি ঠিক মনে হচ্ছে না। পুরো 11টি সংখ্যা লিখুন, যেমন 01712345678।" },
-  payment_pending: { en: "We are still checking your last payment. You can buy again once that is done.", bn: "আপনার আগের পেমেন্ট এখনো যাচাই হচ্ছে। তা শেষ হলে আবার কিনতে পারবেন।" },
-  bad_method: { en: "That payment method is not open right now. Please go back and choose another one.", bn: "এই মাধ্যমটি এখন বন্ধ। পেছনে গিয়ে অন্য একটি বেছে নিন।" },
-  bad_transfer: { en: "Please choose how you sent the money: NPSB or BEFTN.", bn: "কীভাবে টাকা পাঠিয়েছেন বেছে নিন: NPSB না BEFTN।" },
+  payment_pending: { en: "We are still checking your last payment. You can buy again once that is done.", bn: "আপনার আগের পেমেন্টটি এখনো যাচাই করা হচ্ছে। তা শেষ হলে আবার কিনতে পারবেন।" },
+  bad_method: { en: "That payment method is not open right now. Please go back and choose another one.", bn: "এই মাধ্যমে এখন পেমেন্ট নেওয়া হচ্ছে না। পেছনে গিয়ে অন্য একটি মাধ্যম বেছে নিন।" },
+  bad_transfer: { en: "Please choose how you sent the money: NPSB or BEFTN.", bn: "কোন মাধ্যমে টাকা পাঠিয়েছেন, বেছে নিন: NPSB না BEFTN।" },
   bad_account_last4: { en: "Please type the last 4 digits of the account you sent it from.", bn: "যে অ্যাকাউন্ট থেকে পাঠিয়েছেন, তার শেষ 4টি সংখ্যা লিখুন।" },
 };
 
@@ -188,7 +188,7 @@ export default function PaySheet({
       <p className="text-sm text-text-main">
         <T
           en="Premium belongs to an account. It takes about 30 seconds, then you come straight back here to pay."
-          bn="প্রিমিয়াম একটি অ্যাকাউন্টে চালু হয়। প্রায় 30 সেকেন্ড লাগে, তারপর সরাসরি এখানে ফিরে পেমেন্ট করবেন।"
+          bn="প্রিমিয়াম চালু হয় একটি অ্যাকাউন্টে। অ্যাকাউন্ট খুলতে প্রায় 30 সেকেন্ড লাগে, তারপর সরাসরি এখানে ফিরে পেমেন্ট করবেন।"
         />
       </p>
     );
@@ -231,12 +231,12 @@ export default function PaySheet({
         </div>
       ) : (
         <p className="text-sm text-text-main">
-          <T en="Payments are not open right now. Please check again soon." bn="এখন পেমেন্ট বন্ধ আছে। একটু পরে আবার দেখুন।" />
+          <T en="Payments are not open right now. Please check again soon." bn="এই মুহূর্তে পেমেন্ট নেওয়া হচ্ছে না। কিছুক্ষণ পরে আবার চেষ্টা করুন।" />
         </p>
       )
     ) : (
       <p className="text-sm text-text-muted">
-        <T en="Loading the ways to pay…" bn="পেমেন্টের উপায় আসছে…" />
+        <T en="Loading the ways to pay…" bn="পেমেন্টের উপায় লোড হচ্ছে…" />
       </p>
     );
     footer = (
@@ -247,7 +247,7 @@ export default function PaySheet({
             bn={`নতুন দিনগুলো ${dayWords(dhakaDay(premiumUntil)).bn}-এর পরে শুরু হবে, তাই প্রিমিয়াম চলবে ${dayWords(dhakaDay(extendedUntil(premiumUntil, p.days))).bn} পর্যন্ত।`}
           />
         ) : (
-          <T en="No card needed. Premium never renews by itself." bn="কার্ড লাগবে না। প্রিমিয়াম নিজে থেকে নবায়ন হয় না।" />
+          <T en="No card needed. Premium never renews by itself." bn="কোনো কার্ড লাগবে না। প্রিমিয়াম নিজে থেকে নবায়ন হয় না।" />
         )}
       </p>
     );
@@ -274,7 +274,7 @@ export default function PaySheet({
         )}
         {!methodInfo || !number ? (
           <p className="text-sm text-text-muted">
-            <T en="Loading the number…" bn="নম্বর আসছে…" />
+            <T en="Loading the number…" bn="নম্বর লোড হচ্ছে…" />
           </p>
         ) : isBank ? (
           <div className="pay-plate pay-plate--bank">
@@ -329,12 +329,12 @@ export default function PaySheet({
                   bn={<>এই অ্যাকাউন্টে <strong>NPSB</strong> (সঙ্গে সঙ্গে পৌঁছায়) বা <strong>BEFTN</strong> (পরের কার্যদিবস) দিয়ে <strong className="tabular-nums">{tk(p.amount)}</strong> পাঠান।</>}
                 />
               </li>
-              <li><T en="Come back here and tap the button below." bn="এখানে ফিরে নিচের বোতামে চাপুন।" /></li>
+              <li><T en="Come back here and tap the button below." bn="এখানে ফিরে নিচের বোতামে ট্যাপ করুন।" /></li>
             </>
           ) : (
             <>
               <li>
-                <T en={<>Open the {mName.en} app and tap <strong>Send Money</strong>.</>} bn={<>{mName.bn} অ্যাপ খুলে <strong>Send Money</strong>-এ চাপুন।</>} />
+                <T en={<>Open the {mName.en} app and tap <strong>Send Money</strong>.</>} bn={<>{mName.bn} অ্যাপ খুলে <strong>Send Money</strong>-এ ট্যাপ করুন।</>} />
               </li>
               <li>
                 <T
@@ -342,7 +342,7 @@ export default function PaySheet({
                   bn={<>এই নম্বর পেস্ট করে <strong className="tabular-nums">{tk(p.amount)}</strong> লিখুন।</>}
                 />
               </li>
-              <li><T en="Send it, then come back here. This stays open." bn="পাঠিয়ে এখানে ফিরে আসুন। এটি খোলা থাকবে।" /></li>
+              <li><T en="Send it, then come back here. This stays open." bn="টাকা পাঠিয়ে এখানে ফিরে আসুন। এই পেজটি খোলা থাকবে।" /></li>
             </>
           )}
         </ol>
@@ -456,7 +456,7 @@ export default function PaySheet({
               maxLength={20}
             />
             <p className="mt-2 text-sm text-text-muted">
-              <T en="All 11 digits. We use it only to find your payment." bn="পুরো 11টি সংখ্যা। শুধু আপনার পেমেন্ট খুঁজতে ব্যবহার করি।" />
+              <T en="All 11 digits. We use it only to find your payment." bn="পুরো 11টি সংখ্যা লিখুন। নম্বরটি শুধু আপনার পেমেন্ট শনাক্ত করতে ব্যবহার করা হয়।" />
             </p>
           </div>
         )}
@@ -484,7 +484,7 @@ export default function PaySheet({
         <p className="pay-fine">
           <T
             en={`${isPremium ? "The new days are added after the days you have left." : "Premium starts straight away."}${isBank && transfer === "beftn" ? " You do not need to wait for BEFTN to arrive." : ""} We check every payment, and if we cannot find yours, Premium is switched off.`}
-            bn={`${isPremium ? "নতুন দিনগুলো আপনার বাকি দিনের পরে যোগ হবে।" : "প্রিমিয়াম সঙ্গে সঙ্গে চালু হবে।"}${isBank && transfer === "beftn" ? " BEFTN পৌঁছানো পর্যন্ত অপেক্ষা করতে হবে না।" : ""} প্রতিটি পেমেন্ট আমরা যাচাই করি, আর খুঁজে না পেলে প্রিমিয়াম বন্ধ হয়ে যায়।`}
+            bn={`${isPremium ? "নতুন দিনগুলো আপনার বাকি দিনের পরে যোগ হবে।" : "প্রিমিয়াম সঙ্গে সঙ্গে চালু হবে।"}${isBank && transfer === "beftn" ? " BEFTN পৌঁছানো পর্যন্ত অপেক্ষা করতে হবে না।" : ""} প্রতিটি পেমেন্ট আমরা যাচাই করি; পেমেন্ট খুঁজে না পেলে প্রিমিয়াম বন্ধ করা হয়।`}
           />
         </p>
       </div>
@@ -502,10 +502,10 @@ export default function PaySheet({
           {until ? (
             <T
               en={`It runs till ${until.en}. We will check your payment within a day.`}
-              bn={`চলবে ${until.bn} পর্যন্ত। এক দিনের মধ্যে আমরা পেমেন্ট যাচাই করব।`}
+              bn={`চলবে ${until.bn} পর্যন্ত। এক দিনের মধ্যে আমরা পেমেন্টটি যাচাই করব।`}
             />
           ) : (
-            <T en="We will switch Premium on as soon as we find your payment." bn="পেমেন্ট পেলেই প্রিমিয়াম চালু করব।" />
+            <T en="We will switch Premium on as soon as we find your payment." bn="পেমেন্ট শনাক্ত হলেই প্রিমিয়াম চালু করা হবে।" />
           )}
         </p>
         {doneGranted && (

@@ -30,8 +30,8 @@ import type { CalendarPromo, LockedCalendar, LockedDays, LockedList } from "@/li
 /** What a Premium reader sees, in four plain lines (the card's, moved). */
 const GETS: Pair[] = [
   { en: "Every record date ahead, not only this week", bn: "শুধু এই সপ্তাহ নয়, সামনের সব রেকর্ড ডেট" },
-  { en: "Who declares next, and roughly when", bn: "এরপর কে ঘোষণা দেবে, আর মোটামুটি কবে" },
-  { en: "Your own dividends in taka, month by month", bn: "আপনার নিজের ডিভিডেন্ড, মাসে মাসে টাকায়" },
+  { en: "Who declares next, and roughly when", bn: "এরপর কোন কোম্পানি ঘোষণা দিতে পারে, আর আনুমানিক কবে" },
+  { en: "Your own dividends in taka, month by month", bn: "আপনার ডিভিডেন্ড আয়, মাসভিত্তিক টাকার অঙ্কে" },
   { en: "As many reminders on the last day to buy as you want", bn: "কেনার শেষ দিনে যত খুশি রিমাইন্ডার" },
 ];
 
@@ -94,7 +94,7 @@ const COMING_LOCK: LockInfo = {
   key: "dc-coming",
   what: {
     en: "Which companies paid a dividend last year and haven't declared yet, what they paid, and roughly when to look.",
-    bn: "কোন কোম্পানিগুলো গত বছর ডিভিডেন্ড দিয়েছিল কিন্তু এবার এখনো ঘোষণা দেয়নি, কত দিয়েছিল, আর মোটামুটি কবে খেয়াল রাখবেন।",
+    bn: "কোন কোম্পানি গত বছর ডিভিডেন্ড দিয়েছিল কিন্তু এবার এখনো ঘোষণা দেয়নি, কত দিয়েছিল, আর আনুমানিক কবে নজর রাখবেন।",
   },
 };
 const recentLock = (iso: string | null): LockInfo => {
@@ -275,7 +275,7 @@ function YourLine({ mine }: { mine: Mine }) {
         <p className="dcl-you-line">
           <T
             en={`${mine.expected} more of your shares paid last year and haven't declared yet.`}
-            bn={`আপনার আরও ${mine.expected}টি শেয়ার গত বছর ডিভিডেন্ড দিয়েছিল, এবার এখনো ঘোষণা দেয়নি।`}
+            bn={`আপনার আরও ${mine.expected}টি শেয়ারের কোম্পানি গত বছর ডিভিডেন্ড দিয়েছিল, এবার এখনো ঘোষণা দেয়নি।`}
           />
         </p>
       )}
@@ -291,7 +291,7 @@ function YourLine({ mine }: { mine: Mine }) {
           })}
         </p>
       ) : (
-        <GoldLock lock={YOURS_LOCK} label={{ en: "See which shares", bn: "কোন শেয়ার দেখুন" }} className="dcl-you-lock" />
+        <GoldLock lock={YOURS_LOCK} label={{ en: "See which shares", bn: "শেয়ারগুলো দেখুন" }} className="dcl-you-lock" />
       )}
     </div>
   );
@@ -320,11 +320,11 @@ export default function CalendarLocks({
     title: { en: "Never miss a dividend.", bn: "কোনো ডিভিডেন্ড আর মিস করবেন না।" },
     lead: {
       en: `After this week come ${promo.after} more record date${s(promo.after, "", "s")}, and ${promo.comingNext} compan${s(promo.comingNext, "y", "ies")} we expect to declare next. Premium shows every one${personal ? ", and works out the dividends coming to your own shares" : ""}.`,
-      bn: `এই সপ্তাহের পর আরও ${promo.after}টি রেকর্ড ডেট, আর ${promo.comingNext}টি কোম্পানি এরপর ঘোষণা দিতে পারে। প্রিমিয়াম সবগুলো দেখায়${personal ? ", আর আপনার নিজের শেয়ারে কত ডিভিডেন্ড আসছে তা হিসাব করে দেয়" : ""}।`,
+      bn: `এই সপ্তাহের পর আরও ${promo.after}টি রেকর্ড ডেট, আর ${promo.comingNext}টি কোম্পানি এরপর ঘোষণা দিতে পারে। প্রিমিয়ামে সবগুলোই দেখা যায়${personal ? ", সঙ্গে আপনার শেয়ারে কত ডিভিডেন্ড আসছে তার হিসাবও" : ""}।`,
     },
     body: <PremiumTicks items={GETS} />,
     cta: personal
-      ? { en: "See which of your shares pay", bn: "আপনার কোন শেয়ার দিচ্ছে দেখুন" }
+      ? { en: "See which of your shares pay", bn: "কোন শেয়ারে ডিভিডেন্ড আসছে দেখুন" }
       : { en: "See every dividend ahead", bn: "সামনের সব ডিভিডেন্ড দেখুন" },
     context: { label: { en: "The full dividend calendar", bn: "পুরো ডিভিডেন্ড ক্যালেন্ডার" }, stakes: GETS.slice(0, 3) },
     track: { variant: "sheet-v1", after: promo.after, next: promo.comingNext, personal: personal ? 1 : 0 },
@@ -402,7 +402,7 @@ export default function CalendarLocks({
           <p className="dc-panel-lead">
             <T
               en="The dates are here for everyone. Which companies pay, and how much, is in Premium. Tap a lock to see what it opens."
-              bn="তারিখগুলো সবার জন্য। কোন কোম্পানি দিচ্ছে আর কত, তা প্রিমিয়ামে। কোন তালায় কী আছে দেখতে ট্যাপ করুন।"
+              bn="তারিখগুলো সবার জন্য উন্মুক্ত। কোন কোম্পানি কত ডিভিডেন্ড দিচ্ছে, তা দেখা যাবে প্রিমিয়ামে। কোন তালায় কী আছে, জানতে ট্যাপ করুন।"
             />
           </p>
         </div>

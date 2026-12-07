@@ -36,7 +36,7 @@ export default function UpdatesPage() {
         lead={
           <T
             en="The dates coming up and everything we noticed on the shares you own or follow, newest first."
-            bn="আপনার কেনা বা অনুসরণ করা শেয়ারের সামনের তারিখ, আর সেগুলোতে আমরা যা দেখেছি, নতুনগুলো আগে।"
+            bn="আপনার কেনা ও ওয়াচলিস্টের শেয়ারের সামনের তারিখ এবং সেগুলোর সব খবর, নতুনগুলো আগে।"
           />
         }
       />
@@ -51,11 +51,11 @@ export default function UpdatesPage() {
         </span>
         <span className="wrp-link-text">
           <strong>
-            <T en="Choose what we tell you" bn="কী জানাব, বেছে নিন" />
+            <T en="Choose what we tell you" bn="কোন খবর পাবেন, বেছে নিন" />
           </strong>
           <T
             en="On any share's page, tap Watching: results, a dividend, its grade, a big fall, a price."
-            bn="যেকোনো শেয়ারের পেজে নজরে বোতামে চাপুন: আর্থিক ফল, ডিভিডেন্ড, গ্রেড, বড় দরপতন, একটি দাম।"
+            bn="যেকোনো শেয়ারের পেজে ‘নজরে আছে’ বোতামে ট্যাপ করুন। জানতে পারবেন আর্থিক ফল, ডিভিডেন্ড, গ্রেড বদল, বড় দরপতন বা নির্দিষ্ট দামের খবর।"
           />
         </span>
         <IconChevronRight size={20} />

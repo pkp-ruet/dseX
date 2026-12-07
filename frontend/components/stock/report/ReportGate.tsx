@@ -69,7 +69,7 @@ export default function ReportGate({ promo = null, children }: { promo?: ReactNo
         <p className="mb-3 rounded-lg bg-surface-2 px-4 py-3 text-sm text-text-main" role="status">
           <T
             en="The part of the report that link points to is in the full report, below."
-            bn="লিংকটি রিপোর্টের যে অংশের, তা নিচের পুরো রিপোর্টে আছে।"
+            bn="লিংকে দেওয়া অংশটি নিচের পুরো রিপোর্টে রয়েছে।"
           />
         </p>
       )}

@@ -17,7 +17,7 @@ export default function AgmBoard({ events }: { events: CorporateActionEvent[] })
         lead={
           <T
             en="Where shareholders approve a final dividend. The money usually follows within 30 days."
-            bn="যেখানে শেয়ারহোল্ডাররা চূড়ান্ত ডিভিডেন্ড অনুমোদন করেন। এরপর সাধারণত 30 দিনের মধ্যে টাকা আসে।"
+            bn="এজিএমে শেয়ারহোল্ডাররা চূড়ান্ত ডিভিডেন্ড অনুমোদন করেন। এরপর সাধারণত 30 দিনের মধ্যে টাকা আসে।"
           />
         }
       />

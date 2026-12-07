@@ -48,14 +48,14 @@ export function standoutFact(
   const g = i.interim_eps_yoy_pct ?? i.eps_yoy_pct ?? null;
   const profit = (min: number): Bi | null => {
     if (g == null || !Number.isFinite(g) || g < min) return null;
-    if (g >= 100) return { en: "Profit more than doubled in its latest results", bn: "সর্বশেষ ফলাফলে মুনাফা দ্বিগুণের বেশি হয়েছে" };
+    if (g >= 100) return { en: "Profit more than doubled in its latest results", bn: "সর্বশেষ আর্থিক ফলে মুনাফা দ্বিগুণের বেশি হয়েছে" };
     const n = Math.round(g);
-    return { en: `Profit up ${n}% in its latest results`, bn: `সর্বশেষ ফলাফলে মুনাফা ${n}% বেড়েছে` };
+    return { en: `Profit up ${n}% in its latest results`, bn: `সর্বশেষ আর্থিক ফলে মুনাফা ${n}% বেড়েছে` };
   };
   return (
     profit(15) ??
     (i.cash_years5 === 5
-      ? { en: "Paid a cash dividend in each of the last 5 years", bn: "গত 5 বছরের প্রতিবছর নগদ ডিভিডেন্ড দিয়েছে" }
+      ? { en: "Paid a cash dividend in each of the last 5 years", bn: "গত 5 বছরের প্রতি বছর নগদ ডিভিডেন্ড দিয়েছে" }
       : null) ??
     (i.few_loans ? { en: "Almost no loans", bn: "প্রায় কোনো ঋণ নেই" } : null) ??
     profit(3)

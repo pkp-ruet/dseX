@@ -43,14 +43,14 @@ const CATEGORY_INFO: Record<string, { note: Bi; color: string; bg: string; borde
   A: {
     note: {
       en: "Category A companies pay regular dividends and hold their annual meeting on time. It is the top category.",
-      bn: "A ক্যাটাগরির কোম্পানি নিয়মিত ডিভিডেন্ড দেয় আর সময়মতো এজিএম করে। এটি সবচেয়ে ভালো ক্যাটাগরি।",
+      bn: "A ক্যাটাগরির কোম্পানি নিয়মিত ডিভিডেন্ড দেয় এবং সময়মতো এজিএম করে। এটিই শীর্ষ ক্যাটাগরি।",
     },
     color: "var(--positive)", bg: tint("positive", 8), border: tint("positive", 30),
   },
   B: {
     note: {
       en: "Category B companies pay small or irregular dividends. It is below the top category.",
-      bn: "B ক্যাটাগরির কোম্পানি কম বা অনিয়মিত ডিভিডেন্ড দেয়। এটি সবচেয়ে ভালো ক্যাটাগরির নিচে।",
+      bn: "B ক্যাটাগরির কোম্পানি কম বা অনিয়মিত ডিভিডেন্ড দেয়। অবস্থান শীর্ষ A ক্যাটাগরির নিচে।",
     },
     color: "var(--watch)", bg: tint("watch", 8), border: tint("watch", 30),
   },
@@ -64,7 +64,7 @@ const CATEGORY_INFO: Record<string, { note: Bi; color: string; bg: string; borde
   Z: {
     note: {
       en: "Category Z companies have not paid dividends or held their annual meeting. These carry extra risk, so take care.",
-      bn: "Z ক্যাটাগরির কোম্পানি ডিভিডেন্ড দেয়নি বা এজিএম করেনি। এগুলোতে ঝুঁকি বেশি, তাই সাবধান থাকুন।",
+      bn: "Z ক্যাটাগরির কোম্পানি ডিভিডেন্ড দেয়নি বা এজিএম করেনি। এসব শেয়ারে ঝুঁকি বেশি, তাই সতর্ক থাকা দরকার।",
     },
     color: "var(--negative)", bg: tint("negative", 8), border: tint("negative", 35),
   },
@@ -121,19 +121,19 @@ function CoverFacts({ detail }: { detail: CompanyDetail }) {
     facts.push({ k: { en: "Company size", bn: "কোম্পানির আকার" }, v: { en: `৳${v} Cr`, bn: `৳${v} কোটি` } });
   }
   facts.push({
-    k: { en: "Price for its profit (P/E)", bn: "মুনাফার তুলনায় দাম (পিই)" },
+    k: { en: "Price for its profit (P/E)", bn: "পিই" },
     v: pe != null && pe > 0 ? { en: pe.toFixed(1), bn: pe.toFixed(1) } : { en: "–", bn: "–" },
   });
   if (eps != null) {
     const t = `${eps < 0 ? "−" : ""}৳${Math.abs(eps).toFixed(2)}`;
-    facts.push({ k: { en: "Profit for each share (EPS)", bn: "শেয়ারপ্রতি মুনাফা (ইপিএস)" }, v: { en: t, bn: t } });
+    facts.push({ k: { en: "Profit for each share (EPS)", bn: "ইপিএস (শেয়ারপ্রতি মুনাফা)" }, v: { en: t, bn: t } });
   }
   if (cashPs != null) {
     const t = cashPs > 0 ? `৳${cashPs.toFixed(2)}` : null;
     facts.push({
       k: { en: "Cash dividend for each share", bn: "শেয়ারপ্রতি নগদ ডিভিডেন্ড" },
       v: t ? { en: t, bn: t } : { en: "None", bn: "নেই" },
-      s: t && yld != null && yld > 0 ? { en: `${yld.toFixed(1)}% of price`, bn: `দামের ${yld.toFixed(1)}%` } : null,
+      s: t && yld != null && yld > 0 ? { en: `${yld.toFixed(1)}% of price`, bn: `ইল্ড ${yld.toFixed(1)}%` } : null,
     });
   }
   if (!facts.length) return null;
@@ -269,11 +269,11 @@ export default function HeroSection({ detail }: Props) {
               {notTraded && priceDay ? (
                 <T en={`No trade since ${shortDay(priceDay, "en")}`} bn={`${shortDay(priceDay, "bn")}-এর পর লেনদেন হয়নি`} />
               ) : latest_price.official === false ? (
-                <T en="Last trade today · the official close comes after 2:30 PM" bn="আজকের শেষ লেনদেনের দাম · অফিশিয়াল দাম আসবে বেলা 2:30-এর পর" />
+                <T en="Last trade today · the official close comes after 2:30 PM" bn="আজকের সর্বশেষ লেনদেনের দাম · সমাপনী দাম আসবে বেলা 2:30-এর পর" />
               ) : priceDay ? (
-                <T en={`Official close, ${shortDay(priceDay, "en")}`} bn={`অফিশিয়াল দাম, ${shortDay(priceDay, "bn")}`} />
+                <T en={`Official close, ${shortDay(priceDay, "en")}`} bn={`সমাপনী দাম, ${shortDay(priceDay, "bn")}`} />
               ) : (
-                <T en="Official closing price" bn="দিনশেষের অফিশিয়াল দাম" />
+                <T en="Official closing price" bn="ডিএসইর অফিশিয়াল সমাপনী দাম" />
               )}
             </p>
             {range && yearHigh != null && yearLow != null && (

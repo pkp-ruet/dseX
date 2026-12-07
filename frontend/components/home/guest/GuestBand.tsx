@@ -27,12 +27,12 @@ export default function GuestBand({ money, when }: { money: GuestMoney | null; w
             />
           </p>
           <h1 className="hm-g-h1">
-            <T en="Every DSE company, checked. Your shares, watched." bn="ডিএসই-র প্রতিটি কোম্পানি যাচাই করা। আপনার শেয়ারে নজর রাখা।" />
+            <T en="Every DSE company, checked. Your shares, watched." bn="ডিএসইর প্রতিটি কোম্পানির মূল্যায়ন, আপনার শেয়ারে নিয়মিত নজর।" />
           </h1>
           <p className="hm-g-line">
             <T
               en="After every trading day we read the accounts of every DSE company and tell you, in plain Bangla or English, how strong each one is. Add your shares and we tell you when something happens to them."
-              bn="প্রতিদিন বাজার বন্ধের পর আমরা ডিএসই-র প্রতিটি কোম্পানির হিসাব পড়ি, আর সহজ বাংলা বা ইংরেজিতে জানাই কোনটি কতটা শক্তিশালী। আপনার শেয়ার যোগ করুন, সেগুলোতে কিছু ঘটলে আমরা জানাব।"
+              bn="প্রতিদিন লেনদেন শেষে আমরা ডিএসইর প্রতিটি কোম্পানির হিসাব বিশ্লেষণ করি এবং সহজ বাংলা বা ইংরেজিতে জানাই কোনটি কতটা শক্তিশালী। আপনার শেয়ার যোগ করুন; সেগুলোতে কিছু ঘটলে আমরা জানিয়ে দেব।"
             />
           </p>
           <GuestAsk />
@@ -64,7 +64,7 @@ export default function GuestBand({ money, when }: { money: GuestMoney | null; w
               />
             </span>
             <span className="hm-g-money-go">
-              <T en="Add your shares to see yours" bn="নিজেরটা দেখতে শেয়ার যোগ করুন" />
+              <T en="Add your shares to see yours" bn="নিজের পোর্টফোলিও দেখতে শেয়ার যোগ করুন" />
               <IconChevronRight size={16} />
             </span>
           </Link>

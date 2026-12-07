@@ -43,13 +43,13 @@ export default async function WhoIsBuyingPage() {
         stats={[
           {
             value: `${t.trade_buyers} / ${t.trade_sellers}`,
-            label: { en: "companies whose owners bought / sold this year", bn: "কোম্পানির মালিকেরা এ বছর কিনেছেন / বেচেছেন" },
+            label: { en: "companies whose owners bought / sold this year", bn: "কোম্পানির উদ্যোক্তা-পরিচালকেরা এ বছর কিনেছেন / বিক্রি করেছেন" },
           },
           {
             value: `${t.inst_in} / ${t.inst_out}`,
             label: {
               en: `companies institutions moved into / out of in ${month.en}`,
-              bn: `কোম্পানিতে ${month.bn}-এ প্রতিষ্ঠান ঢুকেছে / বেরিয়েছে`,
+              bn: `কোম্পানিতে ${month.bn}-এ প্রতিষ্ঠান বিনিয়োগ বাড়িয়েছে / কমিয়েছে`,
             },
           },
           {
@@ -62,14 +62,14 @@ export default async function WhoIsBuyingPage() {
           <ResearchPromo
             anchor={RESEARCH_ANCHOR}
             lock="research-owners"
-            name={{ en: "Who is buying, who is selling", bn: "কে কিনছে, কে বেচছে" }}
+            name={{ en: "Who is buying, who is selling", bn: "কারা কিনছেন, কারা বেচছেন" }}
             title={{
               en: "The people closest to a company are moving money. See where.",
-              bn: "কোম্পানির সবচেয়ে কাছের মানুষেরা টাকা সরাচ্ছেন। কোথায়, দেখুন।",
+              bn: "কোম্পানির সবচেয়ে ঘনিষ্ঠ মানুষেরা বিনিয়োগ বাড়াচ্ছেন বা কমিয়ে আনছেন। কোথায়, দেখুন।",
             }}
             lead={{
               en: "DSE posts owners' trades as separate notices and ownership one company at a time. We join them up: who bought, who sold, how much in taka, and where the big investors agree.",
-              bn: "ডিএসই মালিকদের লেনদেন আলাদা আলাদা নোটিশে দেয়, আর মালিকানা দেয় এক কোম্পানি করে। আমরা সব মিলিয়ে দেখাই: কে কিনল, কে বেচল, টাকায় কত, আর বড় বিনিয়োগকারীরা কোথায় একমত।",
+              bn: "ডিএসই উদ্যোক্তা-পরিচালকদের লেনদেন জানায় আলাদা আলাদা নোটিশে, আর শেয়ারধারণের তথ্য দেয় কোম্পানি ধরে ধরে। এখানে সব একসঙ্গে: কারা কিনলেন, কারা বিক্রি করলেন, টাকায় কত, আর বড় বিনিয়োগকারীরা কোথায় একমত।",
             }}
             taste={
               ex ? (
@@ -84,7 +84,7 @@ export default async function WhoIsBuyingPage() {
                     <p className="rr-co-line">
                       <T
                         en={`Its founders and directors ${ex.net_shares > 0 ? "bought" : "sold"} ${bdGroup(Math.abs(ex.net_shares))} shares net in the last 12 months, about ${exTk.en} at today's price.`}
-                        bn={`গত 12 মাসে এর উদ্যোক্তা ও পরিচালকেরা নিট ${bdGroup(Math.abs(ex.net_shares))}টি শেয়ার ${ex.net_shares > 0 ? "কিনেছেন" : "বেচেছেন"}, আজকের দামে প্রায় ${exTk.bn}।`}
+                        bn={`গত 12 মাসে এর উদ্যোক্তা ও পরিচালকেরা নিট ${bdGroup(Math.abs(ex.net_shares))}টি শেয়ার ${ex.net_shares > 0 ? "কিনেছেন" : "বিক্রি করেছেন"}, আজকের দামে প্রায় ${exTk.bn}।`}
                       />
                     </p>
                   </div>
@@ -94,23 +94,23 @@ export default async function WhoIsBuyingPage() {
             gets={[
               { en: "Every founder and director trade of the year, added up in taka", bn: "বছরের প্রতিটি উদ্যোক্তা-পরিচালকের লেনদেন, টাকায় যোগ করা" },
               { en: "Where institutions and foreign investors moved this month", bn: "এ মাসে প্রতিষ্ঠান ও বিদেশিরা কোথায় গেলেন" },
-              { en: "Companies where every group is buying, or selling", bn: "যেসব কোম্পানিতে সবাই কিনছে, বা বেচছে" },
-              { en: "Sales announced but never done, and the 30% rule", bn: "ঘোষণা দিয়েও না করা বিক্রি, আর 30% নিয়ম" },
+              { en: "Companies where every group is buying, or selling", bn: "যেসব কোম্পানিতে সবাই কিনছেন, অথবা সবাই বিক্রি করছেন" },
+              { en: "Sales announced but never done, and the 30% rule", bn: "ঘোষণা দিয়েও সম্পন্ন না করা বিক্রি, আর 30% নিয়ম" },
             ]}
           />
         }
         method={[
           {
             en: "Owners' trades come from every buy and sale notice founders and directors posted on DSE in the last 12 months. Each announcement is matched to the notice that says it was done.",
-            bn: "মালিকদের লেনদেন এসেছে গত 12 মাসে উদ্যোক্তা ও পরিচালকদের ডিএসইতে দেওয়া প্রতিটি কেনা-বেচার নোটিশ থেকে। প্রতিটি ঘোষণাকে মেলানো হয়েছে কাজ শেষ হওয়ার নোটিশের সঙ্গে।",
+            bn: "উদ্যোক্তা-পরিচালকদের লেনদেনের তথ্য এসেছে গত 12 মাসে তাঁদের ডিএসইতে দেওয়া প্রতিটি কেনাবেচার নোটিশ থেকে। প্রতিটি ঘোষণা মেলানো হয়েছে লেনদেন সম্পন্ন হওয়ার নোটিশের সঙ্গে।",
           },
           {
             en: "Gifts and transfers inside the owner group are left out: no money changed hands.",
-            bn: "মালিক দলের ভেতরে উপহার ও হস্তান্তর বাদ: সেখানে টাকা হাতবদল হয়নি।",
+            bn: "উদ্যোক্তা গোষ্ঠীর ভেতরে উপহার ও হস্তান্তর বাদ রাখা হয়েছে, কারণ সেখানে টাকার হাতবদল হয়নি।",
           },
           {
             en: "Ownership moves come from DSE's monthly report of who holds each company. A move of half a point or more is listed; one of 10 points or more is marked, as it is usually a reclassification rather than trading.",
-            bn: "মালিকানার পরিবর্তন এসেছে ডিএসইর মাসিক মালিকানা প্রতিবেদন থেকে। আধা পয়েন্ট বা তার বেশি বদল তালিকায় আছে; 10 পয়েন্ট বা তার বেশি হলে চিহ্নিত, কারণ সেটি সাধারণত শ্রেণি বদল, কেনাবেচা নয়।",
+            bn: "শেয়ারধারণের পরিবর্তন এসেছে ডিএসইর মাসিক শেয়ারধারণ প্রতিবেদন থেকে। আধা পয়েন্ট বা তার বেশি পরিবর্তন তালিকায় রাখা হয়েছে; 10 পয়েন্ট বা তার বেশি হলে আলাদা চিহ্ন দেওয়া হয়, কারণ তা সাধারণত শ্রেণি পরিবর্তন, কেনাবেচা নয়।",
           },
           {
             en: "Only graded companies are included: mutual funds and bonds are left out.",

@@ -394,7 +394,7 @@ function entryNumbersSentence(entryPe: number, sectorPe: number, lang: AnalysisL
   const paid = fmtPe(entryPe);
   const peers = fmtPe(sectorPe);
   return lang === "bn"
-    ? `এই কোম্পানি গত বছর যে 1 টাকা আয় করেছে, তার জন্য আপনি দিয়েছেন প্রায় ${paid} টাকা; একই ধরনের কোম্পানিতে লাগে প্রায় ${peers} টাকা।`
+    ? `আপনার কেনা দামে পিই দাঁড়ায় প্রায় ${paid}; একই ধরনের কোম্পানির পিই প্রায় ${peers}।`
     : `For every 1 taka this company earned last year, you paid about ${paid} taka; similar companies cost about ${peers} taka.`;
 }
 
@@ -429,27 +429,27 @@ const ENTRY_SITUATION: Record<AnalysisLang, Record<EntryTag, string>> = {
   },
   bn: {
     no_price:
-      "এই শেয়ারের লাইভ দাম এখন আমাদের কাছে নেই, তাই আপনার কেনাটা কেমন চলছে এখনই বলা যাচ্ছে না। বাজার খুললে আবার দেখুন।",
+      "শেয়ারটির লাইভ দাম এই মুহূর্তে পাওয়া যাচ্ছে না, তাই বিনিয়োগটি কেমন চলছে এখনই বলা যাচ্ছে না। বাজার খুললে আবার দেখুন।",
     no_data:
-      "এই কোম্পানির যথেষ্ট আর্থিক তথ্য আমাদের কাছে নেই, তাই আপনার কেনা দাম ঠিক ছিল কি না বলা কঠিন। আরও তথ্য না আসা পর্যন্ত এটি নিয়ে একটু সাবধানে থাকুন।",
+      "কোম্পানিটির যথেষ্ট আর্থিক তথ্য নেই, তাই কেনা দাম যুক্তিসংগত ছিল কি না বলা কঠিন। আরও তথ্য না আসা পর্যন্ত সাবধান থাকুন।",
     loss_making:
-      "এই কোম্পানি এখন মুনাফা করছে না, তাই আপনার কেনার দাম যাচাই করার মতো কোনো মুনাফা নেই। এটি নিয়ে বাড়তি সাবধান থাকুন, কারণ লোকসানি কোম্পানি অনেক দিন সস্তা দেখাতে পারে।",
+      "কোম্পানিটি এখন মুনাফা করছে না, তাই কেনা দাম মুনাফার সঙ্গে মিলিয়ে দেখার উপায় নেই। বাড়তি সাবধান থাকুন: লোকসানি কোম্পানির শেয়ার দীর্ঘদিন সস্তা দেখাতে পারে।",
     cheap_up:
       "আপনি কম দামে কিনেছিলেন, আর তার ফলও পেয়েছেন: {n}% লাভে আছেন। এখানে কিছু ঠিক করার নেই।",
     cheap_flat:
-      "আপনি কম দামে কিনেছিলেন। বাজার এখনো তার মূল্য দেয়নি, তবে আপনি বাড়তি দাম দেননি, তাই সময় দিন।",
+      "আপনি কম দামে কিনেছিলেন। বাজার এখনো সেই মূল্য স্বীকার করেনি, তবে আপনি বাড়তি দাম দেননি; তাই সময় দিন।",
     cheap_down:
-      "আপনি কম দামে কিনেছিলেন, তবু শেয়ারটির দাম {n}% কমেছে। সমস্যা দামে ছিল না। সিদ্ধান্তের আগে দেখুন ব্যবসায় কিছু বদলেছে কি না।",
+      "আপনি কম দামে কিনেছিলেন, তবু শেয়ারটির দাম {n}% কমেছে। কেনা দামে সমস্যা ছিল না। সিদ্ধান্তের আগে দেখুন ব্যবসায় কিছু বদলেছে কি না।",
     fair_up:
-      "আপনি ন্যায্য দামে কিনেছেন, আর {n}% লাভে আছেন। এটি ভালো ফল। ধরে রাখলে ব্যবসা বাড়ার সুযোগ পায়।",
+      "আপনি ন্যায্য দামে কিনেছেন এবং {n}% লাভে আছেন, যা ভালো ফল। ধরে রাখলে ব্যবসার প্রবৃদ্ধির সুফল পাওয়ার সুযোগ থাকে।",
     fair_flat:
-      "আপনি ন্যায্য দামে কিনেছেন। জরুরি কিছু করার নেই; ধরে রাখলে ব্যবসা বাড়ার সুযোগ পায়।",
+      "আপনি ন্যায্য দামে কিনেছেন। জরুরি কোনো পদক্ষেপের প্রয়োজন নেই; ধরে রাখলে ব্যবসার প্রবৃদ্ধির সুফল পাওয়ার সুযোগ থাকে।",
     fair_down:
       "আপনি ন্যায্য দামে কিনেছেন, তাই এই {n}% লোকসান বাড়তি দাম দেওয়ার কারণে নয়। তাড়াহুড়ো করে বিক্রি করা খুব কমই ভালো হয়; কোম্পানিকে ঘুরে দাঁড়ানোর সময় দিন।",
     expensive_up:
       "আপনি বেশি দামে কিনেছিলেন, তবু এখন পর্যন্ত ভালো গেছে: {n}% লাভে আছেন। এই লাভ বাজার চাঙা থাকার ওপর নির্ভর করছে, তাই কিছুটা লাভ তুলে নেওয়ার কথা ভাবতে পারেন।",
     expensive_flat:
-      "আপনি বেশি দামে কিনেছিলেন, আর শেয়ারটির দাম তেমন নড়েনি। এই দামের যোগ্য হতে কোম্পানিকে অনেক বাড়তে হবে, তাই প্রত্যাশা সীমিত রাখুন।",
+      "আপনি বেশি দামে কিনেছিলেন, আর শেয়ারটির দাম তেমন নড়েনি। এই দামের যোগ্য হতে কোম্পানির মুনাফা অনেক বাড়তে হবে, তাই প্রত্যাশা সীমিত রাখুন।",
     expensive_down:
       "আপনি বেশি দামে কিনেছিলেন, আর শেয়ারটির দাম {n}% কমেছে। বাড়তি দামে কেনা একটি সাধারণ ভুল। ধরে রাখবেন, আরও কিনবেন, নাকি বিক্রি করবেন, তা ঠিক করার আগে শেয়ারের পেজে আজকের দামের মূল্যায়ন দেখুন।",
   },
@@ -496,7 +496,7 @@ export function signalInfoFromApi(
       reason: sig
         ? (lang === "bn" ? sig.reason_bn : sig.reason_en) || sig.reason_en
         : lang === "bn"
-          ? "এই শেয়ারের সংকেত এখনো তৈরি হয়নি। পরের আপডেটে চলে আসবে।"
+          ? "শেয়ারটির সংকেত এখনো তৈরি হয়নি, পরের আপডেটে যোগ হবে।"
           : "There is no signal for this share yet. It will arrive with the next data update.",
       muted: true,
     };
@@ -534,7 +534,7 @@ const ENTRY_SHORT: Record<AnalysisLang, Record<EntryTag, string>> = {
     expensive_flat: "বেশি দামে কেনা",
     expensive_down: "বেশি দামে কেনা",
     loss_making: "মুনাফা নেই",
-    no_data: "দাম যাচাই করা যাচ্ছে না",
+    no_data: "দাম বিচারের তথ্য নেই",
     no_price: "লাইভ দাম নেই",
   },
 };
@@ -594,8 +594,8 @@ function buildDescriptor(insight: HoldingInsight, lang: AnalysisLang = "en"): st
   const g = groupWords(insight.tierKey, lang);
   if (lang === "bn") {
     if (insight.tierKey === "unscored") return "এখনো যথেষ্ট তথ্য নেই।";
-    if (insight.entryTag === "no_price") return `আমাদের যাচাইয়ে ${g}, লাইভ দাম এখনো নেই।`;
-    return `আমাদের যাচাইয়ে ${g}, ${ENTRY_SHORT.bn[insight.entryTag]}, ${shortPnl(insight.pnlPct, "bn")}।`;
+    if (insight.entryTag === "no_price") return `কোম্পানিটি ${g}; লাইভ দাম এখনো পাওয়া যায়নি।`;
+    return `কোম্পানিটি ${g}; ${ENTRY_SHORT.bn[insight.entryTag]}, ${shortPnl(insight.pnlPct, "bn")}।`;
   }
   if (insight.tierKey === "unscored") return "Not enough data yet.";
   const lead = g[0].toUpperCase() + g.slice(1);
@@ -669,17 +669,17 @@ function composeHeadline(
 
   if (bnMode) {
     if (args.grade === "A") {
-      return "আপনার পোর্টফোলিও ভালোভাবে সাজানো। টাকা শক্তিশালী কোম্পানিগুলোতে ছড়ানো, আর আজকের দামও ন্যায্য। এভাবেই চালিয়ে যান, আর কয়েক মাস পর পর একবার দেখে নিন।";
+      return "আপনার পোর্টফোলিও ভালোভাবে সাজানো। বিনিয়োগ শক্তিশালী কোম্পানিগুলোতে ছড়ানো, আজকের দামও ন্যায্য। এভাবেই চালিয়ে যান, আর কয়েক মাস পরপর একবার দেখে নিন।";
     }
     if (args.grade === "B") {
       if (!issueStr)
-        return "আপনার পোর্টফোলিও ভালো অবস্থায় আছে, শুধু ছোটখাটো কিছু বিষয় নজরে রাখুন। জরুরি কোনো বদল দরকার নেই, শুধু নিচের বিষয়গুলো দেখে রাখুন।";
+        return "আপনার পোর্টফোলিও ভালো অবস্থায় আছে। জরুরি কোনো পরিবর্তনের প্রয়োজন নেই, তবে নিচের ছোটখাটো বিষয়গুলো নজরে রাখুন।";
       return `আপনার পোর্টফোলিও ভালো অবস্থায় আছে, তবে খেয়াল রাখুন: ${issueStr}। এই ছোট বিষয়গুলো ঠিক করলে অবস্থান আরও শক্ত হবে।`;
     }
     if (args.grade === "C") {
       if (!issueStr)
-        return "আপনার পোর্টফোলিও মোটামুটি ঠিক আছে, তবে কিছু দুর্বল জায়গা আছে। নিচের বিষয়গুলো পড়ুন। এখন ছোট কিছু বদল আনলে পরে বড় লোকসান এড়ানো যায়।";
-      return `আপনার পোর্টফোলিও মোটামুটি চলছে, তবে কিছু দুর্বলতা আছে: ${issueStr}। এগুলো আপনার লাভ কমিয়ে দিচ্ছে। ঝুঁকি আরেকটু ছড়িয়ে দিলে টাকা বেশি নিরাপদ থাকবে।`;
+        return "আপনার পোর্টফোলিও মোটামুটি ঠিক আছে, তবে কিছু দুর্বলতা রয়েছে। নিচের বিষয়গুলো পড়ুন; এখন ছোট কিছু পরিবর্তন আনলে পরে বড় লোকসান এড়ানো যায়।";
+      return `আপনার পোর্টফোলিও মোটামুটি চলছে, তবে কিছু দুর্বলতা আছে: ${issueStr}। এগুলো আপনার মুনাফা কমিয়ে দিচ্ছে। ঝুঁকি আরেকটু ছড়িয়ে দিলে বিনিয়োগ বেশি নিরাপদ থাকবে।`;
     }
     if (args.grade === "D") {
       return `আপনার পোর্টফোলিও দুর্বল অবস্থায় আছে: ${issueStr || "টাকা অল্প কয়েক জায়গায় জমে আছে আর ভাগটাও অসম"}। এখনই সাজিয়ে না নিলে বাজারের একটি খারাপ সময় বড় ক্ষতি করতে পারে।`;
@@ -720,10 +720,10 @@ const GRADE_EXPLANATION: Record<AnalysisLang, { intro: string; byGrade: Record<G
   },
   bn: {
     intro:
-      "আমরা তিনটি বিষয় দেখে আপনার পোর্টফোলিওর গ্রেড দিই: টাকা কতটা ছড়িয়ে আছে, যাতে একটি খারাপ শেয়ার সব ডুবিয়ে দিতে না পারে; কোম্পানিগুলো কতটা শক্তিশালী; আর তাদের আয়ের তুলনায় আজকের দাম ন্যায্য কি না। ",
+      "পোর্টফোলিওর গ্রেড ঠিক হয় তিনটি বিষয় দেখে: বিনিয়োগ কতটা ছড়ানো, যাতে একটি খারাপ শেয়ার পুরো পোর্টফোলিও ডুবিয়ে দিতে না পারে; কোম্পানিগুলো কতটা শক্তিশালী; আর মুনাফার তুলনায় আজকের দাম ন্যায্য কি না। ",
     byGrade: {
       A: "'A' মানে তিনটিই ভালো অবস্থায় আছে। দীর্ঘমেয়াদের জন্য একটি ভালো পোর্টফোলিও এমনই হয়।",
-      B: "'B' মানে বেশিরভাগ জিনিস ঠিক চলছে, শুধু ছোট কিছু বিষয় নজরে রাখতে হবে। জরুরি কিছু নেই।",
+      B: "'B' মানে বেশিরভাগ দিক ঠিকঠাক চলছে, শুধু ছোট কিছু বিষয় নজরে রাখতে হবে। জরুরি কিছু নেই।",
       C: "'C' মানে এই তিনটির মধ্যে অন্তত একটি দুর্বল। সমস্যা ছোট থাকতে থাকতেই ঠিক করে ফেলুন।",
       D: "'D' মানে তিনটির মধ্যে দুটিই দুর্বল। নতুন টাকা যোগ করার আগে নিচের বিষয়গুলো ঠিক করে নেওয়াই ভালো।",
       F: "'F' মানে তিনটিই দুর্বল। এটি বেশ ঝুঁকির অবস্থা, তাই অন্য কিছু করার আগে নিচের পরামর্শগুলো পড়ুন।",
@@ -938,7 +938,7 @@ export function analyzePortfolio(
   if (holdingCount >= 5 && distinctSectors >= 3) {
     good.push(
       bnMode
-        ? `আপনার কাছে ${distinctSectors}টি সেক্টরের ${holdingCount}টি আলাদা শেয়ার আছে, যা ভালোভাবে ছড়ানো। একটি সেক্টরের সময় খারাপ গেলেও বাকিগুলো পোর্টফোলিওকে ধরে রাখতে পারে।`
+        ? `আপনার ${holdingCount}টি শেয়ার ${distinctSectors}টি সেক্টরে ভালোভাবে ছড়ানো। কোনো একটি সেক্টরের সময় খারাপ গেলেও বাকিগুলো পোর্টফোলিওকে টিকিয়ে রাখতে পারে।`
         : `You own ${holdingCount} different stocks across ${distinctSectors} sectors. That is a healthy spread: if one sector has a hard time, the others can hold your portfolio up.`,
     );
   }
@@ -956,7 +956,7 @@ export function analyzePortfolio(
     const upPct = (best.pnlPct as number).toFixed(1);
     good.push(
       bnMode
-        ? `${best.code} কেনার পর থেকে ${upPct}% বেড়েছে। শুধু দাম বেড়েছে বলেই বিক্রি করতে হবে না; কোম্পানিটি এখনো শক্তিশালী কি না আর দাম ব্যবসার চেয়ে অনেক এগিয়ে গেছে কি না, সেটা দেখুন।`
+        ? `${best.code} কেনার পর থেকে ${upPct}% বেড়েছে। শুধু দাম বেড়েছে বলেই বিক্রি করতে হবে না; কোম্পানিটি এখনো শক্তিশালী কি না আর দাম ব্যবসার চেয়ে অনেক এগিয়ে গেছে কি না, সেটি দেখুন।`
         : `${best.code} is up ${upPct}% since you bought it. Being up is not a reason to sell by itself; check whether the company is still strong and whether the price has run far ahead of the business.`,
     );
   }
@@ -970,7 +970,7 @@ export function analyzePortfolio(
   if (reliableDividend.length >= 2) {
     good.push(
       bnMode
-        ? `আপনার ${reliableDividend.length}টি কোম্পানি নিয়মিত ডিভিডেন্ড দেয়। মানে দাম বাড়ার লাভের পাশাপাশি প্রতি বছর নগদ টাকাও আপনার হাতে আসছে, অনেকটা নিজের বাড়ির ভাড়ার মতো। এই ডিভিডেন্ড আবার বিনিয়োগ করলে পোর্টফোলিও ধীরে ধীরে বড় হয়।`
+        ? `আপনার ${reliableDividend.length}টি কোম্পানি নিয়মিত ডিভিডেন্ড দেয়। ফলে দাম বাড়ার লাভের পাশাপাশি প্রতি বছর নগদ আয়ও আসছে, অনেকটা বাড়িভাড়ার মতো। এই ডিভিডেন্ড আবার বিনিয়োগ করলে পোর্টফোলিও ধীরে ধীরে বড় হয়।`
         : `You earn reliable dividends from ${reliableDividend.length} of your companies. That is cash coming to you every year on top of any rise in price, much like rent from a property you own. Reinvesting it grows your portfolio steadily over time.`,
     );
   }
@@ -987,7 +987,7 @@ export function analyzePortfolio(
     } else {
       bad.push(
         bnMode
-          ? `${nameList(sellItems.map((i) => i.code), 2, "bn")} -এ এখন বিক্রির সংকেত আছে, আর এগুলোতে একসঙ্গে আপনার টাকার ${pct}%। প্রতিটির কারণ তার কার্ডে আর শেয়ারের পেজে আছে; একটি একটি করে দেখে সিদ্ধান্ত নিন।`
+          ? `${nameList(sellItems.map((i) => i.code), 2, "bn")}-এ এখন বিক্রির সংকেত আছে, আর এগুলোতে একসঙ্গে আপনার টাকার ${pct}%। প্রতিটির কারণ তার কার্ডে আর শেয়ারের পেজে আছে; একটি একটি করে দেখে সিদ্ধান্ত নিন।`
           : `${nameList(sellItems.map((i) => i.code))} are marked Sell, and together they hold ${pct}% of your money. Each card and share page explains why; it is best to go through them one by one before you decide.`,
       );
     }
@@ -1010,7 +1010,7 @@ export function analyzePortfolio(
     const g = groupWords(topRiskInsight.tierKey, lang);
     bad.push(
       bnMode
-        ? `${topRiskInsight.code} আপনার পোর্টফোলিওর ${w}%, অথচ আমাদের যাচাইয়ে এটি ${g}। এটিই আপনার সবচেয়ে বড় ঝুঁকি। কম শক্তিশালী কোম্পানিতে বেশি টাকা রাখলে বাকি শেয়ারের লাভ একবারেই মুছে যেতে পারে। পরের কেনাগুলো আরও শক্তিশালী কোম্পানিতে করলে এর ভাগ ধীরে ধীরে কমে।`
+        ? `${topRiskInsight.code}-এ রয়েছে আপনার পোর্টফোলিওর ${w}%, অথচ কোম্পানিটি ${g}। এটিই আপনার সবচেয়ে বড় ঝুঁকি। কম শক্তিশালী কোম্পানিতে বেশি টাকা রাখলে বাকি শেয়ারের লাভ একবারেই মুছে যেতে পারে। পরের কেনাগুলো আরও শক্তিশালী কোম্পানিতে করলে এর ভাগ ধীরে ধীরে কমে।`
         : `${topRiskInsight.code} is ${w}% of your portfolio, but it is only ${g} on our checks. That is your biggest single risk: a large amount in a less strong company can wipe out the gains from everything else you own. Putting your next buys into stronger companies brings its share down over time.`,
     );
   }
@@ -1035,13 +1035,13 @@ export function analyzePortfolio(
     const pct = maxSectorPct.toFixed(0);
     bad.push(
       bnMode
-        ? `আপনার টাকার ${pct}% আছে ${maxSectorName} সেক্টরের শেয়ারে। সুদের হার, নতুন নিয়ম বা দুর্বল মুনাফার কারণে এই সেক্টরের একটি প্রান্তিক খারাপ গেলে পোর্টফোলিওর বড় অংশের দাম একসঙ্গে কমবে। ঝুঁকি ছড়াতে কিছু টাকা অন্য সেক্টরে সরানোর কথা ভাবুন।`
+        ? `আপনার টাকার ${pct}% আছে ${maxSectorName} সেক্টরের শেয়ারে। সুদের হার, নতুন নিয়ম বা দুর্বল মুনাফার কারণে এই সেক্টরের একটি প্রান্তিক খারাপ গেলে পোর্টফোলিওর বড় অংশের দাম একসঙ্গে কমবে। ঝুঁকি ছড়াতে কিছু বিনিয়োগ অন্য সেক্টরে নেওয়ার কথা ভাবুন।`
         : `${pct}% of your money is in ${maxSectorName} shares. If that sector has a bad quarter, from interest rates, new rules or weak profits, most of your portfolio falls together. Moving some money into a different sector would spread the risk.`,
     );
   } else if (distinctSectors === 1 && holdingCount >= 2) {
     bad.push(
       bnMode
-        ? `আপনার সব শেয়ার একটি সেক্টরেই (${maxSectorName}), তাই আপনার পোর্টফোলিও ওই একটি শিল্পের সাথেই ওঠে আর নামে। ওই সেক্টর বিপদে পড়লে লোকসান সামলানোর আর কিছু থাকে না। এটা ঠিক করতে অন্তত আরও 2টি সেক্টর থেকে শেয়ার যোগ করুন।`
+        ? `আপনার সব শেয়ার একটি সেক্টরেই (${maxSectorName}), তাই আপনার পোর্টফোলিও ওই একটি শিল্পের সঙ্গেই ওঠে আর নামে। ওই সেক্টর বিপদে পড়লে লোকসান সামাল দেওয়ার মতো আর কিছু থাকে না। এটি ঠিক করতে অন্তত আরও 2টি সেক্টর থেকে শেয়ার যোগ করুন।`
         : `All your stocks are in one sector (${maxSectorName}), so your portfolio rises and falls with that single industry. When that sector is in trouble, you have nothing else to balance the loss. Add stocks from at least 2 other sectors to fix this.`,
     );
   }
@@ -1049,7 +1049,7 @@ export function analyzePortfolio(
     const pct = financialsWeight.toFixed(0);
     bad.push(
       bnMode
-        ? `ব্যাংক, এনবিএফআই আর বিমা মিলিয়ে আপনার প্রায় ${pct}% টাকা আর্থিক কোম্পানিতে। এগুলো আলাদা সেক্টর মনে হলেও সুদের হার আর নিয়মকানুন বদলালে সাধারণত একসঙ্গে ওঠানামা করে। আর্থিক সেক্টরে বড় ধাক্কা এলে পোর্টফোলিওর বেশির ভাগের দাম একসঙ্গে কমবে। ভারসাম্যের জন্য ওষুধ, খাদ্য বা টেলিকমের মতো অন্তত একটি অ-আর্থিক সেক্টর যোগ করার কথা ভাবুন।`
+        ? `ব্যাংক, এনবিএফআই আর বিমা মিলিয়ে আপনার প্রায় ${pct}% টাকা আর্থিক কোম্পানিতে। এগুলো আলাদা সেক্টর মনে হলেও সুদের হার আর নিয়মকানুন বদলালে সাধারণত একসঙ্গে ওঠানামা করে। আর্থিক সেক্টরে বড় ধাক্কা এলে পোর্টফোলিওর বেশিরভাগের দাম একসঙ্গে কমবে। ভারসাম্যের জন্য ওষুধ, খাদ্য বা টেলিকমের মতো অন্তত একটি অ-আর্থিক সেক্টর যোগ করার কথা ভাবুন।`
         : `About ${pct}% of your money is in banks, finance companies and insurers. They look like different sectors, but they mostly move together when interest rates or rules change. A shock to the financial sector would hit most of your portfolio at once. Adding a non-financial sector, such as medicine, food or telecom, would balance this.`,
     );
   }
@@ -1106,7 +1106,7 @@ export function analyzePortfolio(
   if (avoidForBullet.length === 1) {
     bad.push(
       bnMode
-        ? `${avoidForBullet[0]}-এর সার্বিক স্কোর কম, অর্থাৎ ব্যবসার মূল দিকগুলো সব মিলিয়ে দুর্বল। দুর্বল কোম্পানি ধরে রাখলে সময়ের সঙ্গে সাধারণত আশানুরূপ ফল পাওয়া যায় না। কেন এটি ধরে রেখেছেন, তা একবার ভেবে দেখুন। শক্ত কারণ না থাকলে ভালো রেটিংয়ের কোনো শেয়ারে বদলে নেওয়ার কথা ভাবতে পারেন।`
+        ? `${avoidForBullet[0]}-এর সার্বিক স্কোর কম, অর্থাৎ ব্যবসার মূল দিকগুলো সব মিলিয়ে দুর্বল। দুর্বল কোম্পানি ধরে রাখলে সময়ের সঙ্গে সাধারণত আশানুরূপ ফল পাওয়া যায় না। কেন এটি ধরে রেখেছেন, তা একবার ভেবে দেখুন। জোরালো কারণ না থাকলে ভালো রেটিংয়ের কোনো শেয়ারে বদলে নেওয়ার কথা ভাবতে পারেন।`
         : `${avoidForBullet[0]} is rated low overall, which means the business is weak on most counts. Weak companies usually disappoint over time. It is worth asking yourself why you hold it. If there is no strong reason, consider moving to a better-rated share.`,
     );
   } else if (avoidForBullet.length > 1) {
@@ -1157,7 +1157,7 @@ export function analyzePortfolio(
     const need = Math.max(MIN_SHARES - holdingCount, 1);
     consider.push(
       bnMode
-        ? `আলাদা সেক্টর থেকে আরও ${need}টি শেয়ার যোগ করার কথা ভাবুন। মাত্র কয়েকটি শেয়ার রাখা মানে সব সঞ্চয় একটি দোকানে রাখা; দোকানটির বছর খারাপ গেলে আর কোনো ভরসা থাকে না। অন্তত 3টি সেক্টরে 5–8টি শেয়ার রাখুন, যাতে কোনো একটি কোম্পানি বা সেক্টর বেশি ক্ষতি করতে না পারে।`
+        ? `আলাদা সেক্টর থেকে আরও ${need}টি শেয়ার যোগ করার কথা ভাবুন। মাত্র কয়েকটি শেয়ারে সব সঞ্চয় রাখলে কোনো একটির বছর খারাপ গেলে ভরসা করার মতো আর কিছু থাকে না। অন্তত 3টি সেক্টরে 5–8টি শেয়ার রাখুন, যাতে কোনো একটি কোম্পানি বা সেক্টর বেশি ক্ষতি করতে না পারে।`
         : `Consider adding ${need} more share${need === 1 ? "" : "s"} from different sectors. Owning only a few shares is like putting all your savings into one shop: if that shop has a bad year, there is nothing else to fall back on. Aim for 5–8 shares across at least 3 sectors, so no single company or sector can hurt you too much.`,
     );
   }
@@ -1206,7 +1206,7 @@ export function analyzePortfolio(
     const pct = bWeightPct.toFixed(0);
     consider.push(
       bnMode
-        ? `আপনার টাকার ${pct}% আছে B ক্যাটাগরির শেয়ারে, অর্থাৎ যে কোম্পানিগুলো গত বছর 10%-এর কম ডিভিডেন্ড দিয়েছে। এটি নিজে বিপদের সংকেত নয়, তবে এই কোম্পানিগুলো এখনো আপনার সঙ্গে মুনাফা তেমন ভাগ করছে না। নিয়মিত ডিভিডেন্ড দেয় এমন কয়েকটি A ক্যাটাগরির শেয়ার দিয়ে ভারসাম্য আনার কথা ভাবুন।`
+        ? `আপনার টাকার ${pct}% আছে B ক্যাটাগরির শেয়ারে, অর্থাৎ যে কোম্পানিগুলো গত বছর 10%-এর কম ডিভিডেন্ড দিয়েছে। এটি নিজে বিপদের সংকেত নয়, তবে এই কোম্পানিগুলো এখনো মুনাফার তেমন অংশ শেয়ারহোল্ডারদের দিচ্ছে না। নিয়মিত ডিভিডেন্ড দেয় এমন কয়েকটি A ক্যাটাগরির শেয়ার দিয়ে ভারসাম্য আনার কথা ভাবুন।`
         : `${pct}% of your money is in B category shares, companies that paid less than a 10% dividend last year. That is not a warning by itself, but these companies are not sharing much of their profit with you yet. A few A category shares that pay regular dividends would balance them.`,
     );
   }
@@ -1220,7 +1220,7 @@ export function analyzePortfolio(
   if (good.length === 0 && bad.length === 0 && consider.length === 0) {
     consider.push(
       bnMode
-        ? "আপনার পোর্টফোলিও ভালো অবস্থায় আছে, জরুরি ঠিক করার কিছু নেই। প্রতি প্রান্তিকে কোম্পানির ফলাফল বের হলে একবার দেখে নিন। শেয়ারগুলো যাচাই করার জন্য সেটিই স্বাভাবিক সময়।"
+        ? "আপনার পোর্টফোলিও ভালো অবস্থায় আছে, জরুরি কিছু ঠিক করার নেই। প্রতি প্রান্তিকে আর্থিক ফল প্রকাশের পর একবার দেখে নিন; শেয়ারগুলো যাচাই করার স্বাভাবিক সময় সেটিই।"
         : "Your portfolio looks healthy and there's nothing urgent to fix. Check back once a quarter, when company results come out. That is the natural time to review your shares.",
     );
   }

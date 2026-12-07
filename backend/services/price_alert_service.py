@@ -311,8 +311,8 @@ def check_and_notify(not_before_dhaka_hour: Optional[int] = None) -> dict:
             continue
         if lang == "bn":
             verb = "বেড়ে" if direction == "above" else "নেমে"
-            title = "টার্গেট হিট 🎯"
-            body = f"{code} {verb} ৳{ltp:g} — আপনার ৳{target:g} টার্গেট ছুঁয়ে ফেলেছে"
+            title = "লক্ষ্যমূল্য ছুঁয়েছে 🎯"
+            body = f"{code}-এর দর {verb} ৳{ltp:g} হয়েছে, আপনার লক্ষ্যমূল্য ৳{target:g} ছুঁয়েছে।"
         else:
             verb = "rose to" if direction == "above" else "dropped to"
             title = "Price target hit 🎯"

@@ -168,10 +168,10 @@ export default function WatchRulesSheet({
         message: !watched ? (
           <T
             en={n ? `You're watching ${up}. We'll tell you about ${n} ${n === 1 ? "thing" : "things"}.` : `You're watching ${up}. It's on your watchlist.`}
-            bn={n ? `${up}-এ নজর রাখছেন। ${n}টি বিষয়ে জানাব।` : `${up}-এ নজর রাখছেন। এটি আপনার ওয়াচলিস্টে আছে।`}
+            bn={n ? `${up}-এ নজর রাখছেন। ${n}টি বিষয়ে আপনাকে জানানো হবে।` : `${up}-এ নজর রাখছেন। এটি আপনার ওয়াচলিস্টে আছে।`}
           />
         ) : (
-          <T en={`Saved what we tell you about ${up}`} bn={`${up} নিয়ে কী জানাব, সেভ হয়েছে`} />
+          <T en={`Saved what we tell you about ${up}`} bn={`${up} নিয়ে কী জানানো হবে, তা সেভ হয়েছে`} />
         ),
       });
       onClose();
@@ -244,13 +244,13 @@ export default function WatchRulesSheet({
     >
       <p className="wr-lead">
         {watched ? (
-          <T en={`${up} is on your watchlist. Tell me when…`} bn={`${up} আপনার ওয়াচলিস্টে আছে। আমাকে জানান যখন…`} />
+          <T en={`${up} is on your watchlist. Tell me when…`} bn={`${up} আপনার ওয়াচলিস্টে আছে। যেসব ক্ষেত্রে আপনাকে জানানো হবে:`} />
         ) : (
-          <T en={`${up} goes on your watchlist. Tell me when…`} bn={`${up} আপনার ওয়াচলিস্টে যাবে। আমাকে জানান যখন…`} />
+          <T en={`${up} goes on your watchlist. Tell me when…`} bn={`${up} আপনার ওয়াচলিস্টে যোগ হবে। যেসব ক্ষেত্রে আপনাকে জানানো হবে:`} />
         )}
         {fresh && chosen.length > 0 && (
           <span className="wr-suggest">
-            <T en=" We ticked the usual ones. Change them as you like." bn=" সাধারণগুলো টিক দেওয়া আছে। ইচ্ছেমতো বদলান।" />
+            <T en=" We ticked the usual ones. Change them as you like." bn=" সাধারণত যেগুলো দরকার হয়, সেগুলোয় টিক দেওয়া আছে। প্রয়োজনমতো বদলে নিন।" />
           </span>
         )}
       </p>
@@ -295,7 +295,7 @@ export default function WatchRulesSheet({
                   disabled={keeping === k.key}
                   onClick={() => keep(k.key, !saved.keep)}
                 >
-                  {saved.keep ? <T en="Kept on" bn="চালু রাখা" /> : <T en="Keep on" bn="চালু রাখুন" />}
+                  {saved.keep ? <T en="Kept on" bn="চালু আছে" /> : <T en="Keep on" bn="চালু রাখুন" />}
                 </button>
               )}
               {k.values && (
@@ -324,7 +324,7 @@ export default function WatchRulesSheet({
             onChange={(e) => setAlertOn(e.target.checked)}
           />
           <label htmlFor={`wr-${up}-price`} className="wr-label">
-            <T en="It reaches a price" bn="দাম একটি নির্দিষ্ট দামে পৌঁছালে" />
+            <T en="It reaches a price" bn="দাম নির্দিষ্ট অঙ্কে পৌঁছালে" />
             {today != null && (
               <span className="wr-note">
                 <T en={` (today ৳${fmt(today)})`} bn={` (আজ ৳${fmt(today)})`} />
@@ -364,13 +364,13 @@ export default function WatchRulesSheet({
           <p>
             <T
               en={`You're using ${total} of ${limit} free rules, price alerts included.`}
-              bn={`ফ্রিতে ${limit}টি নিয়মের ${total}টি ব্যবহার করছেন, প্রাইস অ্যালার্টসহ।`}
+              bn={`ফ্রি সীমার ${limit}টি নিয়মের মধ্যে ${total}টি ব্যবহার করছেন, প্রাইস অ্যালার্টসহ।`}
             />
           </p>
           <p>
             <T
               en="Premium watches as many as you need, and tells you the same evening. Free rules show in Updates the next time you open the app."
-              bn="প্রিমিয়াম যত দরকার তত নিয়মে নজর রাখে, আর সেদিন সন্ধ্যায়ই জানায়। ফ্রি নিয়ম পরের বার অ্যাপ খুললে আপডেটে দেখা যায়।"
+              bn="প্রিমিয়ামে যত খুশি নিয়ম রাখা যায়, আর খবর পৌঁছায় সেদিন সন্ধ্যায়ই। ফ্রি নিয়মের খবর পরের বার অ্যাপ খুললে আপডেটে দেখা যায়।"
             />{" "}
             <PremiumGo
               src="watch-rules"
@@ -389,13 +389,13 @@ export default function WatchRulesSheet({
           <p>
             <T
               en={`No limit during your free week, until ${tasteEnd.en}. We check these after every close and tell you the same evening.`}
-              bn={`আপনার ফ্রি সপ্তাহে কোনো সীমা নেই, ${tasteEnd.bn} পর্যন্ত। প্রতিদিন বাজার বন্ধের পর আমরা এগুলো দেখি, আর সেদিন সন্ধ্যায়ই জানাই।`}
+              bn={`${tasteEnd.bn} পর্যন্ত আপনার ফ্রি সপ্তাহে কোনো সীমা নেই। প্রতিদিন লেনদেন শেষে নিয়মগুলো মিলিয়ে দেখা হয়, আর সেদিন সন্ধ্যায়ই আপনাকে জানানো হয়।`}
             />
           </p>
           <p>
             <T
               en={`After that, your first ${freeCap} rules stay on, price alerts included, and the rest pause. Premium keeps them all on.`}
-              bn={`এরপর প্রথম ${freeCap}টি নিয়ম চালু থাকবে, প্রাইস অ্যালার্টসহ, বাকিগুলো থেমে যাবে। প্রিমিয়ামে সবগুলোই চালু থাকে।`}
+              bn={`এরপর প্রাইস অ্যালার্টসহ প্রথম ${freeCap}টি নিয়ম চালু থাকবে, বাকিগুলো বন্ধ হয়ে যাবে। প্রিমিয়ামে সবগুলোই চালু থাকে।`}
             />{" "}
             <Link
               href={`${PREMIUM_PATH}?src=watch-rules-taste#pay`}
@@ -410,7 +410,7 @@ export default function WatchRulesSheet({
         <p className="wr-count">
           <T
             en="We check these after every close and tell you the same evening."
-            bn="প্রতিদিন বাজার বন্ধের পর আমরা এগুলো দেখি, আর সেদিন সন্ধ্যায়ই জানাই।"
+            bn="প্রতিদিন লেনদেন শেষে নিয়মগুলো মিলিয়ে দেখা হয়, আর সেদিন সন্ধ্যায়ই আপনাকে জানানো হয়।"
           />
         </p>
       )}

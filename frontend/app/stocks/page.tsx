@@ -81,7 +81,7 @@ export default async function StocksPage() {
       />
       <PageHeader
         eyebrow={<T en="Dhaka Stock Exchange" bn="ঢাকা স্টক এক্সচেঞ্জ" />}
-        title={<T en="All DSE companies and their share prices" bn="ডিএসইর সব কোম্পানি আর তাদের শেয়ারদর" />}
+        title={<T en="All DSE companies and their share prices" bn="ডিএসইর সব কোম্পানি ও তাদের শেয়ারদর" />}
         lead={
           <T
             en={`${items.length} companies${dateLabel ? ` · official close of ${dateLabel}` : ""}. Plain facts from DSE, biggest companies first. A warning marks a company with a known problem.`}
@@ -127,12 +127,12 @@ export default async function StocksPage() {
           </>,
           <>
             দামের পাশে আছে সেই সংখ্যাগুলো, যা সাধারণত একটি একটি করে খুঁজতে হয়: দিনের ওঠানামা, সর্বশেষ বার্ষিক
-            কোম্পানির আকার, বছরের মুনাফার তুলনায় দাম (পিই), আজকের দামে ডিভিডেন্ড ইল্ড, ডিএসইর সেক্টর আর ক্যাটাগরি, আর কোনো জানা সমস্যা থাকলে একটি সতর্কতা। যেকোনো
-            কলামের শিরোনামে চাপ দিয়ে সাজালে একই টেবিল উত্তর দেয় &ldquo;আজ কোন শেয়ারের দাম সবচেয়ে কমেছে&rdquo;,
-            &ldquo;কোনটি সবচেয়ে বেশি ডিভিডেন্ড দেয়&rdquo; বা &ldquo;মুনাফার তুলনায় কোন ব্যাংকের দাম সবচেয়ে কম&rdquo;।
+            কোম্পানির আকার, পিই, আজকের দামে ডিভিডেন্ড ইল্ড, ডিএসইর সেক্টর আর ক্যাটাগরি, আর কোনো জানা সমস্যা থাকলে একটি সতর্কতা। যেকোনো
+            কলামের শিরোনামে ট্যাপ করে সাজালে একই টেবিল থেকেই উত্তর মেলে: &ldquo;আজ কোন শেয়ারের দাম সবচেয়ে কমেছে&rdquo;,
+            &ldquo;কোনটি সবচেয়ে বেশি ডিভিডেন্ড দেয়&rdquo; বা &ldquo;কোন ব্যাংকের পিই সবচেয়ে কম&rdquo;।
           </>,
           <>
-            প্রতিটি কোম্পানির কোডে চাপ দিলে খুলবে তার নিজের পেজ, সেখানে দামের চার্ট, ডিভিডেন্ডের ইতিহাস আর খবর। কোন ব্যবসা কতটা
+            কোম্পানির কোডে ট্যাপ করলে খুলবে তার নিজের পেজ; সেখানে আছে দামের চার্ট, ডিভিডেন্ডের ইতিহাস ও খবর। কোন ব্যবসা কতটা
             শক্তিশালী, ক্রম অনুযায়ী, তা আছে আমাদের <Link href="/dsestockranking">কোম্পানির র‍্যাঙ্কিংয়ে</Link> (প্রিমিয়াম)। পুরো বাজারের জন্য দেখুন <Link href="/dse-today">আজকের শেয়ার বাজার</Link>: সূচক, বাজারের অবস্থা,
             আর কোন শেয়ারের দাম সবচেয়ে বেড়েছে বা কমেছে, সহজ ভাষায়।
           </>,
@@ -147,26 +147,26 @@ export default async function StocksPage() {
           {
             q: "Why does the price here differ from my broker app?",
             a: "Broker apps show the last traded price (LTP) during the session. DSE's official close is the weighted average of the final 30 minutes of trading, which is what this page shows. The two differ for roughly one share in seven on a normal day, usually by about 1%.",
-            qBn: "এখানকার দাম আমার ব্রোকার অ্যাপের দাম থেকে আলাদা কেন?",
-            aBn: "ব্রোকার অ্যাপ লেনদেন চলার সময় শেষ লেনদেনের দাম দেখায়। ডিএসইর অফিশিয়াল সমাপনী দাম হলো লেনদেনের শেষ 30 মিনিটের ভারিত গড়, আর এই পেজে সেটিই দেখানো হয়। সাধারণ দিনে প্রতি সাতটি শেয়ারের প্রায় একটিতে দুটি দাম আলাদা হয়, সাধারণত প্রায় 1%।",
+            qBn: "ব্রোকার অ্যাপের দামের সঙ্গে এখানকার দাম মেলে না কেন?",
+            aBn: "ব্রোকার অ্যাপ লেনদেন চলার সময় শেষ লেনদেনের দাম দেখায়। ডিএসইর অফিশিয়াল সমাপনী দাম হলো লেনদেনের শেষ 30 মিনিটের ভারিত গড়, আর এই পেজে সেটিই দেখানো হয়। সাধারণ দিনে প্রতি সাতটি শেয়ারের প্রায় একটিতে দুটি দামে পার্থক্য থাকে, সাধারণত 1%-এর কাছাকাছি।",
           },
           {
             q: "What do the warnings mean?",
             a: "A warning is built only from public facts: DSE has put the company in the Z category, its auditor doubts the business can keep running, its latest results show a loss, or it paid no cash dividend in its last 3 years of accounts. A row shows the most serious one. No warning does not mean a company is strong; it only means none of these four applies.",
             qBn: "সতর্কতাগুলোর মানে কী?",
-            aBn: "সতর্কতা তৈরি হয় শুধু প্রকাশিত তথ্য থেকে: ডিএসই কোম্পানিকে জেড ক্যাটাগরিতে রেখেছে, নিরীক্ষক সন্দেহ করছেন ব্যবসা চালু থাকবে কি না, সর্বশেষ ফলে লোকসান, অথবা শেষ 3 বছরের হিসাবে কোনো নগদ ডিভিডেন্ড নেই। একটি সারিতে সবচেয়ে গুরুতরটি দেখানো হয়। সতর্কতা না থাকা মানে কোম্পানি শক্তিশালী নয়, শুধু এই চারটির কোনোটি নেই।",
+            aBn: "সতর্কতা তৈরি হয় শুধু প্রকাশিত তথ্য থেকে: ডিএসই কোম্পানিকে Z ক্যাটাগরিতে রেখেছে, ব্যবসা চালু থাকা নিয়ে নিরীক্ষক সন্দেহ প্রকাশ করেছেন, সর্বশেষ ফলে লোকসান হয়েছে, অথবা গত 3 বছরের হিসাবে কোনো নগদ ডিভিডেন্ড নেই। একটি সারিতে সবচেয়ে গুরুতরটি দেখানো হয়। সতর্কতা না থাকা মানেই কোম্পানি শক্তিশালী নয়; শুধু এই চারটির কোনোটি নেই।",
           },
           {
             q: "Where can I see how strong each company is?",
             a: "On our company ranking, which puts every company in order of how strong its business is, from four checks on its published accounts. The ranking is part of Premium. Each company's own page shows its group for free.",
-            qBn: "কোন কোম্পানি কতটা শক্তিশালী, তা কোথায় দেখব?",
-            aBn: "আমাদের কোম্পানির র‍্যাঙ্কিংয়ে। সেখানে প্রকাশিত হিসাবের চারটি যাচাই থেকে ব্যবসা কতটা শক্তিশালী, সেই ক্রমে সব কোম্পানি সাজানো। র‍্যাঙ্কিং প্রিমিয়ামের অংশ। প্রতিটি কোম্পানির নিজের পেজে তার গ্রুপ বিনা খরচে দেখা যায়।",
+            qBn: "কোন কোম্পানি কতটা শক্তিশালী, তা কোথায় দেখা যাবে?",
+            aBn: "আমাদের কোম্পানির র‍্যাঙ্কিংয়ে। সেখানে প্রকাশিত হিসাবের চারটি মানদণ্ডে ব্যবসার শক্তি অনুযায়ী সব কোম্পানি সাজানো আছে। র‍্যাঙ্কিং প্রিমিয়ামের অংশ। প্রতিটি কোম্পানির নিজের পেজে তার গ্রুপ বিনা খরচে দেখা যায়।",
           },
           {
             q: "Why are some listed names missing from the list?",
             a: "Mutual funds, bonds, debentures and ETFs are not companies and cannot be scored on earnings, so they are left out. A newly listed company appears once its first annual report is available.",
             qBn: "তালিকাভুক্ত কিছু নাম এই তালিকায় নেই কেন?",
-            aBn: "মিউচুয়াল ফান্ড, বন্ড, ডিবেঞ্চার আর ইটিএফ কোম্পানি নয়, তাই মুনাফা দিয়ে এদের স্কোর করা যায় না। এ কারণে এগুলো বাদ রাখা হয়েছে। নতুন তালিকাভুক্ত কোম্পানি তার প্রথম বার্ষিক প্রতিবেদন পাওয়ার পর এখানে আসে।",
+            aBn: "মিউচুয়াল ফান্ড, বন্ড, ডিবেঞ্চার আর ইটিএফ কোম্পানি নয়, তাই মুনাফা দিয়ে এদের স্কোর করা যায় না। এ কারণে এগুলো বাদ রাখা হয়েছে। প্রথম বার্ষিক প্রতিবেদন প্রকাশের পর নতুন তালিকাভুক্ত কোম্পানি এখানে যোগ হয়।",
           },
         ]}
       />

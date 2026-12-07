@@ -26,7 +26,7 @@ export default function NewsSection({ news }: Props) {
         sub={
           <T
             en="Recent news and announcements from the company, as published on DSE."
-            bn="কোম্পানির সাম্প্রতিক খবর ও ঘোষণা, DSE-তে যেভাবে প্রকাশিত হয়েছে। মূল খবর ইংরেজিতে।"
+            bn="ডিএসইতে প্রকাশিত কোম্পানির সাম্প্রতিক খবর ও ঘোষণা। মূল খবর ইংরেজিতে।"
           />
         }
       />

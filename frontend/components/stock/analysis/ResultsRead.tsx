@@ -32,7 +32,7 @@ export default function ResultsRead({ r }: { r: Read | null | undefined }) {
       {r.moved.length > 0 && (
         <div className="an-rr-moved">
           <h3 className="an-k">
-            <T en="What it moved in our analysis" bn="এতে আমাদের বিশ্লেষণে যা বদলেছে" />
+            <T en="What it moved in our analysis" bn="আমাদের বিশ্লেষণে এর প্রভাব" />
           </h3>
           <ul className="an-pts">
             {r.moved.map((m, i) => (

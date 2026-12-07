@@ -19,7 +19,7 @@ export default function MaskedName({ name, className = "" }: { name?: string | n
       <span className="lk-mask" style={{ width: `${maskWidth(name)}px` }} aria-hidden="true" />
       <IconLock size={16} />
       <span className="sr-only">
-        <T en="Company shown in Premium" bn="কোম্পানির নাম প্রিমিয়ামে" />
+        <T en="Company shown in Premium" bn="কোম্পানির নাম প্রিমিয়ামে দেখা যাবে" />
       </span>
     </span>
   );

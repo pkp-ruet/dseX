@@ -87,7 +87,7 @@ export function QuestionCard({ q, names, nums }: { q: CompareQuestion; names: Na
       <Bars q={q} names={names} nums={nums} />
       <details className="cmp-more">
         <summary>
-          <T en="What this means, and more figures" bn="এর মানে কী, আর আরও হিসাব" />
+          <T en="What this means, and more figures" bn="এর অর্থ, আর আরও হিসাব" />
           <IconChevronDown size={16} />
         </summary>
         <div className="cmp-more-wrap">
@@ -163,7 +163,7 @@ export function CompareDates({
         <T en="Dates ahead" bn="সামনের তারিখ" />
       </h3>
       <p className="cmp-q-ans">
-        <T en="Every date that matters for these shares in the next two months." bn="আগামী দুই মাসে এই শেয়ারগুলোর জরুরি সব তারিখ।" />
+        <T en="Every date that matters for these shares in the next two months." bn="আগামী দুই মাসে এই শেয়ারগুলোর সব গুরুত্বপূর্ণ তারিখ।" />
       </p>
       <ul className="cmp-dates">
         {shown.map((d) => {
@@ -196,7 +196,7 @@ export function CompareDates({
       </ul>
       {dates.length > SHOW_DATES && (
         <button type="button" className="cmp-showall" onClick={onToggle} aria-expanded={open}>
-          {open ? <T en="Show fewer" bn="কম দেখুন" /> : <T en={`Show all ${dates.length} dates`} bn={`সব ${dates.length}টি তারিখ দেখুন`} />}
+          {open ? <T en="Show fewer" bn="কম দেখান" /> : <T en={`Show all ${dates.length} dates`} bn={`সব ${dates.length}টি তারিখ দেখুন`} />}
         </button>
       )}
     </article>

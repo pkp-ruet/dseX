@@ -78,7 +78,7 @@ export default function FeedbackSection() {
             <p className="hm-rv-lead">
               <T
                 en="We are a small team building TopStockBD for DSE investors. Tell us what works and what is missing; we read every message."
-                bn="ডিএসইর বিনিয়োগকারীদের জন্য ছোট একটি দল TopStockBD বানাচ্ছে। কী ভালো লাগছে আর কী নেই, জানান; আমরা প্রতিটি বার্তা পড়ি।"
+                bn="আমরা একটি ছোট দল, ডিএসইর বিনিয়োগকারীদের জন্য TopStockBD তৈরি করছি। কোনটি কাজে লাগছে আর কোনটির অভাব আছে, জানান; প্রতিটি বার্তা আমরা পড়ি।"
               />
             </p>
 
@@ -98,7 +98,7 @@ export default function FeedbackSection() {
               onChange={(e) => setComment(e.target.value)}
               rows={3}
               maxLength={2000}
-              placeholder={bn ? "কী ভালো লাগছে, কী নেই? যা খুশি লিখুন…" : "What works? What is missing? Tell us anything…"}
+              placeholder={bn ? "কোনটি কাজে লাগছে, কী নেই? যা মনে হয় লিখুন…" : "What works? What is missing? Tell us anything…"}
               className="hm-rv-text"
             />
 
@@ -121,7 +121,7 @@ export default function FeedbackSection() {
               </Button>
               {!canSubmit && (
                 <span className="hm-rv-hint">
-                  <T en="Pick a star or write a line first." bn="আগে একটি তারা বাছুন বা এক লাইন লিখুন।" />
+                  <T en="Pick a star or write a line first." bn="আগে একটি তারা বেছে নিন বা এক লাইন লিখুন।" />
                 </span>
               )}
             </div>

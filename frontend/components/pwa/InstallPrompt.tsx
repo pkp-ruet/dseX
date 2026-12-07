@@ -121,7 +121,7 @@ export default function InstallPrompt() {
                     bn={
                       <>
                         <span className="font-semibold">Share</span>, তারপর{" "}
-                        <span className="font-semibold">Add to Home Screen</span> চাপুন। এক ট্যাপে অ্যাপের মতো
+                        <span className="font-semibold">Add to Home Screen</span> ট্যাপ করুন। এক ট্যাপে অ্যাপের মতো
                         খুলবে।
                       </>
                     }
@@ -145,7 +145,7 @@ export default function InstallPrompt() {
                 <p className="mt-1 text-xs leading-snug text-text-muted">
                   <T
                     en="It opens full screen, loads faster and puts your stocks one tap away."
-                    bn="এটি পুরো স্ক্রিনে খোলে, দ্রুত লোড হয়, আর আপনার শেয়ার থাকে এক ট্যাপ দূরে।"
+                    bn="পুরো স্ক্রিনে খোলে, দ্রুত লোড হয়, আর আপনার শেয়ার থাকে এক ট্যাপ দূরত্বে।"
                   />
                 </p>
                 <div className="mt-3 flex items-center justify-end gap-2">

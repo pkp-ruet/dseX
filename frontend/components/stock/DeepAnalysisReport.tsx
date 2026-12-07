@@ -56,7 +56,7 @@ export default function DeepAnalysisReport({ report, writtenBefore }: Props) {
           </b>
           <T
             en={`${written ? `We wrote this on ${written.en}. ` : ""}The company posted ${writtenBefore?.full_year ? "its yearly results" : "new results"} on ${posted.en}, so some figures below are older. The full report above uses the newest ones.`}
-            bn={`${written ? `এই বিশ্লেষণ লেখা হয়েছে ${written.bn}-এ। ` : ""}এরপর ${posted.bn}-এ কোম্পানি ${writtenBefore?.full_year ? "বার্ষিক আর্থিক ফল" : "নতুন আর্থিক ফল"} প্রকাশ করেছে, তাই নিচের কিছু সংখ্যা পুরোনো। ওপরের পূর্ণ রিপোর্টে নতুন সংখ্যাগুলো আছে।`}
+            bn={`${written ? `এই বিশ্লেষণ লেখা হয়েছে ${written.bn}-এ। ` : ""}এরপর ${posted.bn}-এ কোম্পানি ${writtenBefore?.full_year ? "বার্ষিক আর্থিক ফল" : "নতুন আর্থিক ফল"} প্রকাশ করেছে, তাই নিচের কিছু সংখ্যা পুরোনো। হালনাগাদ সংখ্যা ওপরের পূর্ণ রিপোর্টে রয়েছে।`}
           />
         </p>
       )}

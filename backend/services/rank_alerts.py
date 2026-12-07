@@ -82,7 +82,7 @@ def line(f: dict, lang: str) -> str:
     bn = lang != "en"
     code = f["code"]
     if f["kind"] == "top20":
-        return (f"{code} এখন র‍্যাঙ্কিংয়ের প্রথম 20-এ, {f.get('rank')} নম্বরে" if bn
+        return (f"{code} এখন র‍্যাঙ্কিংয়ের শীর্ষ 20-এ, {f.get('rank')} নম্বরে" if bn
                 else f"{code} is now in the top 20, at number {f.get('rank')}")
     t = f.get("tier_now") or "average"
     return (f"{code} “বেশিরভাগ দিকে শক্তিশালী” থেকে নেমে এখন “{_TIER_BN.get(t, t)}”" if bn

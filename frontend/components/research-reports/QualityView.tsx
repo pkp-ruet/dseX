@@ -28,10 +28,10 @@ type ListKey = keyof EarningsQuality["lists"];
 const LISTS: { key: ListKey; title: { en: string; bn: string }; lead: { en: string; bn: string } }[] = [
   {
     key: "paper",
-    title: { en: "Profit mostly on paper", bn: "মুনাফা বেশির ভাগই কাগজে" },
+    title: { en: "Profit mostly on paper", bn: "মুনাফা মূলত হিসাবের খাতায়" },
     lead: {
       en: "Less than half of the profit these companies showed came in as cash. Worst first.",
-      bn: "এসব কোম্পানি যত মুনাফা দেখিয়েছে, তার অর্ধেকেরও কম নগদে এসেছে। সবচেয়ে খারাপটি আগে।",
+      bn: "এসব কোম্পানির ঘোষিত মুনাফার অর্ধেকেরও কম নগদে এসেছে। সবচেয়ে দুর্বলটি আগে।",
     },
   },
   {
@@ -39,7 +39,7 @@ const LISTS: { key: ListKey; title: { en: string; bn: string }; lead: { en: stri
     title: { en: "Profit not from its own business", bn: "মুনাফা নিজের ব্যবসা থেকে নয়" },
     lead: {
       en: "In the latest year, most of the profit came from outside the main business, such as interest or a one-off gain.",
-      bn: "সর্বশেষ বছরে মুনাফার বেশির ভাগ এসেছে মূল ব্যবসার বাইরে থেকে, যেমন সুদ বা এককালীন লাভ।",
+      bn: "সর্বশেষ বছরে মুনাফার বেশিরভাগ এসেছে মূল ব্যবসার বাইরে থেকে, যেমন সুদ বা এককালীন লাভ।",
     },
   },
   {
@@ -47,12 +47,12 @@ const LISTS: { key: ListKey; title: { en: string; bn: string }; lead: { en: stri
     title: { en: "Paid more dividend than it could afford", bn: "সামর্থ্যের চেয়ে বেশি ডিভিডেন্ড" },
     lead: {
       en: "Over the years, these paid more cash dividends than the business had left after spending on machines and buildings. The rest came from savings or loans.",
-      bn: "এসব কোম্পানি বছরজুড়ে যত নগদ ডিভিডেন্ড দিয়েছে, যন্ত্রপাতি ও ভবনে খরচের পর ব্যবসায় তত নগদ ছিল না। বাকিটা এসেছে জমানো টাকা বা ঋণ থেকে।",
+      bn: "এসব কোম্পানি বছরজুড়ে যত নগদ ডিভিডেন্ড দিয়েছে, যন্ত্রপাতি ও ভবনে বিনিয়োগের পর ব্যবসায় তত নগদ ছিল না। বাকিটা এসেছে আগের সঞ্চিত নগদ বা ঋণ থেকে।",
     },
   },
   {
     key: "debt_up",
-    title: { en: "Growing with borrowed money", bn: "ধার করা টাকায় বাড়ছে" },
+    title: { en: "Growing with borrowed money", bn: "ঋণের টাকায় প্রবৃদ্ধি" },
     lead: {
       en: "Loans grew much faster than sales over the years.",
       bn: "বছরজুড়ে বিক্রির চেয়ে ঋণ অনেক দ্রুত বেড়েছে।",
@@ -63,7 +63,7 @@ const LISTS: { key: ListKey; title: { en: string; bn: string }; lead: { en: stri
     title: { en: "Strong cash makers", bn: "ভালো নগদ উপার্জনকারী" },
     lead: {
       en: "Almost all of the profit came in as cash, and cash was left after investment. Biggest profit first.",
-      bn: "মুনাফার প্রায় পুরোটাই নগদে এসেছে, আর বিনিয়োগের পরও নগদ বেঁচেছে। সবচেয়ে বড় মুনাফা আগে।",
+      bn: "মুনাফার প্রায় পুরোটাই নগদে এসেছে, বিনিয়োগের পরও হাতে নগদ রয়েছে। সবচেয়ে বড় মুনাফা আগে।",
     },
   },
 ];
@@ -119,7 +119,7 @@ function Inner({ data, quotes }: { data: EarningsQuality; quotes?: Quotes | null
         lead={
           <T
             en={`${graded} companies made a profit over their last ${data.years.window} years of accounts. For each, we added up the profit and the cash its business brought in.`}
-            bn={`শেষ ${data.years.window} বছরের হিসাবে ${graded}টি কোম্পানি মুনাফা করেছে। প্রতিটির মুনাফা আর ব্যবসা থেকে আসা নগদ আমরা যোগ করেছি।`}
+            bn={`গত ${data.years.window} বছরের হিসাবে ${graded}টি কোম্পানি মুনাফা করেছে। প্রতিটির ক্ষেত্রে এই সময়ের মোট মুনাফা ও ব্যবসা থেকে আসা মোট নগদ মিলিয়ে দেখা হয়েছে।`}
           />
         }
       >
@@ -155,13 +155,13 @@ function Inner({ data, quotes }: { data: EarningsQuality; quotes?: Quotes | null
             <li>
               <T
                 en={`${data.counts.loss} more made a loss over the period, so there is no profit to check.`}
-                bn={`আরও ${data.counts.loss}টি এই সময়ে লোকসানে ছিল, তাই যাচাই করার মতো মুনাফা নেই।`}
+                bn={`আরও ${data.counts.loss}টি কোম্পানি এই সময়ে লোকসানে ছিল, তাই তুলনা করার মতো মুনাফা নেই।`}
               />
             </li>
             <li>
               <T
                 en={`Left out: ${data.skipped.lenders} banks, finance companies and insurers (their cash works differently), and ${data.skipped.doubtful} whose cash figures look wrong.`}
-                bn={`বাদ: ${data.skipped.lenders}টি ব্যাংক, আর্থিক প্রতিষ্ঠান ও বীমা কোম্পানি (তাদের নগদের হিসাব আলাদা), আর ${data.skipped.doubtful}টি, যাদের নগদের হিসাব ভুল মনে হচ্ছে।`}
+                bn={`বাদ রাখা হয়েছে ${data.skipped.lenders}টি ব্যাংক, আর্থিক প্রতিষ্ঠান ও বীমা কোম্পানি (এদের নগদের হিসাব ভিন্ন ধরনের) এবং ${data.skipped.doubtful}টি কোম্পানি, যাদের নগদের হিসাবে ভুল আছে বলে মনে হচ্ছে।`}
               />
             </li>
           </ul>
@@ -174,7 +174,7 @@ function Inner({ data, quotes }: { data: EarningsQuality; quotes?: Quotes | null
         lead={
           <T
             en="Cash that came in for every ৳100 of profit, least first. The chips pick out the report's warnings, and the best cash makers."
-            bn="প্রতি ৳100 মুনাফায় কত নগদ এসেছে, সবচেয়ে কমটি আগে। চিপগুলো প্রতিবেদনের সতর্কতা আর সেরা নগদ উপার্জনকারীদের আলাদা করে।"
+            bn="প্রতি ৳100 মুনাফায় কত নগদ এসেছে, সবচেয়ে কমটি আগে। চিপ দিয়ে প্রতিবেদনের সতর্কতা ও সেরা নগদ উপার্জনকারীদের আলাদা করে দেখা যায়।"
           />
         }
       >
@@ -194,7 +194,7 @@ function Inner({ data, quotes }: { data: EarningsQuality; quotes?: Quotes | null
             title: { en: "No company here", bn: "এখানে কোনো কোম্পানি নেই" },
             message: {
               en: "Not in this report, or not with these choices. Banks, finance companies, insurers and companies with too few or doubtful cash figures are left out.",
-              bn: "এই প্রতিবেদনে নেই, বা এই বাছাইয়ে মেলেনি। ব্যাংক, আর্থিক প্রতিষ্ঠান, বীমা কোম্পানি আর যাদের নগদের হিসাব কম বা সন্দেহজনক, তারা বাদ।",
+              bn: "এই প্রতিবেদনে নেই, অথবা এই বাছাইয়ে মেলেনি। ব্যাংক, আর্থিক প্রতিষ্ঠান, বীমা কোম্পানি এবং যাদের নগদের হিসাব অসম্পূর্ণ বা সন্দেহজনক, সেগুলো বাদ রাখা হয়েছে।",
             },
           }}
         />
@@ -215,7 +215,7 @@ function QualityLines({ i }: { i: QualityItem }) {
       <span className="lv-line">
         <span className={`lv-dot ${i.label === "backed" ? "lv-dot--green" : i.label === "partly" ? "lv-dot--amber" : "lv-dot--red"}`} aria-hidden="true" />
         {i.cash_per_100 == null ? (
-          <T en={`It made a loss over ${span} in all.`} bn={`${span} সময়ে মোটের ওপর লোকসান হয়েছে।`} />
+          <T en={`It made a loss over ${span} in all.`} bn={`${span} সময়ে সামগ্রিকভাবে লোকসান হয়েছে।`} />
         ) : (
           <T
             en={`Of every ৳100 of profit in ${span}, ৳${Math.max(0, i.cash_per_100)} came in as cash${i.cash_per_100 < 0 ? ": the business paid out more cash than it took in" : ""}.`}
@@ -263,11 +263,11 @@ function SectorBlock({ data }: { data: EarningsQuality }) {
   return (
     <RrSection
       id="rr-q-sectors"
-      title={<T en="Sector by sector" bn="সেক্টর ধরে ধরে" />}
+      title={<T en="Sector by sector" bn="সেক্টরভিত্তিক চিত্র" />}
       lead={
         <T
           en="For the company in the middle of each sector: cash that came in for every ৳100 of profit. Best first."
-          bn="প্রতিটি সেক্টরের মাঝামাঝি কোম্পানির জন্য: প্রতি ৳100 মুনাফায় কত নগদ এসেছে। সবচেয়ে ভালোটি আগে।"
+          bn="প্রতিটি সেক্টরের মধ্যম অবস্থানের কোম্পানির হিসাব: প্রতি ৳100 মুনাফায় কত নগদ এসেছে। সবচেয়ে ভালোটি আগে।"
         />
       }
     >
@@ -281,7 +281,7 @@ function SectorBlock({ data }: { data: EarningsQuality }) {
               <span className="nums rr-bars-n">
                 <T
                   en={`৳${r.median_cash_per_100} · ${r.backed} of ${r.n} backed`}
-                  bn={`৳${r.median_cash_per_100} · ${r.n}টির মধ্যে ${r.backed}টি সমর্থিত`}
+                  bn={`৳${r.median_cash_per_100} · ${r.n}টির মধ্যে ${r.backed}টি নগদে সমর্থিত`}
                 />
               </span>
             </span>

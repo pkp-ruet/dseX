@@ -162,7 +162,7 @@ function PremiumSheet({ pitch, lock, onClose }: { pitch: PremiumPitch; lock: Loc
           </span>
           <span className="min-w-0">
             <span className="psh-what-k">
-              <T en="This lock opens" bn="এই তালায় যা আছে" />
+              <T en="This lock opens" bn="এই লক খুললে যা পাবেন" />
             </span>
             <T en={shown.what.en} bn={shown.what.bn} />
           </span>

@@ -132,43 +132,43 @@ REASONS: dict[str, tuple[str, str]] = {
     # --- stock-level ---
     "not_rated": (
         "We do not yet have enough information to rate this share.",
-        "এই শেয়ারটি মূল্যায়ন করার মতো যথেষ্ট তথ্য এখনো আমাদের কাছে নেই।",
+        "শেয়ারটি মূল্যায়নের মতো যথেষ্ট তথ্য এখনো পাওয়া যায়নি।",
     ),
     "weak_fundamentals": (
         "The company's business is weak. It is safer to stay out for now.",
-        "কোম্পানির ব্যবসা দুর্বল। আপাতত দূরে থাকাই নিরাপদ।",
+        "কোম্পানির ব্যবসা দুর্বল। আপাতত বিনিয়োগ না করাই নিরাপদ।",
     ),
     "average_fundamentals": (
         "Its results on our checks are mixed. There is no strong reason to buy or sell it now.",
-        "আমাদের যাচাইয়ে এর ফল মিশ্র। এখন কেনা বা বিক্রির জোরালো কোনো কারণ নেই।",
+        "আমাদের মূল্যায়নে কোম্পানির অবস্থা মিশ্র। এখন কেনা বা বিক্রির জোরালো কোনো কারণ নেই।",
     ),
     "z_category": (
         "The figures are good, but it is a Z-category share. That carries too much risk to buy.",
-        "হিসাব ভালো, তবে এটি Z ক্যাটাগরির শেয়ার। কেনার জন্য ঝুঁকি অনেক বেশি।",
+        "আর্থিক হিসাব ভালো, তবে শেয়ারটি Z ক্যাটাগরির। কেনার ঝুঁকি অনেক বেশি।",
     ),
     "stale_financials": (
         "The company has not published new yearly accounts for several years. Please be careful.",
-        "কোম্পানিটি কয়েক বছর ধরে নতুন বার্ষিক হিসাব প্রকাশ করেনি। সাবধান থাকুন।",
+        "কোম্পানিটি কয়েক বছর ধরে নতুন বার্ষিক হিসাব প্রকাশ করেনি। সতর্ক থাকা উচিত।",
     ),
     "thin_trading": (
         "A good company, but very few of its shares are traded each day. Selling later may be difficult.",
-        "কোম্পানিটি ভালো, তবে প্রতিদিন এর শেয়ার খুব কম লেনদেন হয়। পরে বিক্রি করা কঠিন হতে পারে।",
+        "কোম্পানিটি ভালো, তবে শেয়ারের দৈনিক লেনদেন খুব কম। পরে বিক্রি করা কঠিন হতে পারে।",
     ),
     "earnings_dropped": (
         "The price is low, but profit fell sharply in the latest results. Waiting until profit starts to recover is the safer choice.",
-        "দাম কম, তবে সর্বশেষ হিসাবে মুনাফা অনেক কমেছে। মুনাফা আবার বাড়তে শুরু না করা পর্যন্ত অপেক্ষা করাই নিরাপদ।",
+        "দাম কম, তবে সর্বশেষ আর্থিক ফলে মুনাফা অনেক কমেছে। মুনাফা আবার বাড়তে শুরু না করা পর্যন্ত অপেক্ষা করাই নিরাপদ।",
     ),
     "heavy_debt": (
         "The figures are good, but its loans are larger than the value of the whole company. That carries too much risk to buy.",
-        "হিসাব ভালো, তবে এর ঋণ পুরো কোম্পানির বাজারমূল্যের চেয়েও বেশি। কেনার জন্য ঝুঁকি অনেক বেশি।",
+        "আর্থিক হিসাব ভালো, তবে ঋণ কোম্পানির পুরো বাজার মূলধনের চেয়েও বেশি। কেনার ঝুঁকি অনেক বেশি।",
     ),
     "red_flag": (
         "The figures are good, but we found a serious warning in its notices. Check it before buying.",
-        "হিসাব ভালো, তবে এর নোটিশে একটি গুরুতর সতর্কতা পেয়েছি। কেনার আগে সেটি দেখে নিন।",
+        "আর্থিক হিসাব ভালো, তবে কোম্পানির নোটিশে একটি গুরুতর সতর্কতা পাওয়া গেছে। কেনার আগে সেটি দেখে নিন।",
     ),
     "quality_cheap": (
         "A strong company, and its price is low right now.",
-        "কোম্পানিটি শক্তিশালী, আর এখন এর দামও কম।",
+        "কোম্পানিটি শক্তিশালী, দামও এখন কম।",
     ),
     "near_52w_high": (
         "A strong company, but the price is close to its highest level this year. A lower price would be a better time to buy.",
@@ -176,7 +176,7 @@ REASONS: dict[str, tuple[str, str]] = {
     ),
     "quality_expensive": (
         "A strong company, but its price is high right now.",
-        "কোম্পানিটি শক্তিশালী, তবে এখন এর দাম বেশি।",
+        "কোম্পানিটি শক্তিশালী, তবে দাম এখন বেশি।",
     ),
     "excellent_fair_price": (
         "A company strong all round, at a fair price.",
@@ -184,7 +184,7 @@ REASONS: dict[str, tuple[str, str]] = {
     ),
     "fair_price_buy": (
         "A strong company, and its price is under the middle of what we work out it is worth.",
-        "কোম্পানিটি শক্তিশালী, আর দাম আমাদের হিসাবের ন্যায্য দামের মাঝামাঝির নিচে।",
+        "কোম্পানিটি শক্তিশালী, দামও আমাদের হিসাবের ন্যায্য দামের মাঝামাঝির নিচে।",
     ),
     "good_wait_price": (
         "A strong company. It is fine to keep, but its price is not yet under the middle of what we work out it is worth.",
@@ -192,20 +192,20 @@ REASONS: dict[str, tuple[str, str]] = {
     ),
     "profit_slipping": (
         "The price is good, but profit fell in the latest results. A Buy waits until profit holds up.",
-        "দাম ভালো, তবে সর্বশেষ ফলে মুনাফা কমেছে। মুনাফা স্থির না হওয়া পর্যন্ত কেনার পরামর্শ নয়।",
+        "দাম ভালো, তবে সর্বশেষ আর্থিক ফলে মুনাফা কমেছে। মুনাফা স্থিতিশীল না হওয়া পর্যন্ত কেনার পরামর্শ দেওয়া হচ্ছে না।",
     ),
     "far_under": (
         "The price is far under what we work out it is worth, while profit is not growing. A gap that big usually means something the figures don't show. We wait for profit to turn up.",
-        "দাম আমাদের হিসাবের ন্যায্য দামের চেয়ে অনেক কম, অথচ মুনাফা বাড়ছে না। এত বড় ফারাক সাধারণত এমন কিছুর ইঙ্গিত দেয় যা হিসাবে দেখা যায় না। মুনাফা বাড়তে শুরু করা পর্যন্ত অপেক্ষা করছি।",
+        "দাম আমাদের হিসাবের ন্যায্য দামের চেয়ে অনেক কম, অথচ মুনাফা বাড়ছে না। এত বড় ব্যবধান সাধারণত এমন কোনো সমস্যার ইঙ্গিত দেয়, যা আর্থিক হিসাবে ধরা পড়ে না। মুনাফা বাড়তে শুরু না করা পর্যন্ত অপেক্ষা করা হচ্ছে।",
     ),
     # --- holding-level (personalized overlay) ---
     "bought_high_still_expensive": (
         "You bought at a high price and the price is still high. Limiting the loss is the sensible choice.",
-        "আপনি বেশি দামে কিনেছিলেন, আর দাম এখনো বেশি। লোকসান সীমিত রাখাই বুদ্ধিমানের কাজ।",
+        "আপনি বেশি দামে কিনেছিলেন, দাম এখনো বেশি। লোকসান সীমিত রাখাই বিবেচনার কাজ।",
     ),
     "still_attractive_add": (
         "The company still looks good value at today's price. Adding a few more shares is reasonable.",
-        "আজকের দামেও কোম্পানিটি ভালো মূল্যে পাওয়া যাচ্ছে। অল্প কিছু শেয়ার আরও কেনা যুক্তিসঙ্গত।",
+        "আজকের দামেও কোম্পানিটি ভালো মূল্যে পাওয়া যাচ্ছে। আরও কিছু শেয়ার কেনা যুক্তিসংগত।",
     ),
     "hold_steady": (
         "Nothing on this share needs you right now.",
@@ -213,28 +213,28 @@ REASONS: dict[str, tuple[str, str]] = {
     ),
     "heavy_sector_hold": (
         "On its own it is worth buying, but this business already holds a large part of your money. Your next buy is best made in a different business.",
-        "নিজে কেনার মতো, তবে এই ব্যবসায় আপনার টাকার বড় অংশ এরই মধ্যে আছে। পরের কেনাটি অন্য কোনো ব্যবসায় করাই ভালো।",
+        "শেয়ারটি কেনার মতো, তবে এই ব্যবসায় আপনার বিনিয়োগের বড় অংশ এরই মধ্যে আছে। পরের শেয়ারটি অন্য ব্যবসা থেকে কেনাই ভালো।",
     ),
     # 2026-11-29: Buy more follows the Buy List (quality first, price as a label).
     "list_add_now": (
         "It is on our Buy List, and its price looks good today. Adding a few more shares is reasonable.",
-        "এটি আমাদের কেনার তালিকায় আছে, আর আজ এর দাম ভালো। অল্প কিছু শেয়ার আরও কেনা যুক্তিসঙ্গত।",
+        "শেয়ারটি আমাদের কেনার তালিকায় আছে, আজকের দামও ভালো। আরও কিছু শেয়ার কেনা যুক্তিসংগত।",
     ),
     "list_add_parts": (
         "It is on our Buy List at about a fair price. If you add more, spread it over a few months.",
-        "এটি আমাদের কেনার তালিকায় আছে, দাম মোটামুটি ন্যায্য। আরও কিনলে কয়েক মাসে ভাগ করে কিনুন।",
+        "শেয়ারটি আমাদের কেনার তালিকায় আছে, দাম মোটামুটি ন্যায্য। আরও কিনতে চাইলে কয়েক মাসে ভাগ করে কিনুন।",
     ),
     "list_wait": (
         "A company we would own, but its price is stretched today. Keep what you have; wait for a better price to add.",
-        "রাখার মতো কোম্পানি, তবে আজ দাম বেশি। যা আছে রেখে দিন; আরও কিনতে ভালো দামের অপেক্ষা করুন।",
+        "রাখার মতো কোম্পানি, তবে আজ দাম চড়া। যা আছে রেখে দিন, আরও কিনতে ভালো দামের অপেক্ষা করুন।",
     ),
     "trim_big_share": (
         "It is a large part of your money and its price is high or near its top this year. Selling some lowers the risk.",
-        "এটি আপনার টাকার বড় অংশ, আর এর দাম এখন বেশি বা বছরের সর্বোচ্চের কাছে। কিছুটা বিক্রি করলে ঝুঁকি কমে।",
+        "শেয়ারটি আপনার বিনিয়োগের বড় অংশ, আর দাম এখন বেশি বা এ বছরের সর্বোচ্চের কাছাকাছি। কিছুটা বিক্রি করলে ঝুঁকি কমে।",
     ),
     "big_share_hold": (
         "A strong company at a good price, but it is already a large part of your money. Adding more would put too much in one share.",
-        "কোম্পানিটি শক্তিশালী, দামও ভালো, তবে এটি এরই মধ্যে আপনার টাকার বড় অংশ। আরও কিনলে এক শেয়ারে বেশি টাকা চলে যাবে।",
+        "কোম্পানিটি শক্তিশালী, দামও ভালো, তবে শেয়ারটি এরই মধ্যে আপনার বিনিয়োগের বড় অংশ। আরও কিনলে এক শেয়ারে বেশি টাকা আটকে যাবে।",
     ),
 }
 

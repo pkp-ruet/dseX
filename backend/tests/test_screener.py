@@ -238,7 +238,7 @@ def test_almost_there_is_one_filter_and_a_small_fall():
 def test_change_reasons_read_plainly():
     v = sc.row_values(_f("GP", p4_val=7.5, current_pe=9.6), None, 0)
     assert sc.change_reason("GP", "price_word", v, True) == {
-        "en": "GP: Our price check is now Low price.", "bn": "GP: আমাদের দাম যাচাই এখন কম দাম।"}
+        "en": "GP: Our price check is now Low price.", "bn": "GP: দামের মূল্যায়ন এখন কম দাম।"}
     assert sc.change_reason("GP", "pe", v, True)["en"] == "GP: P/E is now 9.6."
     assert sc.change_reason("GP", None, v, True)["en"] == "GP now passes every filter."
     assert sc.change_reason("GP", "record_days", v, False)["en"] == "GP: Record date in has no figure now."

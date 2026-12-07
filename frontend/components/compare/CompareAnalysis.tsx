@@ -13,7 +13,7 @@ const TONE_CLASS: Record<Tone, string> = { good: "is-good", fair: "is-fair", bad
 
 /** "Low for what it earns" — or plain words where the price can't be judged. */
 function priceLine(p: Bi): Bi {
-  if (p.en === "Can't judge") return { en: "Can't judge: it made a loss", bn: "বলা যায় না: লোকসান হয়েছে" };
+  if (p.en === "Can't judge") return { en: "Can't judge: it made a loss", bn: "বিচার করা যায় না: লোকসানি কোম্পানি" };
   if (p.en === "Not rated") return p;
   return { en: `${p.en} for what it earns`, bn: `আয়ের তুলনায় ${p.bn}` };
 }
@@ -87,7 +87,7 @@ function findings(shares: CompareShare[]): { count: Bi; text: Bi }[] {
   if (weak)
     out.push({
       count: count(weak, "টি"),
-      text: { en: `${one(weak, "is", "are")} weak on at least one of our four checks`, bn: "আমাদের চারটি যাচাইয়ের অন্তত একটিতে দুর্বল" },
+      text: { en: `${one(weak, "is", "are")} weak on at least one of our four checks`, bn: "চারটি মানদণ্ডের অন্তত একটিতে দুর্বল" },
     });
   if (low)
     out.push({
@@ -99,13 +99,13 @@ function findings(shares: CompareShare[]): { count: Bi; text: Bi }[] {
       count: count(high, "টির"),
       text: { en: `${one(high, "is priced high for what it earns", "are priced high for what they earn")}`, bn: "দাম আয়ের তুলনায় বেশি" },
     });
-  if (smaller) out.push({ count: count(smaller, "টিতে"), text: { en: `${one(smaller, "has", "have")} smaller things to check`, bn: "যাচাই করার মতো ছোট বিষয় আছে" } });
+  if (smaller) out.push({ count: count(smaller, "টিতে"), text: { en: `${one(smaller, "has", "have")} smaller things to check`, bn: "খতিয়ে দেখার মতো ছোট বিষয় আছে" } });
   if (!out.length)
     out.push({
       count: { en: `${n}`, bn: `${n}টি` },
       text: {
         en: "companies read on our four checks, with the price and the safety of each",
-        bn: "কোম্পানি আমাদের চারটি যাচাইয়ে দেখা হয়েছে, সাথে প্রতিটির দাম আর নিরাপত্তা",
+        bn: "কোম্পানির চারটি মানদণ্ড, দাম ও নিরাপত্তা মূল্যায়ন করা হয়েছে",
       },
     });
   return out.slice(0, 3);
@@ -130,21 +130,21 @@ function ComparePromo({ shares }: { shares: CompareShare[] }) {
       tag={{ en: "Our analysis, side by side", bn: "পাশাপাশি আমাদের বিশ্লেষণ" }}
       title={
         n === 2 ? (
-          <T en="We read both companies. Here is what we found." bn="দুটি কোম্পানিই আমরা খুঁটিয়ে দেখেছি। যা পেয়েছি:" />
+          <T en="We read both companies. Here is what we found." bn="দুটি কোম্পানিই খুঁটিয়ে দেখা হয়েছে। যা পাওয়া গেছে:" />
         ) : (
-          <T en={`We read all ${n} companies. Here is what we found.`} bn={`${n}টি কোম্পানিই আমরা খুঁটিয়ে দেখেছি। যা পেয়েছি:`} />
+          <T en={`We read all ${n} companies. Here is what we found.`} bn={`${n}টি কোম্পানিই খুঁটিয়ে দেখা হয়েছে। যা পাওয়া গেছে:`} />
         )
       }
       lead={
         <T
           en="Premium shows which share, and why, in the same words as each company's own page."
-          bn="কোন শেয়ার, আর কেন, প্রিমিয়ামে দেখবেন, প্রতিটি কোম্পানির নিজের পেজের একই ভাষায়।"
+          bn="কোন শেয়ার এবং কেন, তা প্রিমিয়ামে দেখা যাবে, প্রতিটি কোম্পানির নিজের পেজের ভাষাতেই।"
         />
       }
       cta={{ en: "See our analysis", bn: "আমাদের বিশ্লেষণ দেখুন" }}
       fine={{
         en: `Premium also compares up to ${MAX_COMPARE} shares at once.`,
-        bn: `প্রিমিয়ামে একসাথে ${MAX_COMPARE}টি পর্যন্ত শেয়ার তুলনা করা যায়।`,
+        bn: `প্রিমিয়ামে একসঙ্গে ${MAX_COMPARE}টি পর্যন্ত শেয়ার তুলনা করা যায়।`,
       }}
       context={{
         label: { en: "Compare stocks", bn: "শেয়ার তুলনা" },
@@ -188,7 +188,7 @@ export default function CompareAnalysis({ data, nums }: { data: ComparePayload; 
         <p>
           <T
             en="Where each company is strong and where it is weak, in the same words as its own page."
-            bn="প্রতিটি কোম্পানি কোথায় শক্তিশালী আর কোথায় দুর্বল, তার নিজের পেজের একই ভাষায়।"
+            bn="প্রতিটি কোম্পানি কোথায় শক্তিশালী ও কোথায় দুর্বল, তা কোম্পানির নিজের পেজের ভাষাতেই।"
           />
         </p>
       </div>

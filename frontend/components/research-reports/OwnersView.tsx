@@ -20,7 +20,7 @@ import { CompanyMeta, CompanyName, RrSection, ShowMore, useMine } from "./parts"
 
 const TRADE_SORTS: ListSort[] = [
   { id: "tk", label: { en: "Biggest buys first", bn: "সবচেয়ে বড় কেনা আগে" }, dir: "desc" },
-  { id: "sold", label: { en: "Biggest sales first", bn: "সবচেয়ে বড় বেচা আগে" }, dir: "asc" },
+  { id: "sold", label: { en: "Biggest sales first", bn: "সবচেয়ে বড় বিক্রি আগে" }, dir: "asc" },
   { id: "last", label: { en: "Newest first", bn: "নতুনগুলো আগে" }, dir: "desc" },
   SORT_PRICE,
   SORT_NAME,
@@ -69,11 +69,11 @@ function Inner({ data, quotes }: { data: OwnersReport; quotes?: Quotes | null })
 
       <RrSection
         id="rr-trades"
-        title={<T en="Owners buying and selling their own shares" bn="মালিকেরা নিজেদের শেয়ার কিনছেন ও বেচছেন" />}
+        title={<T en="Owners buying and selling their own shares" bn="উদ্যোক্তা-পরিচালকদের শেয়ার কেনাবেচা" />}
         lead={
           <T
             en="Every completed buy and sale they reported to DSE in the last 12 months, added up per company. Taka at today's price."
-            bn="গত 12 মাসে তাঁরা ডিএসইকে জানিয়ে যত কেনাবেচা শেষ করেছেন, কোম্পানি ধরে যোগ করা। টাকা আজকের দামে।"
+            bn="গত 12 মাসে তাঁরা ডিএসইকে জানিয়ে যেসব কেনাবেচা সম্পন্ন করেছেন, তা কোম্পানিভিত্তিক যোগ করা হয়েছে। টাকার অঙ্ক আজকের দামে।"
           />
         }
       >
@@ -85,10 +85,10 @@ function Inner({ data, quotes }: { data: OwnersReport; quotes?: Quotes | null })
               rows={keep(data.trades.pending)}
             />
             <DeclList
-              title={{ en: "Announced, but not done", bn: "ঘোষণা দিয়েও করেননি" }}
+              title={{ en: "Announced, but not done", bn: "ঘোষণা দিয়েও সম্পন্ন করেননি" }}
               note={{
                 en: "A sale announced and then dropped can mean the owner found no buyer at their price.",
-                bn: "ঘোষণা দিয়ে বিক্রি না করা মানে হতে পারে, ওই দামে ক্রেতা পাননি।",
+                bn: "ঘোষণা দিয়েও বিক্রি না করার একটি কারণ হতে পারে, ওই দামে ক্রেতা মেলেনি।",
               }}
               rows={keep(data.trades.lapsed)}
             />
@@ -102,7 +102,7 @@ function Inner({ data, quotes }: { data: OwnersReport; quotes?: Quotes | null })
         lead={
           <T
             en={`From DSE's ownership report for ${month.en}, against the month before. The taka is the share of the company that changed hands, at today's market value.`}
-            bn={`${month.bn}-এর ডিএসই মালিকানা প্রতিবেদন থেকে, আগের মাসের সঙ্গে তুলনা করে। টাকার অঙ্ক হলো কোম্পানির যে অংশ হাতবদল হয়েছে, আজকের বাজারমূল্যে।`}
+            bn={`${month.bn}-এর ডিএসই শেয়ারধারণ প্রতিবেদন থেকে, আগের মাসের সঙ্গে তুলনা করে। টাকার অঙ্কে দেখানো হয়েছে কোম্পানির যে অংশ হাতবদল হয়েছে, আজকের বাজারমূল্যে।`}
           />
         }
       >
@@ -113,7 +113,7 @@ function Inner({ data, quotes }: { data: OwnersReport; quotes?: Quotes | null })
             tone="up"
           />
           <MoneyList
-            title={{ en: "Institutions sold", bn: "প্রতিষ্ঠান বেচেছে" }}
+            title={{ en: "Institutions sold", bn: "প্রতিষ্ঠান বিক্রি করেছে" }}
             rows={keep(data.institute.out)}
             tone="down"
           />
@@ -126,7 +126,7 @@ function Inner({ data, quotes }: { data: OwnersReport; quotes?: Quotes | null })
             empty={{ en: "No company this month.", bn: "এ মাসে কোনো কোম্পানি নেই।" }}
           />
           <MoneyList
-            title={{ en: "Foreign investors sold", bn: "বিদেশিরা বেচেছেন" }}
+            title={{ en: "Foreign investors sold", bn: "বিদেশিরা বিক্রি করেছেন" }}
             rows={keep(data.foreign.out)}
             tone="down"
             empty={{ en: "No company this month.", bn: "এ মাসে কোনো কোম্পানি নেই।" }}
@@ -136,17 +136,17 @@ function Inner({ data, quotes }: { data: OwnersReport; quotes?: Quotes | null })
 
       <RrSection
         id="rr-agree"
-        title={<T en="Everyone buying, or everyone selling" bn="সবাই কিনছে, বা সবাই বেচছে" />}
+        title={<T en="Everyone buying, or everyone selling" bn="সবাই কিনছেন, নাকি সবাই বিক্রি করছেন" />}
         lead={
           <T
             en="Over about 3 months, at least two of the three groups (founders, institutions, foreign investors) moved the same way, and none the other way."
-            bn="প্রায় 3 মাসে তিনটি দলের (উদ্যোক্তা, প্রতিষ্ঠান, বিদেশি) অন্তত দুটি একই দিকে গেছে, আর কেউ উল্টো দিকে যায়নি।"
+            bn="প্রায় 3 মাসে তিন পক্ষের (উদ্যোক্তা-পরিচালক, প্রতিষ্ঠান, বিদেশি) অন্তত দুটি একই দিকে গেছে, কেউ উল্টো দিকে যায়নি।"
           />
         }
       >
         <div className="rr-two rr-two--tight">
-          <AgreeList title={{ en: "All buying", bn: "সবাই কিনছে" }} rows={keep(data.agree.buying)} groups={data.groups} />
-          <AgreeList title={{ en: "All selling", bn: "সবাই বেচছে" }} rows={keep(data.agree.selling)} groups={data.groups} />
+          <AgreeList title={{ en: "All buying", bn: "সবাই কিনছেন" }} rows={keep(data.agree.buying)} groups={data.groups} />
+          <AgreeList title={{ en: "All selling", bn: "সবাই বিক্রি করছেন" }} rows={keep(data.agree.selling)} groups={data.groups} />
         </div>
       </RrSection>
 
@@ -191,7 +191,7 @@ function MoneyList({ title, rows, tone, empty }: {
                   <span className="rr-mini-sub">
                     <T
                       en={`${r.from_pct}% → ${r.to_pct}% of the company${r.jump ? " · may be a reclassification" : ""}`}
-                      bn={`কোম্পানির ${r.from_pct}% → ${r.to_pct}%${r.jump ? " · শ্রেণি বদল হতে পারে" : ""}`}
+                      bn={`কোম্পানির ${r.from_pct}% → ${r.to_pct}%${r.jump ? " · শ্রেণি পরিবর্তন হয়ে থাকতে পারে" : ""}`}
                     />
                   </span>
                 </span>
@@ -232,7 +232,7 @@ function TradeView({ rows, quotes }: { rows: OwnerTradeRow[]; quotes?: Quotes | 
               tier: asTier(r.tier),
               fig: tk.en
                 ? { en: `${sign}${tk.en}`, bn: `${sign}${tk.bn}`, tone: buy ? "positive" : "negative" }
-                : { en: buy ? "Bought" : "Sold", bn: buy ? "কিনেছেন" : "বেচেছেন", tone: buy ? "positive" : "negative", words: true },
+                : { en: buy ? "Bought" : "Sold", bn: buy ? "কিনেছেন" : "বিক্রি করেছেন", tone: buy ? "positive" : "negative", words: true },
               sort: { tk: r.net_tk, sold: r.net_tk, last: r.last },
               tags: [buy ? "buy" : "sell"],
               hash: "#ownership",
@@ -260,8 +260,8 @@ function TradeView({ rows, quotes }: { rows: OwnerTradeRow[]; quotes?: Quotes | 
       sorts={TRADE_SORTS}
       defaultSort="tk"
       chips={[
-        { id: "buy", label: { en: "Owners bought", bn: "মালিকেরা কিনেছেন" } },
-        { id: "sell", label: { en: "Owners sold", bn: "মালিকেরা বেচেছেন" } },
+        { id: "buy", label: { en: "Owners bought", bn: "উদ্যোক্তারা কিনেছেন" } },
+        { id: "sell", label: { en: "Owners sold", bn: "উদ্যোক্তারা বিক্রি করেছেন" } },
       ]}
       sync
       renderLines={(row) => {
@@ -312,7 +312,7 @@ function DeclList({ title, rows, note }: {
                   <span className="rr-mini-sub">
                     <T
                       en={`${r.role_en} said on ${d.en} they would ${r.side === "buy" ? "buy" : "sell"} ${bdGroup(r.shares ?? 0)} shares`}
-                      bn={`${d.bn} তারিখে ${r.role_bn} ${bdGroup(r.shares ?? 0)}টি শেয়ার ${r.side === "buy" ? "কেনার" : "বেচার"} ঘোষণা দিয়েছেন`}
+                      bn={`${d.bn} তারিখে ${r.role_bn} ${bdGroup(r.shares ?? 0)}টি শেয়ার ${r.side === "buy" ? "কেনার" : "বিক্রির"} ঘোষণা দিয়েছেন`}
                     />
                   </span>
                 </span>
@@ -372,11 +372,11 @@ function Under30({ rows }: { rows: OwnersReport["under30"] }) {
   return (
     <RrSection
       id="rr-under30"
-      title={<T en="Owners holding less than 30%" bn="মালিকদের হাতে 30%-এর কম" />}
+      title={<T en="Owners holding less than 30%" bn="উদ্যোক্তা-পরিচালকদের হাতে 30%-এর কম" />}
       lead={
         <T
           en="The rules ask founders and directors to hold at least 30% of a company together. These hold less. Government-owned companies are left out."
-          bn="নিয়ম অনুযায়ী উদ্যোক্তা-পরিচালকদের মিলে অন্তত 30% শেয়ার রাখতে হয়। এরা কম রেখেছেন। সরকারি মালিকানার কোম্পানি বাদ।"
+          bn="নিয়ম অনুযায়ী উদ্যোক্তা-পরিচালকদের সম্মিলিতভাবে অন্তত 30% শেয়ার ধারণ করতে হয়। এসব কোম্পানিতে তাঁদের হাতে আছে এর কম। সরকারি মালিকানার কোম্পানি বাদ রাখা হয়েছে।"
         />
       }
     >

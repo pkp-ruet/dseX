@@ -56,7 +56,7 @@ function BusinessGroup({
         <p className="blx-biz-note">
           <T
             en="Insurers are graded on 3 of our 4 company checks, so we know less about them."
-            bn="বিমা কোম্পানিকে আমাদের 4টির মধ্যে 3টি যাচাইয়ে গ্রেড করা হয়, তাই এদের সম্পর্কে আমরা কম জানি।"
+            bn="বিমা কোম্পানির গ্রেড হয় 4টির মধ্যে 3টি মানদণ্ডে, তাই এগুলো সম্পর্কে তথ্য তুলনামূলক কম।"
           />
         </p>
       )}
@@ -267,7 +267,7 @@ export default function BuyListSections({ data, close }: { data: BuyList; close:
             <p className="blx-lead">
               <T
                 en="Each dot is one of our three price checks. In each business, the most green first, then the steadiest company. Not a forecast."
-                bn="প্রতিটি বিন্দু আমাদের তিনটি দাম যাচাইয়ের একটি। প্রতিটি ব্যবসায় যার সবুজ বেশি সে আগে, তারপর সবচেয়ে স্থির কোম্পানি। এটি পূর্বাভাস নয়।"
+                bn="প্রতিটি বিন্দু দামের তিনটি মানদণ্ডের একটি। প্রতিটি ব্যবসায় যার সবুজ বিন্দু বেশি, সেটি আগে; তারপর সবচেয়ে স্থিতিশীল কোম্পানি। এটি কোনো পূর্বাভাস নয়।"
               />
             </p>
             <p className="blx-legend" aria-hidden="true">
@@ -284,7 +284,7 @@ export default function BuyListSections({ data, close }: { data: BuyList; close:
               <span>
                 <T
                   en={`${nowFin} of these ${nowN} are banks, finance companies or insurers. A spread portfolio keeps them under half of the money. `}
-                  bn={`এই ${nowN}টির ${nowFin}টি ব্যাংক, আর্থিক প্রতিষ্ঠান বা বিমা কোম্পানি। ছড়ানো পোর্টফোলিওতে এগুলো মোট টাকার অর্ধেকের কম থাকে। `}
+                  bn={`এই ${nowN}টির মধ্যে ${nowFin}টি ব্যাংক, আর্থিক প্রতিষ্ঠান বা বিমা কোম্পানি। বৈচিত্র্যময় পোর্টফোলিওতে এ ধরনের শেয়ার মোট বিনিয়োগের অর্ধেকের কম রাখা হয়। `}
                 />
                 <Link href="/portfolio#ch-answer" className="font-semibold text-primary">
                   <T en="Check your portfolio" bn="আপনার পোর্টফোলিও দেখুন" />
@@ -305,7 +305,7 @@ export default function BuyListSections({ data, close }: { data: BuyList; close:
           line={
             <T
               en="About fair on our price checks. Buying a part now and the rest over a few months is safer than all at once."
-              bn="আমাদের দাম যাচাইয়ে মোটামুটি ন্যায্য। একবারে সব না কিনে এখন কিছুটা আর বাকিটা কয়েক মাসে কেনা বেশি নিরাপদ।"
+              bn="দামের মূল্যায়নে মোটামুটি ন্যায্য। একবারে সব না কিনে এখন কিছুটা, বাকিটা কয়েক মাসে কেনাই বেশি নিরাপদ।"
             />
           }
         >
@@ -319,12 +319,12 @@ export default function BuyListSections({ data, close }: { data: BuyList; close:
           open={!!folds.wait}
           onToggle={() => toggleFold("wait")}
           tone="wait"
-          title={<T en="Worth owning, wait for the price" bn="রাখার মতো, দামের অপেক্ষা করুন" />}
+          title={<T en="Worth owning, wait for the price" bn="রাখার মতো, দাম কমার অপেক্ষা করুন" />}
           count={waits.length}
           line={
             <T
               en="Strong companies, but the price is high today. Each shows the price that ends the wait."
-              bn="শক্তিশালী কোম্পানি, তবে আজ দাম বেশি। প্রতিটির পাশে আছে কোন দামে অপেক্ষা শেষ।"
+              bn="শক্তিশালী কোম্পানি, তবে আজ দাম বেশি। প্রতিটির পাশে কেনার উপযোগী দাম দেওয়া আছে।"
             />
           }
         >
@@ -347,7 +347,7 @@ export default function BuyListSections({ data, close }: { data: BuyList; close:
           line={
             <T
               en="Strong companies one step away, and what would bring them in."
-              bn="এক ধাপ দূরের শক্তিশালী কোম্পানি, আর কী হলে তালিকায় আসবে।"
+              bn="তালিকা থেকে এক ধাপ দূরে থাকা শক্তিশালী কোম্পানি, আর কী হলে তালিকায় আসবে।"
             />
           }
         >

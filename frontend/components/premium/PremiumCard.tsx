@@ -155,12 +155,12 @@ export function PremiumFine({ fine }: { fine?: Bi }) {
       {state === "guest" ? (
         <T
           en="Create a free account, then pay by bKash, Nagad or bank transfer. Nothing renews by itself."
-          bn="একটি ফ্রি অ্যাকাউন্ট খুলুন, তারপর bKash, Nagad বা ব্যাংক ট্রান্সফারে টাকা দিন। মেয়াদ শেষে নিজে থেকে নবায়ন হয় না।"
+          bn="একটি ফ্রি অ্যাকাউন্ট খুলুন, তারপর বিকাশ, নগদ বা ব্যাংক ট্রান্সফারে পেমেন্ট করুন। মেয়াদ শেষে নিজে থেকে নবায়ন হয় না।"
         />
       ) : (
         <T
           en="Pay by bKash, Nagad or bank transfer. Nothing renews by itself."
-          bn="bKash, Nagad বা ব্যাংক ট্রান্সফারে টাকা দিতে পারবেন। মেয়াদ শেষে নিজে থেকে নবায়ন হয় না।"
+          bn="পেমেন্ট করা যায় বিকাশ, নগদ বা ব্যাংক ট্রান্সফারে। মেয়াদ শেষে নিজে থেকে নবায়ন হয় না।"
         />
       )}
     </FreeWeekFine>
@@ -169,7 +169,7 @@ export function PremiumFine({ fine }: { fine?: Bi }) {
 
 /** "With Premium you see" + ticks — the body most cards use. */
 export function PremiumTicks({ items, label }: { items: Bi[]; label?: Bi }) {
-  const k = label ?? { en: "With Premium you see", bn: "প্রিমিয়ামে দেখবেন" };
+  const k = label ?? { en: "With Premium you see", bn: "প্রিমিয়ামে যা পাবেন" };
   return (
     <>
       <p className="sp-k">

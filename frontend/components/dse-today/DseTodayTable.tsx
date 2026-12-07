@@ -137,7 +137,7 @@ export default function DseTodayTable({ rows }: { rows: DseTodayTableItem[] }) {
       <p className="mt-2 text-xs text-text-muted">
         <T
           en={`Showing the top ${Math.min(TOP_N, sorted.length)} of ${rows.length} traded shares. Tap a code to open its page.`}
-          bn={`লেনদেন হওয়া ${rows.length}টি শেয়ারের মধ্যে শীর্ষ ${Math.min(TOP_N, sorted.length)}টি দেখানো হচ্ছে। কোডে চাপ দিলে শেয়ারের পেজ খুলবে।`}
+          bn={`লেনদেন হওয়া ${rows.length}টি শেয়ারের মধ্যে শীর্ষ ${Math.min(TOP_N, sorted.length)}টি দেখানো হচ্ছে। কোডে ট্যাপ করলে শেয়ারের পেজ খুলবে।`}
         />
       </p>
     </section>

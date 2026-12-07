@@ -176,7 +176,7 @@ export default function PfShareSheet({
         {pos != null && (
           <div className="pfs-range">
             <p className="pfs-k">
-              <T en="Where the price sits this year" bn="এ বছরে দাম কোথায়" />
+              <T en="Where the price sits this year" bn="এ বছরের সীমায় দামের অবস্থান" />
             </p>
             <div className="pf-range" aria-hidden>
               <i style={{ left: `${(pos * 100).toFixed(1)}%` }} />
@@ -191,7 +191,7 @@ export default function PfShareSheet({
         {/* Our view (2026-12-06, the three tabs): after the numbers, under its own heading. */}
         <div className="pfs-view">
           <p className="pfs-view-t">
-            <T en="Our view" bn="আমাদের মত" />
+            <T en="Our view" bn="আমাদের মূল্যায়ন" />
           </p>
           {/* A sell alert (2026-12-05): what we saw, why it matters and the
               ways investors handle it — never an order. */}
@@ -216,7 +216,7 @@ export default function PfShareSheet({
           {premium && status && status.kind !== "ok" && (
             <div className="pfs-take" data-tone={status.tone}>
               <p className="pfs-k">
-                <T en="What we see" bn="যা দেখছি" />
+                <T en="What we see" bn="পর্যবেক্ষণ" />
               </p>
               <p className="pfs-take-w">{tx(status.word)}</p>
               {status.why && <p className="pfs-take-why">{tx(status.why)}</p>}
@@ -235,7 +235,7 @@ export default function PfShareSheet({
                   {think.keep.length ? (
                     <ul>{think.keep.map((k, i) => <li key={i}>{tx(k)}</li>)}</ul>
                   ) : (
-                    <p><T en="Nothing stands out for it on our checks." bn="আমাদের যাচাইয়ে পক্ষে আলাদা করে কিছু নেই।" /></p>
+                    <p><T en="Nothing stands out for it on our checks." bn="পক্ষে আলাদা করে বলার মতো কিছু নেই।" /></p>
                   )}
                 </div>
                 <div data-side="again">
@@ -243,12 +243,12 @@ export default function PfShareSheet({
                   {think.again.length ? (
                     <ul>{think.again.map((k, i) => <li key={i}>{tx(k)}</li>)}</ul>
                   ) : (
-                    <p><T en="Nothing stands out against it on our checks." bn="আমাদের যাচাইয়ে বিপক্ষে আলাদা করে কিছু নেই।" /></p>
+                    <p><T en="Nothing stands out against it on our checks." bn="বিপক্ষে আলাদা করে বলার মতো কিছু নেই।" /></p>
                   )}
                 </div>
               </div>
               <p className="pfs-k">
-                <T en="What would change the picture" bn="যা ছবিটা বদলাতে পারে" />
+                <T en="What would change the picture" bn="যা পরিস্থিতি বদলাতে পারে" />
               </p>
               <ul className="pfs-change">{think.change.map((c, i) => <li key={i}>{tx(c)}</li>)}</ul>
             </div>
@@ -258,7 +258,7 @@ export default function PfShareSheet({
               <span>
                 <T
                   en="What we see on this share, and the questions worth asking about it, are in Premium."
-                  bn="এই শেয়ারে আমরা যা দেখি, আর এ নিয়ে যে প্রশ্নগুলো করা উচিত, তা প্রিমিয়ামে।"
+                  bn="শেয়ারটি নিয়ে আমাদের পর্যবেক্ষণ আর যে প্রশ্নগুলো ভাবা উচিত, তা প্রিমিয়ামে দেখুন।"
                 />
               </span>
               <IconChevronRight size={16} />
@@ -286,7 +286,7 @@ export default function PfShareSheet({
                   </div>
                 )}
                 <div>
-                  <dt><T en="Cash it pays you a year, after tax" bn="বছরে নগদ ডিভিডেন্ড, করের পর" /></dt>
+                  <dt><T en="Cash it pays you a year, after tax" bn="বছরে নগদ ডিভিডেন্ড, কর কাটার পর" /></dt>
                   <dd>{way.cash >= 1 ? takaGroup(way.cash) : <T en="Nothing" bn="কিছুই না" />}</dd>
                 </div>
               </dl>

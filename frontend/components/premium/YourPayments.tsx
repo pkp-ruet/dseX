@@ -9,9 +9,9 @@ import { planByKey } from "@/lib/premium-plans";
 import { MethodName } from "@/components/premium/payParts";
 
 const STATUS: Record<PremiumPayment["status"], { en: string; bn: string; tone: string }> = {
-  pending: { en: "Being checked", bn: "যাচাই চলছে", tone: "text-text-muted" },
-  accepted: { en: "Received", bn: "পাওয়া গেছে", tone: "text-positive" },
-  revoked: { en: "Not found, so Premium was switched off", bn: "পাওয়া যায়নি, তাই প্রিমিয়াম বন্ধ করা হয়েছে", tone: "text-negative" },
+  pending: { en: "Being checked", bn: "যাচাই করা হচ্ছে", tone: "text-text-muted" },
+  accepted: { en: "Received", bn: "গ্রহণ করা হয়েছে", tone: "text-positive" },
+  revoked: { en: "Not found, so Premium was switched off", bn: "পেমেন্ট শনাক্ত হয়নি, তাই প্রিমিয়াম বন্ধ করা হয়েছে", tone: "text-negative" },
 };
 
 /** The reader's past payments, under the questions on /premium. */

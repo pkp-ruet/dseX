@@ -29,7 +29,7 @@ export const PATHS: PathMeta[] = [
     name: { en: "Getting started", bn: "শুরু করুন" },
     who: {
       en: "Never bought a share? Three steps, from opening your account to selling.",
-      bn: "কখনো শেয়ার কেনেননি? অ্যাকাউন্ট খোলা থেকে বিক্রি পর্যন্ত, তিনটি ধাপে।",
+      bn: "কখনো শেয়ার কেনেননি? অ্যাকাউন্ট খোলা থেকে শেয়ার বিক্রি পর্যন্ত পুরো পথ তিন ধাপে।",
     },
     outcome: {
       en: "Follow them in order: open a BO account, buy your first share, then sell and take your money out.",
@@ -43,11 +43,11 @@ export const PATHS: PathMeta[] = [
     name: { en: "Investing basics", bn: "বিনিয়োগের মূল কথা" },
     who: {
       en: "You can buy and sell. Now learn how the market works and how to invest with a plan.",
-      bn: "কেনাবেচা জানেন। এবার জানুন বাজার কীভাবে চলে, আর পরিকল্পনা করে কীভাবে বিনিয়োগ করবেন।",
+      bn: "কেনাবেচা আপনি জানেন। এবার জানুন বাজার কীভাবে চলে এবং কীভাবে পরিকল্পনা করে বিনিয়োগ করতে হয়।",
     },
     outcome: {
       en: "Trading or investing, reading the market, judging a company and its price, building and looking after a portfolio, and staying calm when prices fall.",
-      bn: "ট্রেডিং নাকি বিনিয়োগ, বাজার বোঝা, কোম্পানি আর তার দাম যাচাই, পোর্টফোলিও গড়া ও দেখাশোনা, আর দাম পড়লে শান্ত থাকা।",
+      bn: "ট্রেডিং ও বিনিয়োগের পার্থক্য, বাজার বোঝা, কোম্পানি ও তার দামের বিচার, পোর্টফোলিও গড়া ও দেখাশোনা, আর দরপতনে শান্ত থাকা।",
     },
   },
   {
@@ -58,11 +58,11 @@ export const PATHS: PathMeta[] = [
     name: { en: "Advanced", bn: "অ্যাডভান্সড" },
     who: {
       en: "For investors who want to judge companies on their own, with real DSE companies as examples.",
-      bn: "যাঁরা নিজে কোম্পানি যাচাই করতে চান, তাঁদের জন্য, ডিএসইর আসল কোম্পানির উদাহরণসহ।",
+      bn: "যাঁরা নিজেই কোম্পানির মূল্যায়ন করতে চান, তাঁদের জন্য। উদাহরণগুলো ডিএসইর তালিকাভুক্ত কোম্পানি থেকে নেওয়া।",
     },
     outcome: {
       en: "Read reports and results, check whether profit is real, work out a fair price, spot warning signs and judge each kind of business.",
-      bn: "রিপোর্ট আর ফল পড়া, মুনাফা আসল কি না যাচাই, ন্যায্য দাম বের করা, বিপদের সংকেত চেনা, আর প্রতিটি ধরনের ব্যবসা যাচাই।",
+      bn: "প্রতিবেদন ও আর্থিক ফল পড়া, মুনাফা সত্যিই নগদে আসছে কি না বোঝা, ন্যায্য দাম বের করা, বিপদের সংকেত চেনা, আর প্রতিটি ধরনের ব্যবসার মূল্যায়ন।",
     },
   },
 ];
@@ -73,7 +73,7 @@ export function pathMeta(key: PathKey): PathMeta {
 
 /** Advanced posts still to come (shown as a list until they are live). */
 export const ADVANCED_PLANNED: L[] = [
-  { en: "Company of the month: a real DSE company, checked step by step", bn: "মাসের কোম্পানি: ডিএসইর একটি আসল কোম্পানি, ধাপে ধাপে যাচাই" },
+  { en: "Company of the month: a real DSE company, checked step by step", bn: "মাসের কোম্পানি: ডিএসইর একটি কোম্পানির ধাপে ধাপে মূল্যায়ন" },
 ];
 
 /**

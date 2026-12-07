@@ -126,13 +126,13 @@ export default function CompanyFacts({ detail }: Props) {
     key: "lot",
     label: { en: "Market lot", bn: "মার্কেট লট" },
     value: same(lot.toLocaleString("en-US")),
-    desc: { en: "The smallest number of shares per trade", bn: "এক লেনদেনে সর্বনিম্ন শেয়ার" },
+    desc: { en: "The smallest number of shares per trade", bn: "এক লেনদেনে ন্যূনতম শেয়ার সংখ্যা" },
   } : null);
   push(listed != null && listed > 1900 ? {
     key: "listed",
     label: { en: "Listed since", bn: "তালিকাভুক্তির বছর" },
     value: same(String(listed)),
-    desc: { en: `${new Date().getFullYear() - listed} years on the DSE`, bn: `DSE-তে ${new Date().getFullYear() - listed} বছর` },
+    desc: { en: `${new Date().getFullYear() - listed} years on the DSE`, bn: `ডিএসইতে ${new Date().getFullYear() - listed} বছর` },
   } : null);
   push(turnoverMn != null && turnoverMn > 0 ? {
     key: "turnover",
@@ -162,7 +162,7 @@ export default function CompanyFacts({ detail }: Props) {
         sub={
           <T
             en="The basic figures: how big the company is, what it owes and how it traded today."
-            bn="মূল তথ্য: কোম্পানি কত বড়, কত দেনা আছে, আর আজ কেমন লেনদেন হয়েছে।"
+            bn="কোম্পানির আকার, দেনা ও আজকের লেনদেনের মূল তথ্য।"
           />
         }
       />
@@ -175,7 +175,7 @@ export default function CompanyFacts({ detail }: Props) {
                 <T en="Low" bn="সর্বনিম্ন" /> {money(dayLow)}
               </span>
               <span className="font-bold text-text-main">
-                <T en="Today's range" bn="আজকের দামের সীমা" />
+                <T en="Today's range" bn="আজকের দামের পরিসর" />
               </span>
               <span>
                 <T en="High" bn="সর্বোচ্চ" /> {money(dayHigh)}
@@ -209,7 +209,7 @@ export default function CompanyFacts({ detail }: Props) {
             <p className="text-xs mt-2 text-text-muted">
               <T
                 en={`The dot is today's closing price.${ycp != null ? ` The thin line is yesterday's close, ${money(ycp)}.` : ""}`}
-                bn={`বিন্দুটি আজকের দিনশেষের দাম।${ycp != null ? ` সরু দাগটি গতকালের দিনশেষের দাম, ${money(ycp)}।` : ""}`}
+                bn={`বিন্দুটি আজকের সমাপনী দাম।${ycp != null ? ` সরু দাগটি গতকালের সমাপনী দাম, ${money(ycp)}।` : ""}`}
               />
             </p>
           </div>

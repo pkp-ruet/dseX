@@ -43,16 +43,16 @@ PILLAR_KEYS = [p[0] for p in PILLARS]
 
 # What a move in each pillar means, in plain words: (up_en, up_bn, down_en, down_bn).
 _PILLAR_MOVES = {
-    "p1_biz": ("Profit became stronger", "মুনাফা আরও শক্ত হয়েছে",
+    "p1_biz": ("Profit became stronger", "মুনাফা আরও শক্তিশালী হয়েছে",
                "Profit became weaker", "মুনাফা দুর্বল হয়েছে"),
     "p2_health": ("Its finances improved", "আর্থিক অবস্থার উন্নতি হয়েছে",
                   "Its finances became weaker (debt, cash or interest)", "আর্থিক অবস্থা দুর্বল হয়েছে (ঋণ, নগদ বা সুদ)"),
-    "p3_moat": ("The business looks stronger", "ব্যবসা আরও শক্ত দেখাচ্ছে",
-                "The business looks weaker", "ব্যবসা দুর্বল দেখাচ্ছে"),
+    "p3_moat": ("The business looks stronger", "ব্যবসার অবস্থান আরও শক্তিশালী হয়েছে",
+                "The business looks weaker", "ব্যবসার অবস্থান দুর্বল হয়েছে"),
     "p4_val": ("The price became lower compared with profit", "মুনাফার তুলনায় দাম কমেছে",
                "The price became higher compared with profit", "মুনাফার তুলনায় দাম বেড়েছে"),
-    "p5_div": ("Dividends look more reliable", "ডিভিডেন্ড আরও নির্ভরযোগ্য দেখাচ্ছে",
-               "Dividends look less reliable", "ডিভিডেন্ড কম নির্ভরযোগ্য দেখাচ্ছে"),
+    "p5_div": ("Dividends look more reliable", "ডিভিডেন্ড আরও নির্ভরযোগ্য হয়েছে",
+               "Dividends look less reliable", "ডিভিডেন্ডের নির্ভরযোগ্যতা কমেছে"),
 }
 
 # A pillar move smaller than this many score points is not worth a line.
@@ -159,16 +159,16 @@ def _multiplier_notes(prev: dict, cur: dict) -> list[dict]:
     if a_cat and b_cat and a_cat != b_cat:
         if b_cat == "Z":
             notes.append({"key": "to_z", "en": "It moved to category Z, which lowers the score",
-                          "bn": "Z ক্যাটাগরিতে গেছে, তাই স্কোর কমেছে"})
+                          "bn": "Z ক্যাটাগরিতে নেমেছে, তাই স্কোর কমেছে"})
         elif a_cat == "Z":
             notes.append({"key": "from_z", "en": f"It left category Z (now {b_cat})",
-                          "bn": f"Z ক্যাটাগরি থেকে বেরিয়েছে (এখন {b_cat})"})
+                          "bn": f"Z ক্যাটাগরি থেকে উঠে এসেছে (এখন {b_cat})"})
         else:
             notes.append({"key": "category", "en": f"Its category changed from {a_cat} to {b_cat}",
-                          "bn": f"ক্যাটাগরি {a_cat} থেকে {b_cat} হয়েছে"})
+                          "bn": f"ক্যাটাগরি {a_cat} থেকে {b_cat}-তে বদলেছে"})
     if prev.get("stale_data") is False and cur.get("stale_data") is True:
         notes.append({"key": "stale", "en": "Its yearly accounts are now out of date, which lowers the score",
-                      "bn": "বার্ষিক হিসাব পুরোনো হয়ে গেছে, তাই স্কোর কমেছে"})
+                      "bn": "বার্ষিক হিসাব পুরোনো হয়ে যাওয়ায় স্কোর কমেছে"})
     elif prev.get("stale_data") is True and cur.get("stale_data") is False:
         notes.append({"key": "fresh", "en": "New yearly accounts have been published", "bn": "নতুন বার্ষিক হিসাব প্রকাশিত হয়েছে"})
     return notes
@@ -344,7 +344,7 @@ def grade_event(code: str, ch: dict, day: str) -> dict:
     better = ch.get("to_tier") in _ORDER and ch.get("from_tier") in _ORDER and         _ORDER.index(ch["to_tier"]) > _ORDER.index(ch["from_tier"])
     why = (ch.get("notes") or []) + (ch.get("drivers") or [])
     body_en = f"Main reason: {why[0]['en'].lower()}." if why else "See what changed on the stock page."
-    body_bn = f"মূল কারণ: {why[0]['bn']}।" if why else "কী বদলেছে, তা শেয়ারের পেজে দেখুন।"
+    body_bn = f"মূল কারণ: {why[0]['bn']}।" if why else "কী বদলেছে, শেয়ারের পেজে দেখুন।"
     return {
         "id": f"grade-{code}-{day}", "kind": "grade", "code": code,
         "level": "good" if better else ("bad" if ch.get("to_tier") == "weak" else "watch"),

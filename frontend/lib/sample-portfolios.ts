@@ -30,7 +30,7 @@ const DIVERSIFIED: SamplePortfolio = {
   narrative:
     "This sample shows what a well-built portfolio can look like for an investor in Bangladesh. Seven large, established companies are spread across telecom, medicine, banking, food, engineering, cement and paints, with about the same money in each. No single share dominates, and no single business decides the outcome. The buy prices are a little below today's, so the check finds strong companies bought at sensible prices.",
   narrativeBn:
-    "এই নমুনাটি দেখায়, বাংলাদেশের একজন বিনিয়োগকারীর জন্য একটি ভালোভাবে সাজানো পোর্টফোলিও কেমন হতে পারে। সাতটি বড়, প্রতিষ্ঠিত কোম্পানি টেলিকম, ওষুধ, ব্যাংক, খাদ্য, প্রকৌশল, সিমেন্ট আর রং ব্যবসায় ছড়ানো, প্রতিটিতে প্রায় সমান টাকা। কোনো একটি শেয়ার বা ব্যবসা একাই ফল ঠিক করে না। কেনার দাম আজকের দামের চেয়ে একটু কম, তাই যাচাইয়ে দেখা যায় শক্তিশালী কোম্পানি যুক্তিসংগত দামে কেনা হয়েছে।",
+    "এই নমুনাটি দেখায়, বাংলাদেশের একজন বিনিয়োগকারীর জন্য একটি ভালোভাবে সাজানো পোর্টফোলিও কেমন হতে পারে। সাতটি বড়, প্রতিষ্ঠিত কোম্পানি টেলিকম, ওষুধ, ব্যাংক, খাদ্য, প্রকৌশল, সিমেন্ট আর রং ব্যবসায় ছড়ানো, প্রতিটিতে প্রায় সমান টাকা। কোনো একটি শেয়ার বা ব্যবসা একাই ফল ঠিক করে না। কেনার দাম আজকের দামের চেয়ে কিছুটা কম, তাই মূল্যায়নে দেখা যায় শক্তিশালী কোম্পানিগুলো যুক্তিসংগত দামে কেনা হয়েছে।",
   holdings: [
     { trading_code: "GP",         qty: 87,  buy_price: 215 },  // Telecom
     { trading_code: "SQURPHARMA", qty: 92,  buy_price: 205 },  // Medicine
@@ -54,7 +54,7 @@ const RISKY: SamplePortfolio = {
   narrative:
     "This sample shows a common mistake: putting all the money into one company, at a price well above where it trades today. Nothing else holds the portfolio up, and one company's bad news moves everything. The check reads it as it should: everything in one place, and easily hurt by a single bad quarter.",
   narrativeBn:
-    "এই নমুনাটি একটি সাধারণ ভুল দেখায়: সব টাকা একটি কোম্পানিতে, আজকের দামের চেয়ে অনেক বেশি দামে রাখা। পোর্টফোলিওকে ধরে রাখার মতো আর কিছু নেই, আর এক কোম্পানির খারাপ খবরেই সব নড়ে যায়। যাচাইয়েও তা-ই দেখা যায়: সব টাকা এক জায়গায়, আর একটি খারাপ প্রান্তিকেই বড় ক্ষতির ঝুঁকি।",
+    "এই নমুনাটি একটি সাধারণ ভুল দেখায়: সব টাকা একটি কোম্পানিতে, আজকের দামের চেয়ে অনেক বেশি দামে রাখা। পোর্টফোলিওকে টিকিয়ে রাখার মতো আর কিছু নেই; এক কোম্পানির খারাপ খবরেই পুরো বিনিয়োগ নড়ে যায়। মূল্যায়নেও তা-ই ধরা পড়ে: সব টাকা এক জায়গায়, আর একটি খারাপ প্রান্তিকেই বড় ক্ষতির ঝুঁকি রয়েছে।",
   holdings: [
     { trading_code: "BEACONPHAR", qty: 1500, buy_price: 125 }, // bought well above today's ~৳89
   ],

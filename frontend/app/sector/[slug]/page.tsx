@@ -160,7 +160,7 @@ export default async function SectorPage({ params }: Props) {
         lead={
           <T
             en="Every company in this sector on one page, with prices, scores and a comparison with the whole market."
-            bn="এই সেক্টরের সব কোম্পানি এক পেজে: দাম, স্কোর আর পুরো বাজারের সঙ্গে তুলনা।"
+            bn="এই সেক্টরের সব কোম্পানি এক পেজে: দাম, স্কোর ও পুরো বাজারের সঙ্গে তুলনা।"
           />
         }
         actions={
@@ -282,7 +282,7 @@ export default async function SectorPage({ params }: Props) {
             q: `How many ${s.sector.toLowerCase()} companies are listed on the Dhaka Stock Exchange?`,
             a: `TopStockBD scores ${s.company_count} ${s.sector.toLowerCase()} ${s.company_count === 1 ? "company" : "companies"} on DSE: every one that publishes annual accounts. Mutual funds and bonds are left out of every sector.`,
             qBn: `ঢাকা স্টক এক্সচেঞ্জে ${nameBn} সেক্টরের কয়টি কোম্পানি তালিকাভুক্ত?`,
-            aBn: `ডিএসইতে ${nameBn} সেক্টরের ${s.company_count}টি কোম্পানির স্কোর দেয় TopStockBD, অর্থাৎ যারা বার্ষিক হিসাব প্রকাশ করে তাদের সবার। মিউচুয়াল ফান্ড আর বন্ড কোনো সেক্টরেই ধরা হয় না।`,
+            aBn: `TopStockBD ডিএসইর ${nameBn} সেক্টরের ${s.company_count}টি কোম্পানির স্কোর দেয়; বার্ষিক হিসাব প্রকাশ করে এমন সব কোম্পানিই এর মধ্যে আছে। মিউচুয়াল ফান্ড ও বন্ড কোনো সেক্টরেই ধরা হয় না।`,
           },
           {
             q: `Which ${s.sector.toLowerCase()} stock has the highest fundamental score?`,
@@ -291,8 +291,8 @@ export default async function SectorPage({ params }: Props) {
               : "The table above is sorted by score by default; the top row is the current leader. Scores are recomputed after every trading day.",
             qBn: `${nameBn} সেক্টরের কোন শেয়ারের স্কোর সবচেয়ে বেশি?`,
             aBn: s.top_ranked
-              ? `এখন TopStockBD-এর পাঁচ অংশের স্কোরে সেক্টরে এগিয়ে আছে ${s.top_ranked.company_name ?? s.top_ranked.trading_code} (${s.top_ranked.trading_code})। প্রতিটি লেনদেনের দিনের পর স্কোর আবার হিসাব হয়, তাই এখনকার ক্রম টেবিলে দেখুন।`
-              : "ওপরের টেবিল শুরুতে স্কোর অনুযায়ী সাজানো থাকে; প্রথম সারিতেই এখনকার শীর্ষ কোম্পানি। প্রতিটি লেনদেনের দিনের পর স্কোর আবার হিসাব হয়।",
+              ? `এখন TopStockBD-এর পাঁচ অংশের স্কোরে সেক্টরে এগিয়ে আছে ${s.top_ranked.company_name ?? s.top_ranked.trading_code} (${s.top_ranked.trading_code})। প্রতিটি কার্যদিবস শেষে স্কোর নতুন করে হিসাব করা হয়, তাই হালনাগাদ ক্রম টেবিলে দেখুন।`
+              : "ওপরের টেবিল শুরুতে স্কোর অনুযায়ী সাজানো থাকে; প্রথম সারিতেই এখনকার শীর্ষ কোম্পানি। প্রতিটি কার্যদিবস শেষে স্কোর নতুন করে হিসাব করা হয়।",
           },
           {
             q: `Is the ${s.sector.toLowerCase()} sector cheap or expensive right now?`,
@@ -303,8 +303,8 @@ export default async function SectorPage({ params }: Props) {
             qBn: `${nameBn} সেক্টরের দাম এখন কম না বেশি?`,
             aBn:
               s.median_pe != null && data.market.median_pe != null
-                ? `এর মধ্যম পিই ${s.median_pe.toFixed(1)}, আর বাজারের ${data.market.median_pe.toFixed(1)}। তাই এটি ${peWord === "below" ? "ডিএসইর সাধারণ শেয়ারের চেয়ে সস্তা" : peWord === "above" ? "ডিএসইর সাধারণ শেয়ারের চেয়ে দামি" : "মোটামুটি বাজারের সমান"}। কম পিই মানে ভালো দাম হতে পারে, আবার সমস্যাও হতে পারে, তাই এটি স্কোরের সঙ্গে মিলিয়ে পড়ুন।`
-                : "সেক্টরের মধ্যম পিই আর ডিভিডেন্ড ইল্ড ওপরের বাজারের সংখ্যার সঙ্গে মিলিয়ে দেখুন। বাজারের চেয়ে কম পিই আর বেশি ইল্ড সাধারণত সস্তার লক্ষণ, উল্টোটা দামির।",
+                ? `সেক্টরের মধ্যম পিই ${s.median_pe.toFixed(1)}, যেখানে বাজারের ${data.market.median_pe.toFixed(1)}। অর্থাৎ সেক্টরটি ${peWord === "below" ? "ডিএসইর সাধারণ শেয়ারের চেয়ে সস্তা" : peWord === "above" ? "ডিএসইর সাধারণ শেয়ারের চেয়ে দামি" : "মোটামুটি বাজারের সমান"}। কম পিই মানে ভালো দাম হতে পারে, আবার কোনো সমস্যার ইঙ্গিতও হতে পারে; তাই স্কোরের সঙ্গে মিলিয়ে বিচার করুন।`
+                : "সেক্টরের মধ্যম পিই ও ডিভিডেন্ড ইল্ড ওপরের বাজারের সংখ্যার সঙ্গে মিলিয়ে দেখুন। বাজারের চেয়ে কম পিই ও বেশি ইল্ড সাধারণত কম দামের লক্ষণ; উল্টোটা হলে দাম বেশি।",
           },
           {
             q: `How are ${s.sector.toLowerCase()} companies scored?`,

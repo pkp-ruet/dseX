@@ -36,8 +36,8 @@ export default function TopMovers({ movers }: { movers: MarketMoversData | null 
   return (
     <MkCard
       id="mk-movers"
-      title={<T en="Shares that moved most" bn="আজ সবচেয়ে বেশি নড়েছে যেসব শেয়ার" />}
-      note={<T en="The five biggest of each." bn="প্রতিটিতে সবচেয়ে বড় পাঁচটি।" />}
+      title={<T en="Shares that moved most" bn="আজ সবচেয়ে বেশি ওঠানামা করা শেয়ার" />}
+      note={<T en="The five biggest of each." bn="প্রতিটি তালিকায় শীর্ষ পাঁচটি।" />}
     >
       <Tabs
         tabs={[

@@ -83,7 +83,7 @@ def _pct(now: Optional[float], then: Optional[float]) -> Optional[float]:
 def _line(key: str, share: float, market: Optional[float], news: Optional[tuple[str, str]]) -> dict:
     """One plain sentence on why the price moved."""
     if key == "d" and abs(share) < QUIET_DAY and (market is None or abs(share - market) < SAME_AS_MARKET):
-        return bi("A normal day for this share.", "এই শেয়ারের জন্য স্বাভাবিক একটি দিন।")
+        return bi("A normal day for this share.", "শেয়ারটির জন্য দিনটি ছিল স্বাভাবিক।")
     if abs(share) < 0.5 and (market is None or abs(market) < SAME_AS_MARKET):
         return bi("The price hardly moved.", "দাম প্রায় একই আছে।")
     if market is None:
@@ -106,21 +106,21 @@ def _line(key: str, share: float, market: Optional[float], news: Optional[tuple[
         de, db_ = _day(d)
         tail_en, tail_bn = f", after {e} on {de}", f" {db_}-এর {b} পর"
     if abs(diff) < SAME_AS_MARKET:
-        return bi("It moved about like the whole market.", "পুরো বাজারের মতোই নড়েছে।")
+        return bi("It moved about like the whole market.", "দাম ওঠানামা করেছে পুরো বাজারের মতোই।")
     if diff > 0:
         if share >= 0 and market >= 0:
             core_en, core_bn = "It went up more than the market", "বাজারের চেয়ে বেশি বেড়েছে"
         elif share >= 0:
             core_en, core_bn = "The market went down, but this share went up", "বাজার কমেছে, কিন্তু এই শেয়ার বেড়েছে"
         else:
-            core_en, core_bn = "It went down less than the market", "বাজারের চেয়ে কম কমেছে"
+            core_en, core_bn = "It went down less than the market", "বাজারের তুলনায় কম কমেছে"
     else:
         if share < 0 and market < 0:
             core_en, core_bn = "It went down more than the market", "বাজারের চেয়ে বেশি কমেছে"
         elif share < 0:
             core_en, core_bn = "The market went up, but this share went down", "বাজার বেড়েছে, কিন্তু এই শেয়ার কমেছে"
         else:
-            core_en, core_bn = "It went up less than the market", "বাজারের চেয়ে কম বেড়েছে"
+            core_en, core_bn = "It went up less than the market", "বাজারের তুলনায় কম বেড়েছে"
     if news:
         return bi(f"{core_en}{tail_en}.", f"{tail_bn.strip()} {core_bn}।")
     if abs(diff) >= SAME_AS_MARKET * 3:

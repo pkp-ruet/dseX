@@ -123,7 +123,7 @@ export default function ValueHistoryCard({
 
   return (
     <PfCard
-      title={L("Your money over time", "সময়ের সাথে আপনার টাকা")}
+      title={L("Your money over time", "সময়ের সঙ্গে আপনার টাকা")}
 
       lang={lang}
       dataCard="value-history"
@@ -154,7 +154,7 @@ export default function ValueHistoryCard({
               dsexChangePct != null
                 ? L(
                     `DSEX moved ${dsexChangePct >= 0 ? "+" : "−"}${Math.abs(dsexChangePct).toFixed(1)}% over the same days`,
-                    `একই সময়ে DSEX ${dsexChangePct >= 0 ? "+" : "−"}${Math.abs(dsexChangePct).toFixed(1)}%`,
+                    `একই সময়ে DSEX-এর পরিবর্তন ${dsexChangePct >= 0 ? "+" : "−"}${Math.abs(dsexChangePct).toFixed(1)}%`,
                   )
                 : undefined
             }
@@ -176,7 +176,7 @@ export default function ValueHistoryCard({
           ]}
         />
         <Chip active={withDsex} onClick={() => setWithDsex((v) => !v)}>
-          {L("Compare with DSEX", "DSEX-এর সাথে তুলনা")}
+          {L("Compare with DSEX", "DSEX-এর সঙ্গে তুলনা")}
         </Chip>
       </div>
 
@@ -270,11 +270,11 @@ export default function ValueHistoryCard({
         {useOwn
           ? L(
               `Your own record: one point for each trading day since ${formatDate(own[0].date)}. The dashed line is what your shares cost.`,
-              `আপনার নিজের রেকর্ড: ${formatDate(own[0].date)} থেকে প্রতি লেনদেনের দিনে একটি বিন্দু। ড্যাশ লাইন = শেয়ারগুলোর কেনার দাম।`,
+              `আপনার নিজের রেকর্ড: ${formatDate(own[0].date)} থেকে প্রতিটি লেনদেনের দিনে একটি বিন্দু। ড্যাশ লাইন হলো শেয়ারগুলোর কেনার দাম।`,
             )
           : L(
               `The shares you hold today, priced over recent months. Past buys and sales aren't in it. Your own daily record ${own.length ? `started ${formatDate(own[0].date)}` : "starts at today's close"} and takes over after ${MIN_SNAPSHOTS} trading days.`,
-              `আজ যে শেয়ার আছে, গত কয়েক মাসের দামে। আগের কেনা-বেচা এতে নেই। আপনার নিজের দৈনিক রেকর্ড ${own.length ? `${formatDate(own[0].date)} থেকে শুরু হয়েছে` : "আজকের ক্লোজ থেকে শুরু হবে"}; ${MIN_SNAPSHOTS} দিন পর সেটিই দেখাবে।`,
+              `আজকের শেয়ারগুলো গত কয়েক মাসের দামে হিসাব করা; আগের কেনাবেচা এতে ধরা নেই। আপনার নিজের দৈনিক রেকর্ড ${own.length ? `${formatDate(own[0].date)} থেকে শুরু হয়েছে` : "আজকের ক্লোজ থেকে শুরু হবে"}; ${MIN_SNAPSHOTS} দিন পর সেটিই দেখাবে।`,
             )}
       </p>
     </PfCard>

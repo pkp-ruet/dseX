@@ -151,7 +151,7 @@ def _not_z(f, ctx):
 
 NOT_Z = Check("not_z",
               "Not in category Z, the group for companies that skip an AGM or a dividend",
-              "Z ক্যাটাগরিতে নয়, যেখানে এজিএম বা ডিভিডেন্ড বাদ দেওয়া কোম্পানি থাকে", _not_z)
+              "Z ক্যাটাগরিতে নেই (এজিএম না করা বা ডিভিডেন্ড না দেওয়া কোম্পানির ক্যাটাগরি)", _not_z)
 
 
 def _fresh(f, ctx):
@@ -172,20 +172,20 @@ def _debt_ok(f, ctx):
     if lvl == "over_mcap":
         return False, "Its loans are larger than its whole market value", "ঋণ পুরো বাজার মূলধনের চেয়েও বেশি"
     if lvl == "over_reserve":
-        return False, "Its loans are larger than the profit it has saved", "ঋণ জমানো মুনাফার চেয়ে বেশি"
-    return True, "Its loans are below the profit it has saved", "ঋণ জমানো মুনাফার চেয়ে কম"
+        return False, "Its loans are larger than the profit it has saved", "ঋণ রিজার্ভের চেয়ে বেশি"
+    return True, "Its loans are below the profit it has saved", "ঋণ রিজার্ভের চেয়ে কম"
 
 
 DEBT_OK = Check("debt_ok", "Loans are not larger than the profit it has saved",
-                "ঋণ জমানো মুনাফার চেয়ে বেশি নয়", _debt_ok)
+                "ঋণ রিজার্ভের চেয়ে বেশি নয়", _debt_ok)
 
 
 def _traded(f, ctx):
     t = _n(f.get("turnover_mn"))
     if t is None:
-        return False, "Hardly traded", "প্রায় লেনদেন হয় না"
+        return False, "Hardly traded", "লেনদেন হয় না বললেই চলে"
     en, bn = _taka_turnover(t)
-    return t >= MIN_TURNOVER_MN, f"{en} traded a day", f"দিনে {bn} লেনদেন"
+    return t >= MIN_TURNOVER_MN, f"{en} traded a day", f"দিনে {bn} লেনদেন হয়"
 
 
 TRADED = Check("traded", "Trades at least ৳10 lakh a day, so it is easy to buy and sell",
@@ -195,9 +195,9 @@ TRADED = Check("traded", "Trades at least ৳10 lakh a day, so it is easy to buy
 def _profit_holding(f, ctx):
     v, en, bn = profit_trend(f)
     if v is None:
-        return True, "No recent profit change to check", "সাম্প্রতিক মুনাফার তুলনা নেই"
+        return True, "No recent profit change to check", "তুলনা করার মতো সাম্প্রতিক মুনাফার হিসাব নেই"
     sign = "up" if v >= 0 else "down"
-    sign_bn = "বেশি" if v >= 0 else "কম"
+    sign_bn = "বেড়েছে" if v >= 0 else "কমেছে"
     return (v > EARNINGS_DROP_PCT,
             f"Profit {sign} {_r(abs(v), 0)}% ({en})",
             f"মুনাফা {_r(abs(v), 0)}% {sign_bn} ({bn})")
@@ -212,10 +212,10 @@ def _not_expensive(f, ctx):
     if p4 is None:
         return False, "The price could not be checked", "দাম যাচাই করা যায়নি"
     if p4 >= 7:
-        return True, "Price looks cheap", "দাম সস্তা মনে হচ্ছে"
+        return True, "Price looks cheap", "দাম সস্তা মনে হয়"
     if p4 >= EXPENSIVE_P4:
-        return True, "Price looks fair", "দাম ন্যায্য মনে হচ্ছে"
-    return False, "Price looks expensive", "দাম বেশি মনে হচ্ছে"
+        return True, "Price looks fair", "দাম ন্যায্য মনে হয়"
+    return False, "Price looks expensive", "দাম বেশি মনে হয়"
 
 
 NOT_EXPENSIVE = Check("not_expensive", "Price is not expensive for what it earns",
@@ -267,7 +267,7 @@ def _affordable(f, ctx):
     if p is None:
         return False, "Paid a dividend in a loss year", "লোকসানের বছরে ডিভিডেন্ড দিয়েছে"
     if latest is not None and latest > 100:
-        return False, f"Paid out {_r(latest, 0)}% of last year's profit", f"গত বছর মুনাফার {_r(latest, 0)}% দিয়েছে"
+        return False, f"Paid out {_r(latest, 0)}% of last year's profit", f"গত বছর মুনাফার {_r(latest, 0)}% ডিভিডেন্ড দিয়েছে"
     return p <= 70, f"Pays out {_r(p, 0)}% of its profit", f"মুনাফার {_r(p, 0)}% ডিভিডেন্ড দেয়"
 
 
@@ -282,36 +282,36 @@ def _cash_backed(f, ctx):
     if cfo is None:
         return False, "No cash figures", "নগদের হিসাব নেই"
     if cfo >= 5:
-        return True, "Cash from the business matches its profit", "ব্যবসা থেকে আসা নগদ টাকা মুনাফার সঙ্গে মেলে"
-    return False, "Cash from the business is less than its profit", "ব্যবসা থেকে আসা নগদ টাকা মুনাফার চেয়ে কম"
+        return True, "Cash from the business matches its profit", "ব্যবসা থেকে আসা নগদ মুনাফার সঙ্গে সামঞ্জস্যপূর্ণ"
+    return False, "Cash from the business is less than its profit", "ব্যবসা থেকে আসা নগদ মুনাফার চেয়ে কম"
 
 
 def _pe_text(v: float) -> tuple[str, str]:
-    return f"{_r(v)}×", f"{_r(v)} গুণ"
+    return f"{_r(v)}×", f"{_r(v)}"
 
 
 def _cheaper_than_own(f, ctx):
     pe, own = _n(f.get("current_pe")), _n(f.get("own_avg_pe"))
     if pe is None or own is None or own <= 0:
-        return False, "Not enough price history to compare", "তুলনার মতো দামের ইতিহাস নেই"
+        return False, "Not enough price history to compare", "তুলনা করার মতো দামের ইতিহাস নেই"
     a, ab = _pe_text(pe)
     b, bb = _pe_text(own)
-    return pe < own, f"Price is {a} its profit, usually {b}", f"দাম মুনাফার {ab}, সাধারণত {bb}"
+    return pe < own, f"Price is {a} its profit, usually {b}", f"পিই {ab}, সাধারণত {bb}"
 
 
 def _cheaper_than_sector(f, ctx):
     pe, sect = _n(f.get("current_pe")), _n(f.get("sector_median_pe"))
     if pe is None or sect is None or sect <= 0:
-        return False, "No sector figure to compare", "সেক্টরের তুলনার হিসাব নেই"
+        return False, "No sector figure to compare", "সেক্টরের সঙ্গে তুলনার হিসাব নেই"
     a, ab = _pe_text(pe)
     b, bb = _pe_text(sect)
-    return pe < sect, f"{a} against {b} for its sector", f"{ab}, সেক্টরে {bb}"
+    return pe < sect, f"{a} against {b} for its sector", f"পিই {ab}, সেক্টরে {bb}"
 
 
 def _has_quarter(f, ctx):
     if _n(f.get("interim_eps_yoy_pct")) is None:
-        return False, "No quarterly report newer than the yearly accounts", "বার্ষিক হিসাবের পর কোনো প্রান্তিকের প্রতিবেদন নেই"
-    return True, f.get("interim_label_en") or "Quarterly report out", f.get("interim_label_bn") or "প্রান্তিকের প্রতিবেদন এসেছে"
+        return False, "No quarterly report newer than the yearly accounts", "বার্ষিক হিসাবের পর কোনো প্রান্তিকের ফল আসেনি"
+    return True, f.get("interim_label_en") or "Quarterly report out", f.get("interim_label_bn") or "প্রান্তিকের ফল এসেছে"
 
 
 def _price_quiet(f, ctx):
@@ -319,7 +319,7 @@ def _price_quiet(f, ctx):
     if pos is None:
         return False, "No 1-year price range", "এক বছরের দামের সীমা নেই"
     return pos <= 50, f"Price {_r(pos, 0)}% of the way up its 1-year range", \
-        f"এক বছরের দামের সীমার নিচ থেকে {_r(pos, 0)}% ওপরে"
+        f"দাম এক বছরের সর্বনিম্ন থেকে সর্বোচ্চের পথে {_r(pos, 0)}% অবস্থানে"
 
 
 def _no_loans(f, ctx):
@@ -343,7 +343,7 @@ def _growing(f, ctx):
         return True, "Profit grew about 10% a year or more", "মুনাফা বছরে প্রায় 10% বা তার বেশি বেড়েছে"
     if g >= 5:
         return True, "Profit grew about 5% a year or more", "মুনাফা বছরে প্রায় 5% বা তার বেশি বেড়েছে"
-    return False, "Profit has not grown steadily", "মুনাফা নিয়মিত বাড়েনি"
+    return False, "Profit has not grown steadily", "মুনাফা ধারাবাহিকভাবে বাড়েনি"
 
 
 def _steady(f, ctx):
@@ -353,7 +353,7 @@ def _steady(f, ctx):
     if st >= 1.0:
         return True, "Profit never fell more than 25% from its best year", "মুনাফা কখনো সেরা বছরের চেয়ে 25%-এর বেশি কমেনি"
     return st >= 0.7, "Profit fell for a while, then recovered" if st >= 0.7 else "Profit fell hard at some point", \
-        "মুনাফা কমেছিল, পরে আবার বেড়েছে" if st >= 0.7 else "কোনো এক সময় মুনাফা অনেক কমে গিয়েছিল"
+        "মুনাফা কমেছিল, পরে আবার বেড়েছে" if st >= 0.7 else "একসময় মুনাফা অনেক কমে গিয়েছিল"
 
 
 def _two_reports(f, ctx):
@@ -373,10 +373,10 @@ def _recent_report(f, ctx):
 def _sponsor_up(f, ctx):
     a, b, d = _n(f.get("sponsor_prev")), _n(f.get("sponsor_now")), _n(f.get("sponsor_delta"))
     if d is None:
-        return False, "No change to compare", "তুলনার মতো পরিবর্তন নেই"
+        return False, "No change to compare", "তুলনা করার মতো পরিবর্তন নেই"
     if d > OWNERSHIP_JUMP_PP:
         return False, f"Stake jumped from {_r(a)}% to {_r(b)}%. This is most likely a reclassification on paper, not buying", \
-            f"শেয়ার {_r(a)}% থেকে {_r(b)}% হয়েছে। এটি সম্ভবত কাগজে-কলমে শ্রেণি বদল, কেনা নয়"
+            f"শেয়ার {_r(a)}% থেকে {_r(b)}% হয়েছে। এটি সম্ভবত হিসাবের শ্রেণি বদল, নতুন কেনা নয়"
     if d < OWNERSHIP_MOVE_PP:
         word = "Unchanged" if abs(d) < OWNERSHIP_MOVE_PP else "Cut"
         word_bn = "অপরিবর্তিত" if abs(d) < OWNERSHIP_MOVE_PP else "কমেছে"
@@ -393,7 +393,7 @@ def run_check(check: Check, f: dict, ctx: Ctx) -> tuple[bool, str, str]:
         ok, en, bn = check.fn(f, ctx)
         return bool(ok), en, bn
     except Exception:  # noqa: BLE001 — a bad row fails the check, never the page
-        return False, "Could not check", "যাচাই করা যায়নি"
+        return False, "Could not check", "পরীক্ষা করা যায়নি"
 
 
 def run_list(rl: ResearchList, facts: list[dict], ctx: Ctx) -> dict:

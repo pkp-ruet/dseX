@@ -159,13 +159,13 @@ export default function SectorStockTable({
         {open ? (
           <T
             en="The score is our rating out of 100. It measures how strong the company is, not whether the price is about to move. Tap any column heading to sort again."
-            bn="স্কোর হলো 100-এর মধ্যে আমাদের রেটিং। এটি কোম্পানি কতটা শক্তিশালী তা মাপে, দাম শিগগির বাড়বে কি না তা নয়। আবার সাজাতে যেকোনো কলামের শিরোনামে চাপ দিন।"
+            bn="স্কোর হলো 100-এর মধ্যে আমাদের রেটিং। এতে কোম্পানির শক্তি মাপা হয়, দাম শিগগির বাড়বে কি না তা নয়। অন্যভাবে সাজাতে যেকোনো কলামের শিরোনামে ট্যাপ করুন।"
           />
         ) : (
           <>
             <T
               en="Biggest companies first. Tap any column heading to sort again. How strong each one is: "
-              bn="বড় কোম্পানি আগে। আবার সাজাতে যেকোনো কলামের শিরোনামে চাপ দিন। কোনটি কতটা শক্তিশালী: "
+              bn="বড় কোম্পানি আগে। অন্যভাবে সাজাতে যেকোনো কলামের শিরোনামে ট্যাপ করুন। কোন কোম্পানি কতটা শক্তিশালী, দেখুন: "
             />
             <Link href="/dsestockranking?src=sector" className="font-semibold text-gold-ink">
               <T en="Company ranking (Premium)" bn="কোম্পানির র‍্যাঙ্কিং (প্রিমিয়াম)" />

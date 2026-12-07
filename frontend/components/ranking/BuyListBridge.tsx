@@ -54,11 +54,11 @@ export default function BuyListBridge({ passed, now }: { passed: number; now: nu
         <p className="rk-bridge-l">
           <T
             en="This ranking is a first look at how each business is doing. The Buy List goes further: years of steady profit and cash dividends, no serious problems, enough trading, and today's price."
-            bn="এই র‍্যাঙ্কিং প্রতিটি ব্যবসা কেমন চলছে তার প্রথম নজর। কেনার তালিকা আরও গভীরে দেখে: অনেক বছরের স্থির মুনাফা আর নগদ ডিভিডেন্ড, কোনো গুরুতর সমস্যা নেই, যথেষ্ট লেনদেন, আর আজকের দাম।"
+            bn="এই র‍্যাঙ্কিং প্রতিটি ব্যবসার অবস্থার প্রাথমিক চিত্র। কেনার তালিকা আরও গভীরে যায়: বহু বছরের স্থিতিশীল মুনাফা ও নগদ ডিভিডেন্ড, গুরুতর সমস্যা না থাকা, পর্যাপ্ত লেনদেন, আর আজকের দাম।"
           />
         </p>
         <p className="rk-bridge-n">
-          <T en={`${passed} companies pass today${nowEn}`} bn={`আজ ${passed}টি কোম্পানি পার হয়েছে${nowBn}`} />
+          <T en={`${passed} companies pass today${nowEn}`} bn={`আজ ${passed}টি কোম্পানি উত্তীর্ণ${nowBn}`} />
         </p>
       </div>
       <BuyListLink place="card" className="rk-bridge-go">

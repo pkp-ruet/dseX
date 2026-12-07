@@ -79,11 +79,11 @@ export function buildProInsights(
       text: w > TRIM_WEIGHT_PCT
         ? L(
             `${nameOf(top)} is ${pct(w)} of your money. Above ${TRIM_WEIGHT_PCT}%, one bad result from one company hurts the whole portfolio.`,
-            `${nameOf(top)} আপনার টাকার ${pct(w)}। ${TRIM_WEIGHT_PCT}%-এর বেশি হলে একটি কোম্পানির খারাপ ফল পুরো পোর্টফোলিওতে লাগে।`,
+            `${nameOf(top)}-এ রয়েছে আপনার টাকার ${pct(w)}। এক শেয়ারে ${TRIM_WEIGHT_PCT}%-এর বেশি থাকলে একটি কোম্পানির খারাপ ফলের ধাক্কা পুরো পোর্টফোলিওতে লাগে।`,
           )
         : L(
             `Your biggest share, ${nameOf(top)}, is ${pct(w)} of your money, so no single company can sink you.`,
-            `আপনার সবচেয়ে বড় শেয়ার ${nameOf(top)}, যাতে টাকার ${pct(w)}। তাই একটি কোম্পানি একা বড় ক্ষতি করতে পারবে না।`,
+            `সবচেয়ে বড় বিনিয়োগ ${nameOf(top)}-এ, মোট টাকার ${pct(w)}। তাই কোনো একটি কোম্পানি একাই বড় ক্ষতি করতে পারবে না।`,
           ),
     });
   }
@@ -93,7 +93,7 @@ export function buildProInsights(
       level: eff < 3 ? "bad" : eff < 5 ? "watch" : "good",
       text: L(
         `Your ${hs.length} stocks behave like about ${fix1(eff)} separate ones, because the money isn't spread evenly.${eff < 5 ? " Five or more is a safer spread." : ""}`,
-        `আপনার ${hs.length}টি শেয়ার টাকা সমানভাবে ছড়ানো না থাকায় প্রায় ${fix1(eff)}টির মতো আচরণ করে।${eff < 5 ? " 5টি বা বেশি হলে ঝুঁকি কম।" : ""}`,
+        `টাকা সমানভাবে ছড়ানো না থাকায় আপনার ${hs.length}টি শেয়ার কার্যত প্রায় ${fix1(eff)}টির মতো কাজ করছে।${eff < 5 ? " 5টি বা তার বেশি হলে ঝুঁকি কমে।" : ""}`,
       ),
     });
   }
@@ -104,7 +104,7 @@ export function buildProInsights(
       level: "bad",
       text: L(
         `${pct(zW)} of your money is in Z category shares, companies that skipped a dividend or an AGM. They carry the most risk on the DSE.`,
-        `আপনার টাকার ${pct(zW)} Z ক্যাটাগরির শেয়ারে, অর্থাৎ যারা ডিভিডেন্ড দেয়নি বা এজিএম করেনি। ডিএসইতে এগুলোর ঝুঁকি সবচেয়ে বেশি।`,
+        `আপনার টাকার ${pct(zW)} Z ক্যাটাগরির শেয়ারে, অর্থাৎ যেসব কোম্পানি ডিভিডেন্ড দেয়নি বা এজিএম করেনি। ডিএসইতে এগুলোর ঝুঁকিই সবচেয়ে বেশি।`,
       ),
     });
   } else if (bW > 30) {
@@ -112,7 +112,7 @@ export function buildProInsights(
       level: "watch",
       text: L(
         `${pct(bW)} of your money is in B-category stocks, which paid less than 10% dividend.`,
-        `আপনার টাকার ${pct(bW)} B ক্যাটাগরির শেয়ারে, যারা 10%-এর কম ডিভিডেন্ড দিয়েছে।`,
+        `আপনার টাকার ${pct(bW)} রয়েছে B ক্যাটাগরির শেয়ারে, যেগুলো 10%-এর কম ডিভিডেন্ড দিয়েছে।`,
       ),
     });
   }
@@ -122,7 +122,7 @@ export function buildProInsights(
       level: weakW > 20 ? "bad" : "watch",
       text: L(
         `${pct(weakW)} of your money is in companies that are mostly weak on our checks.`,
-        `আপনার টাকার ${pct(weakW)} এমন কোম্পানিতে, যারা আমাদের যাচাইয়ে বেশিরভাগ দিকে দুর্বল।`,
+        `আপনার টাকার ${pct(weakW)} রয়েছে এমন কোম্পানিতে, যেগুলো বেশিরভাগ দিকে দুর্বল।`,
       ),
     });
   }
@@ -132,7 +132,7 @@ export function buildProInsights(
       level: "watch",
       text: L(
         `${pct(staleW)} of your money is in companies whose latest accounts are 2 or more years old, so their grade rests on old numbers.`,
-        `আপনার টাকার ${pct(staleW)} এমন কোম্পানিতে, যাদের সর্বশেষ আর্থিক হিসাব 2 বছরের বেশি পুরোনো। তাই এদের গ্রেড পুরোনো সংখ্যার ওপর নির্ভর করে।`,
+        `আপনার টাকার ${pct(staleW)} রয়েছে এমন কোম্পানিতে, যেগুলোর সর্বশেষ আর্থিক হিসাব 2 বছরের বেশি পুরোনো। ফলে এগুলোর গ্রেড পুরোনো সংখ্যার ওপর নির্ভরশীল।`,
       ),
     });
   }
@@ -142,7 +142,7 @@ export function buildProInsights(
       level: "watch",
       text: L(
         `${pct(highW)} of your money is in shares near their highest price of the past year. That has helped so far, but a fall would hit a big part of your money at once.`,
-        `আপনার টাকার ${pct(highW)} এমন শেয়ারে, যাদের দাম গত এক বছরের সর্বোচ্চের কাছে। এখন পর্যন্ত এটি ভালো গেছে, তবে দাম কমলে টাকার বড় অংশ একসঙ্গে কমবে।`,
+        `আপনার টাকার ${pct(highW)} রয়েছে এমন শেয়ারে, যেগুলোর দাম গত এক বছরের সর্বোচ্চের কাছে। এ পর্যন্ত তা ভালোই গেছে, তবে দাম কমলে বিনিয়োগের বড় অংশ একসঙ্গে কমবে।`,
       ),
     });
   }
@@ -157,7 +157,7 @@ export function buildProInsights(
       level: "watch",
       text: L(
         `You paid more than usual for ${nameOf(h)}: ${fix1(h.entryPe as number)} times its yearly profit, where its sector usually trades at ${fix1(h.sectorPe as number)}.`,
-        `${nameOf(h)}-এর জন্য বেশি দাম দিয়েছেন: বছরের লাভের ${fix1(h.entryPe as number)} গুণ, যেখানে সেক্টরে সাধারণত ${fix1(h.sectorPe as number)} গুণ।`,
+        `${nameOf(h)} কিনতে বেশি দাম দিয়েছেন: কেনা দামে পিই ${fix1(h.entryPe as number)}, যেখানে সেক্টরে সাধারণত ${fix1(h.sectorPe as number)}।`,
       ),
     });
   }
@@ -166,7 +166,7 @@ export function buildProInsights(
       level: "good",
       text: L(
         `Good buy on ${nameOf(h)}: ${fix1(h.entryPe as number)} times profit against ${fix1(h.sectorPe as number)} for its sector.`,
-        `${nameOf(h)} ভালো দামে কিনেছেন: লাভের ${fix1(h.entryPe as number)} গুণ, সেক্টরে ${fix1(h.sectorPe as number)} গুণ।`,
+        `${nameOf(h)} ভালো দামে কিনেছেন: কেনা দামে পিই ${fix1(h.entryPe as number)}, সেক্টরে ${fix1(h.sectorPe as number)}।`,
       ),
     });
   }
@@ -175,7 +175,7 @@ export function buildProInsights(
       level: "good",
       text: L(
         "Nothing stands out. You paid about normal prices for what these companies earn.",
-        "বিশেষ কিছু নেই। কোম্পানিগুলোর মুনাফার তুলনায় স্বাভাবিক দামেই কিনেছেন।",
+        "উল্লেখ করার মতো কিছু নেই। কোম্পানিগুলোর মুনাফার তুলনায় স্বাভাবিক দামেই কিনেছেন।",
       ),
     });
   }
@@ -221,7 +221,7 @@ export function buildProInsights(
       level: "watch",
       text: L(
         `${pct(nonPayW)} of your money is in stocks that paid no cash dividend last year.`,
-        `আপনার টাকার ${pct(nonPayW)} এমন শেয়ারে যারা গত বছর নগদ ডিভিডেন্ড দেয়নি।`,
+        `আপনার টাকার ${pct(nonPayW)} রয়েছে এমন শেয়ারে, যেগুলো গত বছর নগদ ডিভিডেন্ড দেয়নি।`,
       ),
     });
   }
@@ -239,7 +239,7 @@ export function buildProInsights(
       level: better ? "good" : mine >= mktScore - 5 ? "watch" : "bad",
       text: L(
         `Your money sits in companies scoring ${Math.round(mine)} on average; the typical DSE company scores ${Math.round(mktScore)}.`,
-        `আপনার টাকা যেসব কোম্পানিতে তাদের গড় স্কোর ${Math.round(mine)}; DSE-র সাধারণ কোম্পানির স্কোর ${Math.round(mktScore)}।`,
+        `আপনার কোম্পানিগুলোর গড় স্কোর ${Math.round(mine)}; ডিএসইর সাধারণ কোম্পানির স্কোর ${Math.round(mktScore)}।`,
       ),
     });
   }
@@ -262,7 +262,7 @@ export function buildProInsights(
       level: myPe <= mktPe ? "good" : myPe <= mktPe * 1.3 ? "watch" : "bad",
       text: L(
         `Today your stocks cost ${fix1(myPe)} times what they earn in a year; the typical DSE share costs ${fix1(mktPe)} times.`,
-        `আজ আপনার শেয়ারগুলোর দাম বছরের আয়ের ${fix1(myPe)} গুণ; DSE-র সাধারণ শেয়ার ${fix1(mktPe)} গুণ।`,
+        `আজ আপনার শেয়ারগুলোর পিই ${fix1(myPe)}; ডিএসইর সাধারণ শেয়ারের পিই ${fix1(mktPe)}।`,
       ),
     });
   }
@@ -289,7 +289,7 @@ export function buildProInsights(
         kind === "trim"
           ? L(
               `It is ${pct(h.weightPct)} of your money and its price is high or near its top this year. Selling some lowers the risk.`,
-              `এটি আপনার টাকার ${pct(h.weightPct)}, আর দাম এখন বেশি বা বছরের সর্বোচ্চের কাছে। কিছুটা বিক্রি করলে ঝুঁকি কমে।`,
+              `আপনার টাকার ${pct(h.weightPct)} এতে রয়েছে, আর দাম এখন বেশি বা বছরের সর্বোচ্চের কাছে। কিছুটা বিক্রি করলে ঝুঁকি কমে।`,
             )
           : kind === "hold"
             ? [h.descriptor, h.signal.reason].filter(Boolean).join(" ")
@@ -326,7 +326,7 @@ export function buildPremiumStakes(
     const v = sells.reduce((a, h) => a + valueOf(h), 0);
     out.push(L(
       `${money(v)} of your money is in ${sells.length === 1 ? `${sells[0].code}, marked Sell` : `${sells.length} shares marked Sell`}: what to do about it`,
-      `আপনার ${money(v)} ${sells.length === 1 ? `${sells[0].code}-এ, যেটিতে এখন বিক্রির সংকেত` : `বিক্রির সংকেতে থাকা ${sells.length}টি শেয়ারে`}: এখন কী করবেন`,
+      `আপনার ${money(v)} ${sells.length === 1 ? `${sells[0].code}-এ, যেটিতে এখন বিক্রির সংকেত` : `বিক্রির সংকেতে থাকা ${sells.length}টি শেয়ারে`}: এখন করণীয় কী`,
     ));
   }
 
@@ -359,7 +359,7 @@ export function buildPremiumStakes(
   if (watchCount > 0) {
     out.push(L(
       `${watchCount} thing${watchCount === 1 ? "" : "s"} spotted on your stocks in 30 days`,
-      `গত 30 দিনে আপনার শেয়ারে ${watchCount}টি খবর`,
+      `গত 30 দিনে আপনার শেয়ার নিয়ে ${watchCount}টি খবর`,
     ));
   }
 

@@ -118,7 +118,7 @@ export default function PeerComparison({ current, peers, sector, note = null }: 
         sub={
           <T
             en={`${current.trading_code} next to the strongest companies in ${sector ?? "its sector"}.`}
-            bn={`${sector ? `${sectorBn(sector)} সেক্টরের` : "একই সেক্টরের"} সবচেয়ে শক্ত কোম্পানিগুলোর পাশে ${current.trading_code}।`}
+            bn={`${sector ? `${sectorBn(sector)} সেক্টরের` : "একই সেক্টরের"} শীর্ষ কোম্পানিগুলোর সঙ্গে ${current.trading_code}-এর তুলনা।`}
           />
         }
       />

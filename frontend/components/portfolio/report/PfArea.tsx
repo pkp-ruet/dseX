@@ -51,9 +51,9 @@ export function PfQuestion({ row, summarized = false }: { row: PfRow; summarized
             <span className="pfq-more-text">
               <b className="pfq-more-closed">
                 {row.meaning.length > 0 && row.figures.length > 0 ? (
-                  <T en="Why it matters, and the figures" bn="কেন জরুরি, আর সংখ্যাগুলো" />
+                  <T en="Why it matters, and the figures" bn="কেন গুরুত্বপূর্ণ, আর সংখ্যাগুলো" />
                 ) : row.meaning.length > 0 ? (
-                  <T en="Why it matters" bn="কেন জরুরি" />
+                  <T en="Why it matters" bn="কেন গুরুত্বপূর্ণ" />
                 ) : (
                   <T en="See the figures" bn="সংখ্যাগুলো দেখুন" />
                 )}

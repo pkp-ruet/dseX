@@ -95,28 +95,28 @@ def shares_part(held: dict[str, int], watched: set[str], moves: dict[str, float]
         n = len(moved)
         lines.append(line(
             f"Of your {n} {_plural(n, 'share', 'shares')}, {up} rose and {down} fell this week.",
-            f"আপনার {n}টি শেয়ারের মধ্যে এ সপ্তাহে {up}টির দাম বেড়েছে, {down}টির কমেছে।",
+            f"এ সপ্তাহে আপনার {n}টি শেয়ারের মধ্যে {up}টির দর বেড়েছে, কমেছে {down}টির।",
         ))
         big = sorted(((c, v) for c, v in moved.items() if abs(v) >= QUIET_PCT),
                      key=lambda cv: -abs(cv[1]))[:MOVE_LINES]
         for code, v in big:
             own_en = " You own it." if code in held else ""
-            own_bn = " শেয়ারটি আপনার কাছে আছে।" if code in held else ""
+            own_bn = " শেয়ারটি আপনার পোর্টফোলিওতে আছে।" if code in held else ""
             name = short_name(names.get(code), code)
             if v > 0:
-                en, bn = f"{name} rose {_pct(v)} this week.{own_en}", f"{name}-এর দাম এ সপ্তাহে {_pct(v)} বেড়েছে।{own_bn}"
+                en, bn = f"{name} rose {_pct(v)} this week.{own_en}", f"এ সপ্তাহে {name}-এর দর {_pct(v)} বেড়েছে।{own_bn}"
             else:
-                en, bn = f"{name} fell {_pct(v)} this week.{own_en}", f"{name}-এর দাম এ সপ্তাহে {_pct(v)} কমেছে।{own_bn}"
+                en, bn = f"{name} fell {_pct(v)} this week.{own_en}", f"এ সপ্তাহে {name}-এর দর {_pct(v)} কমেছে।{own_bn}"
             lines.append(line(en, bn, f"/stock/{code}", "good" if v > 0 else "bad", code))
         if not big:
             lines.append(line("None of your shares moved more than 1% this week.",
-                              "এ সপ্তাহে আপনার কোনো শেয়ারের দাম 1%-এর বেশি ওঠানামা করেনি।"))
+                              "এ সপ্তাহে আপনার কোনো শেয়ারের দর 1%-এর বেশি ওঠানামা করেনি।"))
     d = week_digest or {}
     if d.get("total"):
         kinds = d.get("kinds") or []
         lines.append(line(
             f"We spotted {watch.kinds_phrase(kinds, 'en')} on your shares.",
-            f"আপনার শেয়ারে আমরা {watch.kinds_phrase(kinds, 'bn')} পেয়েছি।",
+            f"আপনার শেয়ারে এ সপ্তাহে এসেছে {watch.kinds_phrase(kinds, 'bn')}।",
         ))
         for e in (d.get("items") or [])[:WATCH_LINES]:
             code = (e.get("code") or "").upper()
@@ -129,7 +129,7 @@ def shares_part(held: dict[str, int], watched: set[str], moves: dict[str, float]
                                  code or None), "premium": True})
     elif mine:
         lines.append(line("Nothing new from the companies themselves this week.",
-                          "এ সপ্তাহে কোম্পানিগুলোর দিক থেকে নতুন কিছু আসেনি।"))
+                          "এ সপ্তাহে কোম্পানিগুলোর পক্ষ থেকে নতুন কোনো ঘোষণা আসেনি।"))
     return {"key": "shares", "title_en": "Your shares this week", "title_bn": "এ সপ্তাহে আপনার শেয়ার",
             "lines": lines}
 
@@ -143,17 +143,17 @@ def market_part(state: Optional[dict]) -> dict:
     lines: list[dict] = []
     if mood.get("label"):
         lines.append(line(f"The market's mood at the last close: {mood['label']}.",
-                          f"শেষ লেনদেনের দিনে বাজারের অবস্থা: {mood.get('label_bn') or mood['label']}।",
+                          f"সপ্তাহের শেষ লেনদেন দিবসে বাজারের অবস্থা: {mood.get('label_bn') or mood['label']}।",
                           "/dse-today"))
     wk, dsex = st.get("week_change_pct"), st.get("dsex")
     if wk is not None and dsex:
         lvl = f"{dsex:,.0f}"
         if abs(wk) < 0.1:
-            en, bn = f"DSEX ended the week about where it began, at {lvl}.", f"ডিএসইএক্স সপ্তাহ শেষ করেছে প্রায় শুরুর জায়গাতেই, {lvl}-এ।"
+            en, bn = f"DSEX ended the week about where it began, at {lvl}.", f"ডিএসইএক্স সপ্তাহ শেষ করেছে প্রায় শুরুর অবস্থানেই, {lvl} পয়েন্টে।"
         elif wk > 0:
-            en, bn = f"DSEX rose {_pct(wk)} this week, to {lvl}.", f"এ সপ্তাহে ডিএসইএক্স {_pct(wk)} বেড়ে {lvl}-এ।"
+            en, bn = f"DSEX rose {_pct(wk)} this week, to {lvl}.", f"এ সপ্তাহে ডিএসইএক্স {_pct(wk)} বেড়ে দাঁড়িয়েছে {lvl} পয়েন্টে।"
         else:
-            en, bn = f"DSEX fell {_pct(wk)} this week, to {lvl}.", f"এ সপ্তাহে ডিএসইএক্স {_pct(wk)} কমে {lvl}-এ।"
+            en, bn = f"DSEX fell {_pct(wk)} this week, to {lvl}.", f"এ সপ্তাহে ডিএসইএক্স {_pct(wk)} কমে দাঁড়িয়েছে {lvl} পয়েন্টে।"
         lines.append(line(en, bn, "/dse-today", "good" if wk > 0.1 else "bad" if wk < -0.1 else "neutral"))
     sectors = [r for r in ((s.get("now") or {}).get("sectors") or []) if r.get("ret_1w") is not None]
     if len(sectors) >= 2:
@@ -161,10 +161,10 @@ def market_part(state: Optional[dict]) -> dict:
         worst = min(sectors, key=lambda r: r["ret_1w"])
         if best["ret_1w"] > 0:
             lines.append(line(f"{best['name']} did best this week, up {_pct(best['ret_1w'])}.",
-                              f"এ সপ্তাহে সবচেয়ে ভালো করেছে {best['name']}, {_pct(best['ret_1w'])} বেড়েছে।", tone="good"))
+                              f"এ সপ্তাহে সবচেয়ে এগিয়ে {best['name']} সেক্টর, বেড়েছে {_pct(best['ret_1w'])}।", tone="good"))
         if worst["ret_1w"] < 0 and worst is not best:
             lines.append(line(f"{worst['name']} did worst, down {_pct(worst['ret_1w'])}.",
-                              f"সবচেয়ে খারাপ করেছে {worst['name']}, {_pct(worst['ret_1w'])} কমেছে।", tone="bad"))
+                              f"সবচেয়ে পিছিয়ে {worst['name']} সেক্টর, কমেছে {_pct(worst['ret_1w'])}।", tone="bad"))
     q = (s.get("now") or {}).get("quality") or {}
     if q.get("total"):
         healthy = int(q.get("strong") or 0) + int(q.get("good") or 0)
@@ -191,7 +191,7 @@ def risks_part(week: Optional[dict], on_list: set[str], mine: set[str], names: d
     lines: list[dict] = []
     if week is None:
         lines.append(line("Our list of companies with serious problems is in Premium research.",
-                          "গুরুতর সমস্যার কোম্পানির তালিকা প্রিমিয়াম গবেষণায় আছে।", url))
+                          "গুরুতর সমস্যায় থাকা কোম্পানির তালিকা প্রিমিয়াম গবেষণায় রয়েছে।", url))
     else:
         added = week.get("added") or []
         fixed = week.get("fixed") or []
@@ -201,13 +201,13 @@ def risks_part(week: Optional[dict], on_list: set[str], mine: set[str], names: d
             lines.append(line(
                 f"{new_co} {_plural(new_co, 'company', 'companies')} picked up a serious problem this week, "
                 f"and {gone_co} got rid of one.",
-                f"এ সপ্তাহে {new_co}টি কোম্পানিতে নতুন গুরুতর সমস্যা দেখা দিয়েছে, আর {gone_co}টির একটি সমস্যা মিটেছে।",
+                f"এ সপ্তাহে {new_co}টি কোম্পানিতে নতুন গুরুতর সমস্যা দেখা দিয়েছে; {gone_co}টির একটি সমস্যা দূর হয়েছে।",
                 url))
         else:
             lines.append(line("No company picked up or got rid of a serious problem this week.",
-                              "এ সপ্তাহে কোনো কোম্পানিতে নতুন গুরুতর সমস্যা আসেনি, কোনোটি মেটেওনি।", url))
+                              "এ সপ্তাহে কোনো কোম্পানিতে নতুন গুরুতর সমস্যা দেখা দেয়নি, কোনো সমস্যা দূরও হয়নি।", url))
         for rows, tone, en_w, bn_w in ((added, "bad", "new this week", "এ সপ্তাহে নতুন"),
-                                       (fixed, "good", "gone this week", "এ সপ্তাহে মিটেছে")):
+                                       (fixed, "good", "gone this week", "এ সপ্তাহে দূর হয়েছে")):
             for r in rows:
                 if r["code"] not in mine:
                     continue
@@ -222,10 +222,10 @@ def risks_part(week: Optional[dict], on_list: set[str], mine: set[str], names: d
         shown_bn = ", ".join(yours[:LIST_CODES]) + (f" ও আরও {more}টি" if more > 0 else "")
         verb = "is" if len(yours) == 1 else "are"
         lines.append(line(f"{len(yours)} of your shares {verb} on the list today: {shown}.",
-                          f"আপনার {len(yours)}টি শেয়ার আজ এই তালিকায় আছে: {shown_bn}।", url, "bad"))
+                          f"আজ এ তালিকায় আপনার {len(yours)}টি শেয়ার রয়েছে: {shown_bn}।", url, "bad"))
     elif week is not None:
         lines.append(line("None of your shares is on the list today.",
-                          "আপনার কোনো শেয়ার আজ এই তালিকায় নেই।", url, "good"))
+                          "আজ এ তালিকায় আপনার কোনো শেয়ার নেই।", url, "good"))
     return {"key": "risks", "title_en": "Serious problems this week", "title_bn": "এ সপ্তাহের গুরুতর সমস্যা",
             "lines": lines}
 
@@ -251,7 +251,7 @@ def reads_part(rows: list[dict], names: dict[str, str]) -> Optional[dict]:
     more = len(rows) - READ_LINES
     if more > 0:
         lines.append(line(f"And {more} more {_plural(more, 'share', 'shares')} you read.",
-                          f"আর আপনার পড়া আরও {more}টি শেয়ার।", "/notifications#read"))
+                          f"আপনার পড়া আরও {more}টি শেয়ারে বদল এসেছে।", "/notifications#read"))
     return {"key": "reads", "title_en": "Shares you read", "title_bn": "আপনার পড়া শেয়ার", "lines": lines}
 
 
@@ -261,7 +261,7 @@ def reads_count_line(rows: list[dict]) -> Optional[dict]:
     if not n:
         return None
     return line(f"Our analysis changed on {n} {_plural(n, 'share', 'shares')} you read this week.",
-                f"এ সপ্তাহে আপনার পড়া {n}টি শেয়ারে আমাদের বিশ্লেষণ বদলেছে।", "/notifications#read")
+                f"এ সপ্তাহে আপনার পড়া {n}টি শেয়ার নিয়ে আমাদের বিশ্লেষণ বদলেছে।", "/notifications#read")
 
 
 def _lab(label_en: Optional[str]) -> str:
@@ -292,7 +292,7 @@ def dates_part(mine: set[str], held: dict[str, int], meetings: list[dict], recor
         w_en, w_bn = _when(d, today)
         rows.append((m["date"][:10], line(
             f"{code}: the board meets {w_en} on its {_lab(m.get('label_en'))}.",
-            f"{code}: {m.get('label_bn') or 'আর্থিক ফল'} নিয়ে পর্ষদ সভা {w_bn}।",
+            f"{code}: {m.get('label_bn') or 'আর্থিক ফল'} অনুমোদনে পর্ষদ সভা {w_bn}।",
             f"/stock/{code}#results", code=code)))
     for r in record_rows:
         code = (r.get("trading_code") or "").upper()
@@ -308,7 +308,7 @@ def dates_part(mine: set[str], held: dict[str, int], meetings: list[dict], recor
         if cash and qty:
             tk = cash * qty
             extra_en, extra_bn = (f" Your {qty:,} shares get about ৳{tk:,.0f} before tax.",
-                                  f" আপনার {qty:,}টি শেয়ারে কর কাটার আগে প্রায় ৳{tk:,.0f}।")
+                                  f" আপনার {qty:,}টি শেয়ারে করের আগে আসবে প্রায় ৳{tk:,.0f}।")
         elif cash:
             extra_en, extra_bn = f" ৳{cash:,.2f} a share.", f" শেয়ারপ্রতি ৳{cash:,.2f}।"
         else:
@@ -320,7 +320,7 @@ def dates_part(mine: set[str], held: dict[str, int], meetings: list[dict], recor
     lines = [ln for _d, ln in rows[:DATE_LINES]]
     if not lines:
         lines.append(line("No results meetings or record dates on your shares next week.",
-                          "আগামী সপ্তাহে আপনার শেয়ারে কোনো ফলাফলের সভা বা রেকর্ড ডেট নেই।"))
+                          "আগামী সপ্তাহে আপনার শেয়ারে আর্থিক ফলের কোনো সভা বা রেকর্ড ডেট নেই।"))
     return {"key": "dates", "title_en": "Next week on your shares", "title_bn": "আগামী সপ্তাহে আপনার শেয়ার",
             "lines": lines}
 
@@ -353,11 +353,11 @@ def push_payload(letter: dict, lang: str = "bn", premium: bool = False) -> Optio
     if not premium:
         # A free reader's one push a week (THE Premium line, step 3).
         if any(ln.get("premium") for ln in shares["lines"]):
-            body += " " + ("কোন শেয়ারে কী হয়েছে, আর সেদিনই জানতে, প্রিমিয়াম।" if bn
+            body += " " + ("কোন শেয়ারে কী ঘটেছে, তার তাৎপর্য এবং সেদিনই খবর পেতে প্রিমিয়াম নিন।" if bn
                            else "Which shares, what each means, and hearing it the same evening: Premium.")
         else:
             n = len([p for p in letter.get("parts") or [] if p["key"] != "shares"]) or 3
-            body += " " + (f"আরও {n}টি অংশ প্রিমিয়ামে।" if bn
+            body += " " + (f"বাকি {n}টি অংশ প্রিমিয়ামে।" if bn
                            else f"{n} more {'part' if n == 1 else 'parts'} with Premium.")
     return {"title": "আপনার সাপ্তাহিক চিঠি" if bn else "Your weekly letter",
             "body": body[:300], "url": "/notifications?src=letter#letter", "tag": "letter"}

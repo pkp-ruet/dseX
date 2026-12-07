@@ -9,8 +9,8 @@ const MOOD_WORD_BN: Record<string, string> = {
   steady: "স্থির",
 };
 const MOOD_LINE_BN: Record<string, string> = {
-  up: "আজ বেশির ভাগ শেয়ারের দাম বেড়েছে।",
-  down: "আজ বেশির ভাগ শেয়ারের দাম কমেছে। তাড়াহুড়ো না করাই ভালো।",
+  up: "আজ বেশিরভাগ শেয়ারের দাম বেড়েছে।",
+  down: "আজ বেশিরভাগ শেয়ারের দাম কমেছে। তাড়াহুড়ো না করাই ভালো।",
   weak: "বাজার কিছুটা দুর্বল। ভালো কোম্পানি বেছে নেওয়ার সময় হতে পারে।",
   steady: "বাজার আজ শান্ত। ধীরে-সুস্থে দেখে নিন।",
 };
@@ -128,7 +128,7 @@ export default function DayHeadline({
       {mood.sentence2 && (
         <div className="mk-means">
           <p className="mk-means-k">
-            <T en="What it means" bn="এর মানে কী" />
+            <T en="What it means" bn="এর অর্থ কী" />
           </p>
           <p className="mk-means-v">
             <T en={mood.sentence2} bn={mood.sentence2_bn ?? mood.sentence2} />

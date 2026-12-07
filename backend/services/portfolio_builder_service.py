@@ -237,7 +237,7 @@ def _gate_fail(codes: set[str], facts: dict[str, dict]) -> dict[str, dict]:
     for code in codes:
         f = facts.get(code)
         if not f:
-            out[code] = {"en": "We no longer grade it", "bn": "এখন আমাদের গ্রেড নেই"}
+            out[code] = {"en": "We no longer grade it", "bn": "এখন আর গ্রেড দেওয়া হচ্ছে না"}
             continue
         for ch in rc.EXPLORE_GATE:
             ok, en, bn = rl.run_check(ch, f, ctx)

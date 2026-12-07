@@ -13,7 +13,7 @@ import { openWatchRules, rulesOn } from "@/components/watch-rules/store";
 export function watchItAction(code: string, name: string | null | undefined, from: "follow" | "buy") {
   if (rulesOn(code) > 0 || (from === "buy" && isWatched(code))) return undefined;
   return {
-    label: from === "follow" ? <T en="What we tell you" bn="কী জানাব" /> : <T en="Watch it" bn="নজর রাখুন" />,
+    label: from === "follow" ? <T en="What we tell you" bn="কী জানানো হবে" /> : <T en="Watch it" bn="নজর রাখুন" />,
     onClick: () => {
       trackEvent("watch_rules_prompt_tap", { from, code });
       openWatchRules(code, name);

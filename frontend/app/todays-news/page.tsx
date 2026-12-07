@@ -79,7 +79,7 @@ export default async function TodaysNewsPage() {
         lead={
           <T
             en="Every company announcement from the last news day, on one page. Company news is shown as DSE published it, in English."
-            bn="শেষ খবরের দিনে সব কোম্পানির ঘোষণা, এক পেজে। কোম্পানির খবর ডিএসই যেভাবে প্রকাশ করেছে, সেভাবেই ইংরেজিতে দেখানো হয়।"
+            bn="সর্বশেষ খবরের দিনে সব কোম্পানির ঘোষণা এক পেজে। ডিএসই যেভাবে প্রকাশ করেছে, খবরগুলো সেভাবেই ইংরেজিতে দেখানো হয়।"
           />
         }
         actions={

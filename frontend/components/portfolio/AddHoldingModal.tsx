@@ -210,13 +210,13 @@ export default function AddHoldingModal({ mode = "add", allCodes, priceMap, exis
       }
       subtitle={
         buy && !added.length
-          ? L("A new share, or more of one you own.", "নতুন শেয়ার, বা আপনার কোনো শেয়ার আরও।")
+          ? L("A new share, or more of one you own.", "নতুন শেয়ার, বা আগের কোনো শেয়ারের বাড়তি কেনা।")
           : added.length
           ? L(
               `${added.length} added. Add every share you own, then tap Done.`,
-              `${added.length}টি যোগ হয়েছে। আপনার সব শেয়ার যোগ করে "হয়ে গেছে" চাপুন।`,
+              `${added.length}টি যোগ হয়েছে। সব শেয়ার যোগ করে "হয়ে গেছে" ট্যাপ করুন।`,
             )
-          : L("Add them one after another here. No need to close this.", "এখানে একটির পর একটি যোগ করুন। বন্ধ করার দরকার নেই।")
+          : L("Add them one after another here. No need to close this.", "এখানেই একটির পর একটি যোগ করুন, বন্ধ করার দরকার নেই।")
       }
     >
       <form onSubmit={handleSubmit} className={`flex flex-col gap-4 ${bn ? "font-bn" : ""}`} lang={bn ? "bn" : undefined}>
@@ -292,7 +292,7 @@ export default function AddHoldingModal({ mode = "add", allCodes, priceMap, exis
           )}
           {buy && ownedPicks.length > 0 && !form.trading_code && (
             <div className="ah-more">
-              <label htmlFor="ah-own" className="sr-only">{L("Buy more of a share you own", "আপনার কোনো শেয়ার আরও কিনেছেন")}</label>
+              <label htmlFor="ah-own" className="sr-only">{L("Buy more of a share you own", "আগের কোনো শেয়ার আরও কিনেছেন")}</label>
               <select
                 id="ah-own"
                 className="ah-more-sel"
@@ -319,7 +319,7 @@ export default function AddHoldingModal({ mode = "add", allCodes, priceMap, exis
             <p className="text-sm text-text-muted">
               {L(
                 "You already own this. The new shares join the old ones at one average price.",
-                "এটি আগে থেকেই আছে। নতুন শেয়ার পুরোনোগুলোর সাথে এক গড় দামে যোগ হবে।",
+                "শেয়ারটি আগে থেকেই আছে। নতুনগুলো আগেরগুলোর সঙ্গে গড় দামে যোগ হবে।",
               )}
             </p>
           )}

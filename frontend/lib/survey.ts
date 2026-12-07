@@ -60,11 +60,11 @@ const b = (en: string, bn: string): Bi => ({ en, bn });
 
 const STAY: Record<string, Bi> = {
   price: b("A lower price", "দাম কম হলে"),
-  longer: b("Less a month on a longer plan", "লম্বা প্ল্যানে মাসে কম খরচ হলে"),
+  longer: b("Less a month on a longer plan", "দীর্ঘ মেয়াদের প্ল্যানে মাসিক খরচ কম হলে"),
   more_help: b("More help with my own shares", "নিজের শেয়ার নিয়ে আরও সাহায্য পেলে"),
   unused: b("I didn't use it enough", "যথেষ্ট ব্যবহার করিনি"),
-  money: b("Money is tight right now", "এখন হাতে টাকা কম"),
-  market: b("The market is down, I'm not buying", "বাজার পড়তি, এখন কিনছি না"),
+  money: b("Money is tight right now", "এখন হাতে টাকার টান"),
+  market: b("The market is down, I'm not buying", "বাজার মন্দা, এখন কিনছি না"),
   other: b("Something else", "অন্য কিছু"),
 };
 
@@ -77,14 +77,14 @@ export const LABELS: Record<string, Record<string, Bi>> = {
     gt10: b("More than 10 years", "10 বছরের বেশি"),
   },
   miss: {
-    very: b("Very disappointed", "খুব খারাপ লাগবে"),
-    somewhat: b("Somewhat disappointed", "কিছুটা খারাপ লাগবে"),
+    very: b("Very disappointed", "খুব হতাশ হব"),
+    somewhat: b("Somewhat disappointed", "কিছুটা হতাশ হব"),
     not_really: b("Not really", "তেমন কিছু মনে হবে না"),
     hardly: b("I hardly use it", "আমি খুব একটা ব্যবহার করি না"),
   },
   use: {
     analysis: b("Stock analysis", "শেয়ারের বিশ্লেষণ"),
-    portfolio: b("Portfolio check", "পোর্টফোলিও"),
+    portfolio: b("Portfolio check", "পোর্টফোলিও যাচাই"),
     watchlist: b("Watchlist and updates", "ওয়াচলিস্ট ও আপডেট"),
     dividends: b("Dividend calendar", "ডিভিডেন্ড ক্যালেন্ডার"),
     buylist: b("Buy List", "কেনার তালিকা"),
@@ -99,36 +99,36 @@ export const LABELS: Record<string, Record<string, Bi>> = {
     slow: b("Pages load slowly", "পেজ খুলতে দেরি হয়"),
     late: b("Prices or news come late", "দাম বা খবর দেরিতে আসে"),
     words: b("Some words are hard to understand", "কিছু শব্দ বুঝতে কষ্ট হয়"),
-    crowded: b("Pages feel crowded", "পেজে অনেক কিছু, গুলিয়ে যায়"),
+    crowded: b("Pages feel crowded", "পেজে অনেক কিছু, গুছিয়ে পড়া কঠিন"),
     find: b("Hard to find what I need", "যা দরকার তা খুঁজে পাই না"),
     notify: b("Notifications don't arrive", "নোটিফিকেশন আসে না"),
     signin: b("Trouble signing in", "সাইন ইন করতে সমস্যা"),
     pay: b("Trouble paying", "পেমেন্টে সমস্যা"),
-    bangla: b("The Bangla reads oddly", "বাংলা লেখা অস্বাভাবিক লাগে"),
+    bangla: b("The Bangla reads oddly", "বাংলা লেখা অনুবাদের মতো লাগে"),
     none: b("No, it all works", "না, সব ঠিক আছে"),
   },
   thought: {
-    dont_know: b("I don't really know what it gives", "প্রিমিয়ামে কী আছে ঠিক জানি না"),
-    not_yet: b("I looked, it's not for me yet", "দেখেছি, এখনই দরকার নেই"),
-    soon: b("I plan to get it soon", "শিগগিরই নেব ভাবছি"),
-    too_dear: b("It costs more than I can spend", "আমার জন্য দামটা বেশি"),
-    enough: b("The free part is enough for me", "ফ্রি অংশেই আমার চলে যায়"),
+    dont_know: b("I don't really know what it gives", "প্রিমিয়ামে কী পাওয়া যায়, ঠিক জানি না"),
+    not_yet: b("I looked, it's not for me yet", "দেখেছি, এখনই প্রয়োজন নেই"),
+    soon: b("I plan to get it soon", "শিগগিরই নেওয়ার কথা ভাবছি"),
+    too_dear: b("It costs more than I can spend", "আমার সাধ্যের তুলনায় দাম বেশি"),
+    enough: b("The free part is enough for me", "ফ্রি অংশই আমার জন্য যথেষ্ট"),
   },
   worth_for: {
     analysis: b("Full analysis of any share", "যেকোনো শেয়ারের পুরো বিশ্লেষণ"),
-    portfolio: b("A daily check on my portfolio", "প্রতিদিন আমার পোর্টফোলিওর খোঁজ"),
+    portfolio: b("A daily check on my portfolio", "প্রতিদিন আমার পোর্টফোলিওর মূল্যায়ন"),
     buylist: b("The Buy List", "কেনার তালিকা"),
     dividends: b("The full dividend calendar", "পুরো ডিভিডেন্ড ক্যালেন্ডার"),
-    news: b("Same-day news on my phone", "একই দিনে ফোনে খবর"),
-    signals: b("Clear buy / sell signals", "পরিষ্কার কেনা / বেচার সংকেত"),
+    news: b("Same-day news on my phone", "সেদিনই ফোনে খবর"),
+    signals: b("Clear buy / sell signals", "স্পষ্ট কেনা / বেচার সংকেত"),
     nothing: b("Nothing, free is enough", "কিছু না, ফ্রি-ই যথেষ্ট"),
     other: b("Something else", "অন্য কিছু"),
   },
   worth: {
-    more: b("More than worth it", "দামের চেয়েও বেশি পেয়েছি"),
-    yes: b("Worth it", "হ্যাঁ, দামের যোগ্য"),
+    more: b("More than worth it", "দামের চেয়ে অনেক বেশি পেয়েছি"),
+    yes: b("Worth it", "হ্যাঁ, দাম সার্থক"),
     unsure: b("Not sure yet", "এখনও বুঝতে পারছি না"),
-    no: b("Not really", "তেমন না"),
+    no: b("Not really", "তেমন নয়"),
   },
   continue: {
     yes: b("Yes, I'll renew", "হ্যাঁ, রিনিউ করব"),
@@ -144,11 +144,11 @@ export const LABELS: Record<string, Record<string, Bi>> = {
   stay: STAY,
   ended_why: {
     didnt_know: b("I didn't know it had ended", "শেষ হয়েছে জানতাম না"),
-    price: b("It cost too much", "দাম বেশি"),
+    price: b("It cost too much", "দাম বেশি মনে হয়েছে"),
     unused: b("I didn't use it enough", "যথেষ্ট ব্যবহার করিনি"),
-    no_help: b("It didn't help my decisions", "সিদ্ধান্ত নিতে তেমন কাজে লাগেনি"),
+    no_help: b("It didn't help my decisions", "বিনিয়োগের সিদ্ধান্তে তেমন কাজে আসেনি"),
     money: b("Money is tight", "হাতে টাকা কম"),
-    market: b("The market is down", "বাজার পড়তি"),
+    market: b("The market is down", "বাজার মন্দা"),
     later: b("I'll come back later", "পরে আবার নেব"),
     other: b("Something else", "অন্য কিছু"),
   },
@@ -156,13 +156,13 @@ export const LABELS: Record<string, Record<string, Bi>> = {
     ...STAY,
     unused: b("Nothing, I didn't use it enough", "কিছু না, যথেষ্ট ব্যবহার করিনি"),
     money: b("When I have more money", "হাতে টাকা এলে"),
-    market: b("When the market picks up", "বাজার ভালো হলে"),
+    market: b("When the market picks up", "বাজার ঘুরে দাঁড়ালে"),
   },
   spend_on: {
     none: b("No, nothing", "না, কোথাও না"),
-    group: b("A paid Facebook, Telegram or WhatsApp group", "টাকা দিয়ে ফেসবুক, টেলিগ্রাম বা হোয়াটসঅ্যাপ গ্রুপ"),
+    group: b("A paid Facebook, Telegram or WhatsApp group", "পেইড ফেসবুক, টেলিগ্রাম বা হোয়াটসঅ্যাপ গ্রুপ"),
     app: b("Another app or website", "অন্য কোনো অ্যাপ বা ওয়েবসাইট"),
-    adviser: b("A person who advises me", "কোনো পরামর্শদাতা"),
+    adviser: b("A person who advises me", "ব্যক্তিগত পরামর্শদাতা"),
     broker: b("My broker's research", "ব্রোকারের রিসার্চ"),
   },
   spend_amount: {
@@ -176,7 +176,7 @@ export const LABELS: Record<string, Record<string, Bi>> = {
 
 /** A price chip's words. */
 export function priceLabel(p: number): Bi {
-  if (p === 0) return b("I wouldn't pay", "দিতাম না");
+  if (p === 0) return b("I wouldn't pay", "কিছুই দেব না");
   const tk = `৳${p.toLocaleString("en-IN")}`;
   return p >= 1000 ? b(`${tk}+`, `${tk}+`) : b(tk, tk);
 }
@@ -254,31 +254,31 @@ export function questionText(qid: string, st: Pick<SurveyState, "segment" | "end
   switch (qid) {
     case "years": return b("How long have you been buying shares?", "কত দিন ধরে শেয়ার কিনছেন?");
     case "miss": return b("If TopStockBD closed tomorrow, how would you feel?", "কাল থেকে TopStockBD বন্ধ হয়ে গেলে আপনার কেমন লাগবে?");
-    case "use": return b("What do you use TopStockBD for most?", "TopStockBD-এ সবচেয়ে বেশি কী দেখেন?");
-    case "like_text": return b("What do you like most about it?", "এর মধ্যে সবচেয়ে ভালো লাগে কী?");
-    case "problems": return b("Is anything hard or not working for you?", "কোথাও কি সমস্যা হচ্ছে, বা কিছু ঠিকমতো কাজ করছে না?");
+    case "use": return b("What do you use TopStockBD for most?", "TopStockBD-এর কোন অংশ সবচেয়ে বেশি ব্যবহার করেন?");
+    case "like_text": return b("What do you like most about it?", "TopStockBD-এর কোন দিকটি সবচেয়ে ভালো লাগে?");
+    case "problems": return b("Is anything hard or not working for you?", "কোনো কিছু ব্যবহারে অসুবিধা হচ্ছে, বা ঠিকমতো কাজ করছে না?");
     case "problem_text": return b("What happened?", "কী হয়েছিল?");
-    case "wish_text": return b("If you could change or add one thing, what would it be?", "একটা জিনিস বদলাতে বা যোগ করতে পারলে, কী করতেন?");
+    case "wish_text": return b("If you could change or add one thing, what would it be?", "একটি জিনিস বদলানো বা যোগ করার সুযোগ পেলে কোনটি বেছে নিতেন?");
     case "thought": return b("Have you thought about getting Premium?", "প্রিমিয়াম নেওয়ার কথা ভেবেছেন?");
     case "worth_for": return b("What would make Premium worth paying for?", "কী থাকলে প্রিমিয়ামের জন্য টাকা দিতে রাজি হতেন?");
-    case "worth": return b("Has Premium been worth what you paid?", "যে টাকা দিয়েছেন, প্রিমিয়াম কি তার যোগ্য মনে হয়েছে?");
+    case "worth": return b("Has Premium been worth what you paid?", "প্রিমিয়ামের জন্য যে টাকা দিয়েছেন, তা কি সার্থক মনে হয়েছে?");
     case "continue":
       if (!st.ends_on) return b("When your Premium ends, will you continue?", "প্রিমিয়ামের মেয়াদ শেষ হলে চালিয়ে যাবেন?");
       return st.segment === "ending"
         ? b(`Your Premium ends on ${ends.en}. Will you continue?`, `আপনার প্রিমিয়াম শেষ হবে ${ends.bn}। চালিয়ে যাবেন?`)
         : b(`Your Premium runs till ${ends.en}. When it ends, will you continue?`, `আপনার প্রিমিয়াম চলবে ${ends.bn} পর্যন্ত। শেষ হলে চালিয়ে যাবেন?`);
-    case "next_plan": return b("Which plan would suit you next?", "পরের বার কোন প্ল্যানটা আপনার জন্য ভালো?");
-    case "stay": return b("What would make you stay?", "কী হলে থেকে যেতেন?");
+    case "next_plan": return b("Which plan would suit you next?", "পরের বার কোন প্ল্যান আপনার জন্য উপযুক্ত?");
+    case "stay": return b("What would make you stay?", "কী হলে প্রিমিয়াম চালিয়ে যেতেন?");
     case "ended_why":
       if (!st.ended_on) return b("What was the main reason you didn't continue Premium?", "প্রিমিয়াম চালিয়ে না যাওয়ার মূল কারণ কী?");
       return st.trial
         ? b(`Your free Premium month ended on ${ended.en}. What was the main reason you didn't buy it?`, `আপনার ফ্রি প্রিমিয়াম মাস শেষ হয়েছে ${ended.bn}। কেন কেনেননি, মূল কারণ কী?`)
         : b(`Your Premium ended on ${ended.en}. What was the main reason you didn't continue?`, `আপনার প্রিমিয়াম শেষ হয়েছে ${ended.bn}। চালিয়ে না যাওয়ার মূল কারণ কী?`);
-    case "back": return b("What would bring you back?", "কী হলে আবার নিতেন?");
+    case "back": return b("What would bring you back?", "কী হলে আবার প্রিমিয়াম নিতেন?");
     case "spend_on": return b("Do you pay for share tips or research anywhere now?", "শেয়ারের টিপস বা গবেষণার জন্য এখন কোথাও টাকা দেন?");
     case "spend_amount": return b("About how much a month, all together?", "সব মিলিয়ে মাসে মোটামুটি কত?");
-    case "price_good": return b("Good value at", "এই দামে ঠিক আছে");
-    case "price_high": return b("Too much for me at", "এই দাম হলে আর নেব না");
+    case "price_good": return b("Good value at", "এই দাম যুক্তিসংগত");
+    case "price_high": return b("Too much for me at", "এই দাম হলে নেব না");
     default: return b("", "");
   }
 }
@@ -287,7 +287,7 @@ export function questionText(qid: string, st: Pick<SurveyState, "segment" | "end
 export function questionHint(qid: string): Bi | null {
   switch (qid) {
     case "use": case "worth_for": case "stay": case "back": return b(`Pick up to ${PICK_MAX}`, `সর্বোচ্চ ${PICK_MAX}টি বেছে নিন`);
-    case "problems": case "spend_on": return b("Tap all that apply", "যতগুলো মেলে, সব বেছে নিন");
+    case "problems": case "spend_on": return b("Tap all that apply", "যতগুলো প্রযোজ্য, সব বেছে নিন");
     case "wish_text": return b("Optional. You can go on without writing anything.", "ইচ্ছে হলে লিখুন। কিছু না লিখেও এগিয়ে যেতে পারেন।");
     default: return null;
   }
@@ -295,7 +295,7 @@ export function questionHint(qid: string): Bi | null {
 
 /** The heading of a screen with more than one question. */
 export function screenTitle(screen: number): Bi | null {
-  if (screen === 9) return b("For a service like TopStockBD, what would you pay a month?", "TopStockBD-এর মতো একটা সেবার জন্য মাসে কত টাকা দিতে রাজি?");
+  if (screen === 9) return b("For a service like TopStockBD, what would you pay a month?", "TopStockBD-এর মতো একটি সেবার জন্য মাসে কত টাকা দিতে রাজি আছেন?");
   return null;
 }
 

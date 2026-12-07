@@ -178,7 +178,7 @@ def manual_spec(plan: str, days: Optional[int], amount: Optional[int]) -> dict:
 def gift_payload(lang: str = "bn") -> dict:
     bn = lang != "en"
     title = "আপনার প্রিমিয়াম চালু হয়েছে" if bn else "Your Premium is on"
-    body = ("আমরা আপনার অ্যাকাউন্টে প্রিমিয়াম চালু করে দিয়েছি। সব সুবিধা এখন খোলা।" if bn
+    body = ("আপনার অ্যাকাউন্টে প্রিমিয়াম চালু করা হয়েছে। সব সুবিধা এখন উন্মুক্ত।" if bn
             else "We switched Premium on for your account. Everything in Premium is open now.")
     return {"title": title, "body": body, "url": "/premium?src=granted", "tag": "premium-payment"}
 
@@ -186,7 +186,7 @@ def gift_payload(lang: str = "bn") -> dict:
 def revoked_payload(lang: str = "bn") -> dict:
     bn = lang != "en"
     title = "আপনার পেমেন্ট আমরা খুঁজে পাইনি" if bn else "We could not find your payment"
-    body = ("তাই প্রিমিয়াম বন্ধ করা হয়েছে। এটি ভুল মনে হলে আমাদের সঙ্গে যোগাযোগ করুন।" if bn
+    body = ("তাই প্রিমিয়াম বন্ধ করা হয়েছে। ভুল মনে হলে আমাদের সঙ্গে যোগাযোগ করুন।" if bn
             else "So Premium has been switched off. If you think this is a mistake, please contact us.")
     return {"title": title, "body": body, "url": "/premium?src=revoked#pay", "tag": "premium-payment"}
 
@@ -194,7 +194,7 @@ def revoked_payload(lang: str = "bn") -> dict:
 def accepted_payload(lang: str = "bn") -> dict:
     bn = lang != "en"
     title = "আপনার প্রিমিয়াম চালু হয়েছে" if bn else "Your Premium is on"
-    body = ("আপনার পেমেন্ট পেয়েছি, ধন্যবাদ। প্রিমিয়ামের সব সুবিধা এখন খোলা।" if bn
+    body = ("আপনার পেমেন্ট পাওয়া গেছে, ধন্যবাদ। প্রিমিয়ামের সব সুবিধা এখন উন্মুক্ত।" if bn
             else "We found your payment. Thank you. Everything in Premium is open now.")
     return {"title": title, "body": body, "url": "/premium?src=accepted", "tag": "premium-payment"}
 

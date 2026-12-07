@@ -24,7 +24,7 @@ export default function RecordDateBoard({ events }: { events: CorporateActionEve
       lead={
         <T
           en="Soonest first, with the last day to buy on each date. Tap a company to get a reminder on its last day to buy."
-          bn="সবচেয়ে কাছের তারিখ আগে, প্রতিটি তারিখে কেনার শেষ দিনসহ। কেনার শেষ দিনে মনে করিয়ে দিতে কোম্পানিতে ট্যাপ করুন।"
+          bn="সবচেয়ে কাছের তারিখ আগে, প্রতিটি তারিখে কেনার শেষ দিনসহ। কেনার শেষ দিনে মনে করিয়ে দিতে কোম্পানির নামে ট্যাপ করুন।"
         />
       }
     />

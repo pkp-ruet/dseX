@@ -81,7 +81,7 @@ export default function MomentumStrip({ momentum }: Props) {
     <section id="momentum" className="mb-8 stock-anchor">
       <SectionTitle
         title={<T en="The past week" bn="গত এক সপ্তাহ" />}
-        sub={<T en="How the share price has moved over the last week." bn="গত এক সপ্তাহে শেয়ারের দাম কীভাবে চলেছে।" />}
+        sub={<T en="How the share price has moved over the last week." bn="গত এক সপ্তাহে শেয়ারের দামের গতিবিধি।" />}
       />
 
       <Card padding="none" className="rounded-xl p-5 mb-4">
@@ -103,7 +103,7 @@ export default function MomentumStrip({ momentum }: Props) {
             <p>
               <T
                 en={`The record date for ${caWhat.en} (${formatDate(ca.record_date)}) fell within this week. The price usually drops after a record date because the dividend leaves the price, not because people are selling. The change above is adjusted for this; without the adjustment it would be ${signedPct(ca.raw_return_7d_pct)}.`}
-                bn={`এ সপ্তাহে ${caWhat.bn}-এর রেকর্ড ডেট (${bnDate(ca.record_date) || formatDate(ca.record_date)}) ছিল। রেকর্ড ডেটের পর দাম সাধারণত কমে, কারণ ডিভিডেন্ড দামের বাইরে চলে যায়, বিক্রির চাপে নয়। ওপরের হিসাবে এটি সমন্বয় করা আছে; সমন্বয় ছাড়া পরিবর্তন হতো ${signedPct(ca.raw_return_7d_pct)}।`}
+                bn={`এ সপ্তাহে ${caWhat.bn}-এর রেকর্ড ডেট (${bnDate(ca.record_date) || formatDate(ca.record_date)}) ছিল। রেকর্ড ডেটের পর দাম সাধারণত কমে, কারণ ডিভিডেন্ডের অংশ তখন দাম থেকে বাদ যায়; এটি বিক্রির চাপের কারণে নয়। ওপরের হিসাবে সেই সমন্বয় ধরা আছে; সমন্বয় ছাড়া পরিবর্তন হতো ${signedPct(ca.raw_return_7d_pct)}।`}
               />
             </p>
           </div>
@@ -126,7 +126,7 @@ export default function MomentumStrip({ momentum }: Props) {
         <p className="text-xs mt-3 text-text-muted">
           <T
             en={`Over the past week, about ${crore(turnover)} of this share was traded each day.`}
-            bn={`গত এক সপ্তাহে এই শেয়ারের দৈনিক লেনদেন ছিল গড়ে প্রায় ${croreBn(turnover)}।`}
+            bn={`গত এক সপ্তাহে দৈনিক গড় লেনদেন ছিল প্রায় ${croreBn(turnover)}।`}
           />
         </p>
       )}

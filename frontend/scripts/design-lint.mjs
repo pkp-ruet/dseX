@@ -128,6 +128,37 @@ for (const rel of GUIDE_FILES) {
     });
 }
 
+// Bengali voice (2026-12-07, docs/voice-bn.md; the whole site was rewritten
+// in the business-desk voice the same day). Every Bengali string: one spelling
+// per word (সঙ্গে, বেশিরভাগ), Bengali brand names, and none of the retired
+// home-made phrases. BN_KEYWORDS holds the search keywords, which are the
+// words readers type, so only the spelling rule applies there
+// (backend twin: backend/tests/test_bengali_voice.py).
+const BN_CHAR = /[অ-হ]/; // Bengali letters, not the ৳ sign
+const BN_SPELLING = /সাথে|বেশির ভাগ|\bbKash\b|\bNagad\b/;
+const BN_KEYWORDS = ["components/layout/GlobalSearch.tsx"];
+const BN_RETIRED =
+  /আমাদের যাচাইয়ে|জমানো টাকা|আসল টাকা|আসল নগদ|কাগুজে|নিজের টাকার ভরসা|বছরের মুনাফার সমান|অনুসরণ করা শেয়ার|ফলো করা|ভিজিট|চাপ দিন|খেয়ে ফেল|কী কিনব(?![া-ৌ])|কী করব(?![া-ৌ])|দেখব\?|কিনতাম|রাখতাম|যাচাই ঠিক/;
+for (const d of SRC_DIRS) {
+  for (const file of walk(join(ROOT, d))) {
+    if (file.endsWith(".css") || EXEMPT.some((r) => r.test(file))) continue;
+    const rel = relative(ROOT, file).replace(/\\/g, "/");
+    const done = !BN_KEYWORDS.includes(rel);
+    readFileSync(file, "utf8")
+      .split("\n")
+      .forEach((line, i) => {
+        if (/^\s*(\/\/|\*|\/\*)/.test(line) || !BN_CHAR.test(line)) return;
+        for (const lit of line.match(/(["'`])(?:\\.|(?!\1).)*\1/g) ?? [line]) {
+          if (!BN_CHAR.test(lit)) continue;
+          const s = lit.match(BN_SPELLING);
+          if (s) findings.push(`${rel}:${i + 1}  Bengali spelling (docs/voice-bn.md word list): ${s[0]}`);
+          const r = done && lit.match(BN_RETIRED);
+          if (r) findings.push(`${rel}:${i + 1}  retired Bengali phrase (docs/voice-bn.md): ${r[0]}`);
+        }
+      });
+  }
+}
+
 // Calm text (2026-11-23, calm plan step 1): bold is for page titles and big
 // numbers; text at 15px and under is at most semibold. Labels and notes use the
 // secondary ink at regular weight instead of being made heavy.

@@ -46,7 +46,7 @@ export function friendlyFlag(flag: string): Bi {
     const r = Math.round(Number(spon[1]));
     return {
       en: `Sponsors and directors own ${r}% of the shares, so much of their own money is at stake.`,
-      bn: `উদ্যোক্তা-পরিচালকদের হাতে ${r}% শেয়ার, অর্থাৎ কোম্পানিতে তাঁদের নিজের অনেক টাকা খাটছে।`,
+      bn: `উদ্যোক্তা-পরিচালকদের হাতে ${r}% শেয়ার রয়েছে; কোম্পানিতে তাঁদের নিজেদের বড় বিনিয়োগ আছে।`,
     };
   }
 
@@ -54,7 +54,7 @@ export function friendlyFlag(flag: string): Bi {
   if (payout) {
     return {
       en: `It pays out ${payout[1]}% of its profit as dividends. That may be hard to keep up.`,
-      bn: `মুনাফার ${payout[1]}% ডিভিডেন্ড হিসেবে দিচ্ছে। এই হার ধরে রাখা কঠিন হতে পারে।`,
+      bn: `মুনাফার ${payout[1]}% ডিভিডেন্ড হিসেবে বিতরণ করছে। এই হার ধরে রাখা কঠিন হতে পারে।`,
     };
   }
 
@@ -62,7 +62,7 @@ export function friendlyFlag(flag: string): Bi {
   if (cat) {
     return {
       en: `It is in category ${cat[1]}, not the top category (A).`,
-      bn: `এটি ${cat[1]} ক্যাটাগরিতে আছে, সবচেয়ে ভালো A ক্যাটাগরিতে নয়।`,
+      bn: `শেয়ারটি ${cat[1]} ক্যাটাগরিতে রয়েছে, শীর্ষ A ক্যাটাগরিতে নয়।`,
     };
   }
 
@@ -70,11 +70,11 @@ export function friendlyFlag(flag: string): Bi {
     // Legacy backend string: it fired for 5-of-5 too, so say nothing it can't back.
     "EPS positive 4+ of 5 years": {
       en: "It made a profit in at least 4 of the last 5 years.",
-      bn: "গত 5 বছরের অন্তত 4 বছর মুনাফা করেছে।",
+      bn: "গত 5 বছরের মধ্যে অন্তত 4 বছর মুনাফা করেছে।",
     },
     "CFO positive 3+ years": {
       en: "Its day-to-day business brings in real cash.",
-      bn: "দৈনন্দিন ব্যবসা থেকে সত্যিকারের নগদ টাকা আসছে।",
+      bn: "মূল ব্যবসা থেকে নিয়মিত নগদ টাকা আসছে।",
     },
     "Consistent dividend payer (4+ years)": {
       en: "It has paid a dividend every year.",
@@ -82,7 +82,7 @@ export function friendlyFlag(flag: string): Bi {
     },
     "Currently cheap vs historical P/E": {
       en: "Its price is lower than usual compared with its own past.",
-      bn: "নিজের আগের দামের তুলনায় এখন দাম কম।",
+      bn: "নিজের অতীতের তুলনায় পিই এখন কম।",
     },
     "Latest EPS is negative": {
       en: "It made a loss in the most recent year.",
@@ -90,11 +90,11 @@ export function friendlyFlag(flag: string): Bi {
     },
     "Total loan > 2× reserve surplus": {
       en: "Its loans are larger than the profit it has saved over the years.",
-      bn: "বছরের পর বছর জমানো মুনাফার চেয়ে এর ঋণ বেশি।",
+      bn: "ঋণ রিজার্ভের চেয়ে বেশি।",
     },
     "P/E more than 20% above 5yr average": {
       en: "Its price is higher than its 5-year average compared with profit.",
-      bn: "মুনাফার তুলনায় দাম এর 5 বছরের গড়ের চেয়ে বেশি।",
+      bn: "পিই 5 বছরের গড়ের চেয়ে বেশি।",
     },
   };
   return map[flag] ?? { en: flag, bn: flag };
@@ -128,7 +128,7 @@ export function range52wInfo(
   if (position < 0.15) {
     return { caption: { en: "Close to its lowest price this year", bn: "এ বছরের সর্বনিম্ন দামের কাছাকাছি" }, position, tone: "low" };
   }
-  return { caption: { en: "Within its usual range this year", bn: "এ বছরের স্বাভাবিক দামের মধ্যে" }, position, tone: "mid" };
+  return { caption: { en: "Within its usual range this year", bn: "এ বছরের স্বাভাবিক দামের সীমায়" }, position, tone: "mid" };
 }
 
 // ---------------------------------------------------------------------------
@@ -141,7 +141,7 @@ const RANGE_WORDS: Record<string, Bi> = {
   "1Y": { en: "over the past year", bn: "গত এক বছরে" },
   "2Y": { en: "over the past 2 years", bn: "গত 2 বছরে" },
   "5Y": { en: "over the past 5 years", bn: "গত 5 বছরে" },
-  All: { en: "across all the history we have", bn: "আমাদের কাছে থাকা পুরো সময়ে" },
+  All: { en: "across all the history we have", bn: "সংরক্ষিত পুরো সময়ে" },
 };
 
 export function priceTrendCaption(data: { ltp: number }[], rangeLabel: string): Bi | null {
@@ -160,7 +160,7 @@ export function priceTrendCaption(data: { ltp: number }[], rangeLabel: string): 
     const fp = Math.abs(fromPeak).toFixed(0);
     return {
       en: `The price fell ${p}% ${w.en}. It is ${fp}% below its highest point.`,
-      bn: `${w.bn} দাম ${p}% কমেছে। সর্বোচ্চ দামের চেয়ে এখন ${fp}% নিচে।`,
+      bn: `${w.bn} দাম ${p}% কমেছে। এখন সর্বোচ্চ দামের চেয়ে ${fp}% নিচে রয়েছে।`,
     };
   }
   if (pct >= 0) return { en: `The price rose ${p}% ${w.en}.`, bn: `${w.bn} দাম ${p}% বেড়েছে।` };
@@ -205,57 +205,57 @@ const PILLAR_PHRASES: Record<string, [HealthCheckRow, HealthCheckRow, HealthChec
   p1_biz: [
     row("p1_biz", "strong",
       ["Steady profit", "It makes a profit year after year.", "The company has earned a profit steadily for several years. Its business is running well."],
-      ["নিয়মিত মুনাফা", "বছরের পর বছর মুনাফা করছে।", "কোম্পানিটি কয়েক বছর ধরে নিয়মিত মুনাফা করেছে। ব্যবসা ভালোভাবে চলছে।"]),
+      ["নিয়মিত মুনাফা", "বছরের পর বছর মুনাফা করছে।", "কয়েক বছর ধরে নিয়মিত মুনাফা করছে। ব্যবসা ভালোভাবে চলছে।"]),
     row("p1_biz", "fair",
       ["Uneven profit", "Some years are good, others are not.", "Profit changes a lot from one year to the next. It is worth watching the next year or two before investing a large amount."],
-      ["অসমান মুনাফা", "কোনো বছর ভালো, কোনো বছর নয়।", "মুনাফা এক বছর থেকে আরেক বছরে অনেক বদলায়। বড় অঙ্কে বিনিয়োগের আগে আগামী এক-দুই বছর দেখে নেওয়া ভালো।"]),
+      ["অসমান মুনাফা", "কোনো বছর ভালো, কোনো বছর দুর্বল।", "মুনাফা বছরভেদে অনেক ওঠানামা করে। বড় অঙ্কে বিনিয়োগের আগে আগামী এক-দুই বছরের ফল দেখে নেওয়া ভালো।"]),
     row("p1_biz", "weak",
       ["Weak profit", "It makes a loss or only a small profit.", "The company has found it hard to make money. Buying now means expecting the business to improve."],
-      ["দুর্বল মুনাফা", "লোকসান করছে, বা মুনাফা খুব সামান্য।", "কোম্পানিটি মুনাফা করতে হিমশিম খাচ্ছে। এখন কেনা মানে ব্যবসার উন্নতির আশা করা।"]),
+      ["দুর্বল মুনাফা", "লোকসানে আছে, বা মুনাফা খুব সামান্য।", "মুনাফা করতে কোম্পানিটি হিমশিম খাচ্ছে। এখন কিনলে ব্যবসার উন্নতির ওপর ভরসা করতে হবে।"]),
   ],
   p2_health: [
     row("p2_health", "strong",
       ["Strong finances", "Low debt and enough cash.", "The company owes little and earns enough cash to run smoothly, even in a difficult year."],
-      ["আর্থিক অবস্থা মজবুত", "ঋণ কম, নগদ টাকা যথেষ্ট।", "কোম্পানির ঋণ কম, আর কঠিন বছরেও স্বাভাবিকভাবে চলার মতো নগদ আয় করে।"]),
+      ["আর্থিক অবস্থা মজবুত", "ঋণ কম, নগদ যথেষ্ট।", "ঋণ কম; কঠিন বছরেও স্বাভাবিকভাবে চলার মতো নগদ আয় আছে।"]),
     row("p2_health", "fair",
       ["Fair finances", "Debt and cash are acceptable.", "The company can pay its bills, but it has little room to spare if business slows down."],
-      ["আর্থিক অবস্থা মোটামুটি", "ঋণ আর নগদ গ্রহণযোগ্য।", "কোম্পানি তার খরচ মেটাতে পারে, তবে ব্যবসা কমে গেলে হাতে বাড়তি জায়গা কম।"]),
+      ["আর্থিক অবস্থা মোটামুটি", "ঋণ ও নগদ গ্রহণযোগ্য।", "খরচ মেটানোর সামর্থ্য আছে, তবে ব্যবসা কমলে বাড়তি সুরক্ষা কম।"]),
     row("p2_health", "weak",
       ["Weak finances", "Too much debt or too little cash.", "High debt or low cash can make the company fragile, especially when the market falls."],
-      ["আর্থিক অবস্থা দুর্বল", "ঋণ বেশি, বা নগদ টাকা কম।", "বেশি ঋণ বা কম নগদ কোম্পানিকে নাজুক করে তুলতে পারে, বিশেষ করে বাজার পড়লে।"]),
+      ["আর্থিক অবস্থা দুর্বল", "ঋণ বেশি, বা নগদ কম।", "বেশি ঋণ বা কম নগদ কোম্পানিকে নাজুক করে তুলতে পারে, বিশেষ করে বাজার পড়লে।"]),
   ],
   p3_moat: [
     row("p3_moat", "strong",
       ["Strong business", "It holds a strong place in its industry.", "Rivals find it hard to win its customers. A good profit margin and steady sales show real strength."],
-      ["শক্তিশালী ব্যবসা", "নিজের সেক্টরে শক্ত অবস্থানে আছে।", "প্রতিযোগীরা সহজে এর ক্রেতা টানতে পারে না। ভালো মুনাফার হার আর স্থির বিক্রি এর আসল শক্তি দেখায়।"]),
+      ["শক্তিশালী ব্যবসা", "নিজের সেক্টরে শক্ত অবস্থানে আছে।", "প্রতিযোগীরা সহজে ক্রেতা কেড়ে নিতে পারে না। ভালো মুনাফার হার ও স্থিতিশীল বিক্রিই এর শক্তি।"]),
     row("p3_moat", "fair",
       ["Average business", "It is doing fine, but it is not the leader.", "It faces normal competition. Profit and sales are acceptable, with nothing that stands out."],
-      ["মাঝারি ব্যবসা", "ভালোই চলছে, তবে শীর্ষে নেই।", "স্বাভাবিক প্রতিযোগিতার মধ্যে আছে। মুনাফা আর বিক্রি চলনসই, বিশেষ কিছু নয়।"]),
+      ["মাঝারি ব্যবসা", "ভালোই চলছে, তবে শীর্ষে নেই।", "স্বাভাবিক প্রতিযোগিতার মধ্যে আছে। মুনাফা ও বিক্রি চলনসই, উল্লেখযোগ্য কিছু নয়।"]),
     row("p3_moat", "weak",
       ["Weak business", "Many rivals and a thin profit.", "A small profit margin, uneven sales and many rivals. It can be hurt quickly when its industry has trouble."],
-      ["দুর্বল ব্যবসা", "প্রতিযোগী অনেক, মুনাফা সামান্য।", "মুনাফার হার কম, বিক্রি অসমান, প্রতিযোগী অনেক। সেক্টরে সমস্যা হলে দ্রুত ক্ষতিগ্রস্ত হতে পারে।"]),
+      ["দুর্বল ব্যবসা", "প্রতিযোগী অনেক, মুনাফা সামান্য।", "মুনাফার হার কম, বিক্রি অসমান, প্রতিযোগীও অনেক। সেক্টরে সংকট দেখা দিলে দ্রুত ক্ষতিগ্রস্ত হতে পারে।"]),
   ],
   p4_val: [
     row("p4_val", "strong",
       ["Low price", "It costs less than usual today.", "The market is asking less for this share than it has in past years. This may be a chance to buy a good company at a lower price."],
-      ["দাম কম", "আজ স্বাভাবিকের চেয়ে কম দামে পাওয়া যাচ্ছে।", "আগের বছরগুলোর তুলনায় বাজার এখন এই শেয়ারের দাম কম চাইছে। ভালো কোম্পানি কম দামে কেনার সুযোগ হতে পারে।"]),
+      ["দাম কম", "আজ স্বাভাবিকের চেয়ে কম দামে পাওয়া যাচ্ছে।", "আগের বছরগুলোর তুলনায় বাজারে শেয়ারটির দাম এখন কম। ভালো কোম্পানি কম দামে কেনার সুযোগ হতে পারে।"]),
     row("p4_val", "fair",
       ["Fair price", "It costs about what it usually does.", "The price is neither low nor high. It is close to its usual level."],
-      ["ন্যায্য দাম", "দাম মোটামুটি স্বাভাবিক।", "দাম কমও নয়, বেশিও নয়। নিজের স্বাভাবিক দামের কাছাকাছি আছে।"]),
+      ["ন্যায্য দাম", "দাম মোটামুটি স্বাভাবিক।", "দাম কমও নয়, বেশিও নয়; স্বাভাবিক দামের কাছাকাছি রয়েছে।"]),
     row("p4_val", "weak",
       ["High price", "It costs more than usual today.", "You would pay more than usual right now. Waiting for a lower price is the safer choice, unless you expect fast growth."],
-      ["দাম বেশি", "আজ স্বাভাবিকের চেয়ে বেশি দাম।", "এখন কিনলে স্বাভাবিকের চেয়ে বেশি দাম দিতে হবে। দ্রুত প্রবৃদ্ধির আশা না থাকলে কম দামের জন্য অপেক্ষা করাই নিরাপদ।"]),
+      ["দাম বেশি", "আজ দাম স্বাভাবিকের চেয়ে বেশি।", "এখন কিনলে স্বাভাবিকের চেয়ে বেশি দাম দিতে হবে। দ্রুত প্রবৃদ্ধির সম্ভাবনা না থাকলে দাম কমার অপেক্ষা করাই নিরাপদ।"]),
   ],
   p5_div: [
     row("p5_div", "strong",
       ["Strong dividend", "It pays a good cash dividend every year.", "It shares its profit in cash every year, and the amount has been growing. This suits investors who want a steady income."],
-      ["ভালো ডিভিডেন্ড", "প্রতি বছর ভালো নগদ ডিভিডেন্ড দেয়।", "প্রতি বছর মুনাফা থেকে নগদ টাকা দেয়, আর অঙ্কটা বাড়ছে। নিয়মিত আয় চাইলে এটি উপযোগী।"]),
+      ["ভালো ডিভিডেন্ড", "প্রতি বছর ভালো নগদ ডিভিডেন্ড দেয়।", "প্রতি বছর মুনাফা থেকে নগদ ডিভিডেন্ড দেয়, অঙ্কটাও বাড়ছে। নিয়মিত আয়ের জন্য শেয়ারটি উপযোগী।"]),
     row("p5_div", "fair",
       ["Some dividend", "It pays cash in some years, not every year.", "It pays in some years and skips others. You may receive some cash, but not every year."],
-      ["কিছু ডিভিডেন্ড", "কোনো কোনো বছর নগদ দেয়, প্রতি বছর নয়।", "কিছু বছর দেয়, কিছু বছর দেয় না। কিছু নগদ পেতে পারেন, তবে প্রতি বছর নিশ্চিত নয়।"]),
+      ["কিছু ডিভিডেন্ড", "কোনো কোনো বছর নগদ দেয়, প্রতি বছর নয়।", "কোনো বছর দেয়, কোনো বছর দেয় না। কিছু নগদ পাওয়া যেতে পারে, তবে প্রতি বছর নিশ্চিত নয়।"]),
     row("p5_div", "weak",
       ["Low dividend", "It rarely pays cash to shareholders.", "It has paid little or no cash dividend. It is not a good fit if you want a regular income."],
-      ["কম ডিভিডেন্ড", "শেয়ারহোল্ডারদের খুব কমই নগদ দেয়।", "নগদ ডিভিডেন্ড খুব কম বা একেবারেই দেয়নি। নিয়মিত আয় চাইলে এটি উপযুক্ত নয়।"]),
+      ["কম ডিভিডেন্ড", "শেয়ারহোল্ডারদের খুব কমই নগদ দেয়।", "নগদ ডিভিডেন্ড খুব কম দিয়েছে, বা একেবারেই দেয়নি। নিয়মিত আয়ের জন্য শেয়ারটি উপযুক্ত নয়।"]),
   ],
 };
 
@@ -290,7 +290,7 @@ export function profitTrendCaption(profits: (number | null)[]): Bi | null {
     return { en: `It made a profit in each of the last ${total} years.`, bn: `গত ${total} বছরের প্রতিটিতে মুনাফা করেছে।` };
   }
   if (positive >= Math.max(3, total - 1)) {
-    return { en: `It made a profit in ${positive} of the last ${total} years.`, bn: `গত ${total} বছরের ${positive} বছর মুনাফা করেছে।` };
+    return { en: `It made a profit in ${positive} of the last ${total} years.`, bn: `গত ${total} বছরের মধ্যে ${positive} বছর মুনাফা করেছে।` };
   }
   if (last < 0) return { en: "It made a loss in the most recent year.", bn: "সর্বশেষ বছরে লোকসান করেছে।" };
   if (first > 0 && last > first * 1.2) return { en: "Profit has been rising over time.", bn: "সময়ের সঙ্গে মুনাফা বাড়ছে।" };
@@ -339,24 +339,24 @@ export function ownershipCaption(sponsorPct: number | null): Bi | null {
   if (sponsorPct >= 50) {
     return {
       en: `Sponsors and directors own ${r}% of the shares. Much of their own money depends on the company doing well.`,
-      bn: `উদ্যোক্তা-পরিচালকদের হাতে ${r}% শেয়ার। কোম্পানির সাফল্যের ওপর তাঁদের নিজের অনেক টাকা নির্ভর করছে।`,
+      bn: `উদ্যোক্তা-পরিচালকদের হাতে ${r}% শেয়ার রয়েছে। কোম্পানির সাফল্যের সঙ্গে তাঁদের বড় বিনিয়োগ জড়িত।`,
     };
   }
   if (sponsorPct >= 30) {
     return {
       en: `Sponsors and directors own ${r}% of the shares, a healthy stake in their own company.`,
-      bn: `উদ্যোক্তা-পরিচালকদের হাতে ${r}% শেয়ার, নিজেদের কোম্পানিতে এটি ভালো অংশ।`,
+      bn: `উদ্যোক্তা-পরিচালকদের হাতে ${r}% শেয়ার রয়েছে, যা উল্লেখযোগ্য অংশ।`,
     };
   }
   if (sponsorPct >= 20) {
     return {
       en: `Sponsors and directors own ${r}% of the shares. This is on the low side.`,
-      bn: `উদ্যোক্তা-পরিচালকদের হাতে ${r}% শেয়ার। এটি তুলনামূলক কম।`,
+      bn: `উদ্যোক্তা-পরিচালকদের হাতে ${r}% শেয়ার রয়েছে, যা তুলনামূলক কম।`,
     };
   }
   return {
     en: `Sponsors and directors own only ${r}% of the shares, so little of their own money is at stake.`,
-    bn: `উদ্যোক্তা-পরিচালকদের হাতে মাত্র ${r}% শেয়ার, অর্থাৎ কোম্পানিতে তাঁদের নিজের টাকা কম খাটছে।`,
+    bn: `উদ্যোক্তা-পরিচালকদের হাতে মাত্র ${r}% শেয়ার; কোম্পানিতে তাঁদের নিজেদের বিনিয়োগ কম।`,
   };
 }
 
@@ -407,7 +407,7 @@ export function ownershipChangeInfo(
       tone: "positive",
       caption: {
         en: `${best.who.en} raised their holding from ${f}% to ${t}%${sinceEn}.${best.sponsors ? " People who run the company are buying more of it, which is a good sign." : ""}`,
-        bn: `${sinceBn} ${best.who.bn} তাঁদের অংশ ${f}% থেকে বাড়িয়ে ${t}% করেছেন।${best.sponsors ? " কোম্পানি যাঁরা চালান তাঁরাই আরও কিনছেন, যা ভালো লক্ষণ।" : ""}`,
+        bn: `${sinceBn} ${best.who.bn} তাঁদের অংশ ${f}% থেকে বাড়িয়ে ${t}% করেছেন।${best.sponsors ? " কোম্পানির পরিচালনায় যাঁরা আছেন, তাঁরাই আরও শেয়ার কিনছেন; এটি ইতিবাচক লক্ষণ।" : ""}`,
       },
     };
   }
@@ -415,7 +415,7 @@ export function ownershipChangeInfo(
     tone: "watch",
     caption: {
       en: `${best.who.en} lowered their holding from ${f}% to ${t}%${sinceEn}. It is worth finding out why.`,
-      bn: `${sinceBn} ${best.who.bn} তাঁদের অংশ ${f}% থেকে কমিয়ে ${t}% করেছেন। কেন কমালেন, তা জেনে নেওয়া ভালো।`,
+      bn: `${sinceBn} ${best.who.bn} তাঁদের অংশ ${f}% থেকে কমিয়ে ${t}% করেছেন। কারণটি জেনে নেওয়া ভালো।`,
     },
   };
 }
@@ -451,7 +451,7 @@ export function momentumSummary(m: MomentumSnapshot): MomentumSummary | null {
       ...meta,
       line: {
         en: "Too few shares change hands to read a trend. The price can move sharply.",
-        bn: "লেনদেন এত কম যে দামের ধারা বোঝা যায় না। দাম হঠাৎ বেশি ওঠানামা করতে পারে।",
+        bn: "লেনদেন এত কম যে দামের গতিপথ বোঝা যায় না। দাম হঠাৎ বড় ওঠানামা করতে পারে।",
       },
     };
   }
@@ -467,7 +467,7 @@ export function momentumSummary(m: MomentumSnapshot): MomentumSummary | null {
   const rs = m.rs_vs_dsex_pct;
   if (rs != null && Math.abs(rs) >= 0.5) {
     en.push(rs > 0 ? "doing better than the overall market" : "doing worse than the overall market");
-    bn.push(rs > 0 ? "পুরো বাজারের চেয়ে ভালো করছে" : "পুরো বাজারের চেয়ে পিছিয়ে আছে");
+    bn.push(rs > 0 ? "সার্বিক বাজারের চেয়ে ভালো করছে" : "সার্বিক বাজারের চেয়ে পিছিয়ে আছে");
   }
   const vr = m.volume_ratio;
   if (vr != null && vr >= 1.3) {
@@ -479,7 +479,7 @@ export function momentumSummary(m: MomentumSnapshot): MomentumSummary | null {
   }
 
   if (!en.length) {
-    return { ...meta, line: { en: "There is no clear short-term trend right now.", bn: "এখন স্বল্পমেয়াদে কোনো স্পষ্ট ধারা নেই।" } };
+    return { ...meta, line: { en: "There is no clear short-term trend right now.", bn: "স্বল্পমেয়াদে এখন কোনো স্পষ্ট প্রবণতা নেই।" } };
   }
   return { ...meta, line: { en: `${en.slice(0, 3).join(", ")}.`, bn: `${bn.slice(0, 3).join(", ")}।` } };
 }
@@ -496,17 +496,17 @@ export function peerStandingCaption(code: string, currentScore: number | null, p
   if (beaten === peers.length) {
     return {
       en: `${code} scores higher than every other company in its sector shown below.`,
-      bn: `নিচে দেখানো একই সেক্টরের সব কোম্পানির চেয়ে ${code}-এর স্কোর বেশি।`,
+      bn: `নিচের তালিকায় একই সেক্টরের সব কোম্পানির চেয়ে ${code}-এর স্কোর বেশি।`,
     };
   }
   if (beaten === 0) {
     return {
       en: `${code} scores lower than the other companies in its sector shown below.`,
-      bn: `নিচে দেখানো একই সেক্টরের অন্য কোম্পানিগুলোর চেয়ে ${code}-এর স্কোর কম।`,
+      bn: `নিচের তালিকায় একই সেক্টরের অন্য কোম্পানিগুলোর চেয়ে ${code}-এর স্কোর কম।`,
     };
   }
   return {
     en: `${code} scores higher than ${beaten} of the ${peers.length} sector companies shown below.`,
-    bn: `নিচে দেখানো সেক্টরের ${peers.length}টি কোম্পানির মধ্যে ${beaten}টির চেয়ে ${code}-এর স্কোর বেশি।`,
+    bn: `নিচের তালিকায় সেক্টরের ${peers.length}টি কোম্পানির মধ্যে ${beaten}টির চেয়ে ${code}-এর স্কোর বেশি।`,
   };
 }

@@ -112,7 +112,7 @@ export default function ProfileClient() {
         lead={
           <T
             en="Your name, email or phone, watchlist and notifications, all in one place."
-            bn="আপনার নাম, ইমেইল বা ফোন, ওয়াচলিস্ট আর নোটিফিকেশন, সব এক জায়গায়।"
+            bn="আপনার নাম, ইমেইল বা ফোন, ওয়াচলিস্ট ও নোটিফিকেশন এক জায়গায় দেখুন।"
           />
         }
       />
@@ -216,16 +216,16 @@ export default function ProfileClient() {
               <p className="text-text-main font-medium mt-1">
                 {user.google_linked && user.has_password ? (
                   user.email ? (
-                    <T en="With Google, or your email and password" bn="Google দিয়ে, অথবা ইমেইল আর পাসওয়ার্ড দিয়ে" />
+                    <T en="With Google, or your email and password" bn="Google দিয়ে, অথবা ইমেইল ও পাসওয়ার্ড দিয়ে" />
                   ) : (
-                    <T en="With Google, or your phone and password" bn="Google দিয়ে, অথবা ফোন আর পাসওয়ার্ড দিয়ে" />
+                    <T en="With Google, or your phone and password" bn="Google দিয়ে, অথবা ফোন ও পাসওয়ার্ড দিয়ে" />
                   )
                 ) : user.google_linked ? (
                   <T en="With Google" bn="Google দিয়ে" />
                 ) : user.email ? (
-                  <T en="With your email and password" bn="ইমেইল আর পাসওয়ার্ড দিয়ে" />
+                  <T en="With your email and password" bn="ইমেইল ও পাসওয়ার্ড দিয়ে" />
                 ) : (
-                  <T en="With your phone number and password" bn="ফোন নম্বর আর পাসওয়ার্ড দিয়ে" />
+                  <T en="With your phone number and password" bn="ফোন নম্বর ও পাসওয়ার্ড দিয়ে" />
                 )}
               </p>
               {!user.has_password && (
@@ -258,7 +258,7 @@ export default function ProfileClient() {
           {/* Member since */}
           <div className="p-4">
             <span className="text-xs text-text-muted">
-              <T en="Member since" bn="সদস্য হয়েছেন" />
+              <T en="Member since" bn="সদস্যপদ শুরু" />
             </span>
             <p className="text-text-main font-medium mt-1">{joinedDate}</p>
           </div>
@@ -288,7 +288,7 @@ export default function ProfileClient() {
                 {user.survey?.state === "done" ? (
                   <T en="Thank you for answering" bn="উত্তর দেওয়ার জন্য ধন্যবাদ" />
                 ) : (
-                  <T en="9 short questions, about 2 minutes" bn="9টি ছোট প্রশ্ন, মোটামুটি 2 মিনিট" />
+                  <T en="9 short questions, about 2 minutes" bn="9টি ছোট প্রশ্ন, প্রায় 2 মিনিট" />
                 )}
               </p>
             </div>

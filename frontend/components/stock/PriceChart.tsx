@@ -101,7 +101,7 @@ export default function PriceChart({ code }: Props) {
       <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-base font-semibold text-text-main">
-            <T en="How the price has moved" bn="দাম কীভাবে বদলেছে" />
+            <T en="How the price has moved" bn="দামের গতিবিধি" />
           </h2>
           {caption && (
             <p className="mt-0.5 text-sm" style={{ color: lineColor }}>
@@ -126,7 +126,7 @@ export default function PriceChart({ code }: Props) {
         </div>
       ) : data.length === 0 ? (
         <div className="flex h-[220px] items-center justify-center text-sm text-text-muted">
-          <T en="We have no price history for this share yet." bn="এই শেয়ারের দামের ইতিহাস এখনো আমাদের কাছে নেই।" />
+          <T en="We have no price history for this share yet." bn="শেয়ারটির দামের ইতিহাস এখনো সংরক্ষিত নেই।" />
         </div>
       ) : (
         <ResponsiveContainer width="100%" height={220}>

@@ -58,7 +58,7 @@ export default function PremiumPlanCta({
           <p className="text-sm text-text-muted">
             <T
               en="It simply ends: no card, nothing to cancel. A plan bought now starts after your free days."
-              bn="সময় শেষে নিজেই বন্ধ হবে: কার্ড লাগে না, বাতিলও করতে হয় না। এখন প্ল্যান নিলে তা শুরু হবে ফ্রি দিনগুলোর পরে।"
+              bn="মেয়াদ শেষে নিজেই বন্ধ হবে: কোনো কার্ড লাগে না, বাতিলও করতে হয় না। এখন প্ল্যান কিনলে তা শুরু হবে ফ্রি দিনগুলো শেষ হওয়ার পর।"
             />
           </p>
         )}
@@ -91,7 +91,7 @@ export default function PremiumPlanCta({
         <p className="text-sm text-text-muted">
           <T
             en={`First a free account, then a plan from ৳${LOWEST_PRICE}.`}
-            bn={`আগে একটি ফ্রি অ্যাকাউন্ট, তারপর ৳${LOWEST_PRICE} থেকে প্ল্যান।`}
+            bn={`প্রথমে একটি ফ্রি অ্যাকাউন্ট খুলুন, তারপর প্ল্যান নিন ৳${LOWEST_PRICE} থেকে।`}
           />
         </p>
       </div>
@@ -113,7 +113,7 @@ export default function PremiumPlanCta({
           ) : (
             <T
               en={`See what it adds. Plans start at ৳${LOWEST_PRICE}, paid by bKash or Nagad.`}
-              bn={`কী কী যোগ হয়, দেখুন। প্ল্যান ৳${LOWEST_PRICE} থেকে, বিকাশ বা নগদে পেমেন্ট।`}
+              bn={`প্রিমিয়ামে কী কী যোগ হয়, দেখে নিন। প্ল্যান শুরু ৳${LOWEST_PRICE} থেকে, পেমেন্ট বিকাশ বা নগদে।`}
             />
           )}
         </p>

@@ -58,7 +58,7 @@ export default function StarButton({ code, size = "sm", className = "" }: Props)
       const c = code.toUpperCase();
       toast({
         message: nowWatched ? (
-          <T en={`You're watching ${c}. It's on your watchlist.`} bn={`${c}-এ নজর রাখছেন। এটি আপনার ওয়াচলিস্টে আছে।`} />
+          <T en={`You're watching ${c}. It's on your watchlist.`} bn={`${c} এখন আপনার ওয়াচলিস্টে।`} />
         ) : (
           <T en={`You stopped watching ${c}`} bn={`${c}-এ নজর রাখা বন্ধ করেছেন`} />
         ),

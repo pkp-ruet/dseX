@@ -61,7 +61,7 @@ export default function ScreenerPremium({
         mine ? (
           <T
             en="For each share you own or follow: the lists it is on, and the one thing it misses on the others."
-            bn="আপনার নিজের বা নজরে রাখা প্রতিটি শেয়ার: কোন কোন তালিকায় আছে, আর বাকিগুলোতে কোন একটি জিনিসে মেলেনি।"
+            bn="আপনার কেনা ও ওয়াচলিস্টের প্রতিটি শেয়ার কোন কোন তালিকায় আছে, আর বাকি তালিকায় কোন শর্তে মেলেনি।"
           />
         ) : (
           <T
@@ -72,12 +72,12 @@ export default function ScreenerPremium({
       }
       cta={
         mine
-          ? { en: "Check my shares", bn: "আমার শেয়ার যাচাই করুন" }
+          ? { en: "Check my shares", bn: "আপনার শেয়ার যাচাই করুন" }
           : { en: count === 1 ? "See the share" : `See the ${count} shares`, bn: count === 1 ? "শেয়ারটি দেখুন" : `${count}টি শেয়ার দেখুন` }
       }
       context={{
         label: { en: "Our lists", bn: "আমাদের তালিকা" },
-        stakes: [mine ? { en: `${count} of your shares checked`, bn: `আপনার ${count}টি শেয়ার যাচাই` } : { en: `${count} shares match`, bn: `${count}টি শেয়ার মিলেছে` }],
+        stakes: [mine ? { en: `${count} of your shares checked`, bn: `আপনার ${count}টি শেয়ার যাচাই করা হয়েছে` } : { en: `${count} shares match`, bn: `${count}টি শেয়ার মিলেছে` }],
       }}
     >
       {lines.length > 0 && (

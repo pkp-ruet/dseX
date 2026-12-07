@@ -153,7 +153,7 @@ export default function CompareShares({
                 bn={`${names[codes[0]] ?? codes[0]}-এর পাশে রাখতে একটি শেয়ার বেছে নিন।`}
               />
             ) : (
-              <T en="We answer the same seven questions for each, side by side." bn="প্রতিটির জন্য আমরা একই সাতটি প্রশ্নের উত্তর দিই, পাশাপাশি।" />
+              <T en="We answer the same seven questions for each, side by side." bn="প্রতিটি শেয়ারের জন্য একই সাতটি প্রশ্নের উত্তর পাশাপাশি দেওয়া হয়।" />
             )}
           </p>
         )}
@@ -163,7 +163,7 @@ export default function CompareShares({
         <p className="cmp-full">
           <T
             en={`You are comparing ${MAX_COMPARE} shares, the most at once. Take one off to add another.`}
-            bn={`আপনি ${MAX_COMPARE}টি শেয়ার তুলনা করছেন, একসাথে এর বেশি নয়। আরেকটি যোগ করতে একটি বাদ দিন।`}
+            bn={`একসঙ্গে সর্বোচ্চ ${MAX_COMPARE}টি শেয়ার তুলনা করা যায়, সেই সীমা পূর্ণ হয়েছে। আরেকটি যোগ করতে একটি বাদ দিন।`}
           />
         </p>
       ) : (
@@ -398,7 +398,7 @@ function PendingLock({
       <p className="cmp-lock-line">
         <T
           en={`A free account compares ${FREE_COMPARE} shares at a time. Premium puts up to ${MAX_COMPARE} side by side, with our analysis of each.`}
-          bn={`ফ্রি অ্যাকাউন্টে একসাথে ${FREE_COMPARE}টি শেয়ার তুলনা করা যায়। প্রিমিয়ামে ${MAX_COMPARE}টি পর্যন্ত পাশাপাশি দেখা যায়, সাথে প্রতিটির ওপর আমাদের বিশ্লেষণ।`}
+          bn={`ফ্রি অ্যাকাউন্টে একসঙ্গে ${FREE_COMPARE}টি শেয়ার তুলনা করা যায়। প্রিমিয়ামে ${MAX_COMPARE}টি পর্যন্ত পাশাপাশি দেখা যায়, সঙ্গে প্রতিটির ওপর আমাদের বিশ্লেষণ।`}
         />
       </p>
       <div className="cmp-lock-acts">

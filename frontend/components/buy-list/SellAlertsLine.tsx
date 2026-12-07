@@ -54,7 +54,7 @@ export default function SellAlertsLine() {
           </b>
           <T
             en=" Premium shows which share, what we saw and the ways to handle it."
-            bn=" কোন শেয়ার, আমরা কী দেখেছি আর কীভাবে সামলানো যায়, তা প্রিমিয়ামে।"
+            bn=" কোন শেয়ার, কী দেখা গেছে এবং কীভাবে সামলানো যায়, তা প্রিমিয়ামে।"
           />
         </span>
         <IconChevronRight size={16} />

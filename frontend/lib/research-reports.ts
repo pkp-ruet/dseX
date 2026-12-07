@@ -334,7 +334,7 @@ export const REPORTS: ReportDef[] = [
     },
     source: {
       en: "From DSE notices, auditors' reports and each company's accounts. Checked after every close.",
-      bn: "ডিএসইর নোটিশ, নিরীক্ষকের প্রতিবেদন আর প্রতিটি কোম্পানির হিসাব থেকে। প্রতিদিন বাজার বন্ধের পর যাচাই করা।",
+      bn: "ডিএসইর নোটিশ, নিরীক্ষকের প্রতিবেদন আর প্রতিটি কোম্পানির হিসাব থেকে। প্রতিদিন লেনদেন শেষে হালনাগাদ করা হয়।",
     },
   },
   {
@@ -346,7 +346,7 @@ export const REPORTS: ReportDef[] = [
     },
     source: {
       en: "We read every auditor's report DSE posted in the last year and sort the reasons.",
-      bn: "গত এক বছরে ডিএসইতে আসা প্রতিটি নিরীক্ষক প্রতিবেদন আমরা পড়েছি আর কারণগুলো সাজিয়েছি।",
+      bn: "গত এক বছরে ডিএসইতে আসা প্রতিটি নিরীক্ষক প্রতিবেদন আমরা পড়েছি এবং আপত্তির কারণগুলো শ্রেণিবদ্ধ করেছি।",
     },
   },
   {
@@ -358,19 +358,19 @@ export const REPORTS: ReportDef[] = [
     },
     source: {
       en: "Every results report companies posted on DSE for the period, compared with a year earlier.",
-      bn: "এই সময়ের জন্য কোম্পানিগুলো ডিএসইতে যে ফল দিয়েছে, প্রতিটি, এক বছর আগের সঙ্গে তুলনা করে।",
+      bn: "এই সময়ের জন্য ডিএসইতে প্রকাশিত প্রতিটি কোম্পানির আর্থিক ফল, এক বছর আগের একই সময়ের সঙ্গে তুলনা করে।",
     },
   },
   {
     slug: "who-is-buying",
-    title: { en: "Who is buying, who is selling", bn: "কে কিনছে, কে বেচছে" },
+    title: { en: "Who is buying, who is selling", bn: "কারা কিনছেন, কারা বেচছেন" },
     question: {
       en: "What company owners and big investors bought and sold.",
-      bn: "কোম্পানির মালিক আর বড় বিনিয়োগকারীরা কী কিনলেন, কী বেচলেন।",
+      bn: "উদ্যোক্তা-পরিচালক ও বড় বিনিয়োগকারীরা কী কিনেছেন, কী বিক্রি করেছেন।",
     },
     source: {
       en: "From every founder and director trade notice of the last year, and DSE's monthly ownership reports.",
-      bn: "গত এক বছরের প্রতিটি উদ্যোক্তা ও পরিচালকের লেনদেনের নোটিশ, আর ডিএসইর মাসিক মালিকানা প্রতিবেদন থেকে।",
+      bn: "গত এক বছরে উদ্যোক্তা-পরিচালকদের প্রতিটি লেনদেনের নোটিশ এবং ডিএসইর মাসিক শেয়ারধারণ প্রতিবেদন থেকে।",
     },
   },
   {
@@ -378,7 +378,7 @@ export const REPORTS: ReportDef[] = [
     title: { en: "Is the profit real?", bn: "মুনাফা কি আসল?" },
     question: {
       en: "Whose profit comes in as real cash, and whose stays on paper.",
-      bn: "কার মুনাফা আসল নগদে আসে, আর কারটা শুধু কাগজে থাকে।",
+      bn: "কোন কোম্পানির মুনাফা নগদে আসে, আর কোনটির মুনাফা শুধু হিসাবেই থেকে যায়।",
     },
     source: {
       en: "From five years of each company's cash-flow statements and yearly results.",
@@ -390,11 +390,11 @@ export const REPORTS: ReportDef[] = [
     title: { en: "Reliable dividends", bn: "নিয়মিত ডিভিডেন্ড" },
     question: {
       en: "Companies that pay every year, and dividends that may stop.",
-      bn: "যেসব কোম্পানি প্রতি বছর দেয়, আর যাদের ডিভিডেন্ড বন্ধ হতে পারে।",
+      bn: "কোন কোম্পানি প্রতি বছর ডিভিডেন্ড দেয়, আর কোনটির ডিভিডেন্ড বন্ধ হতে পারে।",
     },
     source: {
       en: "From five years of cash and bonus dividends, with our dividend safety check.",
-      bn: "পাঁচ বছরের নগদ ও বোনাস ডিভিডেন্ড আর আমাদের ডিভিডেন্ড নিরাপত্তা যাচাই থেকে।",
+      bn: "পাঁচ বছরের নগদ ও বোনাস ডিভিডেন্ড এবং আমাদের ডিভিডেন্ড নিরাপত্তা মূল্যায়ন থেকে।",
     },
   },
 ];
@@ -414,11 +414,11 @@ export function reportStat(
   switch (slug) {
     case "risk-register":
       return s.risks
-        ? { value: n(s.risks.flagged), label: { en: "companies have a serious problem today", bn: "কোম্পানিতে এখন গুরুতর সমস্যা" } }
+        ? { value: n(s.risks.flagged), label: { en: "companies have a serious problem today", bn: "কোম্পানিতে এখন গুরুতর সমস্যা রয়েছে" } }
         : null;
     case "auditor-warnings":
       return s.auditors
-        ? { value: n(s.auditors.companies), label: { en: "companies' accounts the auditor did not fully accept", bn: "কোম্পানির হিসাবে নিরীক্ষকের আপত্তি" } }
+        ? { value: n(s.auditors.companies), label: { en: "companies' accounts the auditor did not fully accept", bn: "কোম্পানির হিসাব নিরীক্ষক পুরোপুরি গ্রহণ করেননি" } }
         : null;
     case "results-season":
       return s.season
@@ -432,13 +432,13 @@ export function reportStat(
         : null;
     case "who-is-buying":
       return s.owners
-        ? { value: n(s.owners.trade_buyers), label: { en: "companies where the owners bought shares this year", bn: "কোম্পানিতে এ বছর মালিকেরা শেয়ার কিনেছেন" } }
+        ? { value: n(s.owners.trade_buyers), label: { en: "companies where the owners bought shares this year", bn: "কোম্পানিতে এ বছর উদ্যোক্তা-পরিচালকরা শেয়ার কিনেছেন" } }
         : null;
     case "is-the-profit-real":
       return s.quality
         ? {
             value: n(s.quality.counts.paper + s.quality.counts.none),
-            label: { en: "companies whose profit stayed mostly on paper", bn: "কোম্পানির মুনাফা বেশির ভাগই কাগজে" },
+            label: { en: "companies whose profit stayed mostly on paper", bn: "কোম্পানির মুনাফার বেশিরভাগই শুধু হিসাবে" },
           }
         : null;
     case "dividends-you-can-count-on":

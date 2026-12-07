@@ -65,7 +65,7 @@ def dividend_safety(row: Optional[dict], sector_class: str = "GENERAL") -> Optio
     if eps is not None and eps <= 0:
         return _out("risk",
                     "It made a loss in its latest results, so this dividend comes out of past savings.",
-                    "সর্বশেষ ফলাফলে লোকসান হয়েছে, তাই এই ডিভিডেন্ড আগের জমানো টাকা থেকে দেওয়া।")
+                    "সর্বশেষ আর্থিক ফলে লোকসান হয়েছে, তাই এই ডিভিডেন্ড যাচ্ছে সঞ্চিত মুনাফা থেকে।")
     if latest is not None and latest > 100:
         x = round(latest)
         return _out("risk",
@@ -75,7 +75,7 @@ def dividend_safety(row: Optional[dict], sector_class: str = "GENERAL") -> Optio
         # Past −100% the year so far is a loss: a percentage would read oddly.
         return _out("watch",
                     "So far this year it is making a loss, after a profit a year ago, which can shrink the next dividend.",
-                    "এ বছর এখন পর্যন্ত লোকসান, যেখানে আগের বছর মুনাফা ছিল, তাই পরের ডিভিডেন্ড কমতে পারে।")
+                    "এ বছর এখন পর্যন্ত লোকসান হয়েছে, অথচ আগের বছর মুনাফা ছিল; তাই পরের ডিভিডেন্ড কমতে পারে।")
     if drop is not None and drop <= PROFIT_DROP_PCT:
         x = round(abs(drop))
         return _out("watch",
@@ -89,19 +89,19 @@ def dividend_safety(row: Optional[dict], sector_class: str = "GENERAL") -> Optio
         x = round(median)
         return _out("watch",
                     f"It pays out about {x}% of its profit, which leaves little room if profit dips.",
-                    f"মুনাফার প্রায় {x}% ডিভিডেন্ড দেয়, মুনাফা কমলে হাতে জায়গা কম থাকে।")
+                    f"মুনাফার প্রায় {x}% ডিভিডেন্ড হিসেবে দেয়; মুনাফা কমলে ডিভিডেন্ড ধরে রাখার সুযোগ কম।")
     if paid in ("3", "2 or fewer"):
         return _out("watch",
                     f"It paid a cash dividend in {paid} of the last 5 years, so payments are not regular.",
-                    f"গত 5 বছরের {'2টি বা তার কম' if paid == '2 or fewer' else paid + 'টি'} বছরে নগদ ডিভিডেন্ড দিয়েছে, তাই নিয়মিত নয়।")
+                    f"গত 5 বছরের মধ্যে {'2 বা তার কম' if paid == '2 or fewer' else paid} বছর নগদ ডিভিডেন্ড দিয়েছে, অর্থাৎ নিয়মিত নয়।")
     if median is None and paid is None:
         return None
     if median is not None and paid is not None:
         x = round(median)
         return _out("safe",
                     f"It pays out about {x}% of its profit, and has paid cash in {paid} of the last 5 years.",
-                    f"মুনাফার প্রায় {x}% ডিভিডেন্ড দেয়, আর গত 5 বছরের {paid}টিতেই নগদ দিয়েছে।")
+                    f"মুনাফার প্রায় {x}% ডিভিডেন্ড হিসেবে দেয়; গত 5 বছরের মধ্যে {paid} বছর নগদ দিয়েছে।")
     if median is not None:
         x = round(median)
-        return _out("safe", f"It pays out about {x}% of its profit.", f"মুনাফার প্রায় {x}% ডিভিডেন্ড দেয়।")
-    return _out("safe", f"It has paid cash in {paid} of the last 5 years.", f"গত 5 বছরের {paid}টিতে নগদ দিয়েছে।")
+        return _out("safe", f"It pays out about {x}% of its profit.", f"মুনাফার প্রায় {x}% ডিভিডেন্ড হিসেবে দেয়।")
+    return _out("safe", f"It has paid cash in {paid} of the last 5 years.", f"গত 5 বছরের মধ্যে {paid} বছর নগদ ডিভিডেন্ড দিয়েছে।")

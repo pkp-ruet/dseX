@@ -63,12 +63,12 @@ export default function PlanCard({ heldCodes }: { heldCodes: Set<string> }) {
           <p className="pf-plan-d">
             <T
               en="We split it across strong companies without making any of your shares or businesses too big."
-              bn="আপনার কোনো শেয়ার বা ব্যবসা বেশি বড় না করে আমরা তা শক্তিশালী কোম্পানিতে ভাগ করে দেব।"
+              bn="কোনো শেয়ার বা ব্যবসার ভাগ মাত্রা না ছাড়িয়ে টাকাটি শক্তিশালী কোম্পানিতে ভাগ করে দেওয়া হবে।"
             />
             {firstFree && (
               <>
                 {" "}
-                <T en="Your first plan is free." bn="প্রথম প্ল্যানটি ফ্রি।" />
+                <T en="Your first plan is free." bn="প্রথম প্ল্যানটি বিনা খরচে।" />
               </>
             )}
           </p>

@@ -30,7 +30,7 @@ export default function WatchViews({ on }: { on: "watchlist" | "updates" }) {
   // under the switch while there are new updates and you are on the list.
   return (
     <div className="wv">
-      <nav className="wv-tabs" aria-label={bn ? "ওয়াচলিস্ট আর আপডেট" : "Watchlist and Updates"}>
+      <nav className="wv-tabs" aria-label={bn ? "ওয়াচলিস্ট ও আপডেট" : "Watchlist and Updates"}>
         <Link href="/my" className="wv-tab" aria-current={on === "watchlist" ? "page" : undefined} data-card="views-watchlist">
           <IconStar size={20} />
           <T en="Watchlist" bn="ওয়াচলিস্ট" />

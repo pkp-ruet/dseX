@@ -135,7 +135,7 @@ export default function PortfolioSwitcher({
         open={sheet != null}
         onClose={() => setSheet(null)}
         dismissible={!saving}
-        title={sheet?.mode === "edit" ? L("Edit portfolio", "পোর্টফোলিও এডিট") : L("New portfolio", "নতুন পোর্টফোলিও")}
+        title={sheet?.mode === "edit" ? L("Edit portfolio", "পোর্টফোলিও সম্পাদনা") : L("New portfolio", "নতুন পোর্টফোলিও")}
 
         footer={
           <div className="flex flex-col gap-2">
@@ -152,7 +152,7 @@ export default function PortfolioSwitcher({
                 <p className="text-sm font-semibold text-text-main">
                   {L(
                     `Delete ${sheet.item.name}? Its ${sheet.item.count} shares and their history go for good.`,
-                    `${sheet.item.name} মুছবেন? এর ${sheet.item.count}টি শেয়ার আর তাদের হিসাব চিরতরে মুছে যাবে।`,
+                    `${sheet.item.name} মুছবেন? এর ${sheet.item.count}টি শেয়ার ও সেগুলোর হিসাব স্থায়ীভাবে মুছে যাবে।`,
                   )}
                 </p>
                 <Button type="button" variant="danger" block disabled={saving} onClick={() => remove(sheet.item)}>
@@ -180,8 +180,8 @@ export default function PortfolioSwitcher({
           />
           <p className="text-sm text-text-muted">
             {sheet?.mode === "edit"
-              ? L("Deleting it removes its shares and history for good.", "মুছলে এর শেয়ার ও ইতিহাস চিরতরে চলে যাবে।")
-              : L("It is kept apart from your own shares, and your daily alerts stay about your main portfolio.", "এটি আপনার নিজের শেয়ার থেকে আলাদা থাকবে, আর প্রতিদিনের অ্যালার্ট আপনার মূল পোর্টফোলিও নিয়েই আসবে।")}
+              ? L("Deleting it removes its shares and history for good.", "মুছলে এর শেয়ার ও ইতিহাস স্থায়ীভাবে মুছে যাবে।")
+              : L("It is kept apart from your own shares, and your daily alerts stay about your main portfolio.", "এটি আপনার নিজের শেয়ার থেকে আলাদা থাকবে; প্রতিদিনের অ্যালার্ট আসবে শুধু মূল পোর্টফোলিও নিয়ে।")}
           </p>
           {error && <p className="form-error">{error}</p>}
         </div>

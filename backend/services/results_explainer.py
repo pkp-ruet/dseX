@@ -244,8 +244,8 @@ def pace_of_year(cur: Optional[float], prev: Optional[float], q: Optional[float]
         "headline_bn": head_bn,
         "en": (f"Before the latest 3 months, profit was running {run_en}. At that pace the latest 3 months "
                f"would have been about {_tk(expected)} a share; it came in at {_tk(q)}, {end_en}."),
-        "bn": (f"সর্বশেষ 3 মাসের আগে মুনাফা চলছিল {run_bn}। সেই গতিতে সর্বশেষ 3 মাসে শেয়ারপ্রতি মুনাফা হতো "
-               f"প্রায় {_tk(expected)}; এসেছে {_tk(q)}, যা {end_bn}।"),
+        "bn": (f"সর্বশেষ প্রান্তিকের আগ পর্যন্ত মুনাফা ছিল {run_bn}। সেই ধারায় সর্বশেষ 3 মাসে ইপিএস হওয়ার কথা ছিল "
+               f"প্রায় {_tk(expected)}; হয়েছে {_tk(q)}, যা {end_bn}।"),
     }
 
 
@@ -276,7 +276,7 @@ def explain(interim: dict, row: Optional[dict] = None, score_before: Optional[fl
     lines.append({
         "key": "profit", "tone": tone,
         "en": f"Profit in {per_en} was {_tk(cur)} a share, compared with {_tk(prev)} a year earlier ({move_en}).",
-        "bn": f"{per_bn} শেয়ারপ্রতি মুনাফা {_tk(cur)}, এক বছর আগে ছিল {_tk(prev)} ({move_bn})।",
+        "bn": f"{per_bn} ইপিএস {_tk(cur)}, এক বছর আগে ছিল {_tk(prev)} ({move_bn})।",
     })
 
     # The latest quarter on its own (only when the year-to-date covers more).
@@ -288,7 +288,7 @@ def explain(interim: dict, row: Optional[dict] = None, score_before: Optional[fl
         lines.append({
             "key": "quarter", "tone": q_tone,
             "en": f"In the latest 3 months alone, it was {_tk(q)} a share, compared with {_tk(qp)} ({q_en}).",
-            "bn": f"শুধু সর্বশেষ 3 মাসে শেয়ারপ্রতি মুনাফা {_tk(q)}, এক বছর আগে ছিল {_tk(qp)} ({q_bn})।",
+            "bn": f"শুধু সর্বশেষ 3 মাসে ইপিএস {_tk(q)}, এক বছর আগে ছিল {_tk(qp)} ({q_bn})।",
         })
 
     # Cash from the business.
@@ -302,7 +302,7 @@ def explain(interim: dict, row: Optional[dict] = None, score_before: Optional[fl
             lines.append({
                 "key": "cash", "tone": "bad",
                 "en": f"The business spent more cash than it brought in: {_tk(nocf)} a share{prev_en}.",
-                "bn": f"ব্যবসায় যত নগদ এসেছে তার চেয়ে বেশি খরচ হয়েছে: শেয়ারপ্রতি {_tk(nocf)}{prev_bn}।",
+                "bn": f"ব্যবসায় যত নগদ এসেছে, খরচ হয়েছে তার চেয়ে বেশি: শেয়ারপ্রতি {_tk(nocf)}{prev_bn}।",
             })
         else:
             lines.append({
@@ -322,8 +322,8 @@ def explain(interim: dict, row: Optional[dict] = None, score_before: Optional[fl
                 "key": "price", "tone": "neutral",
                 "en": f"At today's price of ৳{ltp:,.1f}, the share costs {_x(ltp / cur)}× the year's profit"
                       + (f" ({_x(ltp / prev)}× on the year before)." if prev > 0 else "."),
-                "bn": f"আজকের ৳{ltp:,.1f} দামে শেয়ারটির দাম বছরের মুনাফার {_x(ltp / cur)} গুণ"
-                      + (f" (আগের বছরের মুনাফায় {_x(ltp / prev)} গুণ)।" if prev > 0 else "।"),
+                "bn": f"আজকের ৳{ltp:,.1f} দামে বছরের মুনাফার ভিত্তিতে পিই {_x(ltp / cur)}"
+                      + (f" (আগের বছরের মুনাফায় {_x(ltp / prev)})।" if prev > 0 else "।"),
             })
         else:
             lines.append({
@@ -337,11 +337,11 @@ def explain(interim: dict, row: Optional[dict] = None, score_before: Optional[fl
             fy_bit_en = fy_bit_bn = ""
             if fy_eps and fy_eps > 0 and abs(ltp / fy_eps - pe) >= 0.5:
                 fy_bit_en = f" ({_x(ltp / fy_eps)}× on last year's audited profit)"
-                fy_bit_bn = f" (গত বছরের নিরীক্ষিত মুনাফায় {_x(ltp / fy_eps)} গুণ)"
+                fy_bit_bn = f" (গত বছরের নিরীক্ষিত মুনাফায় {_x(ltp / fy_eps)})"
             lines.append({
                 "key": "price", "tone": "neutral",
                 "en": f"At today's price of ৳{ltp:,.1f}, the share costs {_x(pe)}× its profit over the last 12 months{fy_bit_en}.",
-                "bn": f"আজকের ৳{ltp:,.1f} দামে শেয়ারটির দাম গত 12 মাসের মুনাফার {_x(pe)} গুণ{fy_bit_bn}।",
+                "bn": f"আজকের ৳{ltp:,.1f} দামে গত 12 মাসের মুনাফার ভিত্তিতে পিই {_x(pe)}{fy_bit_bn}।",
             })
         else:
             lines.append({
@@ -373,10 +373,10 @@ def explain(interim: dict, row: Optional[dict] = None, score_before: Optional[fl
         level = "bad"
         if full_year:
             m_en = "The company made a loss for the year. It is wise to be careful until profit returns."
-            m_bn = "বছরটিতে কোম্পানিটি লোকসান করেছে। মুনাফায় না ফেরা পর্যন্ত সাবধান থাকাই ভালো।"
+            m_bn = "বছরটিতে লোকসান হয়েছে। মুনাফায় না ফেরা পর্যন্ত সতর্ক থাকাই ভালো।"
         else:
             m_en = "The company is making a loss this year. It is wise to be careful until profit returns."
-            m_bn = "এ বছর কোম্পানিটি লোকসানে আছে। মুনাফায় না ফেরা পর্যন্ত সাবধান থাকাই ভালো।"
+            m_bn = "এ বছর কোম্পানি লোকসানে আছে। মুনাফায় না ফেরা পর্যন্ত সতর্ক থাকাই ভালো।"
     elif pct is not None and pct <= BIG_DROP_PCT:
         level = "bad"
         m_en = "Profit fell by a quarter or more. Our Buy rules hold off on a share like this until profit recovers."

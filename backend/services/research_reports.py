@@ -57,34 +57,34 @@ def _iso(v) -> Optional[str]:
 RISK_KINDS: list[tuple[str, dict, dict]] = [
     ("factory", bi("Factory found closed", "কারখানা বন্ধ পাওয়া গেছে"),
      bi("DSE visited the factory and found it closed or not making anything.",
-        "ডিএসই কারখানা পরিদর্শন করে সেটি বন্ধ বা উৎপাদনহীন পেয়েছে।")),
+        "ডিএসই পরিদর্শনে গিয়ে কারখানা বন্ধ বা উৎপাদনহীন পেয়েছে।")),
     ("audit", bi("The auditor found a serious problem", "নিরীক্ষক গুরুতর সমস্যা পেয়েছেন"),
      bi("The auditor did not fully approve the accounts, for a reason that can hurt shareholders.",
-        "নিরীক্ষক হিসাব পুরোপুরি অনুমোদন করেননি, এমন কারণে যা শেয়ারহোল্ডারদের ক্ষতি করতে পারে।")),
+        "নিরীক্ষক এমন কারণে হিসাব পুরোপুরি অনুমোদন করেননি, যা শেয়ারহোল্ডারদের ক্ষতির কারণ হতে পারে।")),
     ("losses", bi("Losses bigger than its capital", "মূলধনের চেয়ে বড় লোকসান"),
      bi("Its losses over the years are bigger than the money shareholders put in.",
-        "বছরের পর বছর লোকসান শেয়ারহোল্ডারদের দেওয়া মূলধনের চেয়েও বেশি হয়ে গেছে।")),
+        "বছরের পর বছর জমা হওয়া লোকসান পরিশোধিত মূলধনকেও ছাড়িয়ে গেছে।")),
     ("loans", bi("Loans bigger than the company", "কোম্পানির চেয়ে বড় ঋণ"),
      bi("It owes more than the whole company is worth on the market.",
-        "বাজারে পুরো কোম্পানির যে দাম, তার চেয়েও বেশি ঋণ আছে।")),
+        "ঋণ কোম্পানির পুরো বাজার মূলধনের চেয়েও বেশি।")),
     ("category", bi("In DSE's Z category", "ডিএসইর Z ক্যাটাগরিতে"),
      bi("It missed a dividend or its yearly meeting. Z shares are harder to trade.",
-        "ডিভিডেন্ড বা বার্ষিক সভা বাদ পড়েছে। Z ক্যাটাগরির শেয়ার কেনাবেচা কঠিন।")),
+        "কোম্পানি ডিভিডেন্ড দেয়নি বা এজিএম করেনি। Z ক্যাটাগরির শেয়ার কেনাবেচা কঠিন।")),
     ("late", bi("Results are late", "ফল প্রকাশে দেরি"),
      bi("It has not published its yearly results long after its year ended.",
-        "বছর শেষ হওয়ার অনেক পরেও বছরের ফল প্রকাশ করেনি।")),
+        "হিসাব বছর শেষ হওয়ার অনেক পরেও বার্ষিক আর্থিক ফল প্রকাশ করেনি।")),
     ("stale", bi("Accounts 2 or more years old", "হিসাব 2 বছর বা তার বেশি পুরোনো"),
      bi("Its newest audited accounts are old, so nobody knows how it is doing today.",
-        "সর্বশেষ নিরীক্ষিত হিসাব পুরোনো, তাই এখন কোম্পানি কেমন চলছে কেউ জানে না।")),
-    ("owners_30", bi("Owners hold less than 30%", "মালিকদের হাতে 30%-এর কম"),
+        "সর্বশেষ নিরীক্ষিত হিসাব পুরোনো, তাই কোম্পানি এখন কেমন চলছে, তা জানার উপায় নেই।")),
+    ("owners_30", bi("Owners hold less than 30%", "উদ্যোক্তাদের হাতে 30%-এর কম"),
      bi("The rules ask the founders and directors to hold at least 30% of the shares together.",
-        "নিয়ম অনুযায়ী উদ্যোক্তা-পরিচালকদের মিলে অন্তত 30% শেয়ার ধরে রাখতে হয়।")),
-    ("dse_query", bi("DSE questioned a price jump", "দাম বাড়া নিয়ে ডিএসইর প্রশ্ন"),
+        "নিয়ম অনুযায়ী উদ্যোক্তা-পরিচালকদের হাতে সম্মিলিতভাবে অন্তত 30% শেয়ার থাকতে হয়।")),
+    ("dse_query", bi("DSE questioned a price jump", "দাম বৃদ্ধি নিয়ে ডিএসইর প্রশ্ন"),
      bi("DSE asked the company why its price rose so fast while the price was running up.",
-        "দাম দ্রুত বাড়ার সময় ডিএসই কোম্পানির কাছে কারণ জানতে চেয়েছে।")),
+        "দাম অস্বাভাবিক দ্রুত বাড়ায় ডিএসই কোম্পানির কাছে কারণ জানতে চেয়েছে।")),
     ("rally", bi("Price jumped with no news", "খবর ছাড়াই দাম বেড়েছে"),
      bi("The price ran up a lot while the company said nothing new.",
-        "কোম্পানির নতুন কোনো খবর ছাড়াই দাম অনেক বেড়েছে।")),
+        "কোম্পানির কোনো নতুন খবর ছাড়াই দাম অনেক বেড়েছে।")),
 ]
 _KIND_ORDER = {k: i for i, (k, _, _) in enumerate(RISK_KINDS)}
 _KIND_TITLE = {k: t for k, t, _ in RISK_KINDS}
@@ -203,16 +203,16 @@ def risk_register(now: dict[str, dict], days: list[tuple[str, dict[str, set]]], 
 AUDIT_GROUPS: list[tuple[str, dict, dict]] = [
     ("going_concern", bi("May not keep running", "চালু থাকা নিয়ে সন্দেহ"),
      bi("The auditor is not sure the company can keep running. This is the most serious warning an auditor gives.",
-        "কোম্পানি চালু থাকতে পারবে কি না, নিরীক্ষক নিশ্চিত নন। নিরীক্ষকের দেওয়া সবচেয়ে গুরুতর সতর্কতা এটি।")),
+        "কোম্পানি চালু থাকতে পারবে কি না, সে বিষয়ে নিরীক্ষক নিশ্চিত নন। নিরীক্ষকের দেওয়া সতর্কতার মধ্যে এটিই সবচেয়ে গুরুতর।")),
     ("serious", bi("A serious problem in the accounts", "হিসাবে গুরুতর সমস্যা"),
      bi("A reason that can change what the company is worth, such as losses not counted or money that may not come back.",
-        "এমন কারণ যা কোম্পানির মূল্য বদলে দিতে পারে, যেমন হিসাবে না ধরা লোকসান বা ফেরত না আসা টাকা।")),
+        "এমন কারণ, যা কোম্পানির মূল্য বদলে দিতে পারে, যেমন হিসাবে না ধরা লোকসান বা আদায় না হওয়া পাওনা।")),
     ("minor", bi("A smaller issue", "ছোট সমস্যা"),
      bi("A bookkeeping matter, such as a staff fund or tax. It rarely changes what the company is worth.",
-        "হিসাব রাখার বিষয়, যেমন কর্মীদের তহবিল বা কর। সাধারণত কোম্পানির মূল্যে বড় প্রভাব ফেলে না।")),
+        "হিসাব রাখার খুঁটিনাটি, যেমন কর্মীদের তহবিল বা কর। সাধারণত কোম্পানির মূল্যে বড় প্রভাব ফেলে না।")),
     ("unknown", bi("Reason not clear", "কারণ স্পষ্ট নয়"),
      bi("We could not read the reason in the auditor's report. It is worth reading yourself.",
-        "নিরীক্ষকের প্রতিবেদনে কারণটি আমরা পড়তে পারিনি। নিজে একবার পড়ে দেখা ভালো।")),
+        "নিরীক্ষকের প্রতিবেদন থেকে কারণটি পড়া যায়নি। নিজে একবার পড়ে দেখা ভালো।")),
 ]
 RECENT_DAYS = 30
 EXCERPT_CHARS = 520
@@ -327,8 +327,8 @@ def season_id(period_end: date, full_year: bool) -> str:
 def season_title(period_end: date, full_year: bool) -> dict:
     m_en, m_bn, y = _MONTHS_EN[period_end.month - 1], _MONTHS_BN[period_end.month - 1], period_end.year
     if full_year:
-        return bi(f"Yearly results for the year to {m_en} {y}", f"{m_bn} {y} পর্যন্ত বছরের ফল")
-    return bi(f"Results up to {m_en} {y}", f"{m_bn} {y} পর্যন্ত ফল")
+        return bi(f"Yearly results for the year to {m_en} {y}", f"{m_bn} {y} পর্যন্ত বছরের আর্থিক ফল")
+    return bi(f"Results up to {m_en} {y}", f"{m_bn} {y} পর্যন্ত আর্থিক ফল")
 
 
 def season_list(records: list[dict]) -> list[dict]:

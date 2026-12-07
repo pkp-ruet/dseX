@@ -25,7 +25,7 @@ export default function DirectoryWarnings({
         <summary>
           <T
             en={`${total} companies carry a warning. What they mean`}
-            bn={`${total}টি কোম্পানির পাশে সতর্কতা আছে। এগুলোর মানে কী`}
+            bn={`${total}টি কোম্পানির পাশে সতর্কতা আছে। এগুলোর অর্থ কী`}
           />
         </summary>
         <ul className="sd-list">
@@ -46,7 +46,7 @@ export default function DirectoryWarnings({
         <p className="sd-note">
           <T
             en="A company shows only its most serious warning. No warning does not mean a company is strong."
-            bn="একটি কোম্পানির পাশে শুধু সবচেয়ে গুরুতর সতর্কতাটি দেখানো হয়। সতর্কতা না থাকা মানে কোম্পানি শক্তিশালী, তা নয়।"
+            bn="একটি কোম্পানির পাশে শুধু সবচেয়ে গুরুতর সতর্কতাটি দেখানো হয়। সতর্কতা না থাকা মানেই কোম্পানি শক্তিশালী নয়।"
           />
         </p>
       </details>

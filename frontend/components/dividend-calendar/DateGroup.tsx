@@ -58,7 +58,7 @@ export function buyByLine(e: Pick<CorporateActionEvent, "buy_by" | "buy_days_lef
   }
   return {
     tone: "negative",
-    text: { en: "Normal market closed. Spot market only now.", bn: "সাধারণ বাজারে কেনার সময় শেষ। এখন শুধু স্পট মার্কেট।" },
+    text: { en: "Normal market closed. Spot market only now.", bn: "সাধারণ বাজারে কেনার সময় শেষ। এখন শুধু স্পট মার্কেটে কেনা যাবে।" },
   };
 }
 

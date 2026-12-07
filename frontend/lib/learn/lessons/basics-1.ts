@@ -22,7 +22,7 @@ export const BASICS_1: Lesson = {
   outcomes: [
     l("What it means to own a share", "একটি শেয়ারের মালিক হওয়া মানে কী"),
     l("The five names you will hear again and again", "যে পাঁচটি নাম বারবার শুনবেন"),
-    l("What happens between pressing Buy and owning the share", "কেনার বোতাম চাপা থেকে শেয়ার হাতে আসা পর্যন্ত কী ঘটে"),
+    l("What happens between pressing Buy and owning the share", "কেনার আদেশ দেওয়া থেকে শেয়ার হাতে আসা পর্যন্ত কী ঘটে"),
   ],
   sections: [
     {
@@ -30,7 +30,7 @@ export const BASICS_1: Lesson = {
       blocks: [
         p(
           "A company's ownership is divided into many small, equal parts. Each part is a **share**. When you buy shares, you own a small piece of that company, with the same rights per share as every other owner.",
-          "একটি কোম্পানির মালিকানা অনেকগুলো ছোট, সমান ভাগে ভাগ করা থাকে। প্রতিটি ভাগকে বলে **শেয়ার**। আপনি শেয়ার কিনলে কোম্পানিটির ছোট একটি অংশের মালিক হন, আর প্রতিটি শেয়ারে বাকি সব মালিকের মতোই সমান অধিকার পান।",
+          "একটি কোম্পানির মালিকানা অনেকগুলো ছোট, সমান ভাগে ভাগ করা থাকে। প্রতিটি ভাগকে বলে **শেয়ার**। শেয়ার কিনলে আপনি কোম্পানিটির একটি ছোট অংশের মালিক হন, এবং প্রতিটি শেয়ারে অন্য সব মালিকের সমান অধিকার পান।",
         ),
         p("As an owner, you can gain in two ways.", "মালিক হিসেবে আপনি দুইভাবে লাভ পেতে পারেন।"),
         list(
@@ -45,7 +45,7 @@ export const BASICS_1: Lesson = {
         ),
         p(
           "The same is true the other way. If the company does badly, the price can fall below what you paid, and the dividend can shrink or stop.",
-          "উল্টোটাও সত্যি। কোম্পানি খারাপ করলে দাম আপনার কেনা দামের নিচে নামতে পারে, আর ডিভিডেন্ড কমতে বা বন্ধও হতে পারে।",
+          "ঝুঁকির দিকটিও মনে রাখুন। কোম্পানি খারাপ করলে দাম আপনার কেনা দামের নিচে নামতে পারে, ডিভিডেন্ড কমে বা বন্ধও হয়ে যেতে পারে।",
         ),
       ],
     },
@@ -58,7 +58,7 @@ export const BASICS_1: Lesson = {
         ),
         p(
           "So when you buy a share on the market, you buy it from another investor, not from the company. The company gets nothing from that trade. It still matters to you, because the company's profit is what your share earns.",
-          "তাই বাজার থেকে শেয়ার কিনলে আপনি সেটি কেনেন আরেকজন বিনিয়োগকারীর কাছ থেকে, কোম্পানির কাছ থেকে নয়। এই কেনাবেচা থেকে কোম্পানি কোনো টাকা পায় না। তবু কোম্পানির মুনাফাই আপনার জন্য জরুরি, কারণ আপনার শেয়ারের আয় আসে সেখান থেকেই।",
+          "তাই বাজার থেকে শেয়ার কিনলে আপনি তা কেনেন আরেকজন বিনিয়োগকারীর কাছ থেকে, কোম্পানির কাছ থেকে নয়। এই কেনাবেচা থেকে কোম্পানি কোনো টাকা পায় না। তবু কোম্পানির মুনাফা আপনার কাছে গুরুত্বপূর্ণ, কারণ শেয়ারের আয় আসে সেই মুনাফা থেকেই।",
         ),
       ],
     },
@@ -87,14 +87,14 @@ export const BASICS_1: Lesson = {
               l("BSEC", "বিএসইসি"),
               l(
                 "The Bangladesh Securities and Exchange Commission. It makes the rules and acts against those who break them.",
-                "বাংলাদেশ সিকিউরিটিজ অ্যান্ড এক্সচেঞ্জ কমিশন। বাজারের নিয়ম তৈরি করে, আর যারা নিয়ম ভাঙে তাদের বিরুদ্ধে ব্যবস্থা নেয়।",
+                "বাংলাদেশ সিকিউরিটিজ অ্যান্ড এক্সচেঞ্জ কমিশন। বাজারের নিয়ম তৈরি করে এবং নিয়ম ভঙ্গকারীদের বিরুদ্ধে ব্যবস্থা নেয়।",
               ),
             ],
             [
               l("CDBL", "সিডিবিএল"),
               l(
                 "Central Depository Bangladesh Limited. It keeps every share in electronic form. Your shares sit in your BO account here.",
-                "সেন্ট্রাল ডিপোজিটরি বাংলাদেশ লিমিটেড। সব শেয়ার ইলেকট্রনিকভাবে এখানে জমা থাকে। আপনার শেয়ার থাকে এখানে আপনার বিও অ্যাকাউন্টে।",
+                "সেন্ট্রাল ডিপোজিটরি বাংলাদেশ লিমিটেড। দেশের সব শেয়ার ইলেকট্রনিক আকারে এখানে জমা থাকে; আপনার শেয়ারও থাকে এখানকার বিও অ্যাকাউন্টে।",
               ),
             ],
             [
@@ -108,7 +108,7 @@ export const BASICS_1: Lesson = {
         },
         tip(
           "You never deal with the DSE or CDBL directly. Everything goes through your broker. That is why choosing a good broker is the first step in [opening your account](/learn/open-bo-account).",
-          "ডিএসই বা সিডিবিএলের সঙ্গে আপনাকে সরাসরি কিছু করতে হয় না। সবকিছু হয় ব্রোকারের মাধ্যমে। এজন্যই [অ্যাকাউন্ট খোলার](/blog/open-bo-account) প্রথম ধাপ হলো ভালো ব্রোকার বেছে নেওয়া।",
+          "ডিএসই বা সিডিবিএলের সঙ্গে আপনাকে সরাসরি যোগাযোগ করতে হয় না। সবকিছু হয় ব্রোকারের মাধ্যমে। এজন্যই [অ্যাকাউন্ট খোলার](/blog/open-bo-account) প্রথম ধাপ হলো ভালো ব্রোকার বেছে নেওয়া।",
         ),
       ],
     },
@@ -125,12 +125,12 @@ export const BASICS_1: Lesson = {
           ["Your order goes out to the exchange. Your shares come back to your BO account.", "আপনার আদেশ যায় এক্সচেঞ্জে। শেয়ার ফিরে আসে আপনার বিও অ্যাকাউন্টে।"],
         ),
         steps(
-          ["You place an order in your broker's app", "আপনি ব্রোকারের অ্যাপে আদেশ দেন", "For example: buy 100 shares at ৳50 each.", "যেমন: প্রতিটি ৳50 দামে 100টি শেয়ার কিনব।"],
-          ["The broker sends it to the DSE", "ব্রোকার আদেশটি ডিএসইতে পাঠায়", "It joins the queue of buy and sell orders for that share.", "শেয়ারটির কেনা-বেচার আদেশের সারিতে এটি যোগ হয়।"],
+          ["You place an order in your broker's app", "আপনি ব্রোকারের অ্যাপে আদেশ দেন", "For example: buy 100 shares at ৳50 each.", "যেমন: প্রতিটি ৳50 দামে 100টি শেয়ার কেনার আদেশ।"],
+          ["The broker sends it to the DSE", "ব্রোকার আদেশটি ডিএসইতে পাঠায়", "It joins the queue of buy and sell orders for that share.", "আদেশটি ওই শেয়ারের কেনাবেচার আদেশের সারিতে যুক্ত হয়।"],
           ["It is matched with a seller", "একজন বিক্রেতার সঙ্গে মেলে", "When someone is selling at your price, the trade happens.", "আপনার দামে কেউ বিক্রি করতে চাইলে লেনদেন হয়ে যায়।"],
           [
             "Two working days later, the shares are yours",
-            "দুই কর্মদিবস পরে শেয়ার আপনার",
+            "দুই কর্মদিবস পরে শেয়ার আপনার হয়",
             "CDBL moves the shares into your BO account and the seller gets the money. This wait is called T+2.",
             "সিডিবিএল শেয়ারগুলো আপনার বিও অ্যাকাউন্টে পাঠায়, আর বিক্রেতা টাকা পান। এই অপেক্ষাকে বলে T+2।",
           ],
@@ -146,7 +146,7 @@ export const BASICS_1: Lesson = {
         ),
         p(
           "To see how the whole market moved on a day, people look at the **DSEX**, the main index. Read more in [DSEX, DS30 and DSES](/learn/dse-indices).",
-          "একদিনে পুরো বাজার কেমন গেল, তা বোঝার জন্য সবাই দেখেন **DSEX**, প্রধান সূচক। বিস্তারিত পড়ুন [DSEX, DS30 আর DSES](/blog/market-indices) লেখায়।",
+          "একদিনে পুরো বাজার কেমন গেল, তা বোঝার জন্য বিনিয়োগকারীরা দেখেন ডিএসইর প্রধান সূচক **DSEX**। বিস্তারিত পড়ুন [DSEX, DS30 আর DSES](/blog/market-indices) লেখায়।",
         ),
       ],
     },
@@ -159,15 +159,15 @@ export const BASICS_1: Lesson = {
         ),
         p(
           "Over many years, strong companies have grown and paid their owners well. The next post explains the two ways people use the market, trading and investing, and which one gives you time for that.",
-          "দীর্ঘ সময় ধরে শক্তিশালী কোম্পানিগুলো বড় হয়েছে আর মালিকদের ভালো আয় দিয়েছে। পরের লেখায় দেখব, মানুষ বাজারকে দুইভাবে ব্যবহার করে, ট্রেডিং আর বিনিয়োগ, আর কোনটি এই অপেক্ষার সময় দেয়।",
+          "তবে দীর্ঘ মেয়াদে শক্তিশালী কোম্পানিগুলো বড় হয়েছে এবং মালিকদের ভালো আয় দিয়েছে। বাজারকে মানুষ দুইভাবে ব্যবহার করেন: ট্রেডিং ও বিনিয়োগ। পরের লেখায় থাকছে এই দুইয়ের পার্থক্য, আর কোন পথে এই অপেক্ষার সময়টুকু পাওয়া যায়।",
         ),
       ],
     },
   ],
   keyPoints: [
-    l("A share is a small piece of a company. You gain from dividends and a higher price, and you can lose when it does badly.", "শেয়ার মানে কোম্পানির ছোট একটি অংশ। ডিভিডেন্ড আর দাম বাড়া থেকে লাভ হয়, কোম্পানি খারাপ করলে ক্ষতিও হতে পারে।"),
+    l("A share is a small piece of a company. You gain from dividends and a higher price, and you can lose when it does badly.", "শেয়ার মানে কোম্পানির একটি ছোট অংশের মালিকানা। লাভ আসে ডিভিডেন্ড ও দাম বাড়া থেকে; কোম্পানি খারাপ করলে লোকসানও হতে পারে।"),
     l("On the market you buy from other investors. The company's money came from its IPO.", "বাজারে আপনি কেনেন অন্য বিনিয়োগকারীর কাছ থেকে। কোম্পানি টাকা পেয়েছিল আইপিওর সময়।"),
-    l("Your broker does everything for you. Your shares are kept at CDBL in your BO account.", "সব কাজ করে আপনার ব্রোকার। আপনার শেয়ার জমা থাকে সিডিবিএলে, আপনার বিও অ্যাকাউন্টে।"),
+    l("Your broker does everything for you. Your shares are kept at CDBL in your BO account.", "লেনদেনের সব কাজ করে আপনার ব্রোকার। শেয়ার জমা থাকে সিডিবিএলে, আপনার বিও অ্যাকাউন্টে।"),
   ],
   words: [
     { term: l("Listed company", "তালিকাভুক্ত কোম্পানি"), meaning: l("A company whose shares trade on the stock exchange.", "যে কোম্পানির শেয়ার স্টক এক্সচেঞ্জে কেনাবেচা হয়।") },
@@ -182,7 +182,7 @@ export const BASICS_1: Lesson = {
     },
     {
       q: l("Does the company get money when I buy its shares?", "আমি শেয়ার কিনলে কোম্পানি কি টাকা পায়?"),
-      a: l("Not when you buy on the market. You pay another investor. The company got its money when it first sold shares in its IPO.", "বাজার থেকে কিনলে পায় না। আপনি টাকা দেন আরেকজন বিনিয়োগকারীকে। কোম্পানি টাকা পেয়েছিল আইপিওতে প্রথম শেয়ার বিক্রির সময়।"),
+      a: l("Not when you buy on the market. You pay another investor. The company got its money when it first sold shares in its IPO.", "বাজার থেকে কিনলে কোম্পানি কোনো টাকা পায় না। আপনি টাকা দেন আরেকজন বিনিয়োগকারীকে। কোম্পানি টাকা পেয়েছিল আইপিওতে প্রথম শেয়ার বিক্রির সময়।"),
     },
     {
       q: l("What is the difference between the DSE and the CSE?", "ডিএসই আর সিএসইর মধ্যে পার্থক্য কী?"),

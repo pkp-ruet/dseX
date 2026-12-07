@@ -18,7 +18,7 @@ export default function PortfolioStatementPage() {
           lead={
             <T
               en="Every buy, sale, dividend and bonus share for the year, on one page."
-              bn="বছরের সব কেনা, বিক্রি, ডিভিডেন্ড আর বোনাস শেয়ার, এক পেজে।"
+              bn="বছরের সব কেনা, বিক্রি, ডিভিডেন্ড ও বোনাস শেয়ার এক পেজে দেখুন।"
             />
           }
         />

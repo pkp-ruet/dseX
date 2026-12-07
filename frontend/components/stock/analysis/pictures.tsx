@@ -78,7 +78,7 @@ function FinancesPicture({ part }: { part: AnalysisPart }) {
     <CompareBars
       label={bars.map((b) => `${b.label.en} ${b.text.en}`).join(", ")}
       rows={bars.map((b, i) => ({ key: String(i), name: tx(b.label), value: b.value, text: tx(b.text), me: i === 0 }))}
-      caption={<T en="Its loans against the savings it has built up" bn="জমানো টাকার তুলনায় ঋণ" />}
+      caption={<T en="Its loans against the savings it has built up" bn="সঞ্চিত মুনাফার তুলনায় ঋণ" />}
     />
   );
 }
@@ -91,9 +91,9 @@ function BusinessPicture({ part }: { part: AnalysisPart }) {
     <div>
       <p className="an-pic-k">
         {part.sector ? (
-          <T en={`Its place among the ${of} ${part.sector} companies on the DSE`} bn={`ডিএসইর ${sectorBn(part.sector)} সেক্টরের ${of}টি কোম্পানির মধ্যে এর অবস্থান`} />
+          <T en={`Its place among the ${of} ${part.sector} companies on the DSE`} bn={`ডিএসইর ${sectorBn(part.sector)} সেক্টরের ${of}টি কোম্পানির মধ্যে অবস্থান`} />
         ) : (
-          <T en={`Its place among the ${of} companies in its sector`} bn={`নিজের সেক্টরের ${of}টি কোম্পানির মধ্যে এর অবস্থান`} />
+          <T en={`Its place among the ${of} companies in its sector`} bn={`নিজ সেক্টরের ${of}টি কোম্পানির মধ্যে অবস্থান`} />
         )}
       </p>
       {ranks.slice(0, 1).map((r, i) => (
@@ -127,7 +127,7 @@ function SafetyPicture({ report }: { report: StockReport }) {
       caption={
         <T
           en={`Our ${checks} safety checks: ${pass} passed, ${amber} smaller ${amber === 1 ? "thing" : "things"}, ${red} serious`}
-          bn={`আমাদের ${checks}টি নিরাপত্তা যাচাই: ${pass}টি ঠিক, ${amber}টি ছোট বিষয়, ${red}টি গুরুতর`}
+          bn={`${checks}টি নিরাপত্তা মানদণ্ড: ${pass}টিতে উত্তীর্ণ, ${amber}টিতে ছোট সমস্যা, ${red}টিতে গুরুতর সমস্যা`}
         />
       }
     />

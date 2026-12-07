@@ -69,7 +69,7 @@ export default function ReportShell({
 
       <section className="rr-method" aria-labelledby="rr-method-t">
         <h2 id="rr-method-t" className="rr-h2">
-          <T en="How we made this report" bn="প্রতিবেদনটি কীভাবে তৈরি" />
+          <T en="How we made this report" bn="প্রতিবেদনটি যেভাবে তৈরি" />
         </h2>
         <ul className="rr-method-list">
           {method.map((m) => (
@@ -81,7 +81,7 @@ export default function ReportShell({
         <p className="rr-note">
           <T
             en="This report states facts from public filings. It is not advice to buy or sell any share."
-            bn="এই প্রতিবেদনে প্রকাশিত নথির তথ্য দেওয়া হয়েছে। কোনো শেয়ার কেনা বা বেচার পরামর্শ নয়।"
+            bn="এই প্রতিবেদনে প্রকাশিত নথির তথ্য দেওয়া হয়েছে। কোনো শেয়ার কেনা বা বিক্রির পরামর্শ নয়।"
           />
         </p>
       </section>

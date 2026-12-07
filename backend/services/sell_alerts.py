@@ -54,37 +54,37 @@ def _money(v: float) -> str:
 # Ways investors handle each kind — plain, both ways, never an order
 # --------------------------------------------------------------------------- #
 
-NONE_RIGHT = {"en": "None of these is right for everyone.", "bn": "এর কোনোটাই সবার জন্য ঠিক নয়।"}
+NONE_RIGHT = {"en": "None of these is right for everyone.", "bn": "এর কোনোটিই সবার জন্য সঠিক নয়।"}
 
 WAYS = {
     "worse": {
         "en": ("Investors handle this in different ways: some sell, some sell a part, "
                "and some wait for the next results to see if it lasts."),
-        "bn": ("বিনিয়োগকারীরা এটা নানাভাবে সামলান: কেউ বিক্রি করেন, কেউ কিছু অংশ বিক্রি করেন, "
-               "আর কেউ পরের আর্থিক ফল দেখে বুঝতে চান এটা টিকবে কি না।"),
+        "bn": ("বিনিয়োগকারীরা পরিস্থিতিটি বিভিন্নভাবে সামাল দেন: কেউ পুরো শেয়ার বিক্রি করেন, কেউ আংশিক, "
+               "আবার কেউ পরের আর্থিক ফল দেখে বুঝতে চান সমস্যাটি স্থায়ী কি না।"),
     },
     "price": {
         "en": ("Investors handle this in different ways: some take part of their profit, some keep it "
                "because the company is still strong, and some set a price to sell at if it rises further."),
-        "bn": ("বিনিয়োগকারীরা এটা নানাভাবে সামলান: কেউ লাভের কিছু অংশ তুলে নেন, কেউ রেখে দেন কারণ "
-               "কোম্পানিটি এখনো শক্তিশালী, আর কেউ আরও বাড়লে বিক্রির একটা দাম ঠিক করে রাখেন।"),
+        "bn": ("বিনিয়োগকারীরা পরিস্থিতিটি বিভিন্নভাবে সামাল দেন: কেউ লাভের একাংশ তুলে নেন, কেউ "
+               "কোম্পানি এখনো শক্তিশালী বলে শেয়ার ধরে রাখেন, আবার কেউ দর আরও বাড়লে বিক্রির একটি দাম ঠিক করে রাখেন।"),
     },
     "size": {
         "en": ("Investors handle this in different ways: some sell a part to bring it back under a quarter, "
                "some put new money into other shares instead, and some keep it that way on purpose."),
-        "bn": ("বিনিয়োগকারীরা এটা নানাভাবে সামলান: কেউ কিছু অংশ বিক্রি করে এক-চতুর্থাংশের নিচে আনেন, "
-               "কেউ নতুন টাকা অন্য শেয়ারে দেন, আর কেউ জেনেশুনেই এভাবে রাখেন।"),
+        "bn": ("বিনিয়োগকারীরা পরিস্থিতিটি বিভিন্নভাবে সামাল দেন: কেউ আংশিক বিক্রি করে অংশটি এক-চতুর্থাংশের নিচে নামান, "
+               "কেউ নতুন বিনিয়োগ অন্য শেয়ারে করেন, আবার কেউ জেনেবুঝেই এভাবে রাখেন।"),
     },
 }
 
 # Why each kind matters, in one sentence.
 WHY = {
     "worse": {"en": "When the company itself gets weaker, its price often follows.",
-              "bn": "কোম্পানি নিজে দুর্বল হলে দামও প্রায়ই সেদিকে যায়।"},
+              "bn": "কোম্পানি দুর্বল হলে শেয়ারের দামও প্রায়ই সেই পথে যায়।"},
     "price": {"en": "A high price leaves less room to rise and more room to fall.",
-              "bn": "দাম বেশি হলে বাড়ার জায়গা কমে, আর পড়ার জায়গা বাড়ে।"},
+              "bn": "দাম বেশি থাকলে বাড়ার সুযোগ কমে, পতনের ঝুঁকি বাড়ে।"},
     "size": {"en": "When one share is that big a part of your money, one bad day for it is a bad day for you.",
-             "bn": "একটি শেয়ার আপনার টাকার এত বড় অংশ হলে ওই শেয়ারের একটা খারাপ দিন মানে আপনারও খারাপ দিন।"},
+             "bn": "পোর্টফোলিওর এত বড় অংশ একটি শেয়ারে থাকলে, ওই শেয়ারের একটি খারাপ দিন পুরো পোর্টফোলিওর জন্যই খারাপ দিন।"},
 }
 
 
@@ -126,14 +126,14 @@ def company_events(held_codes, grades: dict, category: dict, red_all: dict,
             f_en, f_bn = tier_words(ch["from_tier"])
             out[code] = {"kind": "worse", "why": "group", "line": {
                 "en": f"Our checks now put it among “Mostly weak” companies. It was “{f_en}”.",
-                "bn": f"আমাদের যাচাইয়ে এটি এখন “{tier_words('weak')[1]}” কোম্পানির দলে। আগে ছিল “{f_bn}”।",
+                "bn": f"কোম্পানিটি এখন “{tier_words('weak')[1]}” গ্রুপে নেমেছে; আগে ছিল “{f_bn}” গ্রুপে।",
             }}
             continue
         cat = (category or {}).get(code)
         if cat and cat[1] == "Z" and cat[0] and cat[0] != "Z":
             out[code] = {"kind": "worse", "why": "category", "line": {
                 "en": f"DSE moved it from {cat[0]} to Z. DSE does this when a company skips a dividend or its AGM.",
-                "bn": f"ডিএসই এটিকে {cat[0]} থেকে Z ক্যাটাগরিতে নিয়েছে। ডিভিডেন্ড না দিলে বা এজিএম না করলে ডিএসই এটা করে।",
+                "bn": f"ডিএসই শেয়ারটিকে {cat[0]} থেকে Z ক্যাটাগরিতে নামিয়েছে। ডিভিডেন্ড না দিলে বা এজিএম না করলে ডিএসই এ ব্যবস্থা নেয়।",
             }}
             continue
         rf = (red_all or {}).get(code)
@@ -143,7 +143,7 @@ def company_events(held_codes, grades: dict, category: dict, red_all: dict,
                 i = sorted(items, key=lambda x: WORSE_KEYS.index(x["key"]))[0]
                 out[code] = {"kind": "worse", "why": i["key"], "line": {
                     "en": i.get("en") or "Our checks found a serious problem.",
-                    "bn": i.get("bn") or i.get("en") or "আমাদের যাচাইয়ে একটি গুরুতর সমস্যা পাওয়া গেছে।",
+                    "bn": i.get("bn") or i.get("en") or "একটি গুরুতর সমস্যা ধরা পড়েছে।",
                 }}
                 continue
         pv = (price_all or {}).get(code)
@@ -210,8 +210,8 @@ def _event(code: str, kind: str, day: str, title: dict, what: dict, key: str, wh
 
 _WORSE_TITLE = {
     "group": ("{c} has got weaker as a company", "{c} কোম্পানি হিসেবে দুর্বল হয়েছে"),
-    "category": ("{c} moved to the Z category", "{c} Z ক্যাটাগরিতে গেছে"),
-    "audit": ("{c}'s auditor raised a serious warning", "{c}-এর অডিটর গুরুতর সতর্কতা দিয়েছেন"),
+    "category": ("{c} moved to the Z category", "{c} Z ক্যাটাগরিতে নেমেছে"),
+    "audit": ("{c}'s auditor raised a serious warning", "{c}-এর নিরীক্ষক গুরুতর সতর্কতা দিয়েছেন"),
     "factory": ("DSE found {c}'s factory closed", "ডিএসই {c}-এর কারখানা বন্ধ পেয়েছে"),
 }
 
@@ -237,14 +237,14 @@ def build(held: dict[str, int], portfolios: list[tuple[str, str, dict[str, int]]
             title = {"en": t[0].format(c=code), "bn": t[1].format(c=code)}
         else:
             title = {"en": f"{code}'s price is now high for what it earns",
-                     "bn": f"{code}-এর দাম এখন এর আয়ের তুলনায় বেশি"}
+                     "bn": f"{code}-এর দাম এখন আয়ের তুলনায় বেশি"}
             cost = (costs or {}).get(code)
             ltp = (prices.get(code) or {}).get("ltp")
             if cost and isinstance(ltp, (int, float)) and cost > 0:
                 up = (float(ltp) / float(cost) - 1) * 100
                 if up >= 1:
                     line = {"en": f"{line['en']} You paid {_money(cost)} a share; it closed at {_money(ltp)}, {up:.0f}% higher.".strip(),
-                            "bn": f"{line['bn']} আপনি প্রতি শেয়ার {_money(cost)}-এ কিনেছিলেন; আজ দাম {_money(ltp)}, {up:.0f}% বেশি।".strip()}
+                            "bn": f"{line['bn']} আপনি শেয়ারপ্রতি {_money(cost)}-এ কিনেছিলেন; আজকের সমাপনী দর {_money(ltp)}, যা {up:.0f}% বেশি।".strip()}
         picks[code] = _event(code, ev["kind"], day, title, line, code, ev.get("why") or ev["kind"])
     for s in size_crossings(portfolios, prices, trade_day):
         c = s["code"]
@@ -257,7 +257,7 @@ def build(held: dict[str, int], portfolios: list[tuple[str, str, dict[str, int]]
                           {"en": f"{c} is now {pct}% of {where_en}", "bn": f"{c} এখন {where_bn} {pct}%"},
                           {"en": (f"Its price rose, so your {s['qty']:,} shares are worth {_money(s['value'])} "
                                   f"of {_money(s['total'])}."),
-                           "bn": (f"দাম বেড়েছে, তাই আপনার {s['qty']:,}টি শেয়ারের মূল্য এখন "
+                           "bn": (f"দর বাড়ায় আপনার {s['qty']:,}টি শেয়ারের মূল্য এখন "
                                   f"{_money(s['total'])}-এর মধ্যে {_money(s['value'])}।")},
                           f"{c}-{s['pid']}", "size")
     return sorted(picks.values(), key=lambda e: (_KIND_RANK[e["sell_kind"]], e["code"]))
