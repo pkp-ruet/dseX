@@ -64,7 +64,6 @@ export default function GuestHome({ d }: { d: GuestHomeData }) {
         />
       )}
       <GuestShares rows={d.shares} />
-      <TBlock en={<ExploreIntro lang="en" today={today} />} bn={<ExploreIntro lang="bn" today={today} />} />
       <div className="hm-mline">
         <TBlock
           en={<MarketLine index={d.marketIndex} mood={d.market?.mood ?? null} history={d.market?.history ?? null} lang="en" />}
@@ -77,6 +76,8 @@ export default function GuestHome({ d }: { d: GuestHomeData }) {
           bn={<WeekOnDse lang="bn" days={today.days} todayIso={d.todayIso} />}
         />
       )}
+      {/* After the two daily market blocks (2026-12-08), next to "New here". */}
+      <TBlock en={<ExploreIntro lang="en" today={today} />} bn={<ExploreIntro lang="bn" today={today} />} />
     </GuestTaps>
   );
 }

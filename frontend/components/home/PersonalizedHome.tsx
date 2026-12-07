@@ -236,11 +236,16 @@ export default function PersonalizedHome() {
           />
         </div>
 
+        {/* Order (2026-12-08, user: "Yes, reorder"): the reader's own shares
+            first, then the Buy List, then the two daily market blocks
+            together, then the nudge, the Explore intro and the Premium card.
+            A brand-new account has no shares block: its first step sits
+            right under the greeting. */}
+        {isBrandNew && (
+          <HomeCard lang={lang} brandNew hasShares={false} holdings={holdings} />
+        )}
+
         <Shortcuts lang={lang} lines={shortcutText} crowns={!isPremium} />
-
-        {/* The Buy List, featured on top (2026-12-06). */}
-        <BuyListFeature lang={lang} data={todayFresh?.buy_list} premium={isPremium} />
-
 
         {!isBrandNew && (
           <YourShares
@@ -256,15 +261,8 @@ export default function PersonalizedHome() {
           />
         )}
 
-        {/* Introduces the Explore tab where readers already are (2026-12-06). */}
-        <ExploreIntro lang={lang} today={todayFresh} />
-
-        <HomeCard
-          lang={lang}
-          brandNew={isBrandNew}
-          hasShares={hasPortfolio || hasWatchlist}
-          holdings={holdings}
-        />
+        {/* The Buy List, featured near the top (2026-12-06). */}
+        <BuyListFeature lang={lang} data={todayFresh?.buy_list} premium={isPremium} />
 
         <div className="hm-mline">
           <MarketLine
@@ -275,11 +273,23 @@ export default function PersonalizedHome() {
           />
         </div>
 
-        <PremiumPromoCard lang={lang} hasPortfolio={hasPortfolio} />
-
         {todayFresh?.days && (
           <WeekOnDse key={todayFresh.as_of} lang={lang} days={todayFresh.days} todayIso={isoToday} held={held} watched={watched} />
         )}
+
+        {!isBrandNew && (
+          <HomeCard
+            lang={lang}
+            brandNew={false}
+            hasShares={hasPortfolio || hasWatchlist}
+            holdings={holdings}
+          />
+        )}
+
+        {/* Introduces the Explore tab where readers already are (2026-12-06). */}
+        <ExploreIntro lang={lang} today={todayFresh} />
+
+        <PremiumPromoCard lang={lang} hasPortfolio={hasPortfolio} />
 
       </div>
     </PullToRefresh>
