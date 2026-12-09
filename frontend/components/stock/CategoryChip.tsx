@@ -30,7 +30,10 @@ export default function CategoryChip({ category, note, color, bg, border }: Prop
         style={{ color, background: bg, border: `1px solid ${border}` }}
       >
         {category === "Z" && <IconAlert size={12} />}
-        <T en={`Category ${category}`} bn={`${category} ক্যাটাগরি`} />
+        {/* The letter once, outside the pair: "Category A" + "A ক্যাটাগরি" read as "Category AA" in the page's text. */}
+        <T en="Category " bn="" />
+        {category}
+        <T en="" bn=" ক্যাটাগরি" />
         <span style={{ transform: open ? "rotate(180deg)" : "none", display: "inline-flex", transition: "transform .15s" }}>
           <IconChevron size={12} />
         </span>

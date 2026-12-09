@@ -341,6 +341,10 @@ def estimate_fair_value(
     center = _weighted_median([(price, weights.get(name, 0.5)) for name, price in methods.items()])
     if not _pos(center):
         return None
+    # Rounded first, so the range below and the score's price lines (solved
+    # from the stored, rounded centre) are the same numbers: GP's range read
+    # ৳239 to ৳280 beside "a high price over ৳281" (2026-12-09).
+    center = _round_price(center)
 
     prices = list(methods.values())
     # How sure we are (fair_context.confidence), and a range at least as wide

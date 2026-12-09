@@ -20,7 +20,9 @@ _DATE_TOKEN_RE = re.compile(
     r"\d{1,2}[./-]\d{1,2}[./-]\d{2,4}"                          # 13.05.2026, 9-4-2026
     r"|[A-Z][a-z]{2,8}\s+\d{1,2}(?:st|nd|rd|th)?\s*,?\s*\d{4}"  # December 15, 2025
     r"|\d{1,2}(?:st|nd|rd|th)?\s+[A-Z][a-z]{2,8}\s*,?\s*\d{4}"  # 24th August 2026
+    r"|\d{1,2}-[A-Z][a-z]{2,8}-\d{4}"                           # 14-Jul-2026
 )
+_SENTENCE_END_RE = re.compile(r"\.\s+(?=[A-Z])")
 _ORDINAL_RE = re.compile(r"(?<=\d)(?:st|nd|rd|th)\b", re.IGNORECASE)
 _RECORD_LABEL_RE = re.compile(r"Record\s+Date", re.IGNORECASE)
 _AGM_LABEL_RE = re.compile(r"(?:Date\s+of\s+(?:the\s+)?AGM|AGM\s+Date)", re.IGNORECASE)
@@ -86,15 +88,20 @@ def _parse_date_token(raw: str):
 def _parse_labelled_date(text: str, label_re: re.Pattern):
     """Find `label_re` in the body, then the first date-shaped token after it.
 
-    Only looks 48 chars past the label so a missing value can't silently pick up
-    an unrelated date from later in the sentence.
+    Looks up to 80 chars past the label and never past the end of its
+    sentence, so a missing value can't pick up an unrelated date from the next
+    one. It was 48 chars, which cut GP's "Record date for entitlement of
+    Interim Cash Dividend is August 12, 2026." short (2026-12-09).
     """
     if not text:
         return None
     m = label_re.search(text)
     if not m:
         return None
-    window = text[m.end(): m.end() + 48]
+    window = text[m.end(): m.end() + 80]
+    end = _SENTENCE_END_RE.search(window)
+    if end:
+        window = window[: end.start()]
     token = _DATE_TOKEN_RE.search(window)
     return _parse_date_token(token.group(0)) if token else None
 

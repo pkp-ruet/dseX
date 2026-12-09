@@ -274,60 +274,9 @@ export const HEALTH_PILLAR_ORDER = ["p1_biz", "p2_health", "p3_moat", "p4_val", 
 // Profit, EPS and dividend captions
 // ---------------------------------------------------------------------------
 
-// Profit captions count the same 5-year window as the "Made a profit every year
-// for N years" sign (backend stock_facts.profit_years) so the two never disagree.
-const PROFIT_WINDOW = 5;
-
-export function profitTrendCaption(profits: (number | null)[]): Bi | null {
-  const valid = profits.filter((p): p is number => p != null).slice(-PROFIT_WINDOW);
-  if (valid.length < 2) return null;
-  const positive = valid.filter((p) => p > 0).length;
-  const total = valid.length;
-  const last = valid[valid.length - 1];
-  const first = valid[0];
-
-  if (positive === total && total >= 3) {
-    return { en: `It made a profit in each of the last ${total} years.`, bn: `গত ${total} বছরের প্রতিটিতে মুনাফা করেছে।` };
-  }
-  if (positive >= Math.max(3, total - 1)) {
-    return { en: `It made a profit in ${positive} of the last ${total} years.`, bn: `গত ${total} বছরের মধ্যে ${positive} বছর মুনাফা করেছে।` };
-  }
-  if (last < 0) return { en: "It made a loss in the most recent year.", bn: "সর্বশেষ বছরে লোকসান করেছে।" };
-  if (first > 0 && last > first * 1.2) return { en: "Profit has been rising over time.", bn: "সময়ের সঙ্গে মুনাফা বাড়ছে।" };
-  if (first > 0 && last < first * 0.8) return { en: "Profit has been falling over time.", bn: "সময়ের সঙ্গে মুনাফা কমছে।" };
-  return { en: "Profit has gone up and down over the years.", bn: "বছর বছর মুনাফা ওঠানামা করেছে।" };
-}
-
-export function epsCaption(epsValues: (number | null)[]): Bi | null {
-  const valid = epsValues.filter((v): v is number => v != null).slice(-PROFIT_WINDOW);
-  if (!valid.length) return null;
-  const latest = valid[valid.length - 1];
-  const total = valid.length;
-  const positive = valid.filter((v) => v > 0).length;
-  const amt = `৳${Math.abs(latest).toFixed(1)}`;
-  if (latest < 0) {
-    return { en: `Each share made a loss of ${amt} in the latest year.`, bn: `সর্বশেষ বছরে শেয়ারপ্রতি ${amt} লোকসান হয়েছে।` };
-  }
-  if (positive === total && total >= 3 && valid[0] > 0 && latest > valid[0] * 1.2) {
-    return { en: `Earnings per share have been growing. The latest is ${amt}.`, bn: `ইপিএস বাড়ছে। সর্বশেষ ইপিএস ${amt}।` };
-  }
-  if (positive === total && total >= 3) {
-    return { en: `Each share has earned a profit in every one of the last ${total} years.`, bn: `গত ${total} বছরের প্রতিটিতে শেয়ারপ্রতি মুনাফা হয়েছে।` };
-  }
-  return { en: `Each share earned ${amt} in the latest year.`, bn: `সর্বশেষ বছরে ইপিএস ছিল ${amt}।` };
-}
-
-export function dividendStreakCaption(cashPcts: number[]): Bi | null {
-  if (!cashPcts.length) return null;
-  let streak = 0;
-  for (let i = cashPcts.length - 1; i >= 0; i--) {
-    if (cashPcts[i] > 0) streak++;
-    else break;
-  }
-  if (streak === 0) return { en: "It paid no cash dividend in the most recent year.", bn: "সর্বশেষ বছরে কোনো নগদ ডিভিডেন্ড দেয়নি।" };
-  if (streak === 1) return { en: "It paid a cash dividend last year.", bn: "গত বছর নগদ ডিভিডেন্ড দিয়েছে।" };
-  return { en: `It has paid a cash dividend for ${streak} years in a row.`, bn: `টানা ${streak} বছর নগদ ডিভিডেন্ড দিয়েছে।` };
-}
+// The profit, EPS and dividend captions went with ProfitsAndDividends and
+// FinancialTrends (2026-12-09): nothing rendered them, and they said "growing"
+// on the first and last of five years.
 
 // ---------------------------------------------------------------------------
 // Ownership

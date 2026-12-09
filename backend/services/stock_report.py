@@ -45,6 +45,7 @@ THIN_TURNOVER_MN = 1.0
 # many points within ~6 months.
 OWNER_EXIT_PP = 1.0
 OWNER_EXIT_DAYS = 200
+OWNER_JUMP_PP = 4.0   # a one-month jump this big is a reclassification, not trading
 # Ownership trend lines only for groups that moved at least this much.
 OWNER_MOVE_PP = 0.3
 # How far back the ownership trend looks (~16 monthly reports).
@@ -338,6 +339,28 @@ def _fin_eps(r: dict) -> Optional[float]:
         if v is not None:
             return v
     return None
+
+
+def dse_profit_years(inp: dict) -> list[tuple[int, float]]:
+    """(year, profit in taka) oldest first, from DSE's audited table, with the
+    year a dividend notice reported before the table carries it (its EPS ×
+    today's shares). DSE's figure is the consolidated one its EPS matches.
+
+    The yearly profit used to come only from the Amarstock accounts
+    (`company_financials_ext`), which run a year or more late for 133 of 353
+    companies, carry no profit line for GP / ROBI / ITC / LHB, and book a
+    bank's profit at 1.3-2.7× DSE's (EBL 2024: ৳1,212 crore against ৳660)."""
+    shares = _f((inp.get("company") or {}).get("total_shares"))
+    out: list[tuple[int, float]] = []
+    for r in _sorted_fin(inp.get("financials") or []):
+        p = _f(r.get("profit_mn"))
+        if p is not None:
+            out.append((r["_year"], p * 1e6))
+            continue
+        eps = _fin_eps(r)
+        if r.get("provisional") and eps is not None and shares:
+            out.append((r["_year"], eps * shares))
+    return out
 
 
 def _newest_results_year(inp: dict) -> Optional[int]:
@@ -1651,7 +1674,25 @@ def _div_history(inp: dict) -> dict[int, float]:
         cps = round(slot["cash_pct"] * face / 100.0, 2)
         if y not in out or cps > out[y]:
             out[y] = cps
-    return out
+    # A year it paid no cash is missing from DSE's list, not 0, so every count
+    # read "n of n" (ALIF: "6 of 6" across 2017, 2019, 2021 …; 162 companies,
+    # 2026-12-09). DSE's audited table names the year with an empty dividend
+    # cell: that year, and every gap between the first and last year listed,
+    # counts as no cash — unless the ledger has a part of it still running.
+    ledger_seen = set(ledger_years(inp.get("ledger") or []))
+    for r in _sorted_fin(inp.get("financials") or []):
+        y = r["_year"]
+        if r.get("provisional") or y in out or y in ledger_seen:
+            continue
+        pct = _f(r.get("cash_dividend_pct"))
+        if out and y < min(out):
+            continue
+        out[y] = round(pct * face / 100.0, 2) if pct and pct > 0 else 0.0
+    if out:
+        for y in range(min(out), max(out)):
+            if y not in out and y not in ledger_seen:
+                out[y] = 0.0
+    return dict(sorted(out.items()))
 
 
 def _eps_by_year(inp: dict) -> dict[int, float]:
@@ -2650,14 +2691,35 @@ def build_quality(inp: dict) -> Optional[dict]:
 def build_story(inp: dict) -> Optional[dict]:
     if inp.get("sector_class") in _LENDERS:
         return None
+    # Profit from DSE's table when it has two years or more (never mixed with
+    # the Amarstock line, which is often standalone and a year late); the
+    # Amarstock profit only for a company DSE's table gives too little for.
+    dse = dict(dse_profit_years(inp))
+    use_dse = len(dse) >= 2
     rows = []
+    seen: set[int] = set()
     for r in sorted(inp.get("extended_financials") or [], key=lambda r: int(r.get("year") or 0)):
-        rev, np_, eq = _f(r.get("revenue")), _f(r.get("net_profit")), _f(r.get("total_equity"))
+        y = int(r["year"])
+        rev, eq = _f(r.get("revenue")), _f(r.get("total_equity"))
+        np_ = dse.get(y) if use_dse else _f(r.get("net_profit"))
+        # Revenue below the year's profit is not sales (MPETROLEUM books its
+        # commission as revenue and earns mostly interest: a 209% "margin";
+        # insurers' revenue line is a small item). A gap, as in the score.
+        if rev is not None and np_ is not None and np_ > 0 and rev < np_:
+            rev = None
         if rev is None and np_ is None:
             continue
-        rows.append({"year": int(r["year"]), "revenue_cr": _cr_of(rev), "profit_cr": _cr_of(np_),
+        seen.add(y)
+        rows.append({"year": y, "revenue_cr": _cr_of(rev), "profit_cr": _cr_of(np_),
                      "margin_pct": round(np_ / rev * 100.0, 1) if np_ is not None and rev and rev > 0 else None,
                      "roe_pct": round(np_ / eq * 100.0, 1) if np_ is not None and eq and eq > 0 else None})
+    if use_dse:
+        # Years DSE has and the accounts don't yet (FY2026 from the notice).
+        for y, v in dse.items():
+            if y not in seen and (not rows or y > rows[0]["year"]):
+                rows.append({"year": y, "revenue_cr": None, "profit_cr": _cr_of(v),
+                             "margin_pct": None, "roe_pct": None})
+        rows.sort(key=lambda r: r["year"])
     rows = rows[-10:]
     if len([r for r in rows if r["revenue_cr"]]) < 3:
         return None
@@ -2772,9 +2834,17 @@ def build_sector(inp: dict) -> Optional[dict]:
         return None, len(ordered)
 
     ranks = []
-    sales = {c: e["revenue"] for c, e in ext_latest.items() if _pos(e.get("revenue"))}
-    margin = {c: e["net_profit"] / e["revenue"] * 100.0 for c, e in ext_latest.items()
-              if _pos(e.get("revenue")) and _f(e.get("net_profit")) is not None}
+    def real_sales(e: dict) -> Optional[float]:
+        # Revenue below the year's profit is not sales (MPETROLEUM, insurers):
+        # a gap, as in the score (scoring_service._effective_revenue).
+        rev, np_ = _f(e.get("revenue")), _f(e.get("net_profit"))
+        if not _pos(rev):
+            return None
+        return None if np_ is not None and np_ > 0 and rev < np_ else rev
+
+    sales = {c: real_sales(e) for c, e in ext_latest.items() if real_sales(e)}
+    margin = {c: e["net_profit"] / real_sales(e) * 100.0 for c, e in ext_latest.items()
+              if real_sales(e) and _f(e.get("net_profit")) is not None}
     roe = {p["trading_code"]: _f(p.get("roe_pct")) for p in peers if _f(p.get("roe_pct")) is not None}
     growth = {p["trading_code"]: _f(p.get("eps_yoy_pct")) for p in peers if _f(p.get("eps_yoy_pct")) is not None}
     pe = {p["trading_code"]: _f(p.get("current_pe")) for p in peers if _pos(p.get("current_pe"))}
@@ -3394,19 +3464,29 @@ def build_red_flags(inp: dict, *, cash: Optional[dict] = None, dividend: Optiona
     rows = _owner_rows(inp.get("holdings") or [])
     if len(rows) >= 2:
         d1, h1 = rows[-1]
-        base = None
-        for d, h in rows:
+        base, bi_ = None, None
+        for i, (d, h) in enumerate(rows):
             if (d1 - d).days <= OWNER_EXIT_DAYS:
-                base = (d, h)
+                base, bi_ = (d, h), i
                 break
         exit_line = None
         if base and base[0] != d1:
             for key, en, bn_ in (("foreign_pct", "Foreign investors", "বিদেশি বিনিয়োগকারীদের"),
                                  ("institute_pct", "Institutions", "প্রতিষ্ঠানগুলোর")):
-                peak = max((_f(h.get(key)) or 0, d) for d, h in rows if (d1 - d).days <= OWNER_EXIT_DAYS)
+                # Against a fixed point (the oldest report in the window), not
+                # the highest one: CITYBANK's foreign share read 4.8 → 10.0 →
+                # 5.9 in a reclassification month and was called "sold" while
+                # it held more than a year earlier (2026-12-09). A base that is
+                # itself a one-month jump of OWNER_JUMP_PP or more is read
+                # from the report before it.
+                b_val, b_date = _f(base[1].get(key)), base[0]
+                if bi_ and b_val is not None:
+                    prev = _f(rows[bi_ - 1][1].get(key))
+                    if prev is not None and b_val - prev >= OWNER_JUMP_PP:
+                        b_val, b_date = prev, rows[bi_ - 1][0]
                 now = _f(h1.get(key))
-                if now is not None and peak[0] - now > OWNER_EXIT_PP:
-                    f_en, f_bn = _mon(peak[1])
+                if now is not None and b_val is not None and b_val - now > OWNER_EXIT_PP:
+                    f_en, f_bn = _mon(b_date)
                     exit_line = (f"{en} have sold part of their shares since {f_en}.",
                                  f"{f_bn}-এর পর থেকে {bn_} হাতে থাকা শেয়ার কমে গেছে।")
                     break

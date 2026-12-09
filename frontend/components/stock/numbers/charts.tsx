@@ -129,23 +129,27 @@ export function GroupBars({
   );
 }
 
-/** Cash and bonus dividend stacked in one bar a year. */
+/** Cash and bonus dividend a year, side by side, each its own figure. They
+ *  were stacked and labelled with their sum until 2026-12-09 (WALTONHIL
+ *  "190%" = 180% cash + 10% bonus), but taka of cash and new shares are not
+ *  one quantity. The label is the cash; a bonus adds a gold "+10%" over it. */
 export function StackBars({ points, aria }: { points: { x: string; a: number; b: number }[]; aria: string }) {
   if (!points.length) return null;
-  const max = Math.max(1, ...points.map((p) => p.a + p.b));
+  const max = Math.max(1, ...points.map((p) => Math.max(p.a, p.b)));
   return (
-    <div className="snc" role="img" aria-label={aria}>
+    <div className="snc snc-pair" role="img" aria-label={aria}>
       <div className="snc-plot">
         {points.map((p) => {
           const ha = (p.a / max) * 100;
           const hb = (p.b / max) * 100;
-          const total = p.a + p.b;
+          const top = Math.max(ha, hb);
           return (
             <span key={p.x} className="snc-col">
-              {p.a > 0 && <i style={{ bottom: 0, height: `${ha}%` }} />}
-              {p.b > 0 && <i data-alt="1" style={{ bottom: `${ha}%`, height: `${hb}%` }} />}
-              <b className="nums" style={{ bottom: `calc(${ha + hb}% + 2px)` }}>
-                {total > 0 ? `${Math.round(total * 10) / 10}%` : "0"}
+              {p.a > 0 && <i data-side={p.b > 0 ? "l" : undefined} style={{ bottom: 0, height: `${ha}%` }} />}
+              {p.b > 0 && <i data-alt="1" data-side={p.a > 0 ? "r" : undefined} style={{ bottom: 0, height: `${hb}%` }} />}
+              <b className="nums" style={{ bottom: `calc(${top}% + 2px)` }}>
+                {p.b > 0 && <small data-alt="1">+{Math.round(p.b * 10) / 10}%</small>}
+                {p.a > 0 ? `${Math.round(p.a * 10) / 10}%` : p.b > 0 ? "" : "0"}
               </b>
             </span>
           );

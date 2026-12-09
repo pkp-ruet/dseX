@@ -361,6 +361,14 @@
   font-size: var(--fs-2xs); font-weight: 600; color: var(--text); line-height: 1.2;
 }
 .snc-col b[data-neg] { color: var(--negative); }
+/* Cash and bonus side by side (StackBars): two units, never one stacked sum. */
+.snc-pair .snc-plot { padding-top: 36px; }
+.snc-pair .snc-col i,
+.snc-pair .snc-col i[data-alt] ~ i,
+.snc-pair .snc-col i:has(+ i[data-alt]) { border-radius: 4px 4px 0 0; }
+.snc-pair .snc-col i[data-side="l"] { left: 8%; right: 52%; }
+.snc-pair .snc-col i[data-side="r"] { left: 52%; right: 8%; }
+.snc-pair .snc-col b small { display: block; font-size: var(--fs-2xs); color: var(--gold-ink); }
 .snc-zero { position: absolute; left: 0; right: 0; height: 1px; background: var(--text-muted); }
 .snc-ref { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--text-muted); }
 .snc-ref em { position: absolute; right: 0; top: -18px; font-style: normal; font-size: var(--fs-2xs); color: var(--text-muted); }

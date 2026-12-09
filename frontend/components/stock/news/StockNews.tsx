@@ -42,6 +42,8 @@ const MEANS_KIND: Partial<Record<NoticeKind, AnalysisChange["kind"]>> = { result
 
 const SHOWN = 12;
 const AFTER_DAYS = 3;
+const MATCH_DAYS = 3;
+const daysApart = (a: string, b: string) => Math.abs(Date.parse(b) - Date.parse(a)) / 86_400_000;
 
 type Item =
   | { type: "notice"; date: string; n: PlainNotice; means: AnalysisChange | null }
@@ -151,9 +153,20 @@ export default function StockNews({
 
   const all: Item[] = useMemo(() => {
     const used = new Set<AnalysisChange>();
+    // A change belongs to a notice only when it came within MATCH_DAYS of it.
+    // Any later change used to qualify, so April's "Q3 Financials" notice took
+    // October's yearly results (which DSE posts inside the dividend notice) and
+    // a full year read as third-quarter results (UPGDCL, OLYMPIC; 2026-12-09).
+    // A dividend notice also claims that same-day yearly results change.
+    const near = (c: AnalysisChange, n: PlainNotice) => c.date >= n.date && daysApart(n.date, c.date) <= MATCH_DAYS;
     const out: Item[] = notices.map((n) => {
       const want = MEANS_KIND[n.kind];
-      const means = want ? changes.find((c) => c.kind === want && c.date >= n.date && !used.has(c)) ?? null : null;
+      const kinds: AnalysisChange["kind"][] = !want ? [] : want === "dividend" ? ["dividend", "results"] : [want];
+      let means: AnalysisChange | null = null;
+      for (const k of kinds) {
+        means = changes.find((c) => c.kind === k && !used.has(c) && near(c, n)) ?? null;
+        if (means) break;
+      }
       if (means) used.add(means);
       return { type: "notice", date: n.date, n, means };
     });
@@ -161,7 +174,7 @@ export default function StockNews({
     // empty row for them.
     if (open) {
       for (const c of changes) {
-        if (!used.has(c) && c.kind !== "results" && c.kind !== "dividend") out.push({ type: "ours", date: c.date, c });
+        if (!used.has(c)) out.push({ type: "ours", date: c.date, c });
       }
     }
     out.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));

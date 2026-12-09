@@ -191,7 +191,19 @@ def _join(sentences: list[Optional[dict]]) -> Optional[dict]:
 def _profit_years(inp: dict) -> tuple[list[tuple[int, float]], str]:
     """(year, profit) oldest first, last 6, and its unit: ৳ crore from the
     audited accounts, else profit a share from DSE's table (GP, insurers: the
-    accounts we scrape carry no profit line for some companies)."""
+    accounts we scrape carry no profit line for some companies).
+
+    DSE's own table first (with the year a dividend notice reported before the
+    table): the Amarstock line ran a year or more late for 133 companies and
+    books banks' profit at about twice DSE's (2026-12-09)."""
+    dse = sr.dse_profit_years(inp)
+    if len(dse) >= 2:
+        return [(y, round(v / 1e7, 1)) for y, v in dse][-6:], "crore"
+    if inp.get("sector_class") in sr._LENDERS:
+        rows = []   # a lender's Amarstock profit is not DSE's: EPS below
+        eps = [(r["_year"], round(sr._fin_eps(r), 2)) for r in sr._sorted_fin(inp.get("financials") or [])
+               if sr._fin_eps(r) is not None]
+        return (eps[-6:], "share") if len(eps) >= 2 else ([], "crore")
     rows = []
     for r in sorted(inp.get("extended_financials") or [], key=lambda r: int(r.get("year") or 0)):
         try:
@@ -714,6 +726,11 @@ def _dividend_part(inp: dict, sec: dict, row: dict) -> dict:
               if lower else None)
         if lower:
             brief_tone = "fair"
+            # The brief goes to "Keep an eye on" when amber, so it says what
+            # is amber: "It pays a cash dividend every year" sat there as a
+            # warning (MARICO, GP; ~137 companies, 2026-12-09).
+            brief = bi(f"It pays less cash a share than it did in {best[0]}.",
+                       f"{best[0]} সালের চেয়ে এখন শেয়ারপ্রতি কম নগদ ডিভিডেন্ড দেয়।")
             # The cover's dividend row says why it is amber (RENATA: paid
             # every year, but ৳5.50 against ৳14.50 in 2021).
             tile = bi(f"Pays less than in {best[0]}", f"{best[0]} সালের চেয়ে কম দেয়")

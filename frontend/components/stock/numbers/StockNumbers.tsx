@@ -239,13 +239,23 @@ export default function StockNumbers({ detail, report }: { detail: CompanyDetail
     .filter((f) => num(f.cash_dividend_pct) != null || num(f.stock_dividend_pct) != null)
     .map((f) => ({ x: yr(f), a: num(f.cash_dividend_pct) ?? 0, b: num(f.stock_dividend_pct) ?? 0 }));
 
-  // Profit and sales in ৳ crore: the report's ten-year story, else DSE's profit line.
+  // Profit in ৳ crore: DSE's own table first (the year a dividend notice
+  // reported, before the table has it, as its EPS × today's shares), the
+  // report's story only for a company DSE's table gives too little for. The
+  // story came first until 2026-12-09, and its Amarstock line runs a year late.
   const story = report?.sections.story?.years ?? [];
   const profitByYear = new Map<number, number>();
-  for (const y of story) if (y.profit_cr != null) profitByYear.set(y.year, y.profit_cr);
   for (const f of fins) {
+    const y = num(f.year);
     const mn = num(f.profit_mn);
-    if (!profitByYear.has(num(f.year)!) && mn != null) profitByYear.set(num(f.year)!, mn / 10);
+    const eps = epsOf(f);
+    if (y == null) continue;
+    if (mn != null) profitByYear.set(y, mn / 10);
+    else if (f.provisional && eps != null && shares) profitByYear.set(y, Math.round((eps * shares) / 1e6) / 10);
+  }
+  if (profitByYear.size < 2) {
+    profitByYear.clear();
+    for (const y of story) if (y.profit_cr != null) profitByYear.set(y.year, y.profit_cr);
   }
   const profitPts: BarPoint[] = [...profitByYear.entries()]
     .sort((a, b) => a[0] - b[0])

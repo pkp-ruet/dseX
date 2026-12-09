@@ -103,7 +103,7 @@ function BusinessPicture({ part }: { part: AnalysisPart }) {
           of={r.of}
           label={`${r.label.en}: number ${r.rank} of ${r.of}`}
           name={<>{tx(r.label)} · {tx(r.value)}</>}
-          value={<T en={`No. ${r.rank} of ${r.of}`} bn={`${r.of}টির মধ্যে ${r.rank}`} />}
+          value={<><T en="No. " bn={`${r.of}টির মধ্যে `} />{r.rank}<T en={` of ${r.of}`} bn="" /></>}
         />
       ))}
       <p className="mt-2 flex justify-between text-xs font-semibold text-text-main">

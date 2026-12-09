@@ -200,8 +200,17 @@ def _q_growth(sections: dict, parts: dict) -> dict:
     # A year earlier: the last full year's change (when this year is a
     # quarter, that is the newest yearly figure; when it is a full year, the
     # one before it).
+    # Placed by the result's own fiscal year, never by the series' end: the
+    # accounts could stop a year short, and "In 2024 profit went up" was said
+    # beside FY2026 results (OLYMPIC, 2026-12-09).
     before = None
-    pair = (series[-3], series[-2]) if full and n >= 3 else (series[-2], series[-1]) if not full and n >= 2 else None
+    pos = {y: i for i, (y, _) in enumerate(series)}
+    fy = ty.get("_fy_year")
+    if fy is not None:
+        i = pos.get(fy - 1)   # the newest full year before this result
+        pair = (series[i - 1], series[i]) if i is not None and i >= 1 else None
+    else:
+        pair = (series[-3], series[-2]) if full and n >= 3 else (series[-2], series[-1]) if not full and n >= 2 else None
     if pair and pair[0][1] > 0:
         ch = (pair[1][1] - pair[0][1]) / pair[0][1] * 100
         if ch >= GROWING:

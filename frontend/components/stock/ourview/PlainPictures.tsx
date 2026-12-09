@@ -78,7 +78,12 @@ function Ranks({ p }: { p: Extract<PlainPicture, { kind: "ranks" }> }) {
         <div key={i}>
           <span>{tx(r.label)}</span>
           <b data-tone={r.tone}>
-            <T en={`No. ${r.rank}`} bn={`${r.rank} নম্বর`} />
+            {/* The number once, outside the language pair: both halves sit in
+                the HTML, and "No. 5" + "5 নম্বর" read as "No. 55" to anything
+                that reads the page's text (2026-12-09). */}
+            <T en="No. " bn="" />
+            {r.rank}
+            <T en="" bn=" নম্বর" />
           </b>
           <small>
             <T en={`of ${r.of}`} bn={`${r.of}টির মধ্যে`} />
