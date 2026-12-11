@@ -187,6 +187,12 @@ def _events(db, start30: datetime, start7: datetime, admins: list[str], premium:
     return next(db["user_events"].aggregate(pipeline, allowDiskUse=True), {})
 
 
+def _funnel(now: datetime, admins: list[str]) -> dict:
+    from backend.services.money_funnel_service import build as build_funnel
+
+    return build_funnel(now, admins)
+
+
 def _build() -> dict:
     t0 = time.perf_counter()
     db = get_db()
@@ -315,6 +321,8 @@ def _build() -> dict:
         ),
         "stocks": [{"code": r["_id"], "users": r["users"], "views": r["views"]}
                    for r in events.get("stocks", []) if r.get("_id")],
+        # From a Premium lock to paying (money_funnel.py); None when it fails.
+        "funnel": _safe(lambda: _funnel(now, admins), None),
     }
     log.info("admin analytics built in %.1fs", out["build_seconds"])
     return out

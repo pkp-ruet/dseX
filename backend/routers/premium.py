@@ -30,6 +30,8 @@ class PaymentBody(BaseModel):
     transfer: str = Field("", max_length=10)
     account_last4: str = Field("", max_length=10)
     reference: str = Field("", max_length=80)
+    # Which Premium button brought the reader to the plans ("stock-promo" …).
+    src: str = Field("", max_length=60)
 
 
 @router.post("/payments")
@@ -39,7 +41,7 @@ def submit_payment(body: PaymentBody, current_user: dict = Depends(get_current_u
     earlier payment is still waiting to be checked, 422 on bad input."""
     try:
         doc = payments.submit_payment(current_user, body.plan, body.method, body.sender,
-                                      body.transfer, body.account_last4, body.reference)
+                                      body.transfer, body.account_last4, body.reference, body.src)
     except ValueError as e:
         code = str(e)
         status = 409 if code == payments.ERR_PENDING else 422
@@ -81,3 +83,22 @@ def start_free_week(body: FreeWeekBody, current_user: dict = Depends(get_current
         "premium_until": until.isoformat(),
         "user": public_user(get_user_by_id(current_user["user_id"])),
     }
+
+
+class FunnelEventBody(BaseModel):
+    name: str = Field(..., max_length=40)
+    area: str = Field("", max_length=60)
+    lock: str = Field("", max_length=80)
+
+
+@router.post("/funnel")
+def funnel_event(body: FunnelEventBody, current_user: dict = Depends(get_current_user)):
+    """One Premium step the browser saw (a lock shown or tapped, the pay sheet
+    opened …), kept for the admin page's money funnel (money_funnel.py)."""
+    from backend.services.money_funnel_service import record
+
+    try:
+        kept = record(current_user, body.name, body.area, body.lock)
+    except Exception:  # noqa: BLE001 — analytics must never fail the reader
+        kept = False
+    return {"ok": True, "kept": kept}

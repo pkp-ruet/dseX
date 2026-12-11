@@ -171,7 +171,7 @@ THE app map — every page belongs to one place; the menu, footer, bottom bar, b
 | `/stock-insights/*` | Six Premium research reports (URLs kept). |
 | `/learn`, `/blog` | Three sections (Getting started free, Investing basics, Advanced Premium after the first section); lessons are data in `lib/learn/`. Never rename a live slug. |
 | `/premium` | Plans first (3 months ৳299 · 1 year ৳999), one tick list, pay in a 3-step sheet (`PaySheet`). |
-| `/admin/analytics`, `/admin/payments`, `/admin/feedback` | Admin only. Analytics counted in Mongo (`usage_analytics_service`); never stream raw `user_events` to Python. |
+| `/admin/analytics`, `/admin/payments`, `/admin/feedback` | Admin only. Analytics counted in Mongo (`usage_analytics_service`); never stream raw `user_events` to Python. The **money funnel** (2026-12-11, `money_funnel.py` pure + `money_funnel_service.py`): free readers active → saw a lock → tapped → opened /premium → opened the pay sheet → sent → paid, where readers tap, and where payers came from (payment `src`, else free week, else the page before /premium). Lock steps come from `funnel_events` (180-day TTL), which `lib/track.ts` `trackEvent` fills for signed-in readers from the Premium GA events (`FUNNEL_EVENTS`); a new Premium event name goes in both lists. |
 
 ### Premium
 

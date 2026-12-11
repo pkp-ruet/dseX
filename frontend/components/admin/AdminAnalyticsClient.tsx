@@ -6,6 +6,7 @@ import { useAuth } from "@/context/AuthContext";
 import {
   apiGetAdminAnalytics,
   type AdminAnalyticsResponse,
+  type AdminFunnel,
   type AdminGroupFigures,
   type AdminRenewalRow,
 } from "@/lib/api";
@@ -142,6 +143,107 @@ function Renewals({ r }: { r: NonNullable<AdminAnalyticsResponse["premium"]["ren
         </div>
       )}
     </>
+  );
+}
+
+/** From a Premium lock to paying (backend money_funnel.py). */
+function FunnelBlock({ f }: { f: AdminFunnel }) {
+  const from = shortDate(f.from.slice(0, 10));
+  const max = Math.max(1, f.steps[0]?.n ?? 1);
+  const short = Date.parse(f.to) - Date.parse(f.from) < 29 * 86_400_000;
+  return (
+    <Block
+      title="From a Premium lock to paying"
+      note={`${from} to today · free readers only (paying members and admins left out)`}
+    >
+      {!f.recording && (
+        <p className="mb-3 text-sm text-text-muted">
+          Locks seen, locks tapped and the pay sheet are counted from the first visit after this version is live.
+        </p>
+      )}
+      {f.recording && short && (
+        <p className="mb-3 text-sm text-text-muted">
+          We started counting locks on {from}, so every step here starts that day too.
+        </p>
+      )}
+      <ol className="flex flex-col gap-2.5">
+        {f.steps.map((s) => (
+          <li key={s.key} className="grid grid-cols-[minmax(0,11rem)_1fr_auto] items-center gap-3 text-sm">
+            <span className="text-text-main">{s.label}</span>
+            <span className="h-2.5 overflow-hidden rounded-full bg-surface-2">
+              {s.n != null && (
+                <span className="block h-full rounded-full bg-primary" style={{ width: `${Math.max(1, (s.n / max) * 100)}%` }} />
+              )}
+            </span>
+            <span className="nums w-28 text-right">
+              <span className="font-semibold text-text-main">{s.n == null ? "–" : n(s.n)}</span>
+              {s.of_prev != null && <span className="block text-xs text-text-muted">{pc(s.of_prev)} of the step before</span>}
+            </span>
+          </li>
+        ))}
+      </ol>
+      <p className="mt-3 text-xs text-text-muted">
+        Each step counts readers who did it at least once. A reader can open the plans page from the menu without tapping a lock.
+      </p>
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+        <div className="min-w-0">
+          <h3 className="mb-2 text-sm font-semibold text-text-main">Where readers tap</h3>
+          {f.areas.length === 0 ? (
+            <p className="text-sm text-text-muted">No locks recorded yet.</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-0 text-sm">
+                <thead>
+                  <tr className="border-b border-border text-xs text-text-muted">
+                    <th className="py-2 pr-3 text-left font-semibold" scope="col">Where</th>
+                    <th className="py-2 pr-3 text-right font-semibold" scope="col">Saw</th>
+                    <th className="py-2 pr-3 text-right font-semibold" scope="col">Tapped</th>
+                    <th className="py-2 text-right font-semibold" scope="col">Paid after</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {f.areas.map((a) => (
+                    <tr key={a.key} className="border-b border-border">
+                      <td className="py-2 pr-3 text-text-main">{a.label}</td>
+                      <td className="nums py-2 pr-3 text-right">{n(a.saw)}</td>
+                      <td className="nums py-2 pr-3 text-right">
+                        {n(a.tapped)}
+                        {a.tap_pct != null && <span className="block text-xs text-text-muted">{pc(a.tap_pct)}</span>}
+                      </td>
+                      <td className="nums py-2 text-right">
+                        {n(a.paid)}
+                        {a.paid_pct != null && <span className="block text-xs text-text-muted">{pc(a.paid_pct)} of taps</span>}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+        <div className="min-w-0">
+          <h3 className="mb-2 text-sm font-semibold text-text-main">Where payers came from · {n(f.payers_total)}</h3>
+          {f.payers.length === 0 ? (
+            <p className="text-sm text-text-muted">No payments in this window.</p>
+          ) : (
+            <ul className="flex flex-col">
+              {f.payers.map((r) => (
+                <li key={r.key} className="flex items-baseline justify-between gap-3 border-b border-border py-2 text-sm">
+                  <span className="text-text-main">{r.label}</span>
+                  <span className="nums">
+                    {n(r.n)} <span className="text-xs text-text-muted">· {pc((r.n / Math.max(1, f.payers_total)) * 100)}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="mt-2 text-xs text-text-muted">
+            From the button that opened the plans page, else the free week, else the page just before it.
+          </p>
+        </div>
+      </div>
+    </Block>
   );
 }
 
@@ -433,6 +535,8 @@ export default function AdminAnalyticsClient() {
           </Block>
 
           <PremiumBlock d={data} />
+
+          {data.funnel && <FunnelBlock f={data.funnel} />}
 
 
           <div className="grid gap-4 lg:grid-cols-2">

@@ -139,7 +139,6 @@ RULES: list[Rule] = [
     _rule("watch-updates", "GET", r"^/api/watchlist/updates$", 30, 15),
     _rule("news-multi", "GET", r"^/api/news/multi$", 30, 15),
     _rule("prices", "GET", r"^/api/company/[^/]+/prices$", 60, 30),
-    _rule("rank-history", "GET", r"^/api/rankings/history/[^/]+$", 60, 30),
     _rule("compare", "GET", r"^/api/compare$", 60, 30),
     _rule("notifications", "GET", r"^/api/user/notifications$", 30, 15),
     _rule("notifications-unread", "GET", r"^/api/user/notifications/unread$", 60, 30),
@@ -151,6 +150,8 @@ RULES: list[Rule] = [
     _rule("survey", "PATCH POST", r"^/api/user/survey", 60, 20),
     _rule("payment", "POST", r"^/api/user/premium/payments$", 10 * PER_HOUR, 5),
     _rule("free-week", "POST", r"^/api/user/premium/trial$", 10 * PER_HOUR, 5),
+    # The money funnel's Premium steps (one per lock seen / tapped): generous, only stops scripts.
+    _rule("funnel", "POST", r"^/api/user/premium/funnel$", 120, 60),
     _rule("rank-alerts", "POST", r"^/api/user/rank-alerts", 30, 15),
     _rule("div-reminders", "POST", r"^/api/user/dividend-reminders", 30, 15),
     _rule("watch-rules", "PUT POST", r"^/api/user/watch-rules/", 30, 15),

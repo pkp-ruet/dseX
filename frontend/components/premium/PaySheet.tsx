@@ -6,6 +6,7 @@ import Button from "@/components/ui/Button";
 import { T } from "@/components/i18n/T";
 import { IconCheck, IconChevronRight } from "@/components/ui/icons";
 import { useLang } from "@/context/LangContext";
+import { readPremiumContext } from "@/lib/premium-context";
 import { apiSubmitPayment, type BankTransfer, type PayMethod, type PremiumPlansResponse } from "@/lib/api";
 import { AUTH_USER_UPDATED_EVENT, setStoredUser } from "@/lib/auth";
 import { authHref } from "@/lib/next-path";
@@ -139,10 +140,11 @@ export default function PaySheet({
     setError(null);
     setBusy(true);
     try {
+      const src = paySource();
       const { payment, user } = await apiSubmitPayment(
         isBank && transfer
-          ? { plan, method, transfer, account_last4: last4, reference: reference.trim() }
-          : { plan, method, sender },
+          ? { plan, method, transfer, account_last4: last4, reference: reference.trim(), src }
+          : { plan, method, sender, src },
       );
       setStoredUser(user);
       window.dispatchEvent(new CustomEvent(AUTH_USER_UPDATED_EVENT));
@@ -564,4 +566,15 @@ export default function PaySheet({
       {body}
     </Sheet>
   );
+}
+
+/** Which Premium button brought the reader to the plans: the page's `?src=`,
+ *  else the lock they tapped (premium-context), else nothing. */
+function paySource(): string {
+  try {
+    const fromUrl = new URLSearchParams(window.location.search).get("src");
+    return (fromUrl || readPremiumContext()?.from || "").slice(0, 60);
+  } catch {
+    return "";
+  }
 }

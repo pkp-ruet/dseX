@@ -133,6 +133,7 @@ def startup():
     from backend.services.portfolio_daily import ensure_indexes as ensure_portfolio_daily_indexes
     from backend.services.payments import ensure_payment_indexes
     from backend.services.survey_service import ensure_indexes as ensure_survey_indexes
+    from backend.services.money_funnel_service import ensure_indexes as ensure_funnel_indexes
     from backend.services.db_service import get_db as _get_db, watch_data_mark
 
     for name, fn in (
@@ -146,6 +147,7 @@ def startup():
         ("portfolio_daily", ensure_portfolio_daily_indexes),
         ("payments", ensure_payment_indexes),
         ("survey", ensure_survey_indexes),
+        ("funnel_events", ensure_funnel_indexes),
         ("stock_visits", _ensure_stock_visits),
         # Pick up a job's data change even when its refresh call never arrives
         # (db_service "The data mark").

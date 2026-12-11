@@ -273,7 +273,8 @@ def user_payments(user_id: str, limit: int = 20) -> list[dict]:
 
 
 def submit_payment(user: dict, plan: str, method: str, sender_raw: str = "",
-                   transfer: str = "", last4_raw: str = "", reference_raw: str = "") -> dict:
+                   transfer: str = "", last4_raw: str = "", reference_raw: str = "",
+                   src: str = "") -> dict:
     """Record a payment and, unless this account has had one revoked, add the
     plan's days now. bKash / Nagad need the sender number; a bank transfer
     needs NPSB / BEFTN and the account's last 4 digits (reference optional).
@@ -314,6 +315,10 @@ def submit_payment(user: dict, plan: str, method: str, sender_raw: str = "",
         "granted": False,
         "created_at": now,
     }
+    # Which Premium button brought the reader here (the money funnel, 2026-12-11).
+    from backend.services.money_funnel import clean
+    if clean(src):
+        doc["src"] = clean(src)
     try:
         _payments().insert_one(doc)
     except DuplicateKeyError:

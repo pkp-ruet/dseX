@@ -1642,6 +1642,8 @@ export async function apiSubmitPayment(body: {
   transfer?: BankTransfer;
   account_last4?: string;
   reference?: string;
+  /** Which Premium button brought the reader here (the admin page's money funnel). */
+  src?: string;
 }): Promise<{ payment: PremiumPayment; user: AuthUser }> {
   return apiAuthFetch("/api/user/premium/payments", { method: "POST", body: JSON.stringify(body) });
 }
@@ -2773,6 +2775,26 @@ export interface AdminEnding {
 }
 
 /** GET /api/admin/analytics — the whole short page. */
+export interface AdminFunnelStep {
+  key: "active" | "saw" | "tapped" | "plans" | "pay_open" | "sent" | "paid";
+  label: string;
+  /** Distinct readers; null for the lock steps before they were recorded. */
+  n: number | null;
+  of_first: number | null;
+  of_prev: number | null;
+}
+
+export interface AdminFunnel {
+  from: string;
+  to: string;
+  /** Whether the lock steps were being recorded for this window. */
+  recording: boolean;
+  steps: AdminFunnelStep[];
+  areas: { key: string; label: string; saw: number; tapped: number; paid: number; tap_pct: number | null; paid_pct: number | null }[];
+  payers: { key: string; label: string; n: number }[];
+  payers_total: number;
+}
+
 export interface AdminAnalyticsResponse {
   generated_at: string;
   build_seconds?: number;
@@ -2825,6 +2847,8 @@ export interface AdminAnalyticsResponse {
   groups: { free: AdminGroupFigures; premium: AdminGroupFigures };
   areas: { key: string; label: string; free: number; premium: number; free_pct: number; premium_pct: number }[];
   stocks: { code: string; users: number; views: number }[];
+  /** From a Premium lock to paying (backend money_funnel.py); null when it failed. */
+  funnel?: AdminFunnel | null;
 }
 
 /** One plan's renewals: each payment of that plan, by what came after it ran out. */
