@@ -17,32 +17,6 @@ import type { GuideItem, GuideLesson, GuideNext, GuideQuestion, GuideQuestionKey
 import type { Bi, Tone } from "@/lib/stock-report";
 import { PfFigures, PfPictureView } from "../report/PfArea";
 
-/**
- * The portfolio check, simpler (2026-12-06, user: "check section of portfolio
- * is very complex and hard to understand … we are saying lot of things
- * redundant"; mockup https://claude.ai/artifact/G2kYU17joNW4movTdo44rQ).
- * Four blocks, one fact said once:
- *  1. Your check: the grade, one line, the five questions as dots.
- *  2. Needs your attention: at most 3 cards, worst first (the careful notes,
- *     with a share's sell alert inside its card). Everything else one line.
- *  3. The five checks: the evidence. A fine check is one line; a check that
- *     needs a look shows its figures, or points up to its attention card.
- *  4. Your next step: one card.
- *
- * Still the guide's rules (`lib/portfolio-guide.ts`): it describes and asks;
- * it never orders a trade or names a share to buy. Styles `pfh-*` / `pfg-*` /
- * `pft-*` / `pfn-*` in `app/styles/portfolio.css`.
- */
-
-/** The five questions' names (the free card shows only these). */
-export const QUESTION_NAME: Record<GuideQuestionKey, { en: string; bn: string }> = {
-  companies: { en: "Do you own good businesses?", bn: "আপনার কোম্পানিগুলোর ব্যবসা কি ভালো?" },
-  spread: { en: "Is your money spread out?", bn: "আপনার বিনিয়োগ কি যথেষ্ট ছড়ানো?" },
-  prices: { en: "Are today's prices fair?", bn: "আজকের দাম কি ন্যায্য?" },
-  warnings: { en: "Do you know the warnings?", bn: "সতর্কতাগুলো কি জানেন?" },
-  cash: { en: "Does your money earn cash while you wait?", bn: "অপেক্ষার সময় কি বিনিয়োগ থেকে নগদ আয় আসছে?" },
-};
-
 /** A section's answer word, from its tone. */
 const TOPIC_WORD: Record<Tone, Bi> = {
   good: { en: "Looks fine", bn: "ঠিক আছে" },

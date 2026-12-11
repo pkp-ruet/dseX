@@ -65,8 +65,6 @@ export const PRICE_PRESETS: { min: number | null; max: number | null; en: string
 export const SORT_NAME: ListSort = { id: "name", label: { en: "Company, A to Z", bn: "কোম্পানি, নাম অনুযায়ী" }, dir: "asc" };
 /** "Share price, low to high". */
 export const SORT_PRICE: ListSort = { id: "price", label: { en: "Share price, low to high", bn: "শেয়ারের দাম, কম থেকে বেশি" }, dir: "asc" };
-/** "Today's change". */
-export const SORT_CHANGE: ListSort = { id: "change", label: { en: "Today's change", bn: "আজকের দামের পরিবর্তন" }, dir: "desc" };
 
 export function inPrice(price: number | null | undefined, i: number): boolean {
   const p = PRICE_PRESETS[i];
@@ -134,9 +132,6 @@ export function pct(x: number | null | undefined, signed = false): string | null
 
 /** The same figure in both languages (numbers read the same in Bengali). */
 export const same = (s: string, tone: FigTone = ""): Bi & { tone: FigTone } => ({ en: s, bn: s, tone });
-
-/** The one dash for "no figure". */
-export const NO_FIG: Bi = { en: "—", bn: "—" };
 
 /** Today's price, move, sector and group for a code: what a research list's
  *  rows borrow from the scores (the reports carry no prices). */

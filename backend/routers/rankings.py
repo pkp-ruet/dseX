@@ -1,46 +1,13 @@
-"""
-The rankings page's Premium parts (2026-10-31, the Premium Desk plan step 3).
-
-Public reads like every other: the page hides the Premium parts from free
-readers (screen-only). Rank alerts are Premium and checked server-side.
-"""
+"""Rank alerts (Premium, checked server-side). The ranking page's other reads
+were removed 2026-12-11: the page reads `/api/scores`."""
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, field_validator
 
 from backend.routers.auth import get_current_user
 from backend.services import rank_alerts
 from backend.services.entitlements import is_premium
-from backend.services.rank_history_service import company_ranks, week_movers
-from backend.services.rank_today_service import rankings_today
 
 router = APIRouter(tags=["rankings"])
-
-
-@router.get("/api/rankings/history/{code}")
-def rank_history(code: str):
-    """One company's rank on every trading day of the last year ({d, r, n}),
-    its best and worst, and today's signal with its reason."""
-    if not code or len(code) > 20:
-        raise HTTPException(status_code=404, detail="Unknown company")
-    out = company_ranks(code)
-    if out is None:
-        raise HTTPException(status_code=404, detail="Unknown company")
-    return out
-
-
-@router.get("/api/rankings/today")
-def rankings_today_route():
-    """The ranking page's extras: serious warnings from each company's stock
-    report, who moved to a better or lower group this week, and every
-    company's rank on the first day of the history."""
-    return rankings_today()
-
-
-@router.get("/api/rankings/movers")
-def rank_movers():
-    """The week's biggest rank moves (≥5 places, up to 8 each way) with the
-    reason in words, and how many companies changed grade."""
-    return week_movers()
 
 
 class RankAlertBody(BaseModel):

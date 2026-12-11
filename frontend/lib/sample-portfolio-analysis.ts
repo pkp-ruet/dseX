@@ -1,4 +1,4 @@
-import { flattenTiers, type ScoreItem, type ScoresResponse, type PortfolioHolding, type HoldingSignalInfo } from "@/lib/api";
+import { type ScoreItem, type PortfolioHolding, type HoldingSignalInfo } from "@/lib/api";
 import {
   analyzePortfolio,
   type AnalysisLang,
@@ -7,10 +7,6 @@ import {
   type PortfolioAnalysis,
 } from "@/lib/portfolio-analysis";
 import type { SamplePortfolio } from "@/lib/sample-portfolios";
-
-function flattenScores(scores: ScoresResponse): Map<string, ScoreItem> {
-  return new Map(flattenTiers(scores).map((s) => [s.trading_code.toUpperCase(), s]));
-}
 
 /** Sample portfolios carry no Buy more / Sell (2026-11-01): they are free
  *  pages, and the holding signal shows only in the portfolio's Premium
@@ -41,14 +37,6 @@ export interface SampleAnalysisResult {
   rows: ComputedRow[];
   priceMap: Map<string, ScoreItem>;
   analysis: PortfolioAnalysis;
-}
-
-export function buildSampleAnalysis(
-  portfolio: SamplePortfolio,
-  scores: ScoresResponse,
-  lang: AnalysisLang = "en",
-): SampleAnalysisResult {
-  return analyzeSample(portfolio, flattenScores(scores), lang);
 }
 
 /** The same run on a price map a page already holds (the sample pages' full

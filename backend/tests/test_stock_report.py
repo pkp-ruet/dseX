@@ -600,33 +600,6 @@ def test_full_report_reads_plainly():
                 assert len(_NUM.findall(sentence)) <= 3, sentence
 
 
-def test_answer_change_needs_two_days():
-    from backend.services.stock_report_service import settled_answer_change
-
-    buy, wait = sr.bi("Buy", "কেনা যায়"), sr.bi("Not yet", "এখন নয়")
-    row = lambda d, dec, w: {"date": d, "decision": dec, "answer_word": w, "answer_line": sr.bi("x", "ক")}  # noqa: E731
-    # Held two days after the change: news.
-    ch = settled_answer_change([row("2026-10-29", "wait", wait), row("2026-10-28", "wait", wait), row("2026-10-27", "buy", buy)])
-    assert ch and ch["from"] == buy and ch["to"] == wait and ch["day"] == "2026-10-29"
-    # One day only, or no change: not news.
-    assert settled_answer_change([row("2026-10-29", "wait", wait), row("2026-10-28", "buy", buy), row("2026-10-27", "buy", buy)]) is None
-    assert settled_answer_change([row("2026-10-29", "buy", buy), row("2026-10-28", "buy", buy), row("2026-10-27", "buy", buy)]) is None
-    assert settled_answer_change([row("2026-10-29", "wait", wait), row("2026-10-28", "wait", wait)]) is None
-
-
-def test_watcher_answer_event():
-    from backend.services.portfolio_watch import build_events, push_payload
-
-    facts = {"answers": {"GP": {"day": "2026-10-29", "decision": "wait", "from": sr.bi("Buy", "কেনা যায়"),
-                                "to": sr.bi("Not yet", "এখন নয়"),
-                                "line": sr.bi("A mostly strong company, but the price is high right now.", "ক।")}}}
-    events = build_events({}, facts, "2026-10-29", watched={"GP"})
-    assert len(events) == 1 and events[0]["kind"] == "answer" and events[0]["level"] == "watch"
-    assert events[0]["title_en"] == "Our answer on GP changed: Not yet"
-    assert events[0]["body_en"] == "It was Buy. A mostly strong company, but the price is high right now."
-    assert push_payload(events, "en")["url"] == "/stock/GP?src=watch#ch-answer"
-
-
 def test_buy_price_never_above_the_stop_buy_line():
     # 2026-10-30: SQURPHARMA read "buy under ৳234" beside "past ৳227 we'd stop
     # calling it a Buy". The buy price is capped at the near-the-top line.

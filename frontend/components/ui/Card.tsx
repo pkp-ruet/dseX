@@ -37,23 +37,3 @@ export default function Card({
     </Tag>
   );
 }
-
-interface CardHeaderProps {
-  title: ReactNode;
-  subtitle?: ReactNode;
-  /** Right-aligned slot (badge, action, etc.). */
-  right?: ReactNode;
-  className?: string;
-}
-
-export function CardHeader({ title, subtitle, right, className = "" }: CardHeaderProps) {
-  return (
-    <div className={`flex items-start justify-between gap-3 mb-3 ${className}`}>
-      <div className="min-w-0">
-        <h3 className="font-display text-base font-semibold text-text-main truncate">{title}</h3>
-        {subtitle && <p className="text-xs text-text-muted mt-0.5">{subtitle}</p>}
-      </div>
-      {right && <div className="shrink-0">{right}</div>}
-    </div>
-  );
-}

@@ -816,11 +816,6 @@ html[data-lang="bn"] .navbar-nav--guest .navbar-menu-label { display: none; }
   align-items: center;
   padding: 8px 16px;
 }
-.global-search-hint-bn {
-  margin-top: 6px;
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-}
 
 /* =====================================================================
    Footer — carries the page's bottom clearance for the fixed mobile bottom
@@ -902,43 +897,6 @@ html[data-lang="bn"] .navbar-nav--guest .navbar-menu-label { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ft-toggle svg { transition: none; }
-}
-
-/* =====================================================================
-   HubLinks — the "more ways in" strip on hub pages
-   (components/layout/HubLinks.tsx). Two columns on phones, three from 640px;
-   each link is a ≥44px card.
-   ===================================================================== */
-.hub-link {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 2px;
-  min-height: 44px;
-  padding: 10px 12px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border);
-  background: var(--surface);
-  text-decoration: none;
-  transition: border-color 0.15s, background 0.15s;
-}
-.hub-link:hover {
-  border-color: color-mix(in srgb, var(--primary) 34%, transparent);
-  background: color-mix(in srgb, var(--primary) 5%, var(--surface));
-}
-.hub-link:active {
-  background: color-mix(in srgb, var(--primary) 10%, var(--surface));
-}
-.hub-link-label {
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  line-height: 1.25;
-  color: var(--text);
-}
-.hub-link-sub {
-  font-size: var(--fs-2xs);
-  line-height: 1.3;
-  color: var(--text-muted);
 }
 
 /* =====================================================================
@@ -1056,15 +1014,6 @@ html[data-theme-pref="auto"] .theme-switch-opts [data-opt="auto"] {
   background: var(--surface-2);
   color: var(--primary-ink);
 }
-.theme-toggle {
-  width: 40px;
-  padding: 0;
-  justify-content: center;
-}
-.theme-toggle-sun { display: none; }
-html[data-theme="dark"] .theme-toggle-moon { display: none; }
-html[data-theme="dark"] .theme-toggle-sun { display: inline-flex; }
-.theme-toggle-moon { display: inline-flex; }
 
 /* ---------- page-load line (components/layout/NavProgress.tsx) ----------
    2px clay line along the top edge while a tapped page loads. */

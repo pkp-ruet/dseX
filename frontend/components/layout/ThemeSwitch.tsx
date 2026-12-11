@@ -43,26 +43,3 @@ export default function ThemeSwitch() {
     </div>
   );
 }
-
-/**
- * The navbar's one-tap toggle (desktop row): flips between light and dark
- * from whatever is on screen now. The moon shows in light mode, the sun in
- * dark mode — both are in the HTML, CSS shows one.
- */
-export function ThemeToggleButton({ className = "" }: { className?: string }) {
-  return (
-    <button
-      type="button"
-      className={`navbar-link theme-toggle ${className}`.trim()}
-      onClick={() => {
-        const now = document.documentElement.getAttribute("data-theme");
-        setTheme(now === "dark" ? "light" : "dark");
-      }}
-      aria-label="Light or dark screen / উজ্জ্বল বা অন্ধকার স্ক্রিন"
-      title="Light or dark screen"
-    >
-      <span className="theme-toggle-moon"><IconMoon size={16} /></span>
-      <span className="theme-toggle-sun"><IconSun size={16} /></span>
-    </button>
-  );
-}

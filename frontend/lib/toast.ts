@@ -31,8 +31,3 @@ export function toast(opts: ToastOptions | string): void {
   const detail: ToastOptions = typeof opts === "string" ? { message: opts } : opts;
   window.dispatchEvent(new CustomEvent<ToastOptions>(TOAST_EVENT, { detail }));
 }
-
-export function dismissToast(): void {
-  if (typeof window === "undefined") return;
-  window.dispatchEvent(new CustomEvent(TOAST_DISMISS_EVENT));
-}

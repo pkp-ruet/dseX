@@ -303,7 +303,6 @@
 .cmp-bars--mini { margin: 0; gap: var(--space-2); }
 .cmp-bars--mini .cmp-br { grid-template-columns: minmax(0, 8rem) minmax(0, 1fr) 3.6rem; gap: var(--space-2); }
 .cmp-bars--mini .cmp-br-co { -webkit-line-clamp: 1; }
-.fcc-more { padding-top: var(--space-2); border-top: 1px dashed var(--border); font-size: var(--fs-xs); font-weight: 600; color: var(--primary-ink); }
 
 /* "Compare GP with…" — the stock page's Compare button opens this sheet
    (2026-11-25, Compare moved onto the shares): the reader's own shares,

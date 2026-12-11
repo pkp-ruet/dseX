@@ -89,9 +89,6 @@ export const WANTS: Want[] = [
   },
 ];
 
-/** The two reports about trouble: the page's "Before you buy" line, not a want. */
-export const BEFORE_YOU_BUY: ReportSlug[] = ["risk-register", "auditor-warnings"];
-
 /**
  * The wants for the lists the backend sends today: each want keeps only lists
  * that exist (a want left with none is dropped), and any list no want holds

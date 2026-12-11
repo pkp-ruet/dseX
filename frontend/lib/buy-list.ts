@@ -197,24 +197,6 @@ export interface BuyList {
   live_prices?: boolean;
 }
 
-/** One share on the dashboard's Buy List card. */
-export type BuyListHomeItem = Pick<
-  BuyListItem,
-  "rank" | "code" | "name" | "sector" | "sector_bn" | "price" | "change_pct" | "margin_pct" | "group" | "price_word" | "why" | "new" | "label"
->;
-
-/** `/api/user/home` `buy_list` (2026-11-08, `buy_list_service.home_summary`). */
-export interface BuyListHome {
-  as_of: string | null;
-  count: number;
-  universe: number;
-  week_joined: number;
-  top: BuyListHomeItem[];
-  /** Today's free example on the page, open for every reader. */
-  free_pick: BuyListHomeItem | null;
-  almost: number;
-}
-
 /** The three questions, in order (2026-11-29, quality first). Every share on
  *  the list says yes to all three; its price then gives it a label (see
  *  `PRICE_CHECKS`). `short` = the name on the strip at the top of the page;
@@ -315,23 +297,6 @@ export const LABEL_RULES: { key: BuyLabelKey; word: BiText; rule: BiText }[] = [
     },
   },
 ];
-
-/** The label's tone on the page. */
-export const LABEL_TONE: Record<BuyLabelKey, "positive" | "" | "watch"> = { now: "positive", parts: "", wait: "watch" };
-
-/** "৳13" / "৳4.75": cash a share, two decimals under ৳10 (money() would print ৳4.8). */
-export function cashWords(v: number | null | undefined): string {
-  if (v == null || !Number.isFinite(v)) return "";
-  if (v >= 10) return `৳${Number.isInteger(v) ? v : v.toFixed(2)}`;
-  return `৳${v.toFixed(2)}`;
-}
-
-/** ৳ million → "৳22 lakh" / "৳1.2 crore" (and the Bengali "22 লাখ টাকা"). */
-export function tradeWords(mn: number): { en: string; bn: string } {
-  if (mn >= 10) return { en: `৳${(mn / 10).toFixed(1)} crore`, bn: `${(mn / 10).toFixed(1)} কোটি টাকা` };
-  const lakh = Math.max(1, Math.round(mn * 10));
-  return { en: `৳${lakh} lakh`, bn: `${lakh} লাখ টাকা` };
-}
 
 /** The page shows this many of one business first, the rest on a tap
  *  (backend `buy_list.SHOW_PER_BUSINESS`). */

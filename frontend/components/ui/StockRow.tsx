@@ -242,27 +242,6 @@ export function StockRank({
   );
 }
 
-/** Icon tile for the `leading` slot (a sector glyph, a coin, a bulb). */
-export function StockTile({
-  children,
-  accent,
-  className = "",
-}: {
-  children: ReactNode;
-  accent?: string;
-  className?: string;
-}) {
-  return (
-    <span
-      className={`stock-tile ${className}`}
-      style={accent ? ({ "--acc": accent } as CSSProperties) : undefined}
-      aria-hidden
-    >
-      {children}
-    </span>
-  );
-}
-
 /**
  * The right-hand value stack when the row is about a number other than the
  * price (a yield, a record date, a match %): the same two-line shape the
@@ -304,40 +283,5 @@ export function StockPill({
 }) {
   return (
     <span className={`stock-pill stock-pill--${tone} ${TONE_TEXT[tone]} ${className}`}>{children}</span>
-  );
-}
-
-/** Loading placeholder with the row's exact shape. */
-export function StockRowSkeleton({
-  rows = 1,
-  leading = false,
-  size = "md",
-  inset = "card",
-  as: Tag = "li",
-}: {
-  rows?: number;
-  /** Reserve the leading (rank / tile) slot. */
-  leading?: boolean;
-  size?: "md" | "sm";
-  inset?: "card" | "bleed" | "none";
-  as?: "li" | "div";
-}) {
-  const minH = size === "sm" ? "min-h-12 py-1.5" : "min-h-14 py-2";
-  return (
-    <>
-      {Array.from({ length: rows }).map((_, i) => (
-        <Tag key={i} className={`flex items-center gap-3 ${minH} ${INSET[inset]}`} aria-hidden>
-          {leading && <span className="skeleton h-8 w-8 shrink-0 rounded-md" />}
-          <span className="min-w-0 flex-1">
-            <span className="skeleton block h-3.5 w-2/3 rounded-sm" />
-            <span className="skeleton mt-1.5 block h-3 w-1/3 rounded-sm" />
-          </span>
-          <span className="shrink-0">
-            <span className="skeleton block h-3.5 w-14 rounded-sm" />
-            <span className="skeleton mt-1.5 block h-3 w-10 rounded-sm" />
-          </span>
-        </Tag>
-      ))}
-    </>
   );
 }

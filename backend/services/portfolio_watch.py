@@ -16,11 +16,9 @@ Six things, each an *event* with English + Bengali copy:
     red_flag  a serious red flag appeared in the stock report (DSE found the
               factory closed, a qualified audit opinion, Z, the 30% rule …),
               from ``stock_report_service.red_flag_changes``
-    answer    our answer on the stock page changed (Buy → Not yet …) and held
-              two days, from ``stock_report_service.answer_changes``
-    buylist   the share joined or left today's buy list, or came within 3% of
-              the price where it stops being a Buy (2026-10-31, the buy list
-              redesign), from ``signal_today_service.signals_today``
+    answer, buylist  no longer built (the answer push ended 2026-11-24, the
+              old buy list 2026-11-01); stored ones still render until their
+              180-day TTL, so the kind maps below keep them
     buy_now   a share they watch (not own) turned "Buy now" on the Buy List
               and held it two closes (Premium, 2026-12-05)
     sell      a sell alert on a share they own (the company got worse, the
@@ -236,23 +234,6 @@ def _red_flag_event(code: str, change: dict) -> Optional[dict]:
 _DECISION_LEVEL = {"buy": "good", "wait": "watch", "no_reason": "watch", "avoid": "bad", "unrated": "watch"}
 
 
-def _answer_event(code: str, change: dict) -> Optional[dict]:
-    to, frm, line = change.get("to") or {}, change.get("from") or {}, change.get("line") or {}
-    if not to.get("en") or not frm.get("en"):
-        return None
-    return {
-        "id": f"answer-{code}-{change.get('decision')}-{change.get('day') or ''}", "kind": "answer", "code": code,
-        "level": _DECISION_LEVEL.get(change.get("decision") or "", "watch"),
-        "title_en": f"Our answer on {code} changed: {to['en']}",
-        "title_bn": f"{code} নিয়ে আমাদের মূল্যায়ন বদলেছে: {to.get('bn') or to['en']}",
-        "body_en": f"It was {frm['en']}. {line.get('en') or ''}".strip(),
-        "body_bn": f"আগে ছিল {frm.get('bn') or frm['en']}। {line.get('bn') or ''}".strip(),
-    }
-
-
-_PRICE_LEVEL = {"Low": "good", "Fair": "watch", "High": "watch"}
-
-
 def _price_view_event(code: str, change: dict) -> Optional[dict]:
     """Our view of the price changed (2026-11-24, in place of the answer push)."""
     to, frm, line = change.get("to") or {}, change.get("from") or {}, change.get("line") or {}
@@ -270,45 +251,6 @@ def _price_view_event(code: str, change: dict) -> Optional[dict]:
 
 # A Buy within this share of its stop line (the near-the-yearly-high price
 # where it stops being a Buy) counts as "near its limit".
-NEAR_STOP_PCT = 3.0
-
-
-def _buylist_event(code: str, change: dict, day: str) -> Optional[dict]:
-    """`change` = {kind: joined | left | near, reason?: {en, bn}, stop?: price}."""
-    kind = change.get("kind")
-    if kind == "joined":
-        word = change.get("word") or {}
-        return {
-            "id": f"buylist-{code}-joined-{day}", "kind": "buylist", "code": code, "level": "good",
-            "title_en": f"{code} joined today's buy list",
-            "title_bn": f"{code} আজ কেনার তালিকায় যুক্ত হয়েছে",
-            "body_en": (f"It now passes every check, at a {word['en'].lower()}." if word.get("en")
-                        else "It now passes every check."),
-            "body_bn": (f"সব মানদণ্ডে উত্তীর্ণ হয়েছে; দাম এখন {word['bn']}।" if word.get("bn")
-                        else "সব মানদণ্ডে উত্তীর্ণ হয়েছে।"),
-        }
-    if kind == "left":
-        r = change.get("reason") or {}
-        return {
-            "id": f"buylist-{code}-left-{day}", "kind": "buylist", "code": code, "level": "watch",
-            "title_en": f"{code} left the buy list",
-            "title_bn": f"{code} কেনার তালিকা থেকে বাদ পড়েছে",
-            "body_en": (f"The reason: {r['en'][0].lower() + r['en'][1:]}." if r.get("en")
-                        else "It no longer passes every check."),
-            "body_bn": f"কারণ: {r['bn']}।" if r.get("bn") else "সব মানদণ্ডে আর উত্তীর্ণ হচ্ছে না।",
-        }
-    if kind == "near" and change.get("stop"):
-        stop = float(change["stop"])
-        return {
-            "id": f"buylist-{code}-near-{day}", "kind": "buylist", "code": code, "level": "watch",
-            "title_en": f"{code} is close to its limit",
-            "title_bn": f"{code} সীমার কাছাকাছি পৌঁছেছে",
-            "body_en": f"Past {_money(stop)} it stops being a Buy, because the price would be near its top for the year.",
-            "body_bn": f"দর {_money(stop)} ছাড়ালে কেনার সংকেত আর থাকবে না, কারণ তখন দাম বছরের সর্বোচ্চের কাছাকাছি পৌঁছাবে।",
-        }
-    return None
-
-
 def _buy_now_event(code: str, change: dict) -> Optional[dict]:
     """A share the reader watches (and doesn't own) turned "Buy now" on the
     Buy List and held it two closes (2026-12-05, the four-jobs plan). Premium."""
@@ -323,46 +265,6 @@ def _buy_now_event(code: str, change: dict) -> Optional[dict]:
         "body_bn": " ".join(x for x in (line.get("bn") or line.get("en") or "",
                                         "সিদ্ধান্তের আগে আমাদের বিশ্লেষণ পড়ুন।") if x),
     }
-
-
-def buylist_changes(today: dict, prices: dict, codes) -> dict[str, dict]:
-    """{code: change} for the given codes from the page's bundle
-    (`signal_today_service.signals_today()`): joined / left since the last
-    trading day (none on a rule-change day), else `near` — today's close
-    crossed into the last 3% under the stop line (yesterday's close was below
-    it, so it fires once, not every day it stays there)."""
-    from backend.services.signal_today import PRICE_WORDS
-
-    codes = {c.upper() for c in codes or ()}
-    out: dict[str, dict] = {}
-    ch = today.get("changes") or {}
-    if ch and not ch.get("rebuilt"):
-        buys = today.get("buys") or {}
-        for c in ch.get("joined") or []:
-            if c in codes:
-                pw = (buys.get(c) or {}).get("price_word")
-                out[c] = {"kind": "joined",
-                          "word": {"en": PRICE_WORDS[pw][0], "bn": PRICE_WORDS[pw][1]} if pw in PRICE_WORDS else None}
-        for l in ch.get("left") or []:
-            if l.get("code") in codes:
-                out[l["code"]] = {"kind": "left", "reason": l.get("reason")}
-    days = [str(p.get("date"))[:10] for p in prices.values() if p.get("date")]
-    newest = max(days) if days else None
-    for c, b in (today.get("buys") or {}).items():
-        if c not in codes or c in out:
-            continue
-        stop = b.get("stop_above")
-        p = prices.get(c) or {}
-        # A share with no trade today still shows its last day's move.
-        if newest and str(p.get("date") or "")[:10] != newest:
-            continue
-        ltp, chg = p.get("ltp"), p.get("change")
-        if not stop or not isinstance(ltp, (int, float)) or not isinstance(chg, (int, float)):
-            continue
-        line = float(stop) * (1 - NEAR_STOP_PCT / 100)
-        if line <= float(ltp) < float(stop) and float(ltp) - float(chg) < line:
-            out[c] = {"kind": "near", "stop": stop}
-    return out
 
 
 def build_events(held: dict[str, int], facts: dict, day: str,
@@ -384,8 +286,6 @@ def build_events(held: dict[str, int], facts: dict, day: str,
     grades: {code: score_history.explain()}, category: {code: (old, new)},
     prices: {code: price row}, lows: {code: 52w low},
     red_flags: {code: stock_report_service.red_flag_changes() entry},
-    answers: {code: stock_report_service.answer_changes() entry},
-    buylist: {code: buylist_changes() entry},
     buy_now: {code: buy_list_service.buy_now_changes() entry} — watched only}."""
     from backend.services.score_history import grade_event
 
@@ -414,19 +314,9 @@ def build_events(held: dict[str, int], facts: dict, day: str,
             e = _red_flag_event(code, rf)
             if e:
                 out.append(e)
-        ac = (facts.get("answers") or {}).get(code)
-        if ac:
-            e = _answer_event(code, ac)
-            if e:
-                out.append(e)
         pv = (facts.get("price_views") or {}).get(code)
         if pv:
             e = _price_view_event(code, pv)
-            if e:
-                out.append(e)
-        bl = (facts.get("buylist") or {}).get(code)
-        if bl:
-            e = _buylist_event(code, bl, day)
             if e:
                 out.append(e)
         if not qty:

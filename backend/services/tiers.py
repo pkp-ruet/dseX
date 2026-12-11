@@ -55,11 +55,6 @@ GROUP_WORDS = {k: (TIER_WORDS[k], TIER_WORDS_BN[k]) for k in TIER_KEYS}
 GOOD_OR_BETTER = ("mostly strong or better", "বেশিরভাগ দিকে শক্তিশালী বা তার বেশি")
 
 
-def tier_phrase(key: str) -> tuple[str, str]:
-    """A grade name for running text: lower-case English ("is mostly strong")."""
-    return TIER_WORDS.get(key, "Unrated").lower(), TIER_WORDS_BN.get(key, "রেটিং নেই")
-
-
 # Old key -> new key, for stored docs written before the 2026-07 rename
 # (e.g. old stored picks). Read-time hygiene only — never
 # emit the old keys in new data.

@@ -39,17 +39,6 @@ def ensure_indexes() -> None:
     col.create_index("created_at", expireAfterSeconds=LETTER_TTL_SECONDS, name="letter_ttl")
 
 
-def latest_letter(user_id: str) -> Optional[dict]:
-    """The reader's newest letter (the notifications list reads every letter itself), or None."""
-    doc = _letters().find_one({"user_id": user_id}, {"_id": 0, "user_id": 0}, sort=[("week", -1)])
-    if not doc:
-        return None
-    for k in ("created_at", "updated_at"):
-        if isinstance(doc.get(k), datetime):
-            doc[k] = doc[k].isoformat()
-    return doc
-
-
 # --------------------------------------------------------------------------- #
 # Shared loads
 # --------------------------------------------------------------------------- #

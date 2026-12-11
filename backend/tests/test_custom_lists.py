@@ -104,21 +104,6 @@ def test_quarter_better_reads_the_interim_report():
     assert not ok and "No quarterly report" in en
 
 
-def test_saved_news_names_joiners_only_from_the_last_check(monkeypatch):
-    from backend.services import custom_lists_service as svc
-    docs = [
-        {"id": "a", "name": "Cheap banks", "members": ["X", "Y"], "joined": ["Y"],
-         "changed_on": "2026-10-26", "checked_on": "2026-10-26"},
-        {"id": "b", "name": "Old news", "members": ["Z"], "joined": ["Z"],
-         "changed_on": "2026-10-20", "checked_on": "2026-10-26"},
-        {"id": "c", "name": "Never checked", "members": None},
-    ]
-    monkeypatch.setattr(svc, "_docs", lambda uid: docs)
-    monkeypatch.setattr(svc, "facts", lambda: {"Y": {"name": "Y Bank"}})
-    out = {d["id"]: d for d in svc.saved_news("u1")}
-    assert out["a"]["passed"] == 2 and out["a"]["new_today"] == [{"code": "Y", "name": "Y Bank"}]
-    assert out["b"]["new_today"] == []
-    assert out["c"]["passed"] is None and out["c"]["new_today"] == []
 
 
 def test_near_misses_fail_exactly_one_check():

@@ -1,7 +1,6 @@
 import { T } from "@/components/i18n/T";
 import { bnDate } from "@/lib/bn";
 import { formatDate, money, taka } from "@/lib/formatters";
-import type { Bi } from "@/lib/stock-report";
 
 /** Server-safe helpers shared by the report's server and client parts. */
 
@@ -21,12 +20,3 @@ export { money };
 /** % with a sign, one decimal. */
 export const signedPct = (v: number | null | undefined) =>
   v == null ? "--" : `${v > 0 ? "+" : ""}${v.toFixed(1)}%`;
-
-/** A small label above a figure. */
-export function Label({ en, bn }: Bi) {
-  return (
-    <span className="block text-xs text-text-muted">
-      <T en={en} bn={bn} />
-    </span>
-  );
-}

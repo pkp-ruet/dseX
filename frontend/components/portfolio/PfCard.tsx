@@ -101,27 +101,3 @@ export default function PfCard({
     </Tag>
   );
 }
-
-/** A chapter heading: title and one lead line, in the reader's language. */
-export function PfChapterHead({
-  id,
-  title,
-  lead,
-  right,
-}: {
-  /** Put on the h2, for the chapter's aria-labelledby. */
-  id?: string;
-  title: ReactNode;
-  lead?: ReactNode;
-  right?: ReactNode;
-}) {
-  return (
-    <div className="pf-chapter-head">
-      <div className="min-w-0">
-        <h2 className="pf-chapter-title" id={id}>{title}</h2>
-        {lead && <p className="pf-chapter-lead">{lead}</p>}
-      </div>
-      {right && <div className="shrink-0">{right}</div>}
-    </div>
-  );
-}

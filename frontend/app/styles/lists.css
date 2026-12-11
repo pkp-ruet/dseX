@@ -63,8 +63,6 @@
   font-variant-numeric: tabular-nums;
   background: color-mix(in srgb, currentColor 13%, transparent);
 }
-/* Rows dropped straight into a market-analysis ShowMore list. */
-.ms-srow-list > * + * { border-top: 1px solid var(--cell-rule); }
 /* Flat list of rows on a full page (trending, popular): one card, hairlines. */
 .stock-list {
   list-style: none;

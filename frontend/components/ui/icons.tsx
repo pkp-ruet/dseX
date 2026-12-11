@@ -41,22 +41,10 @@ export const IconTrendUp = (p: { size?: number }) => (
     <polyline points="15 7 21 7 21 13" />
   </I>
 );
-export const IconTrendDown = (p: { size?: number }) => (
-  <I {...p}>
-    <polyline points="3 7 9 13 13 9 21 17" />
-    <polyline points="15 17 21 17 21 11" />
-  </I>
-);
 export const IconArrowUp = (p: { size?: number }) => (
   <I {...p} sw={2.6}>
     <line x1="12" y1="19" x2="12" y2="5" />
     <polyline points="6 11 12 5 18 11" />
-  </I>
-);
-export const IconArrowDown = (p: { size?: number }) => (
-  <I {...p} sw={2.6}>
-    <line x1="12" y1="5" x2="12" y2="19" />
-    <polyline points="6 13 12 19 18 13" />
   </I>
 );
 export const IconWallet = (p: { size?: number }) => (
@@ -88,24 +76,11 @@ export const IconSparkle = (p: { size?: number }) => (
     <path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2L12 3z" />
   </I>
 );
-export const IconBulb = (p: { size?: number }) => (
-  <I {...p}>
-    <path d="M9 18h6M10 21h4" />
-    <path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5.9 1.2.9 2V16h5.2v-.1c0-.8.3-1.5.9-2A6 6 0 0 0 12 3z" />
-  </I>
-);
 export const IconTrophy = (p: { size?: number }) => (
   <I {...p}>
     <path d="M8 4h8v5a4 4 0 0 1-8 0V4z" />
     <path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4" />
     <path d="M12 13v4M9 21h6M10 17h4" />
-  </I>
-);
-export const IconRocket = (p: { size?: number }) => (
-  <I {...p}>
-    <path d="M12 3c3 2 5 6 5 10l-2 2H9l-2-2c0-4 2-8 5-10z" />
-    <path d="M9 15l-3 3M15 15l3 3M10 19l2 2 2-2" />
-    <circle cx="12" cy="10" r="1.5" />
   </I>
 );
 export const IconList = (p: { size?: number }) => (
@@ -161,11 +136,6 @@ export const IconTag = (p: { size?: number }) => (
   <I {...p}>
     <path d="M3 12V4h8l10 10-8 8L3 12z" />
     <circle cx="7.5" cy="8.5" r="1.2" fill="currentColor" />
-  </I>
-);
-export const IconHeart = (p: { size?: number }) => (
-  <I {...p}>
-    <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />
   </I>
 );
 export const IconTune = (p: { size?: number }) => (
@@ -261,17 +231,6 @@ export const IconPhoneHalf = (p: { size?: number }) => (
     <path d="M12 7v10" />
   </I>
 );
-export const IconPause = (p: { size?: number }) => (
-  <I {...p}>
-    <line x1="9" y1="5" x2="9" y2="19" />
-    <line x1="15" y1="5" x2="15" y2="19" />
-  </I>
-);
-export const IconPlay = (p: { size?: number }) => (
-  <I {...p}>
-    <path d="M7 4.5v15l12-7.5z" />
-  </I>
-);
 export const IconSearch = (p: { size?: number }) => (
   <I {...p}>
     <circle cx="11" cy="11" r="7" />
@@ -363,13 +322,6 @@ export const IconEyeOff = (p: { size?: number }) => (
     <path d="M10.7 5.1A10.4 10.4 0 0 1 12 5c7 0 10 7 10 7a13.2 13.2 0 0 1-1.7 2.7" />
     <path d="M6.6 6.6A13.5 13.5 0 0 0 2 12s3 7 10 7a9.7 9.7 0 0 0 5.4-1.6" />
     <path d="M2 2l20 20" />
-  </I>
-);
-export const IconGift = (p: { size?: number }) => (
-  <I {...p}>
-    <rect x="3" y="8" width="18" height="4" rx="1" />
-    <path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7" />
-    <path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5" />
   </I>
 );
 /** Build again (the portfolio builder). */

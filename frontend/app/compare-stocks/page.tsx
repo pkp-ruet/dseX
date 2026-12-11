@@ -5,7 +5,7 @@ import PageGuide from "@/components/seo/PageGuide";
 import CompareClient from "@/components/compare/CompareClient";
 import { T } from "@/components/i18n/T";
 import { getInsightScores } from "@/lib/api";
-import { COMPARE_PATH, FREE_COMPARE, MAX_COMPARE, shortName, type PickOption } from "@/lib/compare";
+import { COMPARE_PATH, MAX_COMPARE, shortName, type PickOption } from "@/lib/compare";
 
 // The page itself is the same for everyone; the comparison is fetched in the
 // browser for the codes in the URL (?s=GP,ROBI). The company list the picker

@@ -28,15 +28,6 @@ def ensure_indexes() -> None:
         col.create_index([("trading_code", ASCENDING)], unique=True, name="trading_code_1")
 
 
-def load_adjustments_map() -> dict[str, float]:
-    """Return {trading_code: pct} for all stored adjustments."""
-    col = get_db()[COLLECTION]
-    return {
-        d["trading_code"]: float(d.get("pct", 0))
-        for d in col.find({}, {"trading_code": 1, "pct": 1, "_id": 0})
-    }
-
-
 def list_adjustments() -> list[dict]:
     """Full list of adjustment documents (for the admin table)."""
     col = get_db()[COLLECTION]

@@ -13,14 +13,6 @@ class StockSignal(BaseModel):
     momentum_grade: Optional[str] = None  # hot|warm|flat|cold|weak_liquidity|unknown
 
 
-class HoldingSignal(BaseModel):
-    """Personalized per-holding overlay (Buy More / Sell, or none — never Hold)."""
-    signal: str                          # buy_more | sell | none
-    reason_key: str
-    reason_en: str
-    reason_bn: str
-
-
 class ScoreItem(BaseModel):
     trading_code: str
     company_name: Optional[str] = None

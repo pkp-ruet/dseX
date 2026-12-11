@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+
 import { T } from "@/components/i18n/T";
 import { IconCheck } from "@/components/ui/icons";
 import type { Bi, Tone } from "@/lib/stock-report";
@@ -30,17 +30,5 @@ export function ToneChip({ word, tone, size = "md" }: { word: Bi; tone: Tone; si
       </span>
       <span className="rp-chip-text">{tx(word)}</span>
     </span>
-  );
-}
-
-/** The quiet last line of a question's fold: where the figures come from,
- *  and an optional control (the share button). */
-export function SectionFoot({ source, action }: { source?: ReactNode; action?: ReactNode }) {
-  if (!source && !action) return null;
-  return (
-    <div className="rp-foot">
-      <p className="min-w-0 text-xs leading-snug text-text-muted">{source}</p>
-      {action}
-    </div>
   );
 }

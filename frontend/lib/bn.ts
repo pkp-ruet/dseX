@@ -76,27 +76,6 @@ export function sectorBn(name: string | null | undefined): string {
   return SECTOR_BN[name] ?? name;
 }
 
-/** "+1.7%" / "-0.4%" with Western digits; "—" when null. */
-export function bnSignedPct(v: number | null | undefined, decimals = 1): string {
-  if (v == null || Number.isNaN(v)) return "—";
-  const s = v.toFixed(decimals);
-  return `${v > 0 ? "+" : ""}${s}%`;
-}
-
-/** Whole number with thousands separators (Western digits). */
-export function bnInt(v: number | null | undefined): string {
-  if (v == null || Number.isNaN(v)) return "—";
-  return Math.round(v).toLocaleString("en-US");
-}
-
-/** Taka in crore from a value in millions: 12,345 mn → "1,235 কোটি টাকা". */
-export function bnCroreTaka(valueMn: number | null | undefined): string {
-  if (valueMn == null || Number.isNaN(valueMn)) return "—";
-  const cr = valueMn / 10;
-  const txt = cr >= 100 ? Math.round(cr).toLocaleString("en-US") : cr.toFixed(1);
-  return `${txt} কোটি টাকা`;
-}
-
 /** `crore()` in Bengali: 12,345 mn → "৳1,235 কোটি" (compact figures in tiles). */
 export function croreBn(valueMn: number | null | undefined): string {
   if (valueMn == null || Number.isNaN(valueMn)) return "--";

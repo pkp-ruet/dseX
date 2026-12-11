@@ -761,12 +761,3 @@ export interface StockReport {
   offer: Bi[];
 }
 
-/** Report order on the page (the scorecard keeps the first eight). */
-export const SECTION_ORDER: SectionKey[] = [
-  "red_flags", "price", "dividend", "this_year", "next",
-  "owners", "liquidity", "cash", "core", "safety", "quality", "story", "sector", "risks", "alternatives",
-];
-
-/** A question row's key (the reader's own rows: `you`, `fit`). */
-export type QuestionKey = SectionKey | "shares" | "you" | "fit";
-

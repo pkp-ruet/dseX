@@ -12,8 +12,6 @@
    to the widest unbreakable line inside (a long company name) and the card
    then runs past the screen. */
 .mk-stack > * + * { margin-top: var(--space-6); }
-.mk-section { margin-top: 40px; }
-@media (min-width: 768px) { .mk-section { margin-top: var(--space-12); } }
 .mk-pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
 @media (min-width: 1024px) { .mk-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
 

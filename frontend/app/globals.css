@@ -307,46 +307,6 @@ html {
   border-radius: 0;
   background: transparent;
 }
-/* Hero ambience — a wide, very soft wash behind the first screen.
-   MUST stay inside its own box: an absolutely-positioned element poking past
-   the viewport makes the whole document horizontally pannable on mobile, and
-   the fixed navbar / bottom bar stay pinned to the layout viewport — i.e. they
-   visibly slide off screen (shipped bug, 2026-07-30). The radial stops are
-   tuned to finish fading just inside both edges so the box needs no bleed. */
-.hero-glow { display: none; } /* wash off since the 2026-10 redesign */
-/* Live dot — a quiet pulse that says "this updates". */
-.live-dot {
-  position: relative;
-  display: inline-flex;
-  width: 0.5rem;
-  height: 0.5rem;
-  flex-shrink: 0;
-}
-.live-dot::before,
-.live-dot::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 999px;
-  background: var(--positive);
-}
-.live-dot::before {
-  animation: live-ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
-  opacity: 0.7;
-}
-@keyframes live-ping {
-  75%,
-  100% {
-    transform: scale(2.2);
-    opacity: 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-.live-dot::before {
-    animation: none;
-  }
-}
-/* .ui-btn-* retired 2026-09-22: components/ui/Button.tsx emits .btn-* now (see the shared primitives block). */
 /* ---- Skeleton primitive (components/ui/Skeleton.tsx) ---- */
 .skeleton {
   position: relative;
@@ -411,12 +371,6 @@ a:hover .ticker-tag,
   background: color-mix(in srgb, var(--primary) 16%, transparent);
   border-color: color-mix(in srgb, var(--primary) 48%, transparent);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 10%, transparent);
-}
-/* Static variant for non-clickable mockups */
-.ticker-tag--static {
-  color: var(--text);
-  background: var(--surface-2);
-  border-color: var(--border);
 }
 /* Section labels */
 .section-label {
@@ -733,27 +687,7 @@ a:hover .ticker-tag,
 .info-col-row--intel:hover {
   background: color-mix(in srgb, var(--info) 8%, transparent);
 }
-.icr-key {
-  font-weight: 400;
-  color: var(--primary);
-}
-/* Per-section ticker colors */
-.info-col--gainers .icr-key { color: var(--positive); }
-/* emerald — gains */
-.info-col--losers  .icr-key { color: var(--negative); }
-/* red     — losses */
-.info-col--traded  .icr-key { color: var(--primary); }
 /* violet — growth */
-.icr-sub {
-  color: var(--text-muted);
-  min-width: 0;
-  text-align: right;
-}
-.icr-val {
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-}
 @media (max-width: 700px) {
 .info-col {
     border-right: none;
@@ -761,45 +695,6 @@ a:hover .ticker-tag,
     padding-right: 4px;
   }
 .info-col:not(:last-child) {
-    border-bottom: 1px solid var(--border);
-    padding-bottom: 18px;
-    margin-bottom: 16px;
-  }
-}
-/* Market movers strip */
-.movers-strip {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0;
-  border-top: 2px solid var(--primary);
-  border-bottom: 1px solid var(--border);
-  padding: 18px 0 20px;
-  margin-bottom: 8px;
-}
-/* Compact (sidebar) variant — stack columns vertically */
-.movers-strip--compact {
-  grid-template-columns: minmax(0, 1fr);
-}
-.movers-strip--compact .info-col {
-  border-right: none;
-  padding-left: 4px;
-  padding-right: 4px;
-}
-.movers-strip--compact .info-col:not(:last-child) {
-  border-bottom: 1px solid var(--border);
-  padding-bottom: 14px;
-  margin-bottom: 12px;
-}
-@media (max-width: 700px) {
-.movers-strip {
-    grid-template-columns: minmax(0, 1fr);
-  }
-.movers-strip .info-col {
-    border-right: none;
-    padding-left: 4px;
-    padding-right: 4px;
-  }
-.movers-strip .info-col:not(:last-child) {
     border-bottom: 1px solid var(--border);
     padding-bottom: 18px;
     margin-bottom: 16px;
@@ -852,98 +747,6 @@ a:hover .ticker-tag,
 /* ======================================
    MARKET INTELLIGENCE PAGE
    ====================================== */
-
-/* Signal grid */
-.intel-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 16px;
-  margin-bottom: 16px;
-}
-
-@media (max-width: 640px) {
-.intel-grid { grid-template-columns: minmax(0, 1fr); }
-}
-/* Signal card */
-.intel-signal-card {
-  background: var(--surface);
-  border: 1px solid var(--cell-rule);
-  border-radius: var(--radius);
-  padding: 10px 12px;
-}
-
-.intel-signal-title {
-  font-size: var(--fs-2xs);
-  font-weight: 600;
-  color: var(--primary);
-  margin-bottom: 2px;
-}
-.intel-signal-desc {
-  font-size: var(--fs-2xs);
-  color: var(--text-muted);
-  margin-bottom: 8px;
-  line-height: 1.4;
-}
-/* Signal table rows */
-.intel-row {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
-  align-items: center;
-  gap: 4px;
-  padding: 4px 2px;
-  border-bottom: 1px solid var(--cell-rule);
-  font-size: var(--fs-2xs);
-  text-decoration: none;
-  color: inherit;
-  transition: background 0.1s;
-  border-radius: 4px;
-}
-.intel-row:last-child { border-bottom: none; }
-.intel-row:hover { background: color-mix(in srgb, var(--info) 6%, transparent); }
-.intel-row-header {
-  font-size: var(--fs-2xs) !important;
-  font-weight: 600;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  padding-bottom: 5px;
-  border-bottom: 1px solid var(--border) !important;
-  cursor: default;
-}
-.intel-row-header:hover { background: none; }
-.intel-code {
-  font-weight: 600;
-  color: var(--primary);
-  font-size: var(--fs-2xs);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  min-width: 0;
-}
-.intel-ltp {
-  font-variant-numeric: tabular-nums;
-  font-size: var(--fs-2xs);
-  color: var(--text-muted);
-  text-align: right;
-  justify-self: end;
-  width: 100%;
-}
-.intel-change {
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-  font-size: var(--fs-2xs);
-  text-align: right;
-  justify-self: end;
-  width: 100%;
-}
-.intel-metric {
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-  font-size: var(--fs-2xs);
-  text-align: right;
-  justify-self: end;
-  width: 100%;
-}
 
 /* ===== Watchlist (Star button + page) ===== */
 .star-btn {
@@ -1174,25 +977,6 @@ a:hover .ticker-tag,
 @media (prefers-reduced-motion: reduce) {
 
 .nav-loading-spinner { animation-duration: 1.4s; }
-}
-/* Empty card (alerts page) */
-.watchlist-empty {
-  background: var(--surface);
-  border: 1px dashed var(--border);
-  border-radius: var(--radius-md);
-  padding: 40px 24px;
-  text-align: center;
-  color: var(--text-muted);
-}
-.watchlist-empty h2 {
-  font-size: var(--fs-title);
-  font-weight: 600;
-  color: var(--text);
-  margin: 0 0 8px;
-}
-.watchlist-empty p {
-  font-size: var(--fs-sm);
-  margin: 0;
 }
 /* ======================================
    THEME TOGGLE
@@ -1541,12 +1325,6 @@ html[data-lang="bn"] .mobile-bottom-bar-item--two .mobile-bottom-bar-label {
   text-align: center;
 }
 .pa-sentence b { font-weight: 700; }
-/* ===================================================================
-   Market page — "the whole market, in plain words" (/market-analysis)
-   Bold, vibrant, plain-language. Catchy headers, no finance terms.
-   =================================================================== */
-.ms-pos { color: var(--positive); }
-.ms-neg { color: var(--negative); }
 
 /* (gradient-filled headline removed in redesign step 6) */
 .ms-page-date {
@@ -1556,343 +1334,14 @@ html[data-lang="bn"] .mobile-bottom-bar-item--two .mobile-bottom-bar-label {
   padding: 5px 14px; box-shadow: var(--shadow-soft);
 }
 /* ---- Hero ---- */
-/* Calmed in redesign step 5: the one card style, no mood-coloured wash —
-   the mood pill and the answer tiles carry the tone. */
-.ms-hero {
-  position: relative; overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: 24px 22px 20px;
-  box-shadow: var(--shadow-soft);
-  background: var(--surface);
-}
-.ms-hero > * { position: relative; z-index: 1; }
-.ms-hero-eyebrow {
-  display: inline-block;
-  font-family: var(--font-ui);
-  font-size: var(--fs-sm); font-weight: 400;
-  color: var(--text-muted);
-}
-.ms-mood-pill {
-  display: inline-flex; align-items: center; gap: 8px; margin-top: 12px;
-  font-size: var(--fs-md); font-weight: 600; padding: 6px 14px; border-radius: 999px;
-  background: color-mix(in srgb, currentColor 8%, var(--surface));
-  border: 1px solid color-mix(in srgb, currentColor 22%, var(--border));
-}
-.ms-mood-pill .ms-dot {
-  width: 8px; height: 8px; border-radius: 999px; background: currentColor;
-}
-
-.ms-hero-headline {
-  font-family: var(--font-ui);
-  font-size: clamp(1.5rem, 4vw, 2rem); font-weight: 700; line-height: 1.2;
-  letter-spacing: -0.015em; color: var(--text); margin: 14px 0 8px; max-width: 30ch; text-wrap: balance;
-}
-.ms-hero-sub { font-size: var(--fs-md); color: var(--text-muted); line-height: 1.6; margin: 0 0 20px; max-width: 58ch; }
-.ms-hero-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
-.ms-stat {
-  position: relative; overflow: hidden;
-  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-  padding: 13px 14px 13px 18px; box-shadow: var(--shadow-soft);
-}
-.ms-stat::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--ms-accent, var(--primary)); }
-.ms-stat-label { font-size: var(--fs-xs); color: var(--text-muted); margin: 0 0 5px; font-weight: 600; }
-.ms-stat-value { font-size: var(--fs-lg); font-weight: 700; margin: 0; color: var(--text); letter-spacing: -0.01em; line-height: 1.12; }
-/* ---- Section header (catchy, numbered) ---- */
-
-.ms-section-title {
-  font-family: var(--font-ui);
-  font-size: clamp(1.3rem, 3.2vw, 1.6rem); font-weight: 700; letter-spacing: -0.015em;
-  color: var(--text); margin: 0; line-height: 1.15;
-}
 
 /* ---- Cards ---- */
 .ms-card { padding: 18px; }
-.ms-card-title { font-size: var(--fs-md); font-weight: 600; margin: 0 0 14px; color: var(--text); }
-.ms-card-note { font-size: var(--fs-xs); color: var(--text-muted); margin: 0 0 12px; font-weight: 400; line-height: 1.5; }
-
-/* ---- Sector strength bars (diverging from centre) ---- */
-.ms-sector { display: grid; grid-template-columns: 112px minmax(0, 1fr) 52px; align-items: center; gap: 10px; padding: 8px 0; }
-
-/* ---- Stock rows (impactful: monogram + bold code + last price + meta pill) ---- */
-.ms-srow-list { margin-top: 10px; display: flex; flex-direction: column; }
-.ms-srow {
-  display: flex; align-items: center; gap: 12px;
-  padding: 9px 10px; margin: 0 -10px; border-radius: var(--radius-md);
-  text-decoration: none; color: inherit;
-  transition: background 0.16s ease, transform 0.16s ease;
-}
-.ms-srow + .ms-srow { border-top: 1px solid var(--cell-rule); }
-.ms-srow:hover {
-  background: color-mix(in srgb, var(--row-accent, var(--primary)) 7%, var(--surface));
-  border-top-color: transparent; transform: translateX(2px);
-}
-.ms-srow:hover + .ms-srow { border-top-color: transparent; }
 
 /* ---- Accent-tinted card ----
    The top accent bar and corner glow were removed in the 2026-10 redesign
    ("colour means something"); the class now renders as the plain card. */
-.ms-card--tint { position: relative; }
 .ms-empty { font-size: var(--fs-sm); color: var(--text-muted); padding: 10px 0; }
-/* ---- Bengali (বাংলা) accents — paired with .font-bn + lang="bn" ---- */
-
-.ms-bn-text { font-size: var(--fs-md); color: var(--text); font-weight: 400; line-height: 1.9; margin: 0; max-width: 72ch; }
-.ms-bn-note { font-size: var(--fs-xs); color: var(--text-muted); font-weight: 400; margin: 12px 0 0; }
-
-.ed-section-label::before {
-  content: "";
-  width: 7px; height: 7px; border-radius: 999px;
-  background: var(--primary);
-  flex-shrink: 0;
-}
-.ed-section-label::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: var(--border);
-}
-/* Spotlight entries (top picks) */
-.ed-spot {
-  padding: 30px 0;
-  border-top: 1px solid var(--border);
-}
-.ed-spot:first-of-type { border-top: none; }
-.ed-spot-head {
-  display: flex;
-  align-items: baseline;
-  gap: 14px;
-  margin-bottom: 4px;
-}
-.ed-rank {
-  font-family: var(--font-ui);
-  font-size: var(--fs-display);
-  font-weight: 700;
-  line-height: 1;
-  color: var(--text-muted);
-  flex-shrink: 0;
-  min-width: 1.4em;
-}
-.ed-spot-title {
-  font-family: var(--font-ui);
-  font-size: clamp(1.4rem, 4vw, 1.85rem);
-  font-weight: 700;
-  line-height: 1.15;
-  color: var(--text);
-}
-.ed-spot-title a {
-  color: var(--primary-ink);
-  text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, var(--primary) 38%, transparent);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 4px;
-  transition: color 0.15s, text-decoration-color 0.15s;
-}
-.ed-spot-title a:hover {
-  color: var(--primary);
-  text-decoration-color: var(--primary);
-}
-.ed-spot-code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: var(--fs-2xs);
-  font-weight: 600;
-  letter-spacing: 0.4px;
-  color: var(--primary-ink);
-  background: color-mix(in srgb, var(--primary) 12%, transparent);
-  border: 1px solid color-mix(in srgb, var(--primary) 26%, transparent);
-  border-radius: var(--radius-sm);
-  padding: 2px 7px;
-  vertical-align: middle;
-  white-space: nowrap;
-}
-.ed-meta-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin: 10px 0 16px;
-  padding-left: calc(1.4em + 14px);
-}
-@media (max-width: 480px) {
-.ed-meta-row { padding-left: 0; }
-}
-.ed-verdict {
-  font-size: var(--fs-2xs);
-  font-weight: 600;
-  letter-spacing: 0.3px;
-  border-radius: 999px;
-  padding: 5px 12px;
-  border: 1px solid;
-}
-.ed-sector {
-  font-size: var(--fs-2xs);
-  font-weight: 400;
-  color: var(--text-muted);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 5px 12px;
-}
-.ed-stat {
-  font-size: var(--fs-sm);
-  color: var(--text-muted);
-}
-.ed-stat b { color: var(--text); font-weight: 700; }
-.ed-chg-up { color: var(--positive); font-weight: 700; }
-.ed-chg-dn { color: var(--negative); font-weight: 700; }
-.ed-body {
-  font-size: var(--fs-title);
-  line-height: 1.72;
-  color: var(--text);
-  padding-left: calc(1.4em + 14px);
-}
-@media (max-width: 480px) {
-.ed-body { padding-left: 0; }
-}
-.ed-readmore {
-  display: inline-block;
-  margin-top: 12px;
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  color: var(--primary-ink);
-}
-.ed-readmore:hover { text-decoration: underline; }
-/* Rundown entries (the rest of the field) */
-.ed-rundown { margin-top: 8px; }
-.ed-run-row {
-  display: grid;
-  grid-template-columns: 2.2rem minmax(0, 1fr) auto;
-  gap: 4px 16px;
-  align-items: baseline;
-  padding: 20px 0;
-  border-top: 1px solid var(--border);
-}
-.ed-run-rank {
-  font-family: var(--font-ui);
-  font-size: var(--fs-lg);
-  font-weight: 700;
-  color: var(--text-muted);
-}
-.ed-run-main { min-width: 0; }
-.ed-run-name {
-  font-weight: 600;
-  font-size: var(--fs-title);
-  color: var(--text);
-}
-.ed-run-name a {
-  color: var(--primary-ink);
-  text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, var(--primary) 32%, transparent);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 3px;
-  transition: color 0.15s, text-decoration-color 0.15s;
-}
-.ed-run-name a:hover {
-  color: var(--primary);
-  text-decoration-color: var(--primary);
-}
-.ed-run-name .code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: var(--fs-2xs);
-  color: var(--primary-ink);
-  background: color-mix(in srgb, var(--primary) 12%, transparent);
-  border: 1px solid color-mix(in srgb, var(--primary) 26%, transparent);
-  border-radius: var(--radius-sm);
-  padding: 2px 6px;
-  margin-left: 8px;
-  font-weight: 600;
-  letter-spacing: 0.3px;
-  vertical-align: middle;
-  white-space: nowrap;
-}
-.ed-run-body {
-  margin-top: 4px;
-  font-size: var(--fs-md);
-  line-height: 1.62;
-  color: var(--text);
-}
-.ed-run-side {
-  text-align: right;
-  white-space: nowrap;
-}
-.ed-run-stat {
-  font-size: var(--fs-base);
-  font-weight: 600;
-  color: var(--text);
-}
-.ed-run-stat-label {
-  display: block;
-  font-size: var(--fs-2xs);
-  color: var(--text-muted);
-  font-weight: 600;
-  margin-bottom: 2px;
-}
-@media (max-width: 480px) {
-.ed-run-row { grid-template-columns: 1.8rem minmax(0, 1fr); }
-.ed-run-side { grid-column: 2; text-align: left; margin-top: 6px; }
-.ed-run-side .ed-run-stat-label { display: inline; margin-right: 6px; }
-}
-/* Closing explainer + FAQ */
-.ed-closer {
-  margin-top: 56px;
-  padding-top: 28px;
-  border-top: 2px solid var(--border);
-}
-.ed-closer h2,
-.ed-faq h2 {
-  font-family: var(--font-ui);
-  font-size: var(--fs-xl);
-  font-weight: 700;
-  color: var(--text);
-  margin-bottom: 14px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--border);
-  width: fit-content;
-}
-.ed-closer p {
-  font-size: var(--fs-title);
-  line-height: 1.72;
-  color: var(--text);
-}
-.ed-closer p.first::first-letter {
-  font-family: var(--font-ui);
-  font-size: var(--fs-display);
-  font-weight: 700;
-  float: left;
-  line-height: 0.82;
-  padding: 6px 10px 0 0;
-  color: var(--text);
-}
-.ed-faq { margin-top: 48px; }
-.ed-faq-item {
-  border-top: 1px solid var(--border);
-  padding: 20px 0;
-}
-.ed-faq-item dt {
-  font-weight: 600;
-  font-size: var(--fs-title);
-  color: var(--text);
-}
-.ed-faq-item dd {
-  margin-top: 8px;
-  font-size: var(--fs-md);
-  line-height: 1.65;
-  color: var(--text-muted);
-}
-/* Nav buttons */
-.ed-nav {
-  margin-top: 48px;
-  padding-top: 28px;
-  border-top: 1px solid var(--border);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-/* Empty state */
-.ed-empty {
-  text-align: center;
-  padding: 48px 0;
-  color: var(--text-muted);
-  font-size: var(--fs-md);
-}
 
 /* ---------------------------------------------------------------------------
    Portfolio — premium pass
@@ -1915,23 +1364,6 @@ html[data-lang="bn"] .mobile-bottom-bar-item--two .mobile-bottom-bar-label {
 @keyframes pf-rise-in {
   from { transform: translateY(10px); opacity: 0; }
   to   { transform: translateY(0); opacity: 1; }
-}
-/* Monogram avatar for a holding row — tinted circle keyed by --mono-c. */
-.pf-mono {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: var(--radius-md);
-  flex-shrink: 0;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: var(--fs-2xs);
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  color: var(--mono-c, var(--primary));
-  background: color-mix(in srgb, var(--mono-c, var(--primary)) 12%, var(--surface));
-  border: 1px solid color-mix(in srgb, var(--mono-c, var(--primary)) 26%, transparent);
 }
 /* ===================================================================
    Shared app primitives (2026-09-06 consistency pass)
@@ -2096,28 +1528,6 @@ html[data-lang="bn"] .mobile-bottom-bar-item--two .mobile-bottom-bar-label {
    richer stock rows (detail line, SVG sector tiles, See-all button).
    =========================================================================== */
 
-/* ---- "Why we say this" fold-out ---- */
-.ms-why { margin-top: 14px; border-top: 1px dashed var(--border); padding-top: 8px; }
-.ms-why > summary {
-  list-style: none; cursor: pointer; user-select: none;
-  display: inline-flex; align-items: center; gap: 6px;
-  font-size: var(--fs-sm); font-weight: 600; color: var(--primary-ink); padding: 6px 0;
-}
-.ms-why > summary::-webkit-details-marker { display: none; }
-.ms-why > summary svg { transition: transform 0.18s ease; }
-.ms-why[open] > summary svg { transform: rotate(90deg); }
-
-.ms-why-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
-@media (min-width: 640px) {
-.ms-why-list { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 14px; }
-}
-.ms-why-row {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: baseline;
-  padding: 10px 12px; border-radius: var(--radius); background: var(--surface-2); border: 1px solid var(--border);
-}
-.ms-why-k { font-size: var(--fs-xs); font-weight: 600; color: var(--text-muted); }
-.ms-why-v { font-size: var(--fs-sm); font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
-
 /* ---- Owner tag beside a code: H (held) / star (followed) — same language as the dashboard ---- */
 .ms-own {
   display: inline-flex; align-items: center; justify-content: center;
@@ -2126,12 +1536,6 @@ html[data-lang="bn"] .mobile-bottom-bar-item--two .mobile-bottom-bar-label {
 }
 .ms-own--held { color: var(--on-fill); background: var(--primary); }
 .ms-own--watch { color: var(--warm-ink); background: color-mix(in srgb, var(--warm) 24%, var(--surface)); }
-
-.ms-links { display: flex; flex-wrap: wrap; gap: 4px 18px; }
-
-/* ---- Sector rows: tappable, with the month marker ---- */
-.ms-sector--link { text-decoration: none; color: inherit; border-radius: var(--radius); margin: 0 -8px; padding-left: 8px; padding-right: 8px; transition: background 0.15s ease; }
-.ms-sector--link:hover, .ms-sector--link:active { background: var(--surface-2); }
 
 /* ---- GlobalSearch page shortcuts (2026-09-12): the small "Page" tag on a shortcut row ---- */
 .search-suggestion-tag {
@@ -2223,107 +1627,11 @@ h2.info-col-header { margin: 0; }
    `.dash-section` leaves room for the fixed navbar (56px) + the chapter chips
    (~48px) when a chip scrolls a chapter into view. */
 @layer components {
-.dash-rail {
-    display: flex;
-    gap: 0.75rem;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    -webkit-overflow-scrolling: touch;
-    padding-bottom: 0.25rem;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-  }
-.dash-rail::-webkit-scrollbar { display: none; }
-.dash-rail > * { flex: 0 0 auto; scroll-snap-align: start; }
-.rail-card { width: 16rem; }
-@media (min-width: 640px) {
-.rail-card { width: 18rem; }
-}
 /* A hidden-scrollbar swipe rail can't be scrolled with a mouse, so from 768px
    — or on any mouse/trackpad screen — the rail lays its cards out as a
    wrapping grid instead: every card visible, nothing to swipe. */
-@media (min-width: 768px), (hover: hover) and (pointer: fine) {
-.dash-rail {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
-    overflow: visible;
-    scroll-snap-type: none;
-  }
-.dash-rail > .rail-card { width: auto; }
-}
 .dash-section { scroll-margin-top: 112px; }
-.dash-nav {
-    position: sticky;
-    top: 56px;
-    z-index: 30;
-    margin-inline: -1rem;
-    padding-inline: 1rem;
-    background: color-mix(in srgb, var(--bg) 92%, transparent);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-  }
-@media (min-width: 640px) {
-.dash-nav { margin-inline: -1.5rem; padding-inline: 1.5rem; }
-}
-.dash-nav-row {
-    display: flex;
-    gap: 0.4rem;
-    overflow-x: auto;
-    padding-block: 0.5rem;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-  }
-.dash-nav-row::-webkit-scrollbar { display: none; }
-.dash-chip {
-    flex: 0 0 auto;
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.5rem;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--text-muted);
-    border-radius: 999px;
-    padding: 0 0.9rem;
-    font-size: var(--fs-2xs);
-    font-weight: 600;
-    white-space: nowrap;
-    transition: background-color 120ms, color 120ms, border-color 120ms;
-  }
-.dash-chip:active { background: var(--surface-2); }
-/* One ink fill for every chapter (2026-10-24): a colour per chapter made the
-   row read as decoration. */
-.dash-chip[aria-current="true"] {
-    background: var(--text);
-    border-color: var(--text);
-    color: var(--surface);
-  }
-/* ── Dashboard card header (2026-10 redesign) ──
-     The per-card accent hairline, tinted header row and gradient icon tile
-     were removed: colour is for meaning, not for telling cards apart. The
-     header is a plain row with a neutral icon; space and hairlines separate
-     the blocks. `--acc` is still set by DashHeader but nothing paints it. */
-.dash-head {
-    position: relative;
-  }
-.dash-tile {
-    display: inline-grid;
-    place-items: center;
-    width: 1.6rem;
-    height: 1.6rem;
-    border-radius: var(--radius);
-    flex-shrink: 0;
-    color: var(--text-muted);
-    background: var(--surface-2);
-  }
-/* Dashboard cards keep their box on phones too (2026-10-26, user decision):
-   the full-bleed flat sections of the 2026-10 redesign read as loose text
-   with no edges. `.dash-box` on a card is now a no-op. */
-.dash-tile-lg { width: 1.9rem; height: 1.9rem; border-radius: var(--radius); }
  /* off since the 2026-10 redesign */
-/* Card pairs end on one line (2026-10-24): every pair cell is a column and
-   its last card grows to the taller neighbour's height. */
-.dash-pair > * { display: flex; flex-direction: column; min-width: 0; }
-.dash-pair > * > :last-child { flex: 1 1 auto; }
 }
 /* ===================================================================
    Clean pass (2026-11-30, https://claude.ai/artifact/9oELFGaQwKtr2T4Auy5fTK).

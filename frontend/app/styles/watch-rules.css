@@ -46,16 +46,6 @@
 .wr-foot-gap { flex: 1 1 auto; }
 .wr-stop { color: var(--negative); }
 
-/* The watchlist's plan line: what a free reader has used of what we tell
-   them (components/watchlist/WatchPlanLine.tsx; it was the top of the Watch
-   rules page until that page folded into the watchlist, 2026-11-25). */
-.wrp-plan {
-  display: grid; gap: 4px; margin-bottom: var(--space-6); padding: 12px 14px; border: 1px solid var(--border);
-  border-radius: var(--radius-md); background: var(--surface); font-size: var(--fs-sm); line-height: 1.5; color: var(--text);
-}
-.wrp-plan p { margin: 0; }
-.wrp-plan--over { border-color: var(--border); background: transparent; }
-
 /* Updates' one line to the watchlist, where each share's Watch sheet lives. */
 .wrp-link {
   display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-8); padding: 12px 14px; min-height: 56px;

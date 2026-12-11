@@ -157,18 +157,6 @@ const sameFilter = (a: ScreenerFilter, b: ScreenerFilter) =>
   a.key === b.key && (a.min ?? null) === (b.min ?? null) && (a.max ?? null) === (b.max ?? null)
   && (a.in ?? []).join("|") === (b.in ?? []).join("|");
 
-/** Same filters (any order) and the same order of rows. */
-export function sameSpec(a: ScreenerSpec, b: ScreenerSpec): boolean {
-  return a.sort === b.sort && a.dir === b.dir && a.filters.length === b.filters.length
-    && a.filters.every((f) => b.filters.some((g) => sameFilter(f, g)));
-}
-
-/** The ready-made screen whose filters these are (the order may differ). */
-export function matchReady(spec: ScreenerSpec, ready: ScreenerReady[]): ScreenerReady | undefined {
-  return ready.find((r) => r.spec.filters.length === spec.filters.length
-    && r.spec.filters.every((f) => spec.filters.some((g) => sameFilter(f, g))));
-}
-
 /** Put a filter in (replacing the one on the same figure) or take it out (null). */
 export function setFilter(spec: ScreenerSpec, key: string, f: ScreenerFilter | null): ScreenerSpec {
   const i = spec.filters.findIndex((x) => x.key === key);

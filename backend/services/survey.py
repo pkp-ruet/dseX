@@ -292,10 +292,6 @@ def _pct(n: int, d: int) -> Optional[float]:
     return round(100 * n / d, 1) if d else None
 
 
-def _choices(qid: str) -> tuple:
-    return QUESTIONS[qid][1]
-
-
 def question_counts(docs: list[dict]) -> dict:
     """Every tap question: how many answered, and each choice — overall and per plan."""
     out: dict = {}

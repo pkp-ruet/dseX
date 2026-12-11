@@ -1,6 +1,6 @@
 "use client";
 
-import { FreeWeekFine, PremiumGo } from "@/components/premium/FreeWeek";
+import { PremiumGo } from "@/components/premium/FreeWeek";
 import { useEffect, useRef } from "react";
 import Link from "@/components/ui/Link";
 import { IconCrown, IconLock } from "@/components/ui/icons";

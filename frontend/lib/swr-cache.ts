@@ -31,20 +31,6 @@ export function readCache<T>(key: string): T | null {
   }
 }
 
-/** Read cached value only if newer than `maxAgeMs`. */
-export function readFresh<T>(key: string, maxAgeMs: number): T | null {
-  if (!isBrowser()) return null;
-  try {
-    const raw = window.localStorage.getItem(key);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as Entry<T>;
-    if (Date.now() - parsed.ts > maxAgeMs) return null;
-    return parsed.data;
-  } catch {
-    return null;
-  }
-}
-
 /** Write value with current timestamp. Silently ignores quota errors. */
 export function writeCache<T>(key: string, data: T): void {
   if (!isBrowser()) return;
@@ -53,15 +39,6 @@ export function writeCache<T>(key: string, data: T): void {
     window.localStorage.setItem(key, JSON.stringify(entry));
   } catch {
     // quota exceeded or serialisation failed — non-fatal
-  }
-}
-
-export function clearCache(key: string): void {
-  if (!isBrowser()) return;
-  try {
-    window.localStorage.removeItem(key);
-  } catch {
-    // ignore
   }
 }
 

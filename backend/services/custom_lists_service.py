@@ -149,25 +149,6 @@ def list_for_user(user_id: str) -> list[dict]:
     return out
 
 
-def saved_news(user_id: str) -> list[dict]:
-    """The reader's saved screens as of the last daily check — no live run, so
-    it is cheap enough for the home bundle. ``new_today`` = the codes that
-    joined at that check (empty when the last check changed nothing)."""
-    out = []
-    for d in _docs(user_id):
-        members = d.get("members")
-        changed = bool(d.get("changed_on")) and d.get("changed_on") == d.get("checked_on")
-        joined = (d.get("joined") or []) if changed else []
-        names = {c: (facts().get(c) or {}).get("name") or c for c in joined}
-        out.append({
-            "id": d["id"], "name": d.get("name"),
-            "passed": len(members) if members is not None else None,
-            "checked_on": d.get("checked_on"),
-            "new_today": [{"code": c, "name": names[c]} for c in joined],
-        })
-    return out
-
-
 def _almost(spec: dict) -> dict[str, str]:
     """{code: the one filter it fails} for a v2 screen; {} for an old one."""
     if not sc.is_v2(spec):

@@ -81,5 +81,3 @@ export const JOB_EXPLAIN: Record<Job, { what: Bi; gets: Bi[] }> = {
     ],
   },
 };
-
-export const JOB_ORDER: Job[] = ["understand", "find", "watch"];

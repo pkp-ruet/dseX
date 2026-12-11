@@ -11,17 +11,9 @@
  */
 
 import { AUTH_LOGOUT_EVENT, getStoredUser, isLoggedIn } from "@/lib/auth";
-import {
-  apiGetAlerts,
-  apiCreateAlert,
-  apiUpdateAlert,
-  apiDeleteAlert,
-  apiRearmAlert,
-  type PriceAlert,
-} from "@/lib/api";
+import { apiGetAlerts, apiCreateAlert, apiUpdateAlert, apiDeleteAlert, type PriceAlert } from "@/lib/api";
 import { cacheKeys, clearCachePrefix, readCache, writeCache } from "@/lib/swr-cache";
-import { isLimitError, storedLimit } from "@/lib/premium";
-import { showLimitNotice } from "@/components/premium/LimitNotice";
+import { isLimitError } from "@/lib/premium";
 
 export type { PriceAlert };
 
@@ -67,13 +59,6 @@ export function activeAlertFor(code: string): PriceAlert | null {
   if (!_cache) return null;
   const c = code.toUpperCase();
   return _cache.find((a) => a.trading_code === c && a.is_active) ?? null;
-}
-
-/** All alerts (armed + recently triggered) for a code. */
-export function alertsFor(code: string): PriceAlert[] {
-  if (!_cache) return [];
-  const c = code.toUpperCase();
-  return _cache.filter((a) => a.trading_code === c);
 }
 
 /** Fetch from server and fill cache. Returns [] for logged-out users.
@@ -143,25 +128,6 @@ export async function updateAlert(id: string, targetPrice: number): Promise<Pric
     emit();
     return res.alert;
   } catch {
-    return null;
-  }
-}
-
-export async function rearmAlert(id: string): Promise<PriceAlert | null> {
-  if (!isLoggedIn()) return null;
-  const limit = storedLimit("alerts");
-  if (limit !== null && activeAlertCount() >= limit) {
-    showLimitNotice("alerts");
-    return null;
-  }
-  try {
-    const res = await apiRearmAlert(id);
-    _cache = res.alerts ?? [];
-    persist(_cache);
-    emit();
-    return res.alert;
-  } catch (err) {
-    if (isLimitError(err, "alerts")) showLimitNotice("alerts");
     return null;
   }
 }

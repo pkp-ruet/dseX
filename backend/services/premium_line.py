@@ -118,6 +118,3 @@ def view(key: str, premium: bool) -> dict:
     return dict(a)
 
 
-def is_premium_layer(key: str) -> bool:
-    """Your shares and our judgement are the Premium layers."""
-    return AREAS[key]["layer"] in ("shares", "judgement")

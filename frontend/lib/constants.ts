@@ -43,14 +43,6 @@ export const TIER_PILL_BN: Record<TierKey, string> = {
   weak:      "বেশ দুর্বল",
 };
 
-/** A grade name for running text, lower-case in English ("is mostly strong"). */
-export function tierWords(t: TierKey): { en: string; bn: string } {
-  return { en: TIER_LABELS[t].toLowerCase(), bn: TIER_LABELS_BN[t] };
-}
-
-/** "Mostly strong or better": the two top grades together, for counts. */
-export const GOOD_OR_BETTER = { en: "mostly strong or better", bn: "বেশিরভাগ দিকে শক্তিশালী বা তার বেশি" };
-
 /**
  * Hex twins of the `--tier-*` tokens in `app/globals.css :root` — for the
  * Satori OG-image routes ONLY (the opengraph-image.tsx routes), which cannot read
@@ -71,13 +63,6 @@ export const TIER_VAR: Record<TierKey, string> = {
   good:      "var(--tier-good)",
   average:   "var(--tier-average)",
   weak:      "var(--tier-weak)",
-};
-
-export const TIER_SCORE_LABELS: Record<TierKey, string> = {
-  excellent: "Score 75–100",
-  good:      "Score 60–74",
-  average:   "Score 45–59",
-  weak:      "Score < 45",
 };
 
 /** What each group means: the rule that puts a company in it (2026-11-05,
@@ -137,33 +122,9 @@ export const SIGNAL_LABELS_BN: Record<AnySignalKind, string> = {
   review:   "যাচাই করুন",
 };
 
-export const SIGNAL_VAR: Record<AnySignalKind, string> = {
-  buy:      "var(--positive)",
-  buy_more: "var(--positive)",
-  sell:     "var(--negative)",
-  trim:     "var(--watch)",
-  review:   "var(--watch)",
-};
-
 // The price word on a Buy (2026-10-31: "Strong buy" was retired — what made a
 // Buy "strong" was only the price, so the price says it). The backend's
 // `strength: "strong"` (deeply cheap AND low in its yearly range) reads
 // "Very low price", an Excellent company at a middle price "Fair price", every
 // other Buy "Low price". Mirrors backend `signal_service.price_word`.
 export type PriceWordKey = "very_low" | "low" | "fair";
-
-export const PRICE_WORDS: Record<PriceWordKey, { en: string; bn: string; short: { en: string; bn: string } }> = {
-  very_low: { en: "Very low price", bn: "খুব কম দাম", short: { en: "Very low", bn: "খুব কম" } },
-  low:      { en: "Low price", bn: "কম দাম", short: { en: "Low", bn: "কম" } },
-  fair:     { en: "Fair price", bn: "ন্যায্য দাম", short: { en: "Fair", bn: "ন্যায্য" } },
-};
-
-/** The price word of a Buy signal; null for anything that isn't a Buy. */
-export function priceWordKey(
-  sig: { signal?: string | null; strength?: string | null; reason_key?: string | null } | null | undefined,
-): PriceWordKey | null {
-  if (!sig || sig.signal !== "buy") return null;
-  if (sig.strength === "strong") return "very_low";
-  if (sig.reason_key === "excellent_fair_price" || sig.reason_key === "fair_price_buy") return "fair";
-  return "low";
-}

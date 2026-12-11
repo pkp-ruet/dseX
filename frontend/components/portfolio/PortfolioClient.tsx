@@ -25,7 +25,6 @@ import {
   apiGetPortfolio,
   apiUpdateHolding,
   apiDeleteHolding,
-  apiGetSignalEvents,
   apiGetPortfolioHistory,
   apiGetWatchEvents,
   apiPortfolioAction,
@@ -34,7 +33,6 @@ import {
   MAIN_PORTFOLIO_ID,
   type NotificationItem,
   type NotificationsFeed,
-  type PortfolioSignalEvent,
   type PortfolioLogEntry,
   type PortfolioResponse,
   type CorporateActionSuggestion,
@@ -45,15 +43,8 @@ import {
   type GlanceRow,
   type UpcomingResult,
 } from "@/lib/api";
-import { changePct, changeTone, companyShort, money, takaGroup } from "@/lib/formatters";
-import {
-  signalInfoFromApi,
-  portfolioTodayMove,
-  analyzePortfolio,
-  planFromEngine,
-  type SignalInfo,
-  type AnalysisLang,
-} from "@/lib/portfolio-analysis";
+import { companyShort, money, takaGroup } from "@/lib/formatters";
+import { signalInfoFromApi, portfolioTodayMove, analyzePortfolio, planFromEngine, type SignalInfo } from "@/lib/portfolio-analysis";
 import { cacheKeys, readCache, writeCache } from "@/lib/swr-cache";
 import { getStoredUser } from "@/lib/auth";
 import Button from "@/components/ui/Button";
@@ -106,7 +97,6 @@ import { PfAttention, PfAttentionLocked, PfGlance, PfGlanceLocked, PfNextSection
 import { PfShareUpdates } from "./report/PfShareViews";
 import WatchButton from "@/components/watch-rules/WatchButton";
 import PfFirstNote from "./report/PfFirstNote";
-import { type TierKey } from "@/lib/constants";
 import { visibleFeed } from "@/lib/feed";
 import { getCachedWatchlist, loadWatchlist, subscribeWatchlist } from "@/lib/watchlist";
 import { buildNextMove } from "@/lib/portfolio-next";
@@ -318,7 +308,6 @@ export default function PortfolioClient() {
     return readCache<PortfolioHolding[]>(cacheKeys.portfolio(userId)) === null;
   });
   const [error, setError] = useState<string | null>(null);
-  const [events, setEvents] = useState<PortfolioSignalEvent[]>([]);
   const [dsexPct, setDsexPct] = useState<number | null>(null);
   // The page follows the one navbar language switch (docs/voice.md).
   const { lang } = useLang();
@@ -469,11 +458,10 @@ export default function PortfolioClient() {
       getScores(),
       getAllCodes(),
       getDividendsUpcoming(),
-      apiGetSignalEvents(),
       getMarketIndex(),
       getDividendCalendar(),
     ])
-      .then(([p, s, c, d, e, m, cal]) => {
+      .then(([p, s, c, d, m, cal]) => {
         if (cancelled) return;
         if (p.status === "fulfilled") {
           applyResponse(p.value);
@@ -481,9 +469,6 @@ export default function PortfolioClient() {
           // The saved portfolio was deleted elsewhere — fall back to the main one.
           selectPortfolio(MAIN_PORTFOLIO_ID);
           return;
-        }
-        if (e.status === "fulfilled") {
-          setEvents(e.value.events);
         }
         if (m.status === "fulfilled") {
           setDsexPct(m.value.dsex_change_pct ?? null);
@@ -932,8 +917,6 @@ export default function PortfolioClient() {
   // The guide (2026-11-30): five questions, be careful about, could be
   // better, choosing your next share, and each share's observation.
   const guide = useMemo(() => buildPortfolioGuide(reportInput, report), [reportInput, report]);
-  // Each share's group (free) and the plan's word for it (Premium), for the rows.
-  const insightOf = useMemo(() => new Map(analysis.holdings.map((h) => [h.code.toUpperCase(), h])), [analysis]);
   // Sell alerts on the shares in this portfolio, newest first (they sit in
   // "Needs your attention", inside the card about that share).
   const sellAlerts = useMemo<PfSellAlert[]>(

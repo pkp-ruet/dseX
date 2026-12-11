@@ -49,11 +49,6 @@ export const PAID_PLANS: PaidPlan[] = [
   },
 ];
 
-/** The cheapest month on any plan (the yearly one: ৳999 / 12 ≈ ৳83). */
-export const FROM_MONTH = Math.min(
-  ...PAID_PLANS.map((p) => Math.round(p.amount / Math.max(1, Math.round(p.days / 30)))),
-);
-
 /** The yearly plan: the one the banners and "about ৳83 a month" lines name. */
 export const YEARLY_PLAN = PAID_PLANS.find((p) => p.key === "yearly")!;
 

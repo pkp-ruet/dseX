@@ -16,11 +16,6 @@ export type Shape = "open" | "limit" | "meter" | "week" | "count_one" | "count" 
 export type Period = "day" | "week" | "month" | null;
 export type Area = { layer: Layer; free: Shape; n: number | null; per: Period };
 
-export const LINE_RULE = {
-  en: "The market is free to look at. Your shares and our judgement are Premium.",
-  bn: "বাজার দেখা ফ্রি। আপনার শেয়ারের নজরদারি ও আমাদের বিচার প্রিমিয়ামে।",
-};
-
 export const LAYER_WORDS: Record<Layer, { en: string; bn: string }> = {
   market: { en: "The market", bn: "বাজার" },
   money: { en: "Your money", bn: "আপনার টাকা" },
@@ -75,10 +70,4 @@ export function freeN(key: AreaKey): number | null {
   if (a.free === "open") return null;
   if (a.free === "locked" || a.free === "count") return 0;
   return a.n;
-}
-
-/** What this reader sees of an area: Premium sees everything. */
-export function lineView(key: AreaKey, premium: boolean): Area {
-  const a: Area = AREAS[key];
-  return premium ? { layer: a.layer, free: "open", n: null, per: null } : a;
 }

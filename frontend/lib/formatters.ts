@@ -109,15 +109,6 @@ export function formatDate(dateStr: string | null | undefined): string {
   }
 }
 
-/** Abbreviate large numbers */
-export function abbrev(value: number | null | undefined): string {
-  if (value == null) return "--";
-  if (Math.abs(value) >= 1e9) return `${(value / 1e9).toFixed(1)}B`;
-  if (Math.abs(value) >= 1e6) return `${(value / 1e6).toFixed(1)}M`;
-  if (Math.abs(value) >= 1e3) return `${(value / 1e3).toFixed(1)}K`;
-  return value.toFixed(1);
-}
-
 /**
  * The one way to print a share price in the UI: whole taka at ৳100 and above,
  * one decimal below, always with the ৳ mark. Use it instead of hand-rolling

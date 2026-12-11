@@ -198,11 +198,3 @@ export function gradeLabel(lang: Lang, label: string): string {
   const key = map[label];
   return key ? t(lang, key) : label;
 }
-
-/**
- * Legacy: containers used to opt Bengali into its font here. The global font
- * stack and `<T>` now handle it, so this no longer sets anything.
- */
-export function bnAttrs(_lang: Lang): { lang?: string; className: string } {
-  return { className: "" };
-}

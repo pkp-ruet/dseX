@@ -365,48 +365,6 @@
 .spa-since { margin: var(--space-3) 0 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); background: rgb(var(--primary-rgb) / 0.1); font-size: var(--fs-sm); line-height: 1.45; color: var(--text); }
 .spa-every { margin: var(--space-3) 0 0; font-size: var(--fs-xs); font-weight: 400; color: var(--text-muted); }
 
-/* -- the data room's tab bar (components/stock/report/DataRoom.tsx, 2026-11-05) --
-   A boxed bar like the portfolio's money tabs: an icon over each label, the
-   chosen one filled clay. `--phone-cols` a row on phones, every tab in one
-   row from 640px. */
-.room-bar {
-  display: grid;
-  grid-template-columns: repeat(var(--phone-cols, 3), minmax(0, 1fr));
-  gap: 4px;
-  padding: 4px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  box-shadow: var(--shadow-soft);
-}
-@media (min-width: 640px) {
-  .room-bar { grid-template-columns: repeat(var(--cols, 6), minmax(0, 1fr)); }
-}
-.room-tab {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  min-height: 64px;
-  padding: var(--space-2) var(--space-1);
-  border: 0;
-  border-radius: var(--radius);
-  background: transparent;
-  color: var(--text);
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  line-height: 1.2;
-  text-align: center;
-  cursor: pointer;
-}
-.room-tab:hover { background: var(--surface-2); }
-.room-tab:active { background: var(--border); }
-.room-tab:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-.room-tab[data-on="true"] { background: var(--primary); color: var(--on-fill); box-shadow: var(--shadow-soft); }
-.room-icon { display: inline-flex; color: var(--primary-ink); }
-.room-tab[data-on="true"] .room-icon { color: var(--on-fill); }
-
 /* The Premium card after the month's 10 free analyses are read (2026-11-08):
    one plain line above the headline, naming the shares they read. */
 .spa-used {
@@ -533,7 +491,3 @@
   .room-lock-card { grid-template-columns: 44px minmax(0, 1fr) auto; }
   .room-lock-btn { grid-column: auto; justify-self: end; }
 }
-.room-basics { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--space-3); margin-bottom: var(--space-3); }
-.room-basic { display: grid; gap: 2px; padding: var(--space-3) var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); }
-.room-basic b { font-size: var(--fs-xl); font-weight: 700; color: var(--text); }
-.room-basic span { font-size: var(--fs-xs); color: var(--text-muted); }

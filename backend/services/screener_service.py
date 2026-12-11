@@ -321,21 +321,3 @@ def stock_brief(r: dict, metric: Optional[str] = None) -> dict:
             "metric": sc.metric_words(metric, v.get(metric)) if metric else None}
 
 
-@_ttl_cache(900)
-def ready_summary() -> list[dict]:
-    """Our lists, run — the dashboard's screener card: each one's filters
-    in words and today's count (the card shows counts only; the top three
-    stay in the payload for older frontends)."""
-    out = []
-    for r in sc.GOALS:
-        try:
-            res = run(r.safe_spec())
-        except ValueError:
-            continue
-        out.append({
-            "id": r.id, "title_en": r.title_en, "title_bn": r.title_bn,
-            "blurb_en": r.blurb_en, "blurb_bn": r.blurb_bn,
-            "words": sc.summary(r.spec()), "passed": res["passed"], "universe": len(rows()),
-            "top": [stock_brief(x, r.metric) for x in res["rows"][:READY_TOP]],
-        })
-    return out

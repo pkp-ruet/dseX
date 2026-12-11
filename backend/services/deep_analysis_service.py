@@ -150,7 +150,3 @@ def report_staleness(code: str, as_of_date) -> Optional[dict]:
     return written_before_results(as_of_date, latest)
 
 
-def invalidate_deep_analysis_cache() -> None:
-    """Drop the report caches (call after seeding new/updated reports)."""
-    _load_report.cache_clear()
-    list_report_codes.cache_clear()

@@ -289,7 +289,6 @@
 html[data-signed-in="1"] .home-boot { display: block; }
 html[data-signed-in="1"] .home-landing { display: none; }
 
-
 /* ===================================================================
    The guest home (2026-11-23, mockup v2
    https://claude.ai/artifact/2rXAyT319sXtJXWBjE6rMG): a visitor who is not
@@ -826,7 +825,6 @@ html[data-signed-in="1"] .home-landing { display: none; }
 @media (max-width: 379px) {
   .hm-search-go { display: none; }
 }
-
 
 @media (min-width: 640px) {
   .hm-hero { padding: var(--space-8) var(--space-6) var(--space-6); }

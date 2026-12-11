@@ -10,7 +10,7 @@ import type {
   RiskRegister,
 } from "@/lib/research-reports";
 import type { StockReport } from "@/lib/stock-report";
-import type { BuyList, BuyListHome } from "@/lib/buy-list";
+import type { BuyList } from "@/lib/buy-list";
 import type { BuilderAnswers, BuildResult, KeptPlan, KeptPlans } from "@/lib/portfolio-builder";
 import type { SurveyState, Answers as SurveyAnswers, AnswerValue as SurveyAnswerValue } from "@/lib/survey";
 
@@ -301,52 +301,6 @@ export interface DeepAnalysisTeaser {
   data_note_bn: string | null;
 }
 
-/** One durable narrative section (bilingual). `body_*` is markdown. */
-export interface DeepAnalysisSection {
-  key: string;
-  title_en: string;
-  takeaway_en: string;
-  body_en: string;
-  title_bn: string;
-  takeaway_bn: string;
-  body_bn: string;
-}
-
-/** Full durable bilingual narrative (deep_analysis collection). */
-export interface DeepAnalysisReport {
-  trading_code: string;
-  company_name: string | null;
-  lang: string | null;
-  headline_en: string;
-  headline_bn: string;
-  bottom_line_en: string;
-  bottom_line_bn: string;
-  sections: DeepAnalysisSection[];
-  disclaimer_en: string | null;
-  disclaimer_bn: string | null;
-  as_of_date: string | null;
-  data_note_en: string | null;
-  data_note_bn: string | null;
-  data_completeness: number | null;
-  schema_version: number | null;
-  model: string | null;
-  generated_at: string | null;
-}
-
-/** When the company posted results after its written analysis was built. */
-export interface WrittenBeforeResults {
-  /** The results post date (ISO). */
-  posted: string;
-  /** Yearly results (else a quarter). */
-  full_year: boolean;
-}
-
-/** The written analysis (the data room's tab) + whether it predates the latest results. */
-export interface DeepAnalysisResponse {
-  report: DeepAnalysisReport;
-  written_before_results?: WrittenBeforeResults | null;
-}
-
 export interface CompanyDetail {
   profile: CompanyProfile;
   latest_price: LatestPrice;
@@ -630,24 +584,6 @@ export interface SectorRead {
   reported: number;
 }
 
-/** A row of the `dividend_declarations` ledger, as stored. */
-export interface DividendDeclarationRecord {
-  trading_code: string;
-  declaration_date: string | null;
-  record_date: string | null;
-  agm_date: string | null;
-  period_end: string | null;
-  dividend_type: string | null;
-  dividend_pct: number | null;
-  cash_pct: number | null;
-  stock_pct: number | null;
-  title: string | null;
-  amended_at?: string | null;
-  /** A final that "includes" an interim already paid: this row's cash_pct is the
-   *  remainder paid at this record date; this is the year's declared total. */
-  declared_total_cash_pct?: number | null;
-}
-
 export interface DividendCalendarMonth {
   key: string;
   label: string;
@@ -825,131 +761,12 @@ export async function getScores(): Promise<ScoresResponse> {
   return clientScores.promise;
 }
 
-// ---- The rankings page's Premium parts (2026-10-31, the Premium Desk plan step 3) ----
-
-/** One reason in words for a rank move (`rank_history._reason`). */
-export interface RankReason {
-  en: string;
-  bn: string;
-  /** A pillar key (`p1_biz` …), a category / accounts note, "score" or "others". */
-  kind: string;
-}
-
-export interface RankMove {
-  code: string;
-  from_rank: number;
-  to_rank: number;
-  /** + = climbed. */
-  places: number;
-  from_score: number | null;
-  to_score: number | null;
-  reason: RankReason;
-}
-
-export interface RankMovers {
-  from: string | null;
-  to: string | null;
-  /** A rule-change day sits in (or ends) the window: moves start after it. */
-  method: boolean;
-  total: number;
-  climbed_n: number;
-  fell_n: number;
-  climbed: RankMove[];
-  fell: RankMove[];
-  grade_changes: number;
-}
-
-/** The week's biggest rank moves (≥5 places), with the reason for each. */
-export async function getRankMovers(): Promise<RankMovers> {
-  return apiFetch<RankMovers>("/api/rankings/movers", 3600);
-}
-
-/** A company that moved to a better or lower group this week. */
-export interface GroupMove {
-  code: string;
-  from: string;
-  to: string;
-  reason: { en: string; bn: string };
-}
-
-/** `GET /api/rankings/today`: this week's rank change, and for the Premium
- *  ranking page (2026-12-07) the top 10's steadiness and the week's group moves. */
-export interface RankingsToday {
-  /** {code: {days, of}} for today's top 10: days in the top 10 of the last 60 (since any rule change). */
-  top?: Record<string, { days: number; of: number }> | null;
-  /** Settled group changes over the week's window; null on a rule-change day. */
-  groups?: { from: string; to: string; up: GroupMove[]; down: GroupMove[] } | null;
-  /** Each company's rank change over the week's window (+ = climbed; a code
-   *  that kept its place is absent; `new` = not ranked on `from`). Null on a
-   *  rule-change day. The ranking page's arrows. */
-  moves?: { from: string; to: string; places: Record<string, number>; new: string[] } | null;
-}
-
-export async function getRankingsToday(revalidate = 3600): Promise<RankingsToday> {
-  return apiFetch<RankingsToday>("/api/rankings/today", revalidate);
-}
-
-export interface RankHistory {
-  code: string;
-  /** Oldest first: date, rank, companies ranked that day. */
-  points: { d: string; r: number; n: number }[];
-  best: number;
-  worst: number;
-  first: string;
-  signal: { signal: string; strength?: string | null; reason_en: string; reason_bn?: string | null } | null;
-}
-
-/** One company's year of ranks + today's signal reason (client, on opening a row). */
-export async function getRankHistory(code: string): Promise<RankHistory> {
-  const res = await fetch(`${getApiUrl()}/api/rankings/history/${encodeURIComponent(code.toUpperCase())}`);
-  if (!res.ok) throw new Error(`Rank history fetch failed: ${res.status}`);
-  return res.json() as Promise<RankHistory>;
-}
-
-export type RankAlertKind = "top20" | "below_good";
-export interface RankAlert {
-  id: string;
-  code: string;
-  kind: RankAlertKind;
-  created_at: string | null;
-}
-
-export async function apiGetRankAlerts(): Promise<{ alerts: RankAlert[] }> {
-  return apiAuthFetch<{ alerts: RankAlert[] }>("/api/user/rank-alerts");
-}
-
-export async function apiAddRankAlert(code: string, kind: RankAlertKind): Promise<{ alerts: RankAlert[] }> {
-  return apiAuthFetch<{ alerts: RankAlert[] }>("/api/user/rank-alerts", {
-    method: "POST",
-    body: JSON.stringify({ code, kind }),
-  });
-}
-
-export async function apiRemoveRankAlert(id: string): Promise<{ alerts: RankAlert[] }> {
-  return apiAuthFetch<{ alerts: RankAlert[] }>(`/api/user/rank-alerts/${encodeURIComponent(id)}`, { method: "DELETE" });
-}
-
 export async function getAllCodes(): Promise<string[]> {
   return apiFetch<string[]>("/api/companies/codes", 86400);
 }
 
 export async function getCompanyDetail(code: string): Promise<CompanyDetail> {
   return apiFetch<CompanyDetail>(`/api/company/${code.toUpperCase()}`, 86400);
-}
-
-/** Full durable deep-analysis narrative + live value box for the /analysis sub-page.
- *  Throws ApiNotFoundError (404) when no report has been written for the code. */
-export async function getDeepAnalysis(code: string): Promise<DeepAnalysisResponse> {
-  return apiFetch<DeepAnalysisResponse>(`/api/company/${code.toUpperCase()}/analysis`, 86400);
-}
-
-/** Every trading code that has a deep-analysis report (for static params + sitemap). */
-export async function getDeepAnalysisCodes(): Promise<string[]> {
-  return apiFetch<string[]>("/api/deep-analysis/codes", 86400);
-}
-
-export async function getMarketMovers(): Promise<MarketMoversData> {
-  return apiFetch<MarketMoversData>("/api/market-movers", 86400);
 }
 
 export async function getMarketIndex(): Promise<MarketIndexData> {
@@ -1025,20 +842,6 @@ export interface DividendForecast {
   when_bn: string;
   why_en: string;
   why_bn: string;
-}
-
-/** "Remind me" on the dividend calendar (Premium; 403
- *  `limit_reached:dividend_reminders` for free readers). */
-export async function apiGetDividendReminders(): Promise<{ codes: string[] }> {
-  return apiAuthFetch<{ codes: string[] }>("/api/user/dividend-reminders");
-}
-
-export async function apiAddDividendReminder(code: string): Promise<{ codes: string[] }> {
-  return apiAuthFetch<{ codes: string[] }>(`/api/user/dividend-reminders/${encodeURIComponent(code)}`, { method: "POST" });
-}
-
-export async function apiRemoveDividendReminder(code: string): Promise<{ codes: string[] }> {
-  return apiAuthFetch<{ codes: string[] }>(`/api/user/dividend-reminders/${encodeURIComponent(code)}`, { method: "DELETE" });
 }
 
 /** Watch rules (THE Premium line, step 4; backend routers/watch_rules.py). */
@@ -1163,87 +966,15 @@ export async function getUpcomingResults(): Promise<UpcomingResults> {
   return apiFetch<UpcomingResults>("/api/results/upcoming", 900);
 }
 
-/** The reader's before-the-bell brief for today (Premium; the morning job). */
-export interface MorningBriefItem {
-  kind: "results" | "board_today" | "buy_by" | "record" | "board_week";
-  code: string | null;
-  level: string;
-  title_en: string;
-  title_bn: string;
-  url: string;
-}
-
-export interface MorningBrief {
-  day: string;
-  items: MorningBriefItem[];
-  made_at: string | null;
-}
-
 /** Every company's latest quarterly results, newest first (`/results`). */
 export async function getLatestResults(revalidate = 900): Promise<LatestResults> {
   return apiFetch<LatestResults>("/api/results", revalidate);
-}
-
-/** Every declaration stored for one company, newest first (raw ledger rows —
- *  no price/score enrichment, unlike the calendar's events). */
-export async function getDividendHistory(code: string): Promise<DividendDeclarationRecord[]> {
-  return apiFetch<DividendDeclarationRecord[]>(
-    `/api/company/${code.toUpperCase()}/dividend-history`,
-    86400,
-  );
-}
-
-// ---- Market Intelligence ----
-
-export interface MarketSignalItem {
-  trading_code: string;
-  company_name: string | null;
-  sector: string | null;
-  ltp: number | null;
-  change_pct: number | null;
-  volume: number | null;
-  value_mn: number | null;
-  avg_volume_7d: number | null;
-  volume_ratio: number | null;
-  score: number | null;
 }
 
 export interface SectorStrengthItem {
   sector: string;
   avg_change_pct: number;
   count: number;
-}
-
-export interface MarketSummary {
-  date: string | null;
-  avg_change_pct: number | null;
-  gainers: number;
-  losers: number;
-  flat: number;
-  total: number;
-}
-
-export interface MarketIntelSignals {
-  accumulation_radar?: MarketSignalItem[];
-  resilience_leaders?: MarketSignalItem[];
-  floor_watch?: MarketSignalItem[];
-  volume_breakouts?: MarketSignalItem[];
-  momentum_leaders?: MarketSignalItem[];
-  quality_laggards?: MarketSignalItem[];
-  volume_divergence?: MarketSignalItem[];
-  dividend_capture?: MarketSignalItem[];
-  hidden_gems?: MarketSignalItem[];
-  sector_strength?: SectorStrengthItem[];
-}
-
-export interface MarketIntelligenceData {
-  market_condition: "falling" | "rising" | "sideways" | "unknown";
-  market_summary: MarketSummary;
-  signals: MarketIntelSignals;
-}
-
-export async function getMarketIntelligence(): Promise<MarketIntelligenceData> {
-  return apiFetch<MarketIntelligenceData>("/api/market-intelligence", 86400);
 }
 
 // ---- DSE Today ----
@@ -1836,10 +1567,6 @@ export async function apiGoogleSignIn(idToken: string): Promise<AuthApiResponse>
   });
 }
 
-export async function apiGetMe(): Promise<{ user: AuthUser }> {
-  return apiAuthFetch<{ user: AuthUser }>("/api/auth/me");
-}
-
 /** Add a password (a Google-only account, with a fresh Google confirm) or
  *  change one (the current password, or the Google confirm). A refusal is a
  *  403 whose message is the reason: `current_password`, `confirm_google`,
@@ -2057,12 +1784,6 @@ export async function apiRemoveFromWatchlist(codes: string[]): Promise<Watchlist
   });
 }
 
-export async function apiVisitWatchlist(): Promise<{ previous_visit_at: string | null }> {
-  return apiAuthFetch<{ previous_visit_at: string | null }>("/api/user/watchlist/visit", {
-    method: "POST",
-  });
-}
-
 // ---------------------------------------------------------------------------
 // Notifications (web push)
 // ---------------------------------------------------------------------------
@@ -2111,16 +1832,6 @@ export async function apiUnsubscribePush(endpoint: string): Promise<Notification
   return apiAuthFetch<NotificationState>("/api/notifications/unsubscribe", {
     method: "POST",
     body: JSON.stringify({ endpoint }),
-  });
-}
-
-export async function apiUpdateNotificationPrefs(
-  prefs?: Partial<NotificationPrefs>,
-  pushEnabled?: boolean,
-): Promise<NotificationState> {
-  return apiAuthFetch<NotificationState>("/api/notifications/prefs", {
-    method: "POST",
-    body: JSON.stringify({ prefs, push_enabled: pushEnabled }),
   });
 }
 
@@ -2296,17 +2007,6 @@ export interface ForYou {
   /** Companies hidden with "Not for me". */
   hidden?: number;
   buy_list?: { count: number; fits: { code: string; name: string | null }[]; fits_total: number };
-}
-
-/** The whole list counted, from `counts` when the backend sends it. */
-export function forYouCounts(d: ForYou): { total: number; new: number; own: number; strong: number } {
-  if (d.counts) return d.counts;
-  return {
-    total: d.items.length,
-    new: d.items.filter((i) => i.new).length,
-    own: 0,
-    strong: d.items.filter((i) => i.strong).length,
-  };
 }
 
 export async function apiGetForYou(): Promise<ForYou> {
@@ -2535,11 +2235,6 @@ export interface PortfolioSignalEvent {
   changed_at: string | null;
 }
 
-/** Recent Buy More / Sell flips on the user's holdings (in-app bell). */
-export async function apiGetSignalEvents(): Promise<{ events: PortfolioSignalEvent[] }> {
-  return apiAuthFetch<{ events: PortfolioSignalEvent[] }>("/api/user/portfolio/signal-events");
-}
-
 // ---------------------------------------------------------------------------
 // Logged-in homepage bundle — everything personal in ONE request
 // ---------------------------------------------------------------------------
@@ -2573,18 +2268,6 @@ export interface HomeFeed {
   has_shares: boolean;
   /** The "your shares" layer is open: Premium or the 7-day taste. */
   premium: boolean;
-}
-
-export interface WeekWatch {
-  total: number;
-  kinds: { kind: PortfolioWatchEvent["kind"]; count: number }[];
-  codes: string[];
-  /** How many of them are bad news (Z category, big fall, weak results…). */
-  bad: number;
-  /** Worst first, at most 8. */
-  items: PortfolioWatchEvent[];
-  /** The week's free event(s), open to a free reader whatever the cut above. */
-  free_items?: PortfolioWatchEvent[];
 }
 
 /** Use one of the month's report keys on a share (403 `limit_reached:report_keys` when spent). */
@@ -2728,14 +2411,6 @@ export async function apiUpdateAlert(
   return apiAuthFetch(`/api/user/alerts/${id}`, {
     method: "PUT",
     body: JSON.stringify(data),
-  });
-}
-
-export async function apiRearmAlert(
-  id: string,
-): Promise<{ alert: PriceAlert; alerts: PriceAlert[] }> {
-  return apiAuthFetch(`/api/user/alerts/${id}/rearm`, {
-    method: "POST",
   });
 }
 
@@ -3173,61 +2848,7 @@ export async function apiGetAdminAnalytics(fresh = false): Promise<AdminAnalytic
   return apiAuthFetch<AdminAnalyticsResponse>(`/api/admin/analytics${fresh ? "?fresh=true" : ""}`);
 }
 
-// ---------------------------------------------------------------------------
-// Admin — Email campaigns (re-engagement)
-// ---------------------------------------------------------------------------
-
-export type CampaignSegment = "portfolio" | "watchlist" | "cold";
-
-export interface CampaignAudience {
-  inactive_days: number;
-  eligible: number;
-  by_segment: Record<CampaignSegment, number>;
-  opted_out: number;
-  no_email: number;
-}
-
-export async function apiGetCampaignAudience(inactiveDays: number): Promise<CampaignAudience> {
-  return apiAuthFetch<CampaignAudience>(`/api/admin/campaigns/audience?inactive_days=${inactiveDays}`);
-}
-
-/** Returns the rendered email HTML (text) for an in-iframe preview. */
-export async function apiPreviewCampaign(segment: CampaignSegment): Promise<string> {
-  const token = getToken();
-  const res = await fetch(
-    `${getApiUrl()}/api/admin/campaigns/preview?segment=${encodeURIComponent(segment)}`,
-    { headers: token ? { Authorization: `Bearer ${token}` } : {} },
-  );
-  if (res.status === 401) { logout(); throw new Error("AUTH_EXPIRED"); }
-  if (!res.ok) throw new Error(`Preview failed: ${res.status}`);
-  return res.text();
-}
-
 export interface CampaignTestResult { ok: boolean; to: string; message_id: string; }
-
-export async function apiSendTestEmail(
-  segment: CampaignSegment,
-  toEmail?: string,
-): Promise<CampaignTestResult> {
-  return apiAuthFetch<CampaignTestResult>("/api/admin/campaigns/test", {
-    method: "POST",
-    body: JSON.stringify({ segment, to_email: toEmail || undefined }),
-  });
-}
-
-export interface CampaignSendResult { campaign_id: string; eligible: number; started: boolean; }
-
-export async function apiSendCampaign(payload: {
-  name?: string;
-  segments?: CampaignSegment[];
-  inactive_days: number;
-  limit?: number;
-}): Promise<CampaignSendResult> {
-  return apiAuthFetch<CampaignSendResult>("/api/admin/campaigns/send", {
-    method: "POST",
-    body: JSON.stringify(payload),
-  });
-}
 
 export interface CampaignStats {
   campaign_id: string;
@@ -3327,10 +2948,6 @@ export interface ScoreAdjustment {
   reason: string | null;
   updated_by: string | null;
   updated_at: string | null;
-}
-
-export async function apiAdminListScoreAdjustments(): Promise<{ adjustments: ScoreAdjustment[] }> {
-  return apiAuthFetch<{ adjustments: ScoreAdjustment[] }>("/api/admin/score-adjustments");
 }
 
 export interface AdminScoreRow {
@@ -3716,31 +3333,6 @@ export interface SavedCustomList {
   dropped?: { key: string; en: string; bn: string }[];
 }
 
-/** One ready-made screen, run — the homepage "Find stocks your way" card. */
-export interface ScreenerReadyCard {
-  id: string;
-  title_en: string;
-  title_bn: string;
-  blurb_en: string;
-  blurb_bn: string;
-  /** Its filters in words. */
-  words: { key: string; en: string; bn: string }[];
-  passed: number;
-  universe: number;
-  top: ScreenerStock[];
-}
-
-/** A saved screen as of its last daily check (no live run). */
-export interface ScreenerSaved {
-  id: string;
-  name: string;
-  /** Companies passing at the last check; null before the first one. */
-  passed: number | null;
-  checked_on: string | null;
-  /** Who joined at that check. */
-  new_today: { code: string; name: string }[];
-}
-
 export async function apiGetCustomLists(): Promise<{ lists: SavedCustomList[]; can_save: boolean }> {
   return apiAuthFetch("/api/user/custom-lists");
 }
@@ -3754,10 +3346,6 @@ export async function apiUpdateCustomList(
   patch: { name?: string; spec?: ScreenerSpec; alerts?: boolean },
 ): Promise<{ list: SavedCustomList }> {
   return apiAuthFetch(`/api/user/custom-lists/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify(patch) });
-}
-
-export async function apiDeleteCustomList(id: string): Promise<{ ok: boolean }> {
-  return apiAuthFetch(`/api/user/custom-lists/${encodeURIComponent(id)}`, { method: "DELETE" });
 }
 
 // ---------------------------------------------------------------------------

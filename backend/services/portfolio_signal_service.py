@@ -72,25 +72,6 @@ def stored_signals(user_id: str) -> dict[str, str]:
     }
 
 
-def list_recent_events(user_id: str) -> list[dict]:
-    """Signal flips within the retention window, newest first."""
-    cutoff = datetime.now(timezone.utc) - timedelta(days=_EVENT_RETENTION_DAYS)
-    docs = list(_signals().find(
-        {"user_id": user_id, "changed_at": {"$gte": cutoff}},
-        {"_id": 0, "trading_code": 1, "signal": 1, "prev_signal": 1, "changed_at": 1},
-    ))
-    docs.sort(key=lambda d: d.get("changed_at") or datetime.min.replace(tzinfo=timezone.utc), reverse=True)
-    return [
-        {
-            "trading_code": (d.get("trading_code") or "").upper(),
-            "signal": d.get("signal") or "none",
-            "prev_signal": d.get("prev_signal"),
-            "changed_at": _iso(d.get("changed_at")),
-        }
-        for d in docs
-    ]
-
-
 # ---------------------------------------------------------------------------
 # Checker (CLI / cron entrypoint)
 # ---------------------------------------------------------------------------

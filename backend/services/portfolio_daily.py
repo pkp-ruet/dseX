@@ -268,7 +268,6 @@ def _facts(held_codes: set[str], today, followed_codes: Optional[set[str]] = Non
         red_flags = {}
     # Our view of the price (2026-11-24): replaced the answer push — the stock
     # page no longer says Buy / Sell, so neither does its push.
-    answers = {}
     try:
         from backend.services.stock_report_service import price_view_changes
         price_views = price_view_changes(followed_codes)
@@ -280,10 +279,6 @@ def _facts(held_codes: set[str], today, followed_codes: Optional[set[str]] = Non
     except Exception:  # noqa: BLE001
         log.warning("prior closes read failed", exc_info=True)
         prior = {}
-    # No buy-list events since 2026-11-01 (user decision): the Buy signals page
-    # is hidden, and Buy / Sell shows only in the stock report and the
-    # portfolio's Premium parts. `watch.buylist_changes` stays for its return.
-    buylist: dict = {}
     # A watched share turned "Buy now" on the Buy List (2026-12-05).
     try:
         from backend.services.buy_list_service import buy_now_changes
@@ -294,7 +289,7 @@ def _facts(held_codes: set[str], today, followed_codes: Optional[set[str]] = Non
     return {"buy_now": buy_now, "prices": prices, "trade_day": trade_day, "record": record, "results": results, "rows": rows,
             "score_before": before, "sector_class": sector_class, "grades": grades,
             "category": category, "lows": lows, "red_flags": red_flags,
-            "answers": answers, "price_views": price_views, "buylist": buylist, "prior": prior, "ex_moves": ex_moves,
+            "price_views": price_views, "prior": prior, "ex_moves": ex_moves,
             **_rule_facts(rule_codes, today), "buy_rows": buy_rows}
 
 

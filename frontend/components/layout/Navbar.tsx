@@ -33,12 +33,6 @@ import { dhakaDay, shortDayWords } from "@/lib/renewal";
 
 const OPEN_DRAWER_EVENT = "dsex:open-drawer";
 
-/** Open the menu from anywhere. */
-export function openMobileDrawer() {
-  if (typeof window === "undefined") return;
-  window.dispatchEvent(new CustomEvent(OPEN_DRAWER_EVENT));
-}
-
 /**
  * The ONE menu (mobile drawer = desktop panel), since the menu plan
  * (2026-12-06, https://claude.ai/artifact/2j1gCBwsqsSC6qu8vTMZ3u): the

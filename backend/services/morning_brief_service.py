@@ -135,17 +135,6 @@ def results_calendar(codes: Optional[set[str]] = None) -> dict:
     return {"as_of": today_iso, "meetings": rows}
 
 
-def today_brief(user_id: str) -> Optional[dict]:
-    """The reader's brief for today (Dhaka), or None."""
-    doc = _briefs().find_one({"user_id": user_id, "day": _dhaka_today().isoformat()},
-                             {"_id": 0, "day": 1, "items": 1, "created_at": 1})
-    if not doc or not doc.get("items"):
-        return None
-    made = doc.get("created_at")
-    return {"day": doc["day"], "items": doc["items"],
-            "made_at": made.isoformat() if isinstance(made, datetime) else None}
-
-
 # --------------------------------------------------------------------------- #
 # The morning job
 # --------------------------------------------------------------------------- #

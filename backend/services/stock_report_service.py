@@ -489,47 +489,6 @@ def red_flag_changes(codes) -> dict[str, dict]:
     return {c: {"day": by_code[c][0]["date"], "items": items} for c, items in fresh.items()}
 
 
-def answer_changes(codes) -> dict[str, dict]:
-    """{code: {"day", "from": word, "to": word, "line", "decision"}} — the
-    answer card's answer changed and held for two snapshot days in a row
-    (`settled_answer_change`). The price light moves with the price, so a
-    one-day flip back and forth is not news."""
-    from backend.services.db_service import get_db
-
-    codes = sorted({c.upper() for c in codes or [] if c})
-    if not codes:
-        return {}
-    by_code: dict[str, list[dict]] = {}
-    since = (_today() - timedelta(days=21)).isoformat()
-    for d in get_db()[SNAPSHOT_COLLECTION].find(
-        {"trading_code": {"$in": codes}, "date": {"$gte": since}, "decision": {"$exists": True}},
-        {"_id": 0, "trading_code": 1, "date": 1, "decision": 1, "answer_word": 1, "answer_line": 1},
-    ).sort("date", -1):
-        rows = by_code.setdefault(d["trading_code"], [])
-        if len(rows) < 3:
-            rows.append(d)
-    out = {}
-    for code, rows in by_code.items():
-        ch = settled_answer_change(rows)
-        if ch:
-            out[code] = ch
-    return out
-
-
-def settled_answer_change(rows: list[dict]) -> Optional[dict]:
-    """Pure: `rows` newest first (up to three snapshot days). A change counts
-    when the newest two agree and the one before them differs."""
-    if len(rows) < 3:
-        return None
-    a, b, c = rows[0], rows[1], rows[2]
-    if not a.get("decision") or a.get("decision") != b.get("decision") or b.get("decision") == c.get("decision"):
-        return None
-    if not c.get("decision"):
-        return None
-    return {"day": a["date"], "decision": a["decision"], "from": c.get("answer_word"),
-            "to": a.get("answer_word"), "line": a.get("answer_line")}
-
-
 def price_view_changes(codes) -> dict[str, dict]:
     """{code: {"day", "from": word, "to": word, "line"}} — our view of today's
     price (Low / Fair / High / Can't judge) changed and held for two snapshot

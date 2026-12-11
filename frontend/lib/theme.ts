@@ -12,9 +12,6 @@ export type ThemePref = "light" | "dark" | "auto";
 
 export const THEME_KEY = "dsex.theme";
 
-/** First visit follows the phone / computer's own setting. */
-export const DEFAULT_THEME: ThemePref = "auto";
-
 /** Browser chrome colours (themeColor) — the navbar's surface in each mode. */
 export const THEME_CHROME = { light: "#FCFDFF", dark: "#151C25" } as const; // themeColor
 

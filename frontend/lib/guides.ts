@@ -21,54 +21,6 @@ export type Guide = {
   sections: GuideSection[];
 };
 
-// Order in which category sections appear on the /learn page.
-export const GUIDE_CATEGORY_ORDER: GuideCategory[] = [
-  "Getting Started",
-  "Understanding Companies",
-  "IPOs",
-  "Dividends",
-  "Market Rules & Categories",
-  "Tax & Money Rules",
-];
-
-export const GUIDE_CATEGORY_BLURB: Record<GuideCategory, string> = {
-  "Getting Started": "Brand new? Start here. Open your account and make your first trade.",
-  IPOs: "How to apply for new shares — the part everyone asks about.",
-  Dividends: "The money companies pay you for holding their shares.",
-  "Market Rules & Categories": "How the market is organised and the rules that protect you.",
-  "Tax & Money Rules": "Save on tax and know what the government takes (and gives back).",
-  "Understanding Companies": "How to tell a strong company from a weak one before you buy.",
-};
-
-// Emoji used in the category index cards + sticky jump bar.
-export const GUIDE_CATEGORY_ICON: Record<GuideCategory, string> = {
-  "Getting Started": "🚀",
-  "Understanding Companies": "📊",
-  IPOs: "🎫",
-  Dividends: "💰",
-  "Market Rules & Categories": "🏷️",
-  "Tax & Money Rules": "🧾",
-};
-
-// Short labels for the compact sticky category bar (full names are too long there).
-export const GUIDE_CATEGORY_SHORT: Record<GuideCategory, string> = {
-  "Getting Started": "Getting Started",
-  "Understanding Companies": "Companies",
-  IPOs: "IPOs",
-  Dividends: "Dividends",
-  "Market Rules & Categories": "Market Rules",
-  "Tax & Money Rules": "Tax",
-};
-
-// Stable anchor id for a category section.
-// "Market Rules & Categories" -> "market-rules-categories"
-export function categoryAnchor(category: GuideCategory): string {
-  return category
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)/g, "");
-}
-
 export const GUIDES: Guide[] = [
   {
     slug: "apply-for-ipo",

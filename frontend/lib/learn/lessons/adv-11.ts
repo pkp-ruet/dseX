@@ -1,6 +1,6 @@
 import type { Lesson } from "../types";
 import { LESSON_SLUGS } from "../slugs";
-import { l, list, p, steps, tip, warn } from "../build";
+import { l, p, steps, tip, warn } from "../build";
 
 export const ADV_11: Lesson = {
   id: "adv-11",

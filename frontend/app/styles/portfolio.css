@@ -10,26 +10,6 @@
    pushes the card past the screen.
    =================================================================== */
 
-/* ---- Chapters ---- */
-.pf-chapter { margin-top: 48px; display: flex; flex-direction: column; gap: var(--space-4); }
-@media (min-width: 768px) { .pf-chapter { margin-top: 64px; gap: 20px; } }
-.pf-chapter--first { margin-top: var(--space-2); }
-@media (min-width: 768px) { .pf-chapter--first { margin-top: var(--space-2); } }
-.pf-chapter-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
-.pf-chapter-title {
-  margin: 0; font-size: var(--fs-xl); font-weight: 700; line-height: 1.15;
-  letter-spacing: -0.015em; color: var(--text);
-}
-@media (min-width: 640px) { .pf-chapter-title { font-size: var(--fs-2xl); } }
-.pf-chapter-bn { margin: 4px 0 0; font-size: var(--fs-sm); line-height: 1.6; color: var(--text-muted); }
-.pf-chapter-lead { margin: 6px 0 0; max-width: 60ch; font-size: var(--fs-sm); line-height: 1.55; color: var(--text-muted); }
-
-.pf-pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
-@media (min-width: 768px) {
-  .pf-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
-  .pf-pair > :only-child { grid-column: 1 / -1; }
-}
-
 /* ---- The one card ---- */
 .pf-card { padding: 18px 16px; }
 @media (min-width: 640px) { .pf-card { padding: 22px 24px; } }
@@ -38,7 +18,6 @@
 .pf-card--flush .pf-card-head { padding: 18px 16px 0; }
 @media (min-width: 640px) { .pf-card--flush .pf-card-head { padding: 22px 24px 0; } }
 .pf-card-title { margin: 0; font-size: var(--fs-md); font-weight: 600; line-height: 1.3; color: var(--text); }
-.pf-card-bn { margin: 2px 0 0; font-size: var(--fs-sm); line-height: 1.6; color: var(--text-muted); }
 .pf-card-note { margin: 4px 0 0; max-width: 62ch; font-size: var(--fs-sm); line-height: 1.55; color: var(--text-muted); }
 .pf-card-foot { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--cell-rule); }
 .pf-fine { margin: 10px 0 0; font-size: var(--fs-2xs); line-height: 1.6; color: var(--text-muted); }
@@ -63,7 +42,6 @@
 
 /* A meaning dot (good / watch / bad) */
 .pf-dot { flex-shrink: 0; width: 8px; height: 8px; border-radius: 999px; background: var(--text-muted); }
-.pf-dot--good { background: var(--positive); }
 .pf-dot--watch { background: var(--watch); }
 .pf-dot--bad { background: var(--negative); }
 
@@ -145,60 +123,9 @@
 @media (min-width: 900px) { .pf-answer-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .pf-answer { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 16px; background: var(--surface); }
 @media (min-width: 640px) { .pf-answer { padding: 20px 22px; } }
-.pf-answer-q { margin: 0; font-size: var(--fs-2xs); font-weight: 600; color: var(--text-muted); }
-.pf-answer-a {
-  margin: 0; font-size: var(--fs-title); font-weight: 600; line-height: 1.2;
-  letter-spacing: -0.01em; color: var(--text); font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
-}
-.pf-answer-x { margin: 0; font-size: var(--fs-2xs); font-weight: 600; color: var(--text-muted); font-variant-numeric: tabular-nums; }
-
-.pf-grade-row {
-  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 10px 16px;
-  border: 0; border-top: 1px solid var(--cell-rule); background: var(--surface);
-  text-align: left; cursor: pointer; color: var(--text); font: inherit;
-}
-@media (min-width: 640px) { .pf-grade-row { padding: 10px 22px; } }
-.pf-grade-row:hover { background: var(--surface-2); }
-.pf-grade-row:active { opacity: 0.8; }
-.pf-grade-letter {
-  display: grid; place-items: center; flex-shrink: 0; width: 36px; height: 36px;
-  border-radius: var(--radius-md); border: 1.5px solid currentColor;
-  font-size: var(--fs-md); font-weight: 600; line-height: 1;
-}
-.pf-grade-text { min-width: 0; flex: 1 1 auto; font-size: var(--fs-sm); line-height: 1.45; }
-.pf-grade-text b { display: block; font-weight: 700; }
-.pf-grade-text span { color: var(--text-muted); }
-.pf-grade-go { flex-shrink: 0; font-size: var(--fs-sm); font-weight: 600; color: var(--primary-ink); }
-
-/* Grade colours (A–F) — the one place a grade is coloured */
-.pf-g-A, .pf-g-B { color: var(--positive); }
-.pf-g-C { color: var(--watch); }
-.pf-g-D { color: color-mix(in srgb, var(--watch) 55%, var(--negative)); }
-.pf-g-F { color: var(--negative); }
 
 /* ---- Holdings: one card, one row per stock ---- */
 .pf-hold-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
-.pf-hold-count { margin: 0; font-size: var(--fs-sm); color: var(--text-muted); }
-.pf-hold-count strong { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
-.pf-hold-tools { display: flex; align-items: center; gap: 8px; }
-/* "Add a share": the page's primary button (2026-11-30; a quiet "Add" pill
-   until then, which readers could not find) */
-.pf-add { gap: 6px; padding: 0 16px 0 12px; border-radius: 999px; font-size: var(--fs-sm); font-weight: 600; }
-
-/* The shares list's last row: "+ Add another share" */
-.pf-hold-addrow {
-  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 12px 16px;
-  border: 0; border-top: 1px solid var(--cell-rule); background: transparent; cursor: pointer;
-  font: inherit; font-size: var(--fs-sm); font-weight: 600; color: var(--primary-ink); text-align: left;
-}
-.pf-holds > .pf-hold-addrow:first-child { border-top: 0; }
-.pf-hold-addrow:hover { background: var(--surface-2); }
-.pf-hold-addrow:active { background: var(--surface-2); }
-@media (min-width: 640px) { .pf-hold-addrow { padding: 12px 24px; } }
-.pf-hold-addrow-dot {
-  display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 999px;
-  border: 1.5px dashed var(--primary-ink); color: var(--primary-ink);
-}
 
 /* Finish adding your shares: one card while a new portfolio has under 3 */
 .pf-setup { display: grid; gap: 10px; padding: 20px 16px; border-color: var(--primary-soft); }
@@ -220,21 +147,10 @@
 }
 .pf-added-code { font-weight: 600; color: var(--text); }
 .pf-added-txt { min-width: 0; color: var(--text-muted); font-variant-numeric: tabular-nums; }
-.pf-picks { display: grid; gap: 6px; }
-.pf-picks-t { margin: 0; font-size: var(--fs-2xs); color: var(--text-muted); }
-.pf-picks-row { display: flex; flex-wrap: wrap; gap: 6px; }
-.pf-pick {
-  display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 12px;
-  border: 1px solid var(--border); border-radius: 999px; background: var(--surface); cursor: pointer;
-  font: inherit; font-size: var(--fs-sm); font-weight: 600; color: var(--text);
-}
-.pf-pick:hover { border-color: var(--text-muted); }
-.pf-pick:active { background: var(--surface-2); }
 /* Phones: "+ Add stock" sits on the title line (right), the sort takes the full
    line under it — the select is as wide as its longest option and used to push
    the page wider than the screen. */
 @media (max-width: 639px) {
-  .pf-hold-tools { display: contents; }
   .pf-hold-bar .pf-sort { flex: 1 1 100%; width: 100%; min-width: 0; }
 }
 .pf-sort {
@@ -283,58 +199,15 @@
 .pf-holds { padding: 0; overflow: hidden; }
 .pf-holds > .pf-hold + .pf-hold { border-top: 1px solid var(--cell-rule); }
 .pf-hold-main { position: relative; padding: 12px 16px; }
-.pf-hold-more { padding: 0 16px 16px; }
 @media (min-width: 640px) {
   .pf-hold-main { padding: 14px 24px; }
-  .pf-hold-more { padding: 0 24px 18px; }
 }
 .pf-hold-top { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px 12px; align-items: start; }
 @media (min-width: 640px) { .pf-hold-top { gap: 4px 16px; } }
-.pf-hold-tap {
-  position: absolute; inset: 0; z-index: 1; width: 100%; padding: 0;
-  border: 0; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent;
-}
-.pf-hold-tap:hover { background: color-mix(in srgb, var(--text) 3%, transparent); }
-.pf-hold-tap:active { background: color-mix(in srgb, var(--text) 6%, transparent); }
-.pf-hold-tap:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--primary); }
-.pf-hold-open { display: flex; justify-content: flex-end; margin-top: 8px; }
-.pf-hold:not([data-open]) .pf-hold-more { display: none; }
-.pf-hold-more .pf-hold-facts { margin-top: 0; }
-.pf-hold-name {
-  display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  font-size: var(--fs-md); font-weight: 600; line-height: 1.3; color: var(--text); text-decoration: none;
-}
-a.pf-hold-name:hover { color: var(--primary-ink); }
-.pf-hold-sub { margin: 2px 0 0; font-size: var(--fs-sm); color: var(--text-muted); font-variant-numeric: tabular-nums; }
-.pf-hold-code { font-weight: 600; color: var(--text); }
-.pf-hold-val { text-align: right; }
-.pf-hold-val b { display: block; font-size: var(--fs-md); font-weight: 600; line-height: 1.3; color: var(--text); font-variant-numeric: tabular-nums; }
-.pf-hold-val span { display: block; margin-top: 2px; font-size: var(--fs-sm); font-weight: 600; font-variant-numeric: tabular-nums; }
-.pf-hold-mid { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 10px; }
-.pf-hold-facts {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
-  margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--cell-rule);
-}
-@media (min-width: 768px) { .pf-hold-facts { grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.4fr); } }
-.pf-fact { min-width: 0; }
-.pf-fact-k { display: block; font-size: var(--fs-2xs); font-weight: 600; color: var(--text-muted); }
-.pf-fact-v { display: block; margin-top: 2px; font-size: var(--fs-sm); font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pf-fact--range { grid-column: 1 / -1; }
-@media (min-width: 768px) { .pf-fact--range { grid-column: auto; } }
-.pf-range { position: relative; height: 4px; margin-top: 10px; border-radius: 999px; background: var(--surface-2); }
-.pf-range > i {
-  position: absolute; top: 50%; width: 12px; height: 12px; margin-left: -6px; transform: translateY(-50%);
-  border-radius: 999px; background: var(--text); border: 2px solid var(--surface);
-}
-.pf-range-ends { display: flex; justify-content: space-between; margin-top: 6px; font-size: var(--fs-2xs); color: var(--text-muted); font-variant-numeric: tabular-nums; }
-.pf-hold-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
-.pf-hold-actions .pf-spacer { flex: 1 1 auto; }
 
 /* ---- Quiet note (read-only, trial ending) ---- */
 .pf-note { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; }
 .pf-note-icon { flex: 0 0 auto; margin-top: 2px; color: var(--text-muted); }
-.pf-note-body { min-width: 0; flex: 1 1 auto; }
-.pf-note-title { margin: 0; font-size: var(--fs-sm); font-weight: 600; color: var(--text); }
 .pf-note-text { margin: 2px 0 0; font-size: var(--fs-sm); line-height: 1.55; color: var(--text); }
 
 /* ---- Empty portfolio ---- */
@@ -408,9 +281,6 @@ a.pf-hold-name:hover { color: var(--primary-ink); }
    report-visuals.css) with four lights, the chapters as one sheet each
    (`.rp-sheet.rc` + shared question rows), the plan's lists, and the money
    tabs. A free reader gets the stock page's Premium card (`.sp`) instead. */
-/* Bonus shares + dividends, last on the page; nothing to show = no gap */
-.pf-tail { margin-top: 48px; }
-.pf-tail:empty { display: none; }
 
 /* The figures behind an answer: one line per share or sector. The name keeps
    a real width and the value may wrap, or drop under the name when the row
@@ -499,10 +369,6 @@ a.pfr-figs-k:active { opacity: 0.7; }
   padding-left: var(--space-4); border-left: 3px solid rgb(var(--primary-rgb) / 0.45);
 }
 .pfq-more-p { max-width: 65ch; font-size: var(--fs-sm); line-height: 1.6; color: var(--text); }
-/* The plan's "why hold these" bar: the same look, a size smaller */
-.pfq-more--tight { margin-top: var(--space-3); }
-.pfq-more--tight > summary { min-height: 44px; font-size: var(--fs-sm); }
-.pfq-more--tight .pfq-more-icon { width: 28px; height: 28px; }
 
 /* ---- Sample portfolio pages (`/sample-portfolio/[slug]`, 2026-11-02) ----
    The full portfolio check, open, on a made-up portfolio: the story, one note
@@ -562,37 +428,8 @@ a.pfr-figs-k:active { opacity: 0.7; }
    of the same three parts. */
 
 /* A grade letter in a box (path ladder, sheets, the free card) */
-.pf-gbox {
-  display: inline-grid; place-items: center; flex: none;
-  width: 34px; height: 34px; border: 2px solid currentColor; border-radius: var(--radius-sm);
-  background: var(--surface); font-size: var(--fs-md); font-weight: 600; line-height: 1;
-}
-.pf-gbox[data-size="sm"] { width: 26px; height: 26px; border-width: 1.5px; border-radius: var(--radius-sm); font-size: var(--fs-sm); }
-
-.pf-inline-link { font-weight: 600; color: var(--primary-ink); text-decoration: none; white-space: nowrap; }
-.pf-inline-link:hover { text-decoration: underline; }
-.pf-inline-link:active { opacity: 0.7; }
 
 .pf-card-title { margin: 4px 0 0; font-size: var(--fs-lg); font-weight: 700; line-height: 1.3; color: var(--text); text-wrap: balance; }
-
-/* A quiet fold inside a card (more ideas, the shares with nothing to do) */
-.pf-fold { margin-top: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius); }
-.pf-fold > summary {
-  display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
-  min-height: 44px; padding: var(--space-2) var(--space-3); cursor: pointer; list-style: none;
-  font-size: var(--fs-sm); font-weight: 600; line-height: 1.4; color: var(--text);
-}
-.pf-fold > summary::-webkit-details-marker { display: none; }
-.pf-fold > summary:hover { background: var(--surface-2); }
-.pf-fold > summary > svg { flex: none; transition: transform 0.15s ease; }
-.pf-fold[open] > summary > svg { transform: rotate(180deg); }
-.pf-fold-list { display: grid; margin: 0; padding: 0 var(--space-3) var(--space-3); list-style: none; }
-.pf-fold-list li { display: grid; gap: 2px; padding: var(--space-3) 0; border-top: 1px solid var(--border); font-size: var(--fs-sm); line-height: 1.5; }
-.pf-fold-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px var(--space-2); }
-.pf-fold-name { font-weight: 700; color: var(--text); text-decoration: none; }
-a.pf-fold-name:hover { color: var(--primary-ink); text-decoration: underline; }
-.pf-fold-tag { font-size: var(--fs-xs); font-weight: 600; color: var(--primary-ink); }
-@media (prefers-reduced-motion: reduce) { .pf-fold > summary > svg { transition: none; } }
 
 /* ===================================================================
    The simple portfolio page (2026-11-23, plan
@@ -630,8 +467,6 @@ a.pf-fold-name:hover { color: var(--primary-ink); text-decoration: underline; }
 /* ---- Is everything okay? ---- */
 .pfh { display: grid; gap: var(--space-4); padding: 18px 16px; }
 @media (min-width: 640px) { .pfh { padding: 22px 24px; } }
-.pfh-head { display: flex; align-items: center; gap: 14px; }
-.pfh-word { margin: 0; font-size: var(--fs-md); font-weight: 600; line-height: 1.35; color: var(--text); }
 .pfh-line { margin: 2px 0 0; font-size: var(--fs-sm); line-height: 1.45; color: var(--text); }
 .pfh-checks { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--cell-rule); }
 .pfh-checks > li + li { border-top: 1px solid var(--cell-rule); }
@@ -667,18 +502,6 @@ a.pf-fold-name:hover { color: var(--primary-ink); text-decoration: underline; }
 .pfg { display: grid; gap: var(--space-4); padding: 18px 16px; }
 @media (min-width: 640px) { .pfg { padding: 22px 24px; } }
 .pfg-lead { margin: 4px 0 0; font-size: var(--fs-sm); line-height: 1.5; color: var(--text-muted); }
-.pfg-principle { font-size: var(--fs-sm); line-height: 1.5; color: var(--text-muted); font-style: italic; }
-.pfg-calm { margin: 0; font-size: var(--fs-md); line-height: 1.5; color: var(--text); }
-.pfg-list { display: flex; flex-direction: column; gap: 20px; margin: 0; padding: 0; list-style: none; }
-.pfg-item { display: grid; gap: 10px; padding-left: 14px; border-left: 3px solid var(--border); }
-.pfg-item-k { font-size: var(--fs-xs); color: var(--text-muted); }
-.pfg-item[data-tone="bad"] .pfg-item-k { color: var(--negative); }
-.pfg-item[data-tone="fair"] .pfg-item-k { color: var(--watch); }
-.pfg-item[data-tone="bad"] { border-left-color: var(--negative); }
-.pfg-item[data-tone="fair"] { border-left-color: var(--watch); }
-.pfg-item[data-tone="good"] { border-left-color: var(--positive); }
-.pfg-item[data-tone="neutral"] { border-left-color: var(--primary-soft); }
-.pfg-item-t { margin: 0; font-size: var(--fs-md); font-weight: 600; line-height: 1.35; color: var(--text); }
 .pfg-kv { display: grid; gap: 8px; margin: 0; }
 .pfg-kv dt { font-size: var(--fs-xs); color: var(--text-muted); }
 .pfg-kv dd { margin: 2px 0 0; font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }
@@ -687,12 +510,7 @@ a.pf-fold-name:hover { color: var(--primary-ink); text-decoration: underline; }
   font-size: var(--fs-sm); line-height: 1.5; color: var(--text);
 }
 .pfg-ask b { font-weight: 600; }
-.pfg-ways { display: grid; gap: 6px; }
-.pfg-ways-t { margin: 0; font-size: var(--fs-sm); font-weight: 600; color: var(--text); }
 .pfg-ways-note { margin: 0; font-size: var(--fs-xs); color: var(--text-muted); }
-.pfg-ways-list { display: grid; gap: 8px; margin: 0; padding: 0 0 0 20px; }
-.pfg-ways-list li { font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }
-.pfg-ways-list b { display: block; font-weight: 600; }
 .pfg-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
 .pfg-code {
   display: inline-flex; align-items: center; gap: 2px; min-height: 40px; padding: 0 2px;
@@ -709,20 +527,6 @@ a.pf-fold-name:hover { color: var(--primary-ink); text-decoration: underline; }
 .pfg-note { margin: 0; font-size: var(--fs-xs); color: var(--text-muted); }
 .pfg-check { display: grid; gap: 8px; margin: 0; padding: 0 0 0 22px; }
 .pfg-check li { font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }
-/* A share's sheet: thinking about it */
-.pfs-think { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-md); }
-.pfs-think .pfs-k { margin: 0; }
-.pfs-think .pfs-p { margin: 0; }
-.pfs-think-q { margin: 0; font-size: var(--fs-md); font-weight: 600; line-height: 1.35; color: var(--text); }
-.pfs-two { display: grid; gap: 8px; }
-@media (min-width: 480px) { .pfs-two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
-.pfs-two > div { padding: 10px; border-radius: var(--radius); background: var(--surface-2); font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }
-.pfs-two b { display: block; margin-bottom: 4px; font-weight: 600; }
-.pfs-two > div[data-side="keep"] b { color: var(--positive); }
-.pfs-two > div[data-side="again"] b { color: var(--negative); }
-.pfs-two ul, .pfs-change { display: grid; gap: 4px; margin: 0; padding-left: 18px; }
-.pfs-two p { margin: 0; }
-.pfs-change li { font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }
 
 /* ---- The free card where the guide sits ---- */
 .pfk { display: grid; gap: var(--space-3); padding: 18px 16px; border-color: var(--gold); }
@@ -738,37 +542,8 @@ a.pf-fold-name:hover { color: var(--primary-ink); text-decoration: underline; }
 .pfk-ticks svg { flex: none; margin-top: 3px; color: var(--positive); }
 .pfk-price { margin: 0; font-size: var(--fs-xs); line-height: 1.5; color: var(--text); text-align: center; }
 .pfk .pfx-try { margin-top: var(--space-2); padding-top: var(--space-3); border-top: 1px dashed var(--border); }
-
-/* ---- Your shares: one row per share, one status ---- */
-.pf-hold-row {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "who val" "st go" "why why";
-  align-items: center; gap: 4px 12px; width: 100%; min-height: 64px; padding: 12px 16px;
-  border: 0; background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-@media (min-width: 640px) { .pf-hold-row { padding: 14px 24px; gap: 4px 16px; } }
-.pf-hold-row:hover { background: color-mix(in srgb, var(--text) 3%, transparent); }
-.pf-hold-row:active { background: color-mix(in srgb, var(--text) 6%, transparent); }
-.pf-hold-row:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--primary); }
-.pf-hold-who { grid-area: who; display: flex; flex-direction: column; min-width: 0; }
-.pf-hold-row .pf-hold-val { grid-area: val; }
 /* "Details ›" as a clear clay pill (2026-11-23, user: "make the details
    button more strong visibility"). The whole row still opens the sheet. */
-.pf-hold-go {
-  grid-area: go; justify-self: end; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
-  min-height: 32px; padding: 0 10px 0 12px; border: 1px solid rgb(var(--primary-rgb) / 0.45); border-radius: 999px;
-  background: rgb(var(--primary-rgb) / 0.1); color: var(--primary-ink);
-  font-size: var(--fs-sm); font-weight: 600;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
-}
-.pf-hold-row:hover .pf-hold-go { background: rgb(var(--primary-rgb) / 0.18); border-color: var(--primary); }
-.pf-hold-row:active .pf-hold-go { background: rgb(var(--primary-rgb) / 0.24); }
-@media (prefers-reduced-motion: reduce) { .pf-hold-go { transition: none; } }
-.pf-hold-why {
-  grid-area: why; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
-  font-size: var(--fs-sm); line-height: 1.45; color: var(--text);
-}
-.pf-hold-st { grid-area: st; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 2px; }
 .pf-st { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-xs); font-weight: 600; line-height: 1.3; }
 .pf-st > i { flex: none; width: 8px; height: 8px; border-radius: 999px; background: var(--text-muted); }
 .pf-st[data-tone="good"] { color: var(--positive); }
@@ -777,54 +552,10 @@ a.pf-fold-name:hover { color: var(--primary-ink); text-decoration: underline; }
 .pf-st[data-tone="fair"] > i { background: var(--watch); }
 .pf-st[data-tone="bad"] { color: var(--negative); }
 .pf-st[data-tone="bad"] > i { background: var(--negative); }
-.pf-hold-new { font-size: var(--fs-xs); font-weight: 600; color: var(--text); }
 .pf-hold-foot { display: flex; justify-content: flex-end; }
-.pf-pending { margin: var(--space-4) 0 0; font-size: var(--fs-sm); }
-.pf-pending a { font-weight: 600; color: var(--primary-ink); text-decoration: none; }
-.pf-pending a:hover { text-decoration: underline; }
 
 /* ---- A share's sheet ---- */
 .pfs { display: grid; gap: var(--space-4); }
-.pfs-money { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.pfs-money > .min-w-0 { display: grid; gap: 6px; justify-items: start; }
-.pfs-sub { margin: 0; font-size: var(--fs-sm); color: var(--text-muted); font-variant-numeric: tabular-nums; }
-.pfs-val { text-align: right; }
-.pfs-val b { display: block; font-size: var(--fs-lg); font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
-.pfs-val span { display: block; margin-top: 2px; font-size: var(--fs-sm); font-weight: 600; }
-.pfs-k { margin: 0 0 4px; font-size: var(--fs-xs); font-weight: 600; color: var(--text); }
-.pfs-take {
-  padding: 10px 12px; border-left: 3px solid var(--text-muted);
-  border-radius: 0 var(--radius) var(--radius) 0; background: var(--surface-2);
-}
-.pfs-take[data-tone="good"] { border-left-color: var(--positive); }
-.pfs-take[data-tone="fair"] { border-left-color: var(--watch); }
-.pfs-take[data-tone="bad"] { border-left-color: var(--negative); }
-.pfs-take-w { margin: 0; font-size: var(--fs-md); font-weight: 600; color: var(--text); }
-.pfs-take-why { margin: 4px 0 0; font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }
-.pfs-sell .pfs-k { color: var(--text-muted); font-weight: 400; }
-.pfs-lock {
-  display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: var(--radius);
-  background: transparent; color: var(--text); font-size: var(--fs-sm); line-height: 1.45; text-decoration: none;
-}
-.pfs-lock > svg:first-child { flex: none; color: var(--gold-ink); }
-.pfs-lock > span { flex: 1 1 auto; min-width: 0; }
-.pfs-box { padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-md); }
-.pfs-p { margin: 0 0 8px; font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }
-.pfs-box .pfs-kv + .pfs-p { margin: 8px 0 0; }
-.pfs-kv { display: grid; gap: 6px; margin: 0; }
-.pfs-kv > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; font-size: var(--fs-sm); }
-.pfs-kv dt { flex: 1 1 9rem; min-width: 0; color: var(--text-muted); }
-.pfs-kv dd { margin: 0; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
-.pfs-kv dd span { font-weight: 600; }
-.pfs-events { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.pfs-events li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: var(--fs-sm); line-height: 1.45; }
-.pfs-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
-.pfs-chev { display: inline-flex; transition: transform 0.15s ease; }
-.pfs-chev--open { transform: rotate(180deg); }
-.pfs-more { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 8px; border-top: 1px solid var(--cell-rule); }
-.pfs-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-
-@media (prefers-reduced-motion: reduce) { .pfs-chev { transition: none; } }
 .smp-row .pf-st { display: flex; margin-top: 4px; }
 .smp-why { display: block; margin-top: 2px; font-size: var(--fs-sm); line-height: 1.45; color: var(--text); }
 
@@ -834,7 +565,6 @@ a.pf-fold-name:hover { color: var(--primary-ink); text-decoration: underline; }
    One strong button to the portfolio, then New · Coming up · Nothing new.
    =================================================================== */
 .my { display: grid; gap: var(--space-6); }
-@media (max-width: 380px) { .my-pf-badge { display: none; } }
 
 /* A free reader's count of updates (never which share). */
 
@@ -861,9 +591,6 @@ a.pf-fold-name:hover { color: var(--primary-ink); text-decoration: underline; }
 .my-name { font-size: var(--fs-base); font-weight: 600; line-height: 1.3; color: var(--text); overflow-wrap: anywhere; }
 .my-sub { font-size: var(--fs-xs); color: var(--text-muted); }
 .my-code { font-weight: 600; }
-.my-px { text-align: right; font-variant-numeric: tabular-nums; }
-.my-px b { display: block; font-size: var(--fs-sm); font-weight: 600; color: var(--text); }
-.my-px span { display: block; font-size: var(--fs-xs); }
 .my-go { align-self: center; display: flex; color: var(--text-muted); }
 
 /* Under the list */
@@ -892,7 +619,6 @@ a.pf-fold-name:hover { color: var(--primary-ink); text-decoration: underline; }
 .ms-match-note { display: block; font-size: var(--fs-2xs); font-weight: 400; color: var(--text-muted); }
 
 /* A share's sheet: the Updates feed's own rows (`FeedRow`). */
-.pfs-feed { margin: 0; border: 1px solid var(--border); border-radius: var(--radius-md); }
 .pfs-feed-all {
   display: inline-flex; align-items: center; gap: 4px; min-height: 40px; margin-top: var(--space-1);
   font-size: var(--fs-sm); font-weight: 600; color: var(--primary-ink);
@@ -907,20 +633,6 @@ a.pf-fold-name:hover { color: var(--primary-ink); text-decoration: underline; }
 .my-read-lock { display: inline-flex; align-items: center; gap: 5px; margin-top: var(--space-2); font-size: var(--fs-sm); font-weight: 600; color: var(--gold-ink); }
 .my-read-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: transparent; }
 .my-read-foot p { margin: 0; max-width: 52ch; font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }
-
-/* ===================================================================
-   The portfolio check laid out open (2026-11-30, plan
-   https://claude.ai/artifact/FxdreTXNUbQM7xYdJTcFJD): at a glance (jumps,
-   never opens), the shares, then "Why we say this" — the five questions as
-   sections, each with its answer, its checks, its notes and its numbers —
-   then the next share and the records. No sheet and no fold except a list
-   over 6 rows. Space follows trouble: a fine check is one line.
-   =================================================================== */
-.pfg-count { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; font-size: var(--fs-sm); }
-.pfg-count span { display: inline-flex; align-items: center; gap: 6px; color: var(--text); }
-.pfg-count span::before { content: ""; width: 8px; height: 8px; border-radius: 999px; background: var(--text-muted); }
-.pfg-count span[data-tone="fair"]::before { background: var(--watch); }
-.pfg-count span[data-tone="neutral"]::before { background: var(--primary); }
 
 /* The heading over a group of sections (why we say this · next share · records) */
 .pft-all-sec { display: flex; flex-direction: column; gap: var(--space-8); }
@@ -938,10 +650,8 @@ a.pf-fold-name:hover { color: var(--primary-ink); text-decoration: underline; }
 .pft-title { margin: 0; font-size: var(--fs-lg); font-weight: 600; line-height: 1.3; color: var(--text); text-wrap: balance; }
 .pft-card { display: grid; gap: 20px; padding: 18px 16px; }
 @media (min-width: 640px) { .pft-card { padding: 22px 24px; } }
-.pft-ans { display: grid; gap: 8px; justify-items: start; }
 .pft-ans-t { margin: 0; font-size: var(--fs-md); font-weight: 600; line-height: 1.45; color: var(--text); }
 .pft-k { margin: 0 0 6px; font-size: var(--fs-xs); color: var(--text-muted); }
-.pft-block { display: grid; }
 
 /* The checks: a fine one is one paragraph; one that needs a look has room */
 .pft-checks { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--cell-rule); }
@@ -954,7 +664,6 @@ a.pf-fold-name:hover { color: var(--primary-ink); text-decoration: underline; }
 .pft-check-t { margin: 0; font-size: var(--fs-md); font-weight: 600; line-height: 1.35; color: var(--text); }
 .pft-check-t--in { font-size: inherit; }
 .pft-check-a { margin: 0; font-size: var(--fs-base); line-height: 1.5; color: var(--text); }
-.pft-check-why { margin: 0; font-size: var(--fs-sm); line-height: 1.5; color: var(--text-muted); }
 .pft-check .pfq-points, .pft-check .pfq-watch { margin: 0; }
 
 /* A list of figures with its own "Show all N" */
@@ -967,9 +676,6 @@ a.pf-fold-name:hover { color: var(--primary-ink); text-decoration: underline; }
 .pft-all:hover { text-decoration: underline; }
 .pft-all-chev { display: inline-flex; transition: transform 0.15s ease; }
 .pft-all-chev[data-open] { transform: rotate(180deg); }
-
-.pft-foot { display: grid; gap: 2px; padding-top: var(--space-3); border-top: 1px solid var(--cell-rule); }
-.pft-foot .pfg-principle { margin: 0; }
 .pft-tool { display: grid; gap: 8px; padding-top: var(--space-4); border-top: 1px solid var(--cell-rule); }
 @media (prefers-reduced-motion: reduce) { .pft-all-chev { transition: none; } }
 /* A hidden Premium part takes no gap in the column (a free reader). */
@@ -1067,7 +773,6 @@ html:not([data-plan="premium"]) .pft > .premium-locked[data-locked="true"] { dis
 .wl-who { display: grid; gap: 2px; min-width: 0; }
 .wl-name { font-size: var(--fs-base); font-weight: 600; line-height: 1.3; color: var(--text); overflow-wrap: break-word; }
 .wl-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: var(--fs-xs); color: var(--text-muted); }
-.wl-code { font-weight: 600; }
 .wl-own { padding: 0 8px; border-radius: 999px; background: var(--surface-2); line-height: 20px; white-space: nowrap; }
 .wl-px { display: grid; justify-items: end; gap: 1px; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .wl-px b { font-size: var(--fs-base); font-weight: 600; color: var(--text); }
@@ -1116,7 +821,6 @@ html:not([data-plan="premium"]) .pft > .premium-locked[data-locked="true"] { dis
 .pf-tab[data-on] .pf-tab-badge { box-shadow: 0 0 0 2px var(--on-fill); }
 .pf-panel { margin-top: var(--space-4); }
 .pf-panel[hidden] { display: none !important; }
-.pf-sorts { display: flex; flex-wrap: wrap; gap: 8px; }
 
 /* The share list: phones two lines, from 900px a table */
 .pfr {
@@ -1133,7 +837,6 @@ button.pfr:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--prim
 .pfr-name { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
 .pfr-name-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-base); font-weight: 600; color: var(--text); text-decoration: none; }
 a.pfr-name-t:hover { color: var(--primary-ink); text-decoration: underline; }
-.pfr-new { flex: none; font-size: var(--fs-2xs); color: var(--primary-ink); }
 .pfr-sub { margin-top: 2px; font-size: var(--fs-sm); color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .pfr-sub b { font-weight: 600; color: var(--text); }
 .pfr-val { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
@@ -1204,10 +907,6 @@ a.pfr-name-t:hover { color: var(--primary-ink); text-decoration: underline; }
 }
 .pf-numbers { display: grid; gap: var(--space-4); }
 
-/* The share sheet: "Our view" after the numbers */
-.pfs-view { display: grid; gap: var(--space-3); padding-top: var(--space-4); border-top: 1px solid var(--border); }
-.pfs-view-t { margin: 0; font-size: var(--fs-md); font-weight: 600; color: var(--text); }
-
 /* The share list without a tap for details (2026-12-06): a year bar */
 .pfr-m { white-space: normal; }
 .pfr-year { display: flex; justify-content: flex-end; }
@@ -1226,22 +925,6 @@ a.pfr-name-t:hover { color: var(--primary-ink); text-decoration: underline; }
 .pfa-links { display: flex; flex-wrap: wrap; gap: 4px 16px; padding-top: var(--space-3); border-top: 1px solid var(--border); }
 
 /* Check: each of your shares, and the updates on them */
-.pfv { display: grid; gap: var(--space-3); }
-.pfv-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.pfv-head > .min-w-0 { display: flex; flex-direction: column; }
-.pfv-name { font-size: var(--fs-md); font-weight: 600; color: var(--text); text-decoration: none; }
-a.pfv-name:hover { color: var(--primary-ink); text-decoration: underline; }
-.pfv-code { font-size: var(--fs-sm); color: var(--text-muted); font-variant-numeric: tabular-nums; }
-.pfv-why { margin: 0; font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }
-.pfv-more { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-sm); font-weight: 600; color: var(--primary-ink); text-decoration: none; }
-.pfv-more:hover { text-decoration: underline; }
-.pfv-calm { display: grid; gap: var(--space-2); }
-.pfv-calm-t { margin: 0; font-size: var(--fs-base); font-weight: 600; color: var(--text); }
-.pfv-calm-list { display: grid; margin: 0; padding: 0; list-style: none; }
-.pfv-calm-list > li + li { border-top: 1px solid var(--cell-rule); }
-.pfv-calm-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; padding: 10px 0; }
-.pfv-calm-row .pfv-name { font-size: var(--fs-base); }
-.pfv-calm-q { flex-basis: 100%; font-size: var(--fs-sm); color: var(--text-muted); }
 .pfv-upd { padding-block: var(--space-2); }
 .pfv-upd-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: var(--space-2) var(--space-4) 0; }
 #pf-each, #pf-updates { display: grid; gap: var(--space-4); }

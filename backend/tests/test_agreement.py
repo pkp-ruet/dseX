@@ -80,23 +80,6 @@ def test_the_answer_never_shows_a_buy_price_under_todays_price():
         assert rep["view"]["buy_price"] == ans["buy_price"]
 
 
-def test_almost_on_the_list_price_reaches_the_buy_line():
-    # PR3: the buy list's "comes back under ৳X" is the solved price, so the
-    # price score at X is on the Buy line, and a little higher is under it.
-    from backend.services.scoring_service import p4_at_price
-    from backend.services.signal_service import BUY_P4
-    from backend.services.signal_today import entry_price
-
-    for row in _row_variants():
-        row = {**row, "p4_val": max(2.0, row["p4_val"] - 3.5)}   # priced out today
-        for tier, line in (("good", BUY_P4), ("excellent", BUY_P4)):
-            p = entry_price(row, tier)
-            if p is None:
-                continue
-            assert p4_at_price(row, p) >= line - 0.05, (tier, p)
-            assert p4_at_price(row, p * 1.02) < line, (tier, p)
-
-
 # ---------------------------------------------------------------- dividend safety
 
 def test_report_dividend_safety_matches_the_calendar_on_every_kind_of_row():
@@ -175,26 +158,6 @@ def test_frontend_group_meanings_are_the_rules():
         lines = dict(re.findall(r"(\w+):\s*\"([^\"]+)\"", body))
         for k in ("excellent", "good", "average", "weak"):
             assert lines.get(k) == GROUP_RULES[k][i], (name, k)
-
-
-def test_frontend_strong_and_weak_words_use_the_reports_lines():
-    src = _front("components/stock/HealthCheck.tsx")
-    m = re.search(r"v >= ([\d.]+) \? \{ en: \"Strong\".*?v >= ([\d.]+) \? \{ en: \"Fair\"", src, re.S)
-    assert m, "pillarWord changed shape"
-    assert (float(m.group(1)), float(m.group(2))) == (sr.STRONG_AT, sr.WEAK_BELOW)
-
-
-def test_frontend_price_words_follow_the_buy_list():
-    from backend.services.signal_today import price_word
-
-    src = _front("lib/constants.ts")
-    body = re.search(r"export function priceWordKey\((.*?)\n\}", src, re.S).group(1)
-    assert 'sig.strength === "strong") return "very_low"' in body
-    assert 'sig.reason_key === "excellent_fair_price" || sig.reason_key === "fair_price_buy") return "fair"' in body
-    assert price_word({"signal": "buy", "strength": "strong"}) == "very_low"
-    assert price_word({"signal": "buy", "reason_key": "excellent_fair_price"}) == "fair"
-    assert price_word({"signal": "buy", "reason_key": "quality_cheap"}) == "low"
-    assert price_word({"signal": "none"}) is None
 
 
 def test_frontend_premium_line_matches_the_backend():

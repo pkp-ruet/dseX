@@ -254,10 +254,6 @@ def cash_ps(c: dict) -> Optional[float]:
     return y * px / 100.0 if y and px else None
 
 
-def _lender(c: dict) -> bool:
-    return (c.get("sector_class") or "GENERAL") in _LENDERS
-
-
 def _financial(c: dict) -> bool:
     return (c.get("sector_class") or "GENERAL") in _FINANCIAL
 

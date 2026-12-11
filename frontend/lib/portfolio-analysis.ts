@@ -161,15 +161,6 @@ export interface HoldingInsight {
 export type Grade = "A" | "B" | "C" | "D" | "F";
 export type GradeLabel = "Excellent" | "Good" | "Okay" | "Risky" | "Very Risky";
 
-/** What each grade label reads as on screen, in both languages. */
-export const GRADE_WORDS: Record<GradeLabel, { en: string; bn: string }> = {
-  Excellent: { en: "Excellent", bn: "চমৎকার" },
-  Good: { en: "Good", bn: "ভালো" },
-  Okay: { en: "Fair", bn: "মোটামুটি" },
-  Risky: { en: "Risky", bn: "ঝুঁকিপূর্ণ" },
-  "Very Risky": { en: "Very risky", bn: "খুব ঝুঁকিপূর্ণ" },
-};
-
 export interface PortfolioAnalysis {
   /** Language all generated copy is written in. */
   lang: AnalysisLang;
