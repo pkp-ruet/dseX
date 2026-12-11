@@ -14,6 +14,14 @@ import { dayWords, dhakaDay } from "@/lib/renewal";
 
 export const FREE_WEEK_DAYS = 7;
 
+/**
+ * Offered to new readers? Off since 2026-12-12 (user: "stop offering 7 day
+ * trial for now"): no button, card, menu line or FAQ offers it. Weeks already
+ * started run to their end. Mirrors `OFFERED` in backend/services/free_week.py;
+ * turn both on to bring it back.
+ */
+export const FREE_WEEK_OFFERED = false;
+
 type Bi = { en: string; bn: string };
 
 /** The button's words. `short` for small line buttons. */

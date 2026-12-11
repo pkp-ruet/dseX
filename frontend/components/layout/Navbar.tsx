@@ -30,6 +30,7 @@ import LangSwitch from "@/components/layout/LangSwitch";
 import ThemeSwitch from "@/components/layout/ThemeSwitch";
 import { MENU_GROUPS, TAB_PLACES, pageByKey, placeOf, type PlaceKey, type PlacePage } from "@/lib/places";
 import { dhakaDay, shortDayWords } from "@/lib/renewal";
+import { FREE_WEEK_OFFERED } from "@/lib/free-week";
 
 const OPEN_DRAWER_EVENT = "dsex:open-drawer";
 
@@ -115,7 +116,7 @@ function planLine(user: ReturnType<typeof useAuth>["user"], premium: boolean): {
     return { en: `Premium till ${d.en}`, bn: `প্রিমিয়াম ${d.bn} পর্যন্ত` };
   }
   if (premium) return { en: "Premium · profile and settings", bn: "প্রিমিয়াম · প্রোফাইল ও সেটিংস" };
-  if (user?.free_week?.available) return { en: "Free plan · Try Premium free for 7 days", bn: "ফ্রি প্ল্যান · 7 দিন বিনা খরচে প্রিমিয়াম ব্যবহার করুন" };
+  if (FREE_WEEK_OFFERED && user?.free_week?.available) return { en: "Free plan · Try Premium free for 7 days", bn: "ফ্রি প্ল্যান · 7 দিন বিনা খরচে প্রিমিয়াম ব্যবহার করুন" };
   return { en: "Free plan · profile and settings", bn: "ফ্রি প্ল্যান · প্রোফাইল ও সেটিংস" };
 }
 

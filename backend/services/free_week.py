@@ -28,6 +28,11 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
 FREE_WEEK_DAYS = 7
+# Offered to new readers? Off since 2026-12-12 (user: "stop offering 7 day
+# trial for now"). Weeks already started run to their end with their recap and
+# ended notes; nobody can start a new one. Mirrored by `FREE_WEEK_OFFERED` in
+# frontend/lib/free-week.ts. Turn both on to bring it back.
+OFFERED = False
 SOURCE = "free_week"
 # The recap push goes out once this many days have passed (day 6).
 RECAP_AFTER_DAYS = 5
@@ -52,7 +57,12 @@ def _utc(v: Any) -> Optional[datetime]:
 
 
 def available(user: Optional[dict], premium: bool, admin: bool = False) -> bool:
-    """May this reader start their free week now?"""
+    """May this reader start their free week now? Never while it is not offered."""
+    return OFFERED and eligible(user, premium, admin)
+
+
+def eligible(user: Optional[dict], premium: bool, admin: bool = False) -> bool:
+    """Would this reader qualify, were the free week offered?"""
     if user is None or premium or admin:
         return False
     if user.get("premium_until") or user.get("trial_started_at") or user.get("free_week_started_at"):

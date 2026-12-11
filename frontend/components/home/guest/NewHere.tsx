@@ -4,6 +4,7 @@ import { IconCheck, IconChevronRight, IconCrown } from "@/components/ui/icons";
 import { PAGE_ICON } from "@/components/places/pageIcons";
 import { PLACES, type Bi } from "@/lib/places";
 import { freeN } from "@/lib/premium-line";
+import { FREE_WEEK_OFFERED } from "@/lib/free-week";
 
 const n = (v: number | null, fallback: number) => v ?? fallback;
 const WEEK = n(freeN("dividend_calendar"), 7);
@@ -139,12 +140,14 @@ export default function NewHere() {
               </li>
             ))}
           </ul>
-          <p className="hm-g-taste">
-            <T
-              en="Every new account can try all of Premium free for 7 days, once. No card, nothing to cancel."
-              bn="প্রতিটি নতুন অ্যাকাউন্টে একবার 7 দিন বিনা খরচে প্রিমিয়ামের সবকিছু ব্যবহার করা যায়। কোনো কার্ড লাগবে না, বাতিলও করতে হবে না।"
-            />
-          </p>
+          {FREE_WEEK_OFFERED && (
+            <p className="hm-g-taste">
+              <T
+                en="Every new account can try all of Premium free for 7 days, once. No card, nothing to cancel."
+                bn="প্রতিটি নতুন অ্যাকাউন্টে একবার 7 দিন বিনা খরচে প্রিমিয়ামের সবকিছু ব্যবহার করা যায়। কোনো কার্ড লাগবে না, বাতিলও করতে হবে না।"
+              />
+            </p>
+          )}
         </div>
         <div className="hm-tcard hm-g-fp-card hm-g-fp-card--prem">
           <h3 className="hm-g-fp-h">

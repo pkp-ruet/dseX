@@ -17,6 +17,7 @@
  */
 import { LOWEST_PRICE } from "@/lib/premium-plans";
 import { MAX_COMPARE } from "@/lib/compare";
+import { FREE_WEEK_OFFERED } from "@/lib/free-week";
 
 export type Bi = { en: string; bn: string };
 
@@ -177,8 +178,9 @@ export const SECTIONS = {
   payments: { en: "Your payments", bn: "আপনার পেমেন্ট" },
 } as const;
 
-export const FAQS: { q: Bi; a: Bi }[] = [
+const ALL_FAQS: { q: Bi; a: Bi; freeWeek?: boolean }[] = [
   {
+    freeWeek: true,
     q: { en: "Can I try it free first?", bn: "কেনার আগে কি বিনা খরচে দেখা যায়?" },
     a: {
       en: "Yes. Every account that has never had Premium can open all of it free for 7 days, once. There is no card and nothing to cancel: it simply ends. If you buy a plan during those days, the plan starts after them.",
@@ -207,3 +209,6 @@ export const FAQS: { q: Bi; a: Bi }[] = [
     },
   },
 ];
+
+/** The Premium page's questions (the free-week one only while it is offered). */
+export const FAQS: { q: Bi; a: Bi }[] = ALL_FAQS.filter((f) => FREE_WEEK_OFFERED || !f.freeWeek).map(({ q, a }) => ({ q, a }));

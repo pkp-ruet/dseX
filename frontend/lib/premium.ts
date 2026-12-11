@@ -14,6 +14,7 @@ import { useMemo } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { type AuthUser, getStoredUser } from "@/lib/auth";
 import { freeN } from "@/lib/premium-line";
+import { FREE_WEEK_OFFERED } from "@/lib/free-week";
 
 /** Mirrors backend `FREE_LIMITS`, read from THE Premium line
  *  (`lib/premium-line.ts`) — used only when a cached user predates the plan
@@ -106,7 +107,7 @@ export function usePremium() {
     sharesOpen: userSharesOpen(user),
     taste: user?.taste ?? null,
     /** The free week can start now (a signed-in reader who never had Premium). */
-    freeWeek: !!user && !user.is_admin && !isPremium && !!user.free_week?.available,
+    freeWeek: FREE_WEEK_OFFERED && !!user && !user.is_admin && !isPremium && !!user.free_week?.available,
     /** On the free week right now (Premium only because of it). */
     onFreeWeek: isPremium && user?.premium_source === "free_week",
     premiumSource: user?.premium_source ?? null,

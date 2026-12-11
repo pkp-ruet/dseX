@@ -13,6 +13,7 @@ import {
   errorWords,
   FREE_WEEK_CTA,
   FREE_WEEK_FINE,
+  FREE_WEEK_OFFERED,
   FREE_WEEK_PARAM,
   signupHref,
   startedWords,
@@ -37,7 +38,7 @@ let starting = false;
 export function useFreeWeek() {
   const { user, isLoggedIn, isLoading, login } = useAuth();
   const [busy, setBusy] = useState(false);
-  const offer: FreeWeekOffer = isLoading
+  const offer: FreeWeekOffer = !FREE_WEEK_OFFERED || isLoading
     ? null
     : !isLoggedIn
       ? "signup"

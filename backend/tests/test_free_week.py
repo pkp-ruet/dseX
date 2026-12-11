@@ -8,14 +8,21 @@ NOW = datetime(2026, 11, 30, 10, 0, tzinfo=timezone.utc)
 
 
 def test_who_may_start_it():
-    assert free_week.available({"user_id": "a"}, premium=False)
-    assert free_week.available({"taste_started_at": NOW}, premium=False)  # the taste was half of Premium
-    assert not free_week.available(None, premium=False)
-    assert not free_week.available({}, premium=True)
-    assert not free_week.available({}, premium=False, admin=True)
-    assert not free_week.available({"premium_until": NOW - timedelta(days=40)}, premium=False)  # paid before
-    assert not free_week.available({"trial_started_at": NOW}, premium=False)  # old free month
-    assert not free_week.available({"free_week_started_at": NOW}, premium=False)  # once per account
+    assert free_week.eligible({"user_id": "a"}, premium=False)
+    assert free_week.eligible({"taste_started_at": NOW}, premium=False)  # the taste was half of Premium
+    assert not free_week.eligible(None, premium=False)
+    assert not free_week.eligible({}, premium=True)
+    assert not free_week.eligible({}, premium=False, admin=True)
+    assert not free_week.eligible({"premium_until": NOW - timedelta(days=40)}, premium=False)  # paid before
+    assert not free_week.eligible({"trial_started_at": NOW}, premium=False)  # old free month
+    assert not free_week.eligible({"free_week_started_at": NOW}, premium=False)  # once per account
+
+
+def test_not_offered_now():
+    # Off since 2026-12-12: nobody may start one, even a reader who qualifies.
+    assert not free_week.OFFERED
+    assert not free_week.available({"user_id": "a"}, premium=False)
+    assert not free_week.state({}, NOW)["available"]
 
 
 def test_it_is_ordinary_premium_for_seven_days():
@@ -26,7 +33,7 @@ def test_it_is_ordinary_premium_for_seven_days():
     assert entitlements.is_premium(u)
     assert all(v is None for v in entitlements.limits_for(u).values())
     assert free_week.on_free_week(u)
-    assert not free_week.available(u, premium=False)  # it leaves a premium_until
+    assert not free_week.eligible(u, premium=False)  # it leaves a premium_until
     ended = {**u, "premium_until": start - timedelta(days=1)}
     assert not entitlements.is_premium(ended)
     assert not free_week.on_free_week(ended)
@@ -40,7 +47,7 @@ def test_state_counts_the_days():
     gone = free_week.state(u, NOW + timedelta(days=8))
     assert not gone["active"] and gone["days_left"] == 0
     fresh = free_week.state({}, NOW)
-    assert fresh["available"] and fresh["started"] is None and fresh["days"] == 7
+    assert fresh["available"] == free_week.OFFERED and fresh["started"] is None and fresh["days"] == 7
     # A plan bought during it: Premium, but no longer the free week.
     bought = {**u, "premium_source": "paid", "premium_until": NOW + timedelta(days=100)}
     assert not free_week.state(bought, NOW + timedelta(days=1), premium=True)["active"]
