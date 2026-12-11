@@ -85,7 +85,9 @@ def facts_from(row: dict, comp: dict, price: dict, rng: dict, mom: dict,
         "stale": bool(f.get("stale_data")),
         "ltp": ltp,
         "change_pct": _n(price.get("change_pct")),
-        "total_loan_mn": _n(comp.get("total_loan_mn")),
+        # The score row's loans (larger of DSE and the accounts); DSE's figure
+        # only for a row scored before 2026-12-11.
+        "total_loan_mn": _n(f.get("loan_mn")) if "loan_mn" in f else _n(comp.get("total_loan_mn")),
         "turnover_mn": _n(mom.get("avg_turnover_7d_mn")),
         "turnover_med30_mn": _n(mom.get("med_turnover_30d_mn")),
         "paid_years": _PAID_YEARS.get(_n(f.get("p5_consist")) or 0.0),

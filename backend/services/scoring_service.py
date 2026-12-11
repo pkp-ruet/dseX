@@ -286,6 +286,37 @@ def peer_median(pairs: list[tuple[str, float]], exclude_code: str,
     return _median(everyone) if everyone else None
 
 
+# A company's loans (2026-12-11, user: "larger of the two"): DSE's company page
+# shows ৳0 or nothing for some companies whose own accounts show borrowings
+# (BATASHOE ৳173 crore, HEIDELBCEM ৳119 crore, BATBC ৳67 crore). Every place
+# that shows or judges loans reads the score row's ``loan_mn``: the larger of
+# DSE's figure and the accounts' borrowings, the accounts only when they are at
+# most LOAN_ACCOUNTS_MAX_AGE years older than the reference year. Ordinary
+# companies only — lenders' and insurers' loans are read another way.
+LOAN_ACCOUNTS_MAX_AGE = 2
+
+
+def effective_loan_mn(dse_loan_mn, ext_rows: list[dict], reference_year: Optional[int],
+                      applies: bool = True) -> tuple[Optional[float], Optional[str]]:
+    """(loans in ৳ million, "dse" | "accounts" | None). ``ext_rows`` are the
+    company's Amarstock rows (``total_debt`` in taka), any order."""
+    dse = None if _is_nanish(dse_loan_mn) else float(dse_loan_mn)
+    if not applies:
+        return dse, ("dse" if dse is not None else None)
+    acct, acct_year = None, None
+    for er in ext_rows or []:
+        y, d = er.get("year"), er.get("total_debt")
+        if _is_nanish(y) or _is_nanish(d) or float(d) < 0:
+            continue
+        if acct_year is None or int(y) > acct_year:
+            acct, acct_year = float(d) / 1e6, int(y)
+    if acct is not None and reference_year is not None and acct_year < reference_year - LOAN_ACCOUNTS_MAX_AGE:
+        acct = None
+    if acct is not None and (dse is None or acct > dse):
+        return round(acct, 1), "accounts"
+    return dse, ("dse" if dse is not None else None)
+
+
 def debt_load(loan_mn, reserve_mn, mcap_mn) -> dict:
     """Ratios of DSE's total loan to reserve & surplus and to market cap, plus
     the level they imply: "over_mcap" > "over_reserve" > "ok" (None when the
@@ -794,6 +825,54 @@ def _roe_series(fin_rows: list[dict]) -> tuple[list[float], bool]:
     return vals, seen
 
 
+# Lenders' margin trend reads profit per ৳100 of assets, not per ৳100 of net
+# interest income (2026-12-11). Net interest income collapsed for banks that
+# moved into treasury bills (their bond income sits on another line), so
+# profit / NII "rose" 100+ points a year at CITYBANK and MIDLANDBNK while their
+# profit on assets was flat or falling, and the check sat at 2 or 10 for 39 of
+# 41 lenders. Profit on assets runs ~0.3-2.5%, a tenth of a company's net
+# margin, so the slope lines are a tenth too.
+_MARGIN_TREND_LINES = (2.0, 0.5, -0.5)        # points a year: 10 / 7 / 5 / else 2
+_LENDER_MARGIN_TREND_LINES = (0.2, 0.05, -0.05)
+
+
+def _margin_pairs(ext_rows: list[dict], is_financial: bool = False) -> list[tuple[float, float]]:
+    """(year, margin %) pairs, year-ascending order as given. Companies: net
+    profit / sales. Lenders: net profit / total assets (a year without total
+    assets is a gap, never filled from another line)."""
+    out = []
+    for er in ext_rows:
+        np_v, yr = er.get("net_profit"), er.get("year")
+        if yr is None or _is_nanish(yr) or _is_nanish(np_v):
+            continue
+        if is_financial:
+            base = er.get("total_assets")
+            base = float(base) if not _is_nanish(base) and float(base) > 0 else None
+        else:
+            base = _effective_revenue(er, is_financial)
+        if base is not None:
+            out.append((float(yr), float(np_v) / base * 100))
+    return out
+
+
+def _margin_trend_score(pairs: list[tuple[float, float]], is_financial: bool = False) -> Optional[float]:
+    """Slope of the margin over the years -> 2 / 5 / 7 / 10; None under 2 years
+    (renormalised, not a penalty)."""
+    if len(pairs) < 2:
+        return None
+    x = np.array([p[0] for p in pairs], dtype=float)
+    y = np.array([p[1] for p in pairs], dtype=float)
+    slope = float(np.polyfit(x, y, 1)[0])
+    up, gain, flat = _LENDER_MARGIN_TREND_LINES if is_financial else _MARGIN_TREND_LINES
+    if slope > up:
+        return 10.0
+    if slope > gain:
+        return 7.0
+    if slope >= flat:
+        return 5.0
+    return 2.0
+
+
 def _a2_pillar1(fin_last5: list[dict], ext_last5: list[dict],
                 is_financial: bool = False) -> tuple[float, dict]:
     # Pair (year, eps) so CAGR and trend computations use real time, not list position
@@ -864,24 +943,10 @@ def _a2_pillar1(fin_last5: list[dict], ext_last5: list[dict],
     else:
         m3 = None  # extended financials never scraped — renormalize
 
-    # m4: NPM trend slope using actual year on the x-axis (so year gaps don't distort slope)
-    npm_pairs = []
-    for er in ext_last5:
-        np_v  = er.get("net_profit")
-        rev_v = _effective_revenue(er, is_financial)
-        yr    = er.get("year")
-        if yr is not None and not _is_nanish(np_v) and rev_v is not None:
-            npm_pairs.append((float(yr), float(np_v) / rev_v * 100))
-    if len(npm_pairs) < 2:
-        m4 = None  # can't fit a trend without 2+ profit/revenue years — renormalize
-    else:
-        x = np.array([p[0] for p in npm_pairs], dtype=float)
-        y = np.array([p[1] for p in npm_pairs], dtype=float)
-        slope = float(np.polyfit(x, y, 1)[0])
-        if slope > 2:        m4 = 10.0
-        elif slope > 0.5:    m4 = 7.0
-        elif slope >= -0.5:  m4 = 5.0
-        else:                m4 = 2.0
+    # m4: margin trend — slope with the actual year on the x-axis (so year gaps
+    # don't distort it). Companies: net profit per ৳100 of sales. Lenders:
+    # net profit per ৳100 of assets (``_margin_pairs``).
+    m4 = _margin_trend_score(_margin_pairs(ext_last5, is_financial), is_financial)
 
     # Reported eps_yoy uses the two most recent actual reports (handles year gaps correctly)
     eps_yoy = None
@@ -1938,7 +2003,9 @@ def _compute_scores_df(
         # Loan load from DSE's company page caps Financial Health for industrials
         # (see DEBT_OVER_* above) so "Strong money health" can't sit beside loans
         # bigger than the company's savings or its market value.
-        debt = debt_load(comp.get("total_loan_mn"), comp.get("reserve_surplus_mn"), mcap_mn)
+        loan_mn, loan_from = effective_loan_mn(comp.get("total_loan_mn"), ext_last5, latest_market_year,
+                                               applies=not (is_financial or is_insurance))
+        debt = debt_load(loan_mn, comp.get("reserve_surplus_mn"), mcap_mn)
         if is_financial or is_insurance:
             debt["debt_level"] = None
         elif debt["debt_level"] == "over_mcap":
@@ -2127,6 +2194,8 @@ def _compute_scores_df(
             "interim_nocfps_prev":  (ifacts or {}).get("nocfps_cum_prev"),
             "interim_nav":          (ifacts or {}).get("nav"),
             "interim_nav_date":     (ifacts or {}).get("nav_date"),
+            "loan_mn":              loan_mn,
+            "loan_from":            loan_from,
             "loan_to_reserve":      debt["loan_to_reserve"],
             "loan_to_mcap":         debt["loan_to_mcap"],
             "debt_level":           debt["debt_level"],

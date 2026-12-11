@@ -1437,6 +1437,45 @@ def leave_price_for(row: dict) -> Optional[float]:
     return _round_price(price)
 
 
+# The price word changes only after two closes (2026-12-11, user: "two closes
+# to change"): between 1 Nov and 10 Dec, 13 companies' word changed 3+ times as
+# their price sat near a line (PRIMEBANK and ARGONDENIM 5 times). Today's word
+# shows when it is the word we showed at the last stored close, or the last
+# close's own reading agreed with it; otherwise the last shown word holds for a
+# day. A loss ("Can't judge") and "Not rated" act at once. Snapshots keep both:
+# `price_word` = shown, `price_raw` = the close's own reading.
+PRICE_HOLD_VERDICTS = ("cheap", "fair", "expensive")
+PRICE_HOLD_MAX_GAP_DAYS = 7
+_VERDICT_OF_WORD = {"Low": "cheap", "Fair": "fair", "High": "expensive"}
+
+
+def held_verdict(raw: Optional[str], days: list[dict], today: Optional[str]) -> Optional[str]:
+    """The price verdict to show. ``days`` = stored snapshots, any order, each
+    {date, price_word {en}, price_raw {en}?}; only days before ``today`` count."""
+    if raw not in PRICE_HOLD_VERDICTS or not today:
+        return raw
+    prior = sorted((d for d in days or [] if (d.get("date") or "") < today and d.get("price_word")),
+                   key=lambda d: d["date"], reverse=True)
+    if not prior:
+        return raw
+    last = prior[0]
+    try:
+        gap = (date.fromisoformat(today[:10]) - date.fromisoformat(last["date"][:10])).days
+    except (TypeError, ValueError):
+        return raw
+    if gap > PRICE_HOLD_MAX_GAP_DAYS:
+        return raw
+    shown = _VERDICT_OF_WORD.get((last.get("price_word") or {}).get("en"))
+    seen = _VERDICT_OF_WORD.get(((last.get("price_raw") or last.get("price_word")) or {}).get("en"))
+    if shown is None or raw == shown or raw == seen:
+        return raw
+    return shown
+
+
+_VERDICT_WORDS = {"cheap": ("Low", "কম"), "fair": ("Fair", "ন্যায্য"), "expensive": ("High", "বেশি"),
+                  "unjudged": ("Can't judge", "বলা যায় না")}
+
+
 def build_price(inp: dict) -> Optional[dict]:
     from backend.services.stock_facts import valuation_verdict
 
@@ -1455,6 +1494,9 @@ def build_price(inp: dict) -> Optional[dict]:
         # against, so the light and the row say so instead of "High"
         # (2026-11-04, audit PR4 — TITASGAS read "High" beside "we can't say").
         verdict = "unjudged"
+    raw_verdict = verdict
+    price_day = _iso(inp.get("as_of")) or (inp["today"].isoformat() if inp.get("today") else None)
+    verdict = held_verdict(verdict, inp.get("snapshot_days") or [], price_day)
     if verdict == "unjudged":
         word, tone = bi("Can't judge", "বলা যায় না"), "neutral"
         free = bi(f"Today {money(ltp)}. It made a loss in its latest results, so there is no profit to judge the price against.",
@@ -1645,6 +1687,10 @@ def build_price(inp: dict) -> Optional[dict]:
         profit_fall=profit_fall, scenarios=scenarios,
         pe={"now": round(pe_now, 2) if pe_now else None, "usual": round(usual, 2) if usual else None,
             "sector": round(sector_pe, 2) if sector_pe else None},
+        # The close's own reading when the shown word is held for a day
+        # (held_verdict); None when they agree. Snapshots store it as price_raw.
+        raw_word=(bi(*_VERDICT_WORDS[raw_verdict]) if raw_verdict != verdict and raw_verdict in _VERDICT_WORDS
+                  else None),
         _verdict=verdict, _buy_watch=watch is not None,
     )
 
@@ -4813,6 +4859,7 @@ def snapshot_fields(report: dict) -> dict:
         # Our view of today's price (2026-11-24): the watcher's `price_view`
         # event diffs these (the stock page shows no Buy / Sell any more).
         "price_word": pr.get("word"),
+        "price_raw": pr.get("raw_word") or pr.get("word"),
         "price_line": next((p.get("answer") for p in (report.get("analysis") or {}).get("parts") or []
                             if p.get("key") == "price"), None),
         # The answer card (2026-10-30): kept for the record; nothing pushes it now.

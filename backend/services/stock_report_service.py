@@ -197,7 +197,8 @@ def _snapshot_days(code: str) -> list[dict]:
         since = (_today() - timedelta(days=ANSWER_DAYS)).isoformat()
         return list(get_db()[SNAPSHOT_COLLECTION].find(
             {"trading_code": code.upper(), "date": {"$gte": since}},
-            {"_id": 0, "date": 1, "decision": 1, "answer_word": 1, "price_word": 1, "red_keys": 1, "red_lines": 1},
+            {"_id": 0, "date": 1, "decision": 1, "answer_word": 1, "price_word": 1, "price_raw": 1,
+             "red_keys": 1, "red_lines": 1},
         ).sort("date", -1).limit(ANSWER_DAYS))
     except Exception:  # noqa: BLE001 — the line is a refinement
         return []
@@ -321,7 +322,8 @@ def gather(code: str, *, company: Optional[dict] = None, score_row: Optional[dic
         "sector_class": sector_class,
         "category": company.get("market_category"),
         "face_value": company.get("face_value"),
-        "loan_mn": company.get("total_loan_mn"),
+        # The score row's loans (larger of DSE and the accounts) when scored with them.
+        "loan_mn": (score_row or {}).get("loan_mn") if "loan_mn" in (score_row or {}) else company.get("total_loan_mn"),
         "reserve_mn": company.get("reserve_surplus_mn"),
         "today": _today(),
         "as_of": latest.get("date"),
@@ -542,7 +544,7 @@ def price_view_changes(codes) -> dict[str, dict]:
     since = (_today() - timedelta(days=21)).isoformat()
     for d in get_db()[SNAPSHOT_COLLECTION].find(
         {"trading_code": {"$in": codes}, "date": {"$gte": since}, "price_word": {"$exists": True}},
-        {"_id": 0, "trading_code": 1, "date": 1, "price_word": 1, "price_line": 1},
+        {"_id": 0, "trading_code": 1, "date": 1, "price_word": 1, "price_raw": 1, "price_line": 1},
     ).sort("date", -1):
         rows = by_code.setdefault(d["trading_code"], [])
         if len(rows) < 3:
@@ -561,10 +563,13 @@ def settled_price_change(rows: list[dict]) -> Optional[dict]:
     on either side is not news."""
     if len(rows) < 3:
         return None
-    w = [((r.get("price_word") or {}).get("en") or "") for r in rows[:3]]
+    # Each close's own reading (`price_raw`, 2026-12-11; older days only have
+    # `price_word`): the shown word is held for a day, the push is not delayed.
+    raw = [(r.get("price_raw") or r.get("price_word") or {}) for r in rows[:3]]
+    w = [(x.get("en") or "") for x in raw]
     if not w[0] or w[0] != w[1] or w[1] == w[2] or not w[2] or "Not rated" in (w[0], w[2]):
         return None
-    return {"day": rows[0]["date"], "from": rows[2].get("price_word"), "to": rows[0].get("price_word"),
+    return {"day": rows[0]["date"], "from": raw[2], "to": raw[0],
             "line": rows[0].get("price_line")}
 
 

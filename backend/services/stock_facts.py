@@ -595,7 +595,7 @@ def build_items(score_row: Optional[dict], holdings: list[dict], financials: lis
 
     # ---- Debt (not for lenders / insurers) -------------------------------
     if sector_class not in _NO_DEBT_FLAG_CLASSES:
-        loan = _f(company.get("total_loan_mn"))
+        loan = _f(sr.get("loan_mn")) if "loan_mn" in sr else _f(company.get("total_loan_mn"))
         level = sr.get("debt_level")
         mcap = _f(sr.get("mcap_mn"))
         res = _f(company.get("reserve_surplus_mn"))

@@ -337,7 +337,8 @@ def get_company_detail(code: str):
             face_value=company.get("face_value"),
             total_shares=company.get("total_shares"),
             reserve_surplus_mn=company.get("reserve_surplus_mn"),
-            total_loan_mn=company.get("total_loan_mn"),
+            # The score row's loans (larger of DSE and the accounts) when scored with them.
+            total_loan_mn=_clean(score_row.get("loan_mn")) if score_row and "loan_mn" in score_row else company.get("total_loan_mn"),
             paid_up_capital_mn=company.get("paid_up_capital_mn"),
             listing_year=_int_or_none(company.get("listing_year")),
             market_lot=_int_or_none(company.get("market_lot")),

@@ -50,7 +50,7 @@ def _snapshots(codes: list[str], since: str) -> dict[str, list[dict]]:
     out: dict[str, list[dict]] = {}
     for d in get_db()["stock_report_snapshots"].find(
         {"trading_code": {"$in": codes}, "date": {"$gte": since}},
-        {"_id": 0, "trading_code": 1, "date": 1, "price_word": 1, "red_keys": 1, "red_lines": 1},
+        {"_id": 0, "trading_code": 1, "date": 1, "price_word": 1, "price_raw": 1, "red_keys": 1, "red_lines": 1},
     ):
         out.setdefault(d["trading_code"], []).append(d)
     return out

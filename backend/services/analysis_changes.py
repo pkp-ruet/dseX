@@ -90,7 +90,9 @@ def price_changes(snaps: list[dict]) -> list[dict]:
     """``snaps`` oldest first ({date, price_word {en, bn}}). A change holds on
     two snapshot days before it counts; "Not rated" is never one side."""
     out = []
-    rows = [r for r in snaps if ((r.get("price_word") or {}).get("en") or "") not in ("", "Not rated")]
+    # Each close's own reading (`price_raw`, 2026-12-11), else the stored word.
+    rows = [{**r, "price_word": r.get("price_raw") or r.get("price_word")} for r in snaps]
+    rows = [r for r in rows if ((r.get("price_word") or {}).get("en") or "") not in ("", "Not rated")]
     settled = None
     for i, r in enumerate(rows):
         w = r["price_word"]

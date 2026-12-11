@@ -47,6 +47,7 @@ TAX = sr.DIV_TAX_PCT
 GOOD_MAX = 3
 WORRY_MAX = 3
 SHARES = 100   # "with 100 shares you get …"
+FALL_SAY_PCT = 25   # latest results down this much: "good profit" says so (the signal's value-trap line)
 
 _MON_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 _MON_BN = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট",
@@ -154,6 +155,14 @@ def _q_profit(sections: dict, parts: dict, vals: dict) -> dict:
     else:
         return _q("profit", q, bi("Can't say", "বলা যাচ্ছে না"), "none",
                   bi("We don't have enough of its accounts to judge this yet.", "বিচার করার মতো যথেষ্ট আর্থিক হিসাব এখনো পাওয়া যায়নি।"))
+    # A strong record beside a sharp fall in the latest results says both
+    # (2026-12-11, user: "say both in words"; the grade still reads 5 years).
+    ty = sections.get("this_year") or {}
+    drop = ty.get("_pct")
+    if tone == "good" and drop is not None and -400 < drop <= -FALL_SAY_PCT:
+        down = round(-drop)
+        say = _join(say, bi(f"But its latest results show profit down {down}% from a year earlier.",
+                            f"তবে সর্বশেষ আর্থিক ফলে মুনাফা আগের বছরের একই সময়ের চেয়ে {down}% কমেছে।"))
     you = {"good": bi("Even when costs go up, it can still make a profit.", "খরচ বাড়লেও মুনাফা ধরে রাখার সামর্থ্য আছে।"),
            "okay": bi("If costs go up, its profit can shrink quickly.", "খরচ বাড়লে মুনাফা দ্রুত কমে যেতে পারে।"),
            "bad": bi("Little profit leaves little room for a dividend.", "মুনাফা কম থাকায় ডিভিডেন্ড দেওয়ার সুযোগও সীমিত।")}[tone]
@@ -244,7 +253,16 @@ def _q_growth(sections: dict, parts: dict) -> dict:
              "okay": (bi("Profit is growing slowly", "মুনাফা ধীরগতিতে বাড়ছে") if ans["en"] == "Yes, slowly"
                       else bi("Profit is not growing", "মুনাফা বাড়ছে না")),
              "bad": bi("Profit is falling", "মুনাফা কমছে")}[tone]
-    return _q("growth", q, ans, tone, _join(s1, s2), short=short, picture=picture, you=you, before=before)
+    # A jump that its own business didn't make (stock_report.build_core):
+    # say it may not repeat (2026-12-11, user: "leave the grade, say it").
+    core = sections.get("core") or {}
+    s3 = None
+    if core.get("one_off") and series and core.get("year") == series[-1][0]:
+        s3 = bi(f"In {core['year']} profit jumped while its own business earned about the same, "
+                "so part of that jump may not repeat.",
+                f"{core['year']} সালে মুনাফা অনেক বেড়েছে, কিন্তু মূল ব্যবসার আয় প্রায় একই ছিল। "
+                "তাই ওই বৃদ্ধির একটি অংশ আবার না-ও আসতে পারে।")
+    return _q("growth", q, ans, tone, _join(s1, s2, s3), short=short, picture=picture, you=you, before=before)
 
 
 # ---------------------------------------------------------------- 3 · real money?
