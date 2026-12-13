@@ -35,8 +35,13 @@ function Place({ p }: { p: Extract<PlainPicture, { kind: "place" }> }) {
   );
 }
 
+/** An estimate as the backend says it (`stock_report._tk_est`): whole taka
+ *  from ৳10, else two decimals. */
+const est = (v: number) => (v >= 10 ? Math.round(v).toLocaleString("en-US") : v.toFixed(2));
+
 function Years({ p }: { p: Extract<PlainPicture, { kind: "years" }> }) {
-  const max = Math.max(...p.bars.map((b) => Math.abs(b.value)), 0.0001);
+  const max = Math.max(...p.bars.map((b) => Math.abs(b.value)), p.next?.high ?? 0, 0.0001);
+  const nx = p.next;
   return (
     <div className="pv-years" role="img" aria-label={p.bars.map((b) => `${b.year}`).join(", ")}>
       {p.bars.map((b, i) => (
@@ -46,6 +51,17 @@ function Years({ p }: { p: Extract<PlainPicture, { kind: "years" }> }) {
           <span>{b.year}</span>
         </div>
       ))}
+      {/* Next year's dividend, roughly (2026-12-14): a dashed bar to the
+          range's top, so it never reads as a dividend paid. */}
+      {nx && (
+        <div data-next="1">
+          <b className="nums">{est(nx.low) === est(nx.high) ? `৳${est(nx.low)}` : `৳${est(nx.low)}–${est(nx.high)}`}</b>
+          <i style={{ height: `${Math.max(4, (nx.high / max) * 72)}%` }} />
+          <span>
+            <T en="Next" bn="আগামী" />
+          </span>
+        </div>
+      )}
     </div>
   );
 }
@@ -154,8 +170,28 @@ function List({ p }: { p: Extract<PlainPicture, { kind: "list" }> }) {
   );
 }
 
+/** Hard · Slowly · Yes · Easily, the answer's step coloured (2026-12-14). */
+function Steps({ p, tone }: { p: Extract<PlainPicture, { kind: "steps" }>; tone: PlainTone }) {
+  return (
+    <div className="pv-steps" data-tone={tone}>
+      <div className="pv-steps-bar" aria-hidden="true">
+        {p.steps.map((_, i) => (
+          <span key={i} data-on={i === p.at ? "1" : undefined} />
+        ))}
+      </div>
+      <div className="pv-steps-l">
+        {p.steps.map((st, i) => (
+          <span key={i} data-on={i === p.at ? "1" : undefined}>
+            {tx(st)}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /** One question's picture, in the shape its data calls for. */
-export default function PlainPictureView({ p }: { p: PlainPicture | null }) {
+export default function PlainPictureView({ p, tone = "none" }: { p: PlainPicture | null; tone?: PlainTone }) {
   if (!p) return null;
   switch (p.kind) {
     case "place":
@@ -170,6 +206,8 @@ export default function PlainPictureView({ p }: { p: PlainPicture | null }) {
       return <Scale p={p} />;
     case "list":
       return <List p={p} />;
+    case "steps":
+      return <Steps p={p} tone={tone} />;
     default:
       return null;
   }

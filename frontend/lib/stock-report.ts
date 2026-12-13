@@ -542,8 +542,9 @@ export type PlainTone = "good" | "okay" | "bad" | "none";
 export type PlainPicture =
   /** Its place among companies in the same business (No. 2 of 32). */
   | { kind: "place"; rank: number; of: number; label: Bi }
-  /** A few years as bars; `unit` tk shows ৳ over each bar. */
-  | { kind: "years"; unit: "tk" | "none"; bars: { year: number; value: number; bad: boolean }[] }
+  /** A few years as bars; `unit` tk shows ৳ over each bar. `next` = our
+   *  estimate for next year, drawn as a dashed bar (the dividend). */
+  | { kind: "years"; unit: "tk" | "none"; bars: { year: number; value: number; bad: boolean }[]; next?: { low: number; high: number } }
   /** Two bars side by side (profit vs cash, loans vs saved money). */
   | { kind: "bars"; year?: number; rows: { label: Bi; share: number; text: Bi; tone: PlainTone | "neutral" }[] }
   /** Its place on size / profit / growth among companies like it. */
@@ -551,10 +552,12 @@ export type PlainPicture =
   /** Cheap · okay · costly, with today's price on it. */
   | { kind: "scale"; low: number; high: number; today: number | null }
   /** The problems we found, worst first. */
-  | { kind: "list"; items: { tone: PlainTone; text: Bi }[]; fine: Bi | null };
+  | { kind: "list"; items: { tone: PlainTone; text: Bi }[]; fine: Bi | null }
+  /** Hard · Slowly · Yes · Easily, with the answer's step marked (selling). */
+  | { kind: "steps"; steps: Bi[]; at: number };
 
 export interface PlainQuestion {
-  key: "profit" | "growth" | "cash" | "loans" | "rivals" | "dividend" | "price" | "danger";
+  key: "profit" | "growth" | "cash" | "loans" | "rivals" | "dividend" | "price" | "danger" | "sell";
   q: Bi;
   /** The big answer: Yes / No / Okay or one short word. */
   answer: Bi;
@@ -565,6 +568,21 @@ export interface PlainQuestion {
   you: Bi | null;
   /** What it was a year ago, where we know it. */
   before: Bi | null;
+  /** A boxed line under the picture: next year's dividend, roughly. */
+  note?: Bi | null;
+}
+
+/** Our words month by month (2026-12-14): the company word from the daily
+ *  score snapshots, the price word from the report's own (about 4 months). */
+export interface PlainHistory {
+  /** "We have rated the company Good since 15 Aug 2026. …" */
+  line: Bi | null;
+  months: {
+    month: string;
+    label: Bi;
+    company: { word: Bi; tone: PlainTone } | null;
+    price: { word: Bi; tone: PlainTone } | null;
+  }[];
 }
 
 export interface PlainView {
@@ -583,6 +601,8 @@ export interface PlainView {
   change: Bi[];
   /** The cover's four rows in the same words (tone in the plain scale). */
   cover: (Omit<VerdictRow, "tone"> & { tone: PlainTone })[];
+  /** How our view has changed; null under two months of stored days. */
+  history?: PlainHistory | null;
 }
 
 /** "Why did the price move?" (2026-12-07, backend `price_moves.py`). */

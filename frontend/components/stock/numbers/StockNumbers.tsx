@@ -2,12 +2,14 @@ import type { ReactNode } from "react";
 import type { CompanyDetail } from "@/lib/api";
 import type { StockReport } from "@/lib/stock-report";
 import { croreShares, formatDate, money } from "@/lib/formatters";
+import { bnDate } from "@/lib/bn";
 import NumbersLock from "@/components/stock/report/NumbersLock";
 import PriceChart from "@/components/stock/PriceChart";
+import { AnalysisNext } from "@/components/stock/analysis/ReadAnalysis";
 import { T } from "@/components/i18n/T";
 import {
   IconActivity, IconAlert, IconBlocks, IconBriefcase, IconChartBars, IconCoin, IconGrid, IconPie,
-  IconTag, IconTarget, IconTrendUp, IconWallet,
+  IconCheckCircle, IconTag, IconTarget, IconTrendUp, IconWallet,
 } from "@/components/ui/icons";
 import { Bars, GroupBars, HalfRing, Legend, Lines, StackBars, type BarPoint, type Series } from "./charts";
 
@@ -465,6 +467,28 @@ export default function StockNumbers({ detail, report }: { detail: CompanyDetail
       sub: listed != null && listed > 1900 ? { en: `On the DSE since ${listed}`, bn: `${listed} সাল থেকে ডিএসইতে` } : profile.sector ? same(profile.sector) : null,
     });
   }
+  // Credit rating (2026-12-14, user: "build all but 4" on
+  // https://claude.ai/artifact/23ZpNruT42iKWVSAPwRuW2): the newest rating
+  // notice (`safety.rating`). Free: a published fact. AAA / AA read green,
+  // BB and lower amber ("below the safe grades": under BBB-).
+  const rating = report?.sections.safety?.rating ?? null;
+  if (rating?.long_term) {
+    const g = rating.long_term.trim().toUpperCase();
+    const base = g.replace(/[+-]+$/, "");
+    const low = ["BB", "B", "CCC", "CC", "C", "D"].includes(base);
+    const lead = g === "AAA" ? { en: "The highest grade · ", bn: "সর্বোচ্চ রেটিং · " } : low ? { en: "Below the safe grades · ", bn: "নিরাপদ মানের নিচে · " } : { en: "", bn: "" };
+    tiles.push({
+      key: "rating",
+      label: { en: "Credit rating", bn: "ক্রেডিট রেটিং" },
+      icon: <IconCheckCircle size={20} />,
+      value: same(g),
+      tone: base === "AAA" || base === "AA" ? "good" : low ? "watch" : null,
+      sub: {
+        en: `${lead.en}${rating.agency}, ${formatDate(rating.date)}`,
+        bn: `${lead.bn}${rating.agency}, ${bnDate(rating.date) || formatDate(rating.date)}`,
+      },
+    });
+  }
 
   const chipOf = (p: BarPoint[], upGood = true): Chip => {
     const before = p[p.length - 2];
@@ -717,6 +741,8 @@ export default function StockNumbers({ detail, report }: { detail: CompanyDetail
           <T en="From DSE and the company's own accounts." bn="সূত্র: ডিএসই ও কোম্পানির আর্থিক প্রতিবেদন।" />
         </p>
       </section>
+      {/* After the charts, the question they raise (2026-12-14). */}
+      <AnalysisNext plain={report?.analysis?.plain} />
     </div>
   );
 }

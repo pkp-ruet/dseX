@@ -108,6 +108,9 @@ export default function StockTabs({ panels }: { panels: StockTabPanel[] }) {
       e.preventDefault();
       window.history.replaceState(null, "", `#${id}`);
       open(id, true);
+      // The pointers into the analysis (cover button, cover rows, the end of
+      // Numbers, 2026-12-14) say which one was tapped.
+      if (a.dataset.from) trackEvent("stock_tab", { tab, from: a.dataset.from });
     };
     document.addEventListener("click", onClick);
     return () => document.removeEventListener("click", onClick);

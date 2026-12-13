@@ -3,6 +3,7 @@ import Link from "@/components/ui/Link";
 import CoverActions from "@/components/stock/CoverActions";
 import CategoryChip from "@/components/stock/CategoryChip";
 import CoverVerdict from "@/components/stock/analysis/CoverVerdict";
+import { ReadAnalysisLink } from "@/components/stock/analysis/ReadAnalysis";
 import DaysLeft from "@/components/stock/DaysLeft";
 import { IconCalendar } from "@/components/ui/icons";
 import { T } from "@/components/i18n/T";
@@ -310,6 +311,7 @@ export default function HeroSection({ detail }: Props) {
                 : report?.analysis?.verdict ?? null
             }
             score={score}
+            linked={!!report?.analysis?.plain}
           />
         </div>
 
@@ -342,7 +344,9 @@ export default function HeroSection({ detail }: Props) {
       </header>
 
       {/* The buttons sit under the card, so a screenshot of the card stops at
-          its edge. */}
+          its edge. First the way into the analysis (2026-12-14, user: a new
+          reader "may not find it" under a tab). */}
+      <ReadAnalysisLink plain={report?.analysis?.plain} />
       <CoverActions
         code={code}
         name={name}

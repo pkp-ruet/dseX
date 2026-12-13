@@ -13,6 +13,7 @@ import {
   PART_ALIASES,
   PART_ID,
   type PartKey,
+  type PlainHistory,
   type PlainQuestion,
   type PlainView,
   type StockAnalysis,
@@ -49,7 +50,8 @@ function Question({ q, n, code, name, ltp }: { q: PlainQuestion; n: number; code
         {tx(q.answer)}
       </PlainBadge>
       {q.say && <p className="pv-say">{tx(q.say)}</p>}
-      <PlainPictureView p={q.picture} />
+      <PlainPictureView p={q.picture} tone={q.tone} />
+      {q.note && <p className="pv-est">{tx(q.note)}</p>}
       {q.key === "price" && q.picture?.kind === "scale" && (
         <div className="pv-act">
           <PriceViewAlert code={code} name={name} ltp={ltp} />
@@ -68,11 +70,57 @@ function Question({ q, n, code, name, ltp }: { q: PlainQuestion; n: number; code
   );
 }
 
+/** How our view has changed (2026-12-14, user: "build all but 4" on
+ *  https://claude.ai/artifact/23ZpNruT42iKWVSAPwRuW2): our company and price
+ *  words for the last six months, one line saying since when. Only our words,
+ *  never a price or a return. */
+function ViewHistory({ h }: { h: PlainHistory }) {
+  const hasPrice = h.months.some((m) => m.price);
+  return (
+    <section className="st-card" aria-labelledby="pv-hist-t">
+      <h2 id="pv-hist-t" className="st-h">
+        <T en="How our view has changed" bn="আমাদের মূল্যায়ন কীভাবে বদলেছে" />
+      </h2>
+      {h.line && <p className="pv-say">{tx(h.line)}</p>}
+      <div className="pv-hist">
+        {h.months.map((m) => (
+          <span key={m.month} className="pv-hist-m">
+            {tx(m.label)}
+          </span>
+        ))}
+        <b className="pv-hist-k">
+          <T en="Company" bn="কোম্পানি" />
+        </b>
+        {h.months.map((m) => (
+          <span key={m.month} className="pv-hist-c" data-tone={m.company?.tone ?? "none"}>
+            {m.company ? tx(m.company.word) : "–"}
+          </span>
+        ))}
+        {hasPrice && (
+          <>
+            <b className="pv-hist-k">
+              <T en="Price" bn="দাম" />
+            </b>
+            {h.months.map((m) => (
+              <span key={m.month} className="pv-hist-c" data-tone={m.price?.tone ?? "none"}>
+                {m.price ? tx(m.price.word) : "–"}
+              </span>
+            ))}
+          </>
+        )}
+      </div>
+      <p className="pv-note">
+        <T en="Each month shows our word on its last day." bn="প্রতি মাসের শেষ দিনের মূল্যায়ন দেখানো হয়েছে।" />
+      </p>
+    </section>
+  );
+}
+
 /**
  * The "Our view" tab (2026-12-07, user: "the whole page language and design
  * should be very easy to understand"; mockup
  * https://claude.ai/artifact/3DsWF7nvRPXSge7H34vRDL): one line of our view,
- * good things and worries, eight questions each answered Yes / Okay / No in
+ * good things and worries, nine questions each answered Yes / Okay / No in
  * the same shape (question, big answer, a short sentence, one picture, a
  * "For you" line, last year), who the share suits and when our view would
  * change. Premium, like the whole analysis: the page renders it inside
@@ -148,6 +196,8 @@ export default function OurView({
           )}
         </div>
       </section>
+
+      {plain.history && <ViewHistory h={plain.history} />}
 
       <ResultsRead r={analysis.results_read} />
 
@@ -237,7 +287,7 @@ export default function OurView({
 
 /**
  * What a reader without the analysis sees of "Our view" (2026-12-07): the
- * eight questions with a gold lock where the answer goes, and how many look
+ * questions with a gold lock where the answer goes, and how many look
  * good — never which. Shown above the one Premium card.
  */
 export function OurViewLocked({ plain }: { plain: PlainView }) {

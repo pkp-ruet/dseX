@@ -23,6 +23,9 @@ _HARD = re.compile(
     re.I,
 )
 _BUY_SELL = re.compile(r"\b(buy|sell|strong buy)\b|কিনুন|বিক্রি করুন", re.I)
+# The ninth question asks about the reader's own selling (2026-12-14); it
+# tells no one to sell, so its title is the one place the word may stand.
+_ASKS_ABOUT_SELLING = {"Can you sell it when you want to?"}
 TONES = {"good", "okay", "bad", "none"}
 
 
@@ -35,13 +38,20 @@ def _bis(plain: dict):
     yield from (plain.get("suits") or {}).values()
     yield from plain.get("change") or []
     for q in plain.get("questions") or []:
-        for f in ("q", "answer", "say", "you", "before"):
+        for f in ("q", "answer", "say", "you", "before", "note"):
             yield q.get(f)
         pic = q.get("picture") or {}
         for r in pic.get("rows") or []:
             yield r.get("label")
         for it in pic.get("items") or []:
             yield it.get("text")
+        yield from pic.get("steps") or []
+    hist = plain.get("history") or {}
+    yield hist.get("line")
+    for c in hist.get("months") or []:
+        yield c.get("label")
+        for k in ("company", "price"):
+            yield (c.get(k) or {}).get("word")
     for r in plain.get("cover") or []:
         yield r.get("label")
         yield r.get("word")
@@ -61,7 +71,8 @@ def test_the_plain_view_reads_plainly(name, sig):
         for s in (b["en"], b["bn"]):
             assert not _HARD.search(s), (name, s)
             assert not re.search(r"[০-৯]", s), (name, s)
-        assert not _BUY_SELL.search(b["en"]), (name, b["en"])
+        if b["en"] not in _ASKS_ABOUT_SELLING:
+            assert not _BUY_SELL.search(b["en"]), (name, b["en"])
     for q in plain["questions"]:
         assert q["tone"] in TONES, (name, q["key"], q["tone"])
         # The big answer is a word or two, never a sentence.
@@ -172,3 +183,60 @@ def test_a_loss_is_one_worry_not_three(name, sig):
         return
     loss_words = [w for w in plain["worries"] if "loss" in w["en"].lower()]
     assert len(loss_words) <= 1, (name, plain["worries"])
+
+
+# ---------------------------------------------------------------- 2026-12-14 additions
+
+def test_the_sell_question_reads_the_liquidity_section():
+    from backend.services.plain_view import _q_sell
+    easy = _q_sell({"liquidity": {"word": {"en": "Easily", "bn": "সহজেই"}, "tone": "good",
+                                  "turnover_mn": 64.58, "days_1lakh": 0.02, "days_10lakh": 0.15, "float_pct": 55.7}})
+    assert easy["key"] == "sell" and easy["tone"] == "good" and easy["picture"]["at"] == 3
+    assert "৳6.5 crore" in easy["say"]["en"] and "less than a day" in easy["say"]["en"]
+    slow = _q_sell({"liquidity": {"word": {"en": "Slowly", "bn": "ধীরে"}, "tone": "fair",
+                                  "turnover_mn": 0.4, "days_1lakh": 2.5, "days_10lakh": 25, "float_pct": 8}})
+    assert slow["tone"] == "okay" and slow["picture"]["at"] == 1
+    assert "about 3 trading days" in slow["say"]["en"]
+    assert "ordinary investors" in slow["say"]["en"]   # few shares in ordinary hands
+    # "Slowly" with ৳1 lakh inside a day speaks of ৳10 lakh instead.
+    slow2 = _q_sell({"liquidity": {"word": {"en": "Slowly", "bn": "ধীরে"}, "tone": "fair",
+                                   "turnover_mn": 2.0, "days_1lakh": 0.5, "days_10lakh": 5}})
+    assert "৳10 lakh" in slow2["say"]["en"] and "about 5 trading days" in slow2["say"]["en"]
+    stale = _q_sell({"liquidity": {"word": {"en": "No", "bn": "না"}, "tone": "bad", "turnover_mn": None,
+                                   "last_trade": "2026-11-03"}})
+    assert stale["tone"] == "bad" and "3 Nov" in stale["say"]["en"]
+    for q in (easy, slow, slow2, stale):
+        for b in (q["say"], q["you"], q["_short"]):
+            assert not _BUY_SELL.search(b["en"]), b["en"]
+    assert _q_sell({}) is None
+
+
+def test_the_dividend_estimate_is_said_and_drawn():
+    from backend.services.plain_view import _q_dividend
+    hist = [{"year": y, "cash_ps": v} for y, v in [(2022, 10), (2023, 10.5), (2024, 11), (2025, 12), (2026, 13)]]
+    dv = {"history": hist, "_cur": 13.0, "safety": {"level": "safe"}, "next_range": {"low": 13.86, "high": 15.48}}
+    q = _q_dividend({"dividend": dv})
+    assert q["note"]["en"].startswith("If profit holds, next year's dividend could be about ৳14 to ৳15 a share.")
+    assert "not a promise" in q["note"]["en"]
+    assert q["picture"]["next"] == {"low": 13.86, "high": 15.48}
+    risky = _q_dividend({"dividend": {**dv, "safety": {"level": "risk"}}})
+    assert risky["note"] is None and "next" not in (risky["picture"] or {})
+
+
+def test_the_history_strip_shows_our_words_by_month():
+    from datetime import date
+    from backend.services.plain_view import _history
+    pts = ([{"date": f"2026-07-{d:02d}", "tier": "average"} for d in (9, 20)]
+           + [{"date": f"2026-{m:02d}-15", "tier": "excellent"} for m in (8, 9, 10, 11)]
+           + [{"date": "2026-12-10", "tier": "good"}])
+    snaps = [{"date": "2026-10-05", "price_word": {"en": "Low"}}, {"date": "2026-11-20", "price_word": {"en": "Fair"}},
+             {"date": "2026-12-10", "price_word": {"en": "Fair"}}]
+    h = _history({"score_history": {"points": pts}, "snapshot_days": snaps, "today": date(2026, 12, 13)},
+                 "good", "fair")
+    assert [c["month"] for c in h["months"]] == ["2026-07", "2026-08", "2026-09", "2026-10", "2026-11", "2026-12"]
+    assert h["months"][0]["company"]["word"]["en"] == "Average"
+    assert h["months"][3]["price"]["word"]["en"] == "Cheap" and h["months"][1]["price"] is None
+    # Excellent and good are both "Good": one run, from the first August day.
+    assert "Good since 15 Aug 2026. Before that we said Average." in h["line"]["en"]
+    assert "called the price Okay since 20 Nov 2026" in h["line"]["en"]
+    assert _history({"score_history": {"points": pts[:1]}, "today": date(2026, 12, 13)}, "good", None) is None

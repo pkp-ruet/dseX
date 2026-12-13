@@ -1,6 +1,6 @@
 "use client";
 import ScoreBadge from "@/components/ui/ScoreBadge";
-import { IconLock } from "@/components/ui/icons";
+import { IconChevronRight, IconLock } from "@/components/ui/icons";
 import { T } from "@/components/i18n/T";
 import { Locked } from "@/components/premium/AnswerLock";
 import { OpenScope, useLockScope } from "@/components/premium/LockScope";
@@ -9,17 +9,37 @@ import { tx } from "@/components/stock/report/fmt";
 import { getTier, TIER_LABELS, TIER_LABELS_BN } from "@/lib/constants";
 import { ANALYSIS_ID, type VerdictRow } from "@/lib/stock-report";
 
-function Row({ row, score }: { row: VerdictRow; score?: number | null }) {
-  return (
-    <li className="cv-vrow">
+/** The question in the Analysis tab each open row answers (2026-12-14: a
+ *  tap on a row opens the tab there; `StockTabs` catches the link). */
+const QUESTION_OF: Record<string, string> = { dividend: "pq-dividend", price: "pq-price", problems: "pq-danger" };
+
+function Row({ row, score, linked = false }: { row: VerdictRow; score?: number | null; linked?: boolean }) {
+  const target = linked ? QUESTION_OF[row.key] : undefined;
+  const body = (
+    <>
       <span className="cv-v-label">{tx(row.label)}</span>
       <span className="cv-v-val">
         <span className="cv-v-word" data-tone={row.tone}>{tx(row.word)}</span>
         {row.line && <span className="cv-v-line">{tx(row.line)}</span>}
       </span>
       {score != null && <ScoreBadge score={score} size="sm" />}
-    </li>
+      {target && (
+        <span className="cv-v-go" aria-hidden="true">
+          <IconChevronRight size={16} />
+        </span>
+      )}
+    </>
   );
+  if (target) {
+    return (
+      <li>
+        <a href={`#${target}`} data-from="cover-row" className="cv-vrow cv-vrow-a">
+          {body}
+        </a>
+      </li>
+    );
+  }
+  return <li className="cv-vrow">{body}</li>;
 }
 
 /** A row a reader without the analysis sees (2026-11-30): what we found on
@@ -52,7 +72,16 @@ function LockedRow({ row }: { row: VerdictRow }) {
  * always in the HTML under `Locked`, so a Premium reader sees them from the
  * first paint.
  */
-export default function CoverVerdict({ rows, score }: { rows: VerdictRow[] | null; score: number | null }) {
+export default function CoverVerdict({
+  rows,
+  score,
+  linked = false,
+}: {
+  rows: VerdictRow[] | null;
+  score: number | null;
+  /** The rows open their question in the Analysis tab (plain view only). */
+  linked?: boolean;
+}) {
   const open = usePremiumOpen();
   const opening = !!useLockScope()?.opening;
   const tier = getTier(score);
@@ -93,7 +122,7 @@ export default function CoverVerdict({ rows, score }: { rows: VerdictRow[] | nul
           <OpenScope>
             <ul className="cv-vrows">
               {rest.map((r) => (
-                <Row key={r.key} row={r} />
+                <Row key={r.key} row={r} linked={linked} />
               ))}
             </ul>
           </OpenScope>

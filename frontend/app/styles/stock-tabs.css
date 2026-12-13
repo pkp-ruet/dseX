@@ -123,6 +123,15 @@
 .sup li:first-child { border-top: 0; padding-top: 0; }
 .sup b { font-size: var(--fs-base); font-weight: 600; color: var(--text); }
 .sup p { margin: 2px 0 0; font-size: var(--fs-sm); color: var(--text-muted); }
+/* Directors buying and selling (Updates, 2026-12-14). */
+.otr { list-style: none; margin: 8px 0 0; padding: 0; }
+.otr li { display: flex; gap: 12px; align-items: baseline; padding: 10px 0; border-top: 1px solid var(--border); }
+.otr li:first-child { border-top: 0; }
+.otr b { font-size: var(--fs-base); font-weight: 600; color: var(--text); }
+.otr p { margin: 2px 0 0; font-size: var(--fs-sm); color: var(--text-muted); }
+.otr-side { flex: none; min-width: 4.5em; font-size: var(--fs-sm); font-weight: 600; color: var(--positive); }
+.otr-side[data-side="sell"] { color: var(--negative); }
+.otr-own { margin: 8px 0 0; padding-top: 10px; border-top: 1px solid var(--border); font-size: var(--fs-base); color: var(--text); }
 .sup-approx { font-weight: 400; color: var(--text-muted); font-size: var(--fs-sm); }
 
 /* Our view · the big answer */
@@ -196,6 +205,30 @@
 .pv-years > div[data-last] i { background: var(--positive); }
 .pv-years > div[data-bad] i { background: rgb(var(--negative-rgb) / 0.55); }
 .pv-years span { color: var(--text-muted); }
+/* Next year's dividend, roughly (2026-12-14): a dashed outline, never a paid bar. */
+.pv-years > div[data-next] i { background: transparent; border: 2px dashed var(--primary); border-bottom: 0; }
+.pv-years > div[data-next] b { color: var(--primary); white-space: nowrap; }
+.pv-est { margin: 12px 0 0; padding: 10px 12px; border: 1px solid var(--primary); border-radius: var(--radius-sm); font-size: var(--fs-base); color: var(--text); }
+
+/* Can you sell it? Hard · Slowly · Yes · Easily, the answer's step coloured. */
+.pv-steps { --t: var(--text-muted); padding-top: 4px; }
+.pv-steps[data-tone="good"] { --t: var(--positive); }
+.pv-steps[data-tone="okay"] { --t: var(--watch); }
+.pv-steps[data-tone="bad"] { --t: var(--negative); }
+.pv-steps-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.pv-steps-bar span { height: 12px; border-radius: 999px; background: var(--surface-2); }
+.pv-steps-bar span[data-on] { background: var(--t); }
+.pv-steps-l { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-top: 6px; font-size: var(--fs-2xs); color: var(--text-muted); text-align: center; }
+.pv-steps-l span[data-on] { color: var(--t); font-weight: 600; }
+
+/* How our view has changed: six months, our word in each, coloured words on a light tint. */
+.pv-hist { display: grid; grid-template-columns: repeat(6, minmax(4em, 1fr)); gap: 4px; align-items: center; margin-top: 4px; font-size: var(--fs-2xs); overflow-x: auto; }
+.pv-hist-k { grid-column: 1 / -1; margin-top: 6px; font-weight: 600; color: var(--text-muted); }
+.pv-hist-m { color: var(--text-muted); text-align: center; }
+.pv-hist-c { --t: var(--text-muted); display: grid; place-items: center; min-height: 32px; padding: 0 2px; border-radius: var(--radius-sm); background: var(--surface-2); color: var(--t); font-weight: 600; text-align: center; white-space: nowrap; }
+.pv-hist-c[data-tone="good"] { --t: var(--positive); background: rgb(var(--positive-rgb) / 0.1); }
+.pv-hist-c[data-tone="okay"] { --t: var(--watch); background: rgb(var(--watch-rgb) / 0.1); }
+.pv-hist-c[data-tone="bad"] { --t: var(--negative); background: rgb(var(--negative-rgb) / 0.1); }
 
 .pv-bars { display: grid; gap: 10px; }
 .pv-bar { display: grid; grid-template-columns: 128px minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: var(--fs-sm); }

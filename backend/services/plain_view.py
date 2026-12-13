@@ -5,12 +5,12 @@ intelligent. do not use lines like 'Keeps ৳24 of every ৳100 it sells'", then
 "build the full page" on https://claude.ai/artifact/3DsWF7nvRPXSge7H34vRDL).
 
 ``build_plain(inp, sections, parts, vals, rf, changes)`` → the analysis's
-``plain`` field: the same analysis as the six parts, said as eight questions a
-new investor asks, each answered Yes / Okay / No in one big word, one or two
+``plain`` field: the same analysis as the six parts, said as nine questions a
+new investor asks (the ninth, "Can you sell it when you want to?", 2026-12-14), each answered Yes / Okay / No in one big word, one or two
 short sentences, one picture, a "For you" line and, where we know it, what it
 was a year ago. Then one line of our view, good things and worries, who the
 share suits and what would change our view, and the cover's four rows in the
-same words.
+same words, and ``history``: our company and price words month by month.
 
 Writing rules (keep them; `backend/tests/test_plain_view.py` checks some):
 
@@ -79,11 +79,12 @@ def _cr(v: float) -> dict:
 
 def _q(key: str, q: dict, answer: dict, tone: str, say: Optional[dict], *, short: Optional[dict] = None,
        picture: Optional[dict] = None, you: Optional[dict] = None, before: Optional[dict] = None,
-       group: Optional[str] = None) -> dict:
+       group: Optional[str] = None, note: Optional[dict] = None) -> dict:
     """One question. ``group`` ties shorts that say the same thing (a loss
-    shows in profit, growth and cash): only the first reaches the worries."""
+    shows in profit, growth and cash): only the first reaches the worries.
+    ``note`` is a boxed line under the picture (the dividend estimate)."""
     return {"key": key, "q": q, "answer": answer, "tone": tone, "say": say, "picture": picture,
-            "you": you, "before": before, "_short": short, "_group": group}
+            "you": you, "before": before, "note": note, "_short": short, "_group": group}
 
 
 def _join(*s: Optional[dict]) -> Optional[dict]:
@@ -519,7 +520,24 @@ def _q_dividend(sections: dict) -> dict:
     short = {"good": bi("Dividend every year", "প্রতি বছর ডিভিডেন্ড") if k == n and n >= 3 else bi("A steady dividend", "নিয়মিত ডিভিডেন্ড"),
              "okay": bi("The dividend may change", "ডিভিডেন্ড বদলাতে পারে"),
              "bad": bi("The dividend is at risk", "ডিভিডেন্ড ঝুঁকিতে")}[tone]
-    return _q("dividend", q, ans, tone, _join(s1, s2), short=short, picture=picture, you=you, before=before)
+    # Next year, roughly (2026-12-14, user: "build all but 4" on
+    # https://claude.ai/artifact/23ZpNruT42iKWVSAPwRuW2): the dividend part's
+    # own range at the usual share of profit, drawn as a dashed bar. Not when
+    # the dividend is at risk: the usual share is then the thing in doubt.
+    note = None
+    nr = dv.get("next_range")
+    if tone != "bad" and nr and _f(nr.get("low")) and nr["low"] > 0:
+        lo, hi = float(nr["low"]), float(nr.get("high") or nr["low"])
+        a, b = sr._tk_est(lo), sr._tk_est(hi)
+        rng_en, rng_bn = (f"about {a}", f"প্রায় {a}") if a == b else (f"about {a} to {b}", f"প্রায় {a} থেকে {b}")
+        note = bi(f"If profit holds, next year's dividend could be {rng_en} a share. "
+                  "This is our estimate, not a promise from the company.",
+                  f"মুনাফা একই রকম থাকলে আগামী বছর শেয়ারপ্রতি {rng_bn} ডিভিডেন্ড আসতে পারে। "
+                  "এটি আমাদের অনুমান, কোম্পানির কোনো প্রতিশ্রুতি নয়।")
+        if picture:
+            picture["next"] = {"low": round(lo, 2), "high": round(max(lo, hi), 2)}
+    return _q("dividend", q, ans, tone, _join(s1, s2), short=short, picture=picture, you=you, before=before,
+              note=note)
 
 
 # ---------------------------------------------------------------- 7 · price
@@ -606,6 +624,166 @@ def _q_danger(rf: Optional[dict]) -> Optional[dict]:
     else:
         short = bi("Nothing wrong on our safety checks", "নিরাপত্তা মানদণ্ডে কোনো সমস্যা নেই")
     return _q("danger", q, ans, tone, say, short=short, picture=picture, you=you)
+
+
+# ---------------------------------------------------------------- 9 · selling
+
+# The four steps of the picture, easiest last (the liquidity section's words).
+_SELL_STEPS = (bi("Hard", "কঠিন"), bi("Slowly", "ধীরে"), bi("Yes", "হ্যাঁ"), bi("Easily", "সহজেই"))
+_SELL_AT = {"No": 0, "Hard": 0, "Slowly": 1, "Yes": 2, "Easily": 3}
+
+
+def _q_sell(sections: dict) -> Optional[dict]:
+    """Can you sell it when you want to? (2026-12-14, the ninth question.) From
+    the liquidity section: a normal day's trading and the shares in ordinary
+    hands. Sentences avoid the bare word "sell" (the page never says Buy or
+    Sell); the question itself asks about the reader's own selling."""
+    lq = sections.get("liquidity")
+    if not lq or not lq.get("word"):
+        return None
+    word = lq["word"]
+    at = _SELL_AT.get(word.get("en"))
+    if at is None:
+        return None
+    tone = {"good": "good", "fair": "okay", "bad": "bad"}.get(lq.get("tone"), "okay")
+    q = bi("Can you sell it when you want to?", "দরকারের সময় বিক্রি করতে পারবেন কি?")
+    t_mn = _f(lq.get("turnover_mn"))
+    if word["en"] == "No" or not t_mn:
+        d = _day(lq.get("last_trade"))
+        say = (bi(f"It has not traded since {d[0]}. There may be no buyer when you need your money.",
+                  f"{d[1]}-এর পর এই শেয়ারে কোনো লেনদেন হয়নি। টাকার দরকার হলে ক্রেতা না-ও মিলতে পারে।") if d
+               else bi("It has not traded lately. There may be no buyer when you need your money.",
+                       "সম্প্রতি এই শেয়ারে কোনো লেনদেন হয়নি। টাকার দরকার হলে ক্রেতা না-ও মিলতে পারে।"))
+    else:
+        day_en, day_bn = sr._crore(t_mn)
+        if at == 3:
+            say = bi(f"About {day_en} of its shares trade on a normal day. "
+                     "Selling even ৳10 lakh of it would take less than a day.",
+                     f"স্বাভাবিক দিনে প্রায় {day_bn}-এর শেয়ার লেনদেন হয়। "
+                     "৳10 লাখের শেয়ারও এক দিনের মধ্যে বিক্রি করা যায়।")
+        elif at == 2:
+            say = bi(f"About {day_en} of its shares trade on a normal day. "
+                     "Selling ৳1 lakh of it would take less than a day.",
+                     f"স্বাভাবিক দিনে প্রায় {day_bn}-এর শেয়ার লেনদেন হয়। "
+                     "৳1 লাখের শেয়ার এক দিনের মধ্যে বিক্রি করা যায়।")
+        else:
+            d1, d10 = _f(lq.get("days_1lakh")), _f(lq.get("days_10lakh"))
+            amount_en, amount_bn, days = ("৳1 lakh", "৳1 লাখ", d1) if d1 and d1 > 1 else ("৳10 lakh", "৳10 লাখ", d10)
+            w_en, w_bn = sr._days_words(days or 0)
+            say = bi(f"Only about {day_en} of its shares trade on a normal day. "
+                     f"Selling {amount_en} of it could take {w_en}.",
+                     f"স্বাভাবিক দিনে লেনদেন হয় মাত্র {day_bn}-এর মতো। "
+                     f"{amount_bn}-এর শেয়ার বিক্রি করতে {w_bn} লাগতে পারে।")
+    fp = _f(lq.get("float_pct"))
+    if fp is not None and fp < sr.FREE_FLOAT_LOW_PCT:
+        say = _join(say, bi("Few of its shares are with ordinary investors, so a handful of trades can move the price a lot.",
+                            "সাধারণ বিনিয়োগকারীদের হাতে শেয়ার কম, তাই অল্প কয়েকটি লেনদেনেই দাম অনেকটা ওঠানামা করতে পারে।"))
+    you = (bi("If you need the money suddenly, selling will not keep you waiting.",
+              "হঠাৎ টাকার দরকার হলে বিক্রির জন্য অপেক্ষা করতে হবে না।") if tone == "good"
+           else bi("If you may need this money suddenly, remember that selling can take time.",
+                   "এই টাকা হঠাৎ দরকার হতে পারলে মনে রাখুন, বিক্রি করতে সময় লাগতে পারে।"))
+    short = {"good": bi("Easy to turn into cash", "সহজেই নগদ করা যায়"),
+             "okay": bi("Slow to turn into cash", "নগদ করতে সময় লাগে"),
+             "bad": bi("Hard to turn into cash", "নগদ করা কঠিন")}[tone]
+    picture = {"kind": "steps", "steps": list(_SELL_STEPS), "at": at}
+    return _q("sell", q, word, tone, say, short=short, picture=picture, you=you)
+
+
+# ---------------------------------------------------------------- how our view moved
+
+_HIST_MONTHS = 6
+_TIER_PLAIN = {"excellent": (bi("Good", "ভালো"), "good"), "good": (bi("Good", "ভালো"), "good"),
+               "average": (bi("Average", "মাঝারি"), "okay"), "weak": (bi("Weak", "দুর্বল"), "bad")}
+_PRICE_PLAIN = {"cheap": (bi("Cheap", "সস্তা"), "good"), "fair": (bi("Okay", "ন্যায্য"), "okay"),
+                "expensive": (bi("Costly", "দামি"), "bad"), "unjudged": (bi("Can't say", "বলা যায় না"), "none")}
+_PRICE_OF_WORD = {"Low": "cheap", "Fair": "fair", "High": "expensive", "Can't judge": "unjudged"}
+
+
+def _date_y(iso: Optional[str]) -> Optional[tuple[str, str]]:
+    """"9 Jul 2026" / "9 জুলাই 2026"."""
+    d = _day(iso)
+    return (f"{d[0]} {str(iso)[:4]}", f"{d[1]} {str(iso)[:4]}") if d else None
+
+
+def _run_start(days: list[tuple[str, str]], now: str) -> Optional[str]:
+    """``days`` = (iso, key) oldest first: the first day of the latest run of
+    ``now``, counting back from the newest day."""
+    start = None
+    for iso, key in reversed(days):
+        if key != now:
+            break
+        start = iso
+    return start
+
+
+def _history(inp: dict, tier: Optional[str], price_verdict: Optional[str]) -> Optional[dict]:
+    """How our view has changed (2026-12-14): our company word for each of the
+    last six months (from the daily score snapshots) and our price word (from
+    the report's own daily snapshots, which go back about four months), one
+    line saying since when. Only our words, never a price or a return. The
+    current month reads today's words, so the strip agrees with the page."""
+    points = [(str(p.get("date"))[:10], p.get("tier")) for p in ((inp.get("score_history") or {}).get("points") or [])
+              if p.get("date") and p.get("tier") in _TIER_PLAIN]
+    prices = sorted(((str(d.get("date"))[:10], _PRICE_OF_WORD.get((d.get("price_word") or {}).get("en")))
+                     for d in inp.get("snapshot_days") or [] if d.get("date")), key=lambda x: x[0])
+    prices = [(d, k) for d, k in prices if k]
+    if tier not in _TIER_PLAIN or not points:
+        return None
+    today = str(inp.get("today") or points[-1][0])[:10]
+    # The same plain word for both good groups: a strip of "Good" is one run.
+    plain_of = lambda t: _TIER_PLAIN[t][0]["en"]  # noqa: E731
+    co_days = [(d, plain_of(t)) for d, t in points if d <= today] + [(today, plain_of(tier))]
+    y, m = int(today[:4]), int(today[5:7])
+    months = []
+    for i in range(_HIST_MONTHS - 1, -1, -1):
+        mm, yy = m - i, y
+        while mm < 1:
+            mm, yy = mm + 12, yy - 1
+        months.append(f"{yy:04d}-{mm:02d}")
+
+    def last_in(rows: list[tuple[str, str]], month: str) -> Optional[str]:
+        hit = [k for d, k in rows if d[:7] == month]
+        return hit[-1] if hit else None
+
+    cells = []
+    for mo in months:
+        co = tier if mo == today[:7] else last_in(points, mo)
+        pv = price_verdict if (mo == today[:7] and price_verdict in _PRICE_PLAIN) else last_in(prices, mo)
+        mi = int(mo[5:]) - 1
+        cells.append({
+            "month": mo,
+            "label": bi(_MON_EN[mi], _MON_BN[mi]),
+            "company": {"word": _TIER_PLAIN[co][0], "tone": _TIER_PLAIN[co][1]} if co in _TIER_PLAIN else None,
+            "price": {"word": _PRICE_PLAIN[pv][0], "tone": _PRICE_PLAIN[pv][1]} if pv in _PRICE_PLAIN else None,
+        })
+    if len({d[:7] for d, _ in points if d[:7] in months}) < 2:
+        return None   # under two months of stored days: nothing to show yet
+    word = _TIER_PLAIN[tier][0]
+    since = _run_start(co_days, word["en"])
+    first = co_days[0][0]
+    d = _date_y(since)
+    if not d:
+        return None
+    if since == first:
+        s1 = bi(f"We have rated the company {word['en']} every day since we started on {d[0]}.",
+                f"শুরু থেকেই, অর্থাৎ {d[1]} থেকে প্রতিদিন কোম্পানিটিকে {word['bn']} বলা হচ্ছে।")
+    else:
+        prev = next((k for dd, k in reversed(co_days) if dd < since), None)
+        pw = next((v[0] for v in _TIER_PLAIN.values() if v[0]["en"] == prev), None)
+        s1 = bi(f"We have rated the company {word['en']} since {d[0]}."
+                + (f" Before that we said {pw['en']}." if pw else ""),
+                f"{d[1]} থেকে কোম্পানিটিকে {word['bn']} বলা হচ্ছে।"
+                + (f" এর আগে বলা হতো {pw['bn']}।" if pw else ""))
+    s2 = None
+    if price_verdict in _PRICE_PLAIN and prices:
+        pdays = [(dd, k) for dd, k in prices if dd < today] + [(today, price_verdict)]
+        ps = _run_start(pdays, price_verdict)
+        pd = _date_y(ps)
+        if pd and ps != pdays[0][0]:
+            pw = _PRICE_PLAIN[price_verdict][0]
+            s2 = bi(f"We have called the price {pw['en']} since {pd[0]}.",
+                    f"{pd[1]} থেকে দামকে {pw['bn']} বলা হচ্ছে।")
+    return {"line": _join(s1, s2), "months": cells}
 
 
 # ---------------------------------------------------------------- the whole view
@@ -748,6 +926,7 @@ def build_plain(inp: dict, sections: dict, parts: dict, vals: dict, rf: Optional
         _q_dividend(sections),
         _q_price(sections, parts, changes),
         _q_danger(rf),
+        _q_sell(sections),
     ]
     qs = {q["key"]: q for q in built if q}
     order = [q for q in built if q]
@@ -775,4 +954,5 @@ def build_plain(inp: dict, sections: dict, parts: dict, vals: dict, rf: Optional
         "suits": {"yes": yes, "no": no},
         "change": _changes_line(tier, sections, price, qs),
         "cover": _cover(tier, qs, verdict_rows, sections),
+        "history": _history(inp, tier, (price or {}).get("_verdict")),
     }

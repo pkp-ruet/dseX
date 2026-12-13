@@ -1,6 +1,7 @@
 import { T } from "@/components/i18n/T";
 import { tx } from "@/components/stock/report/fmt";
 import StockNews from "@/components/stock/news/StockNews";
+import OwnerTrades from "@/components/stock/summary/OwnerTrades";
 import { DateTile, type PlainNotice } from "@/components/stock/summary/shared";
 import type { CompanyDetail } from "@/lib/api";
 import type { AnalysisChange, NextSection, StockReport } from "@/lib/stock-report";
@@ -53,7 +54,8 @@ export function ComingUp({ next, today }: { next: NextSection | undefined; today
  * "This share against the market" moved to Numbers the same day (user: they
  * "should belong to numbers"). It replaced the Summary and News tabs; the
  * Summary's quick facts went (the Numbers tiles say them) and its "What's new"
- * is the top of the notice list.
+ * is the top of the notice list. Directors' trades (`OwnerTrades`) sit between
+ * the dates and the notices since 2026-12-14.
  */
 export default function StockUpdates({
   detail,
@@ -72,6 +74,7 @@ export default function StockUpdates({
   return (
     <div className="st-stack">
       <ComingUp next={report?.sections.next} today={day} />
+      <OwnerTrades owners={report?.sections.owners} />
       <StockNews code={code} items={notices} changes={changes} today={day} />
     </div>
   );
