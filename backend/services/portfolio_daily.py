@@ -120,9 +120,14 @@ def recent_events(user_id: str, days: int = 30, limit: int = 40) -> list[dict]:
         {"user_id": user_id, "created_at": {"$gte": since}},
         {"_id": 0, "user_id": 0},
     ).sort("created_at", -1).limit(limit)
+    from backend.services.auth_service import _dhaka_day
+
     out = []
     for r in rows:
         ca = r.get("created_at")
+        if not r.get("day") and isinstance(ca, datetime):
+            # Rule and read-share events stored before 2026-12-15 have no day.
+            r["day"] = _dhaka_day(ca if ca.tzinfo else ca.replace(tzinfo=timezone.utc))
         r["created_at"] = ca.isoformat() if isinstance(ca, datetime) else ca
         out.append(r)
     return out
@@ -690,6 +695,9 @@ def run_portfolio_daily(not_before_dhaka_hour: Optional[int] = None) -> dict:
             counts["sells"] = counts.get("sells", 0) + len(sells)
         fresh = []
         for e in built + fired:
+            # Every stored event carries its day (rule events come without
+            # one; the portfolio page sorts and filters by it).
+            e = {**e, "day": e.get("day") or day}
             res = _events().update_one(
                 {"user_id": uid, "id": e["id"]},
                 {"$setOnInsert": {**e, "user_id": uid, "created_at": now}},

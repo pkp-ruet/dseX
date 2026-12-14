@@ -2984,7 +2984,8 @@ function buildPromo(
   const byDay = new Map<string, Item[]>();
   const push = (day: string, it: Item) => byDay.set(day, [...(byDay.get(day) ?? []), it]);
   for (const e of inp.watch) {
-    if (e.day < since) continue;
+    // An event without a day would sort as undefined and crash the page.
+    if (!e.day || e.day < since) continue;
     push(e.day, { kind: e.kind, tone: LEVEL_TONE[e.level] ?? "neutral", cash: e.kind === "record" ? recordCash(e) : 0 });
   }
   for (const e of inp.flips) {
