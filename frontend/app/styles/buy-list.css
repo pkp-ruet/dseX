@@ -11,8 +11,22 @@
    =================================================================== */
 
 /* ---------- header ---------- */
-.blh { display: grid; gap: var(--space-3); margin: var(--space-4) 0 var(--space-6); }
+/* The header is a soft blue panel, set off from the list below (2026-12-15,
+   user: "its blending now", then "give the header little more design"). */
+.blh { display: grid; gap: var(--space-3); margin: var(--space-4) 0 var(--space-8); }
+.blh-panel {
+  padding: 20px; border: 1px solid rgb(var(--primary-rgb) / 0.2); border-radius: var(--radius-lg);
+  background: rgb(var(--primary-rgb) / 0.06);
+}
+@media (min-width: 640px) { .blh-panel { padding: 28px; } }
 .blh .blh-header { padding: 0; margin: 0; }
+/* "Not a forecast", set apart at the panel's foot. */
+.blh-note {
+  display: flex; align-items: flex-start; gap: var(--space-2);
+  margin: var(--space-4) 0 0; padding-top: var(--space-3); border-top: 1px solid rgb(var(--primary-rgb) / 0.18);
+  font-size: var(--fs-sm); line-height: 1.5; color: var(--text-muted);
+}
+.blh-note > svg { flex: none; margin-top: 2px; color: var(--primary); }
 .bl-eyebrow { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); }
 .blh-crown { display: inline-flex; align-items: center; gap: 5px; color: var(--gold-ink); font-weight: 600; }
 .blh-crown svg { color: var(--gold); }
@@ -75,7 +89,9 @@
 }
 .blx-head[data-n] {
   grid-template-columns: 32px minmax(0, 1fr) auto;
-  grid-template-areas: "n id price" ". foot foot";
+  /* The foot runs the card's full width: under the badge it left a blank
+     column and squeezed the line into a narrow strip (2026-12-15). */
+  grid-template-areas: "n id price" "foot foot foot";
   padding-left: var(--space-3);
 }
 button.blx-head { cursor: pointer; }
@@ -102,9 +118,9 @@ button.blx-head:focus-visible { outline: 2px solid var(--primary); outline-offse
 /* The card's foot: one line about the company, then "See why". */
 .blx-foot {
   grid-area: foot; display: flex; justify-content: space-between; align-items: center; gap: var(--space-3);
-  margin-top: 6px; padding-top: var(--space-3); border-top: 1px solid var(--cell-rule);
+  margin-top: var(--space-2); padding-top: var(--space-3); border-top: 1px solid var(--cell-rule);
 }
-.blx-line { display: flex; align-items: flex-start; gap: 6px; min-width: 0; font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }
+.blx-line { flex: 1 1 auto; display: flex; align-items: flex-start; gap: 6px; min-width: 0; font-size: var(--fs-sm); line-height: 1.5; color: var(--text); text-wrap: pretty; }
 .blx-line > svg { flex: none; margin-top: 5px; color: var(--positive); }
 .blx-line--wait { color: var(--watch); }
 /* "See why": says the card opens (2026-12-15). */
