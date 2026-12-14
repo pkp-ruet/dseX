@@ -14,7 +14,8 @@ const TYPE_BN: Record<string, string> = { Final: "চূড়ান্ত", Int
 
 /** Cash a share with two decimals: a 2.5% cash dividend is ৳0.25, which
  *  `money()` would round to ৳0.3. */
-export function perShareTk(v: number): string {
+export function perShareTk(v: number | null | undefined): string {
+  if (v == null || !Number.isFinite(v)) return "";
   return v >= 100 ? `৳${Math.round(v).toLocaleString("en-US")}` : `৳${v.toFixed(2)}`;
 }
 

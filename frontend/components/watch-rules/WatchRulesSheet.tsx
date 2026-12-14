@@ -29,8 +29,9 @@ function fmt(n: number): string {
 function cachedPrice(code: string): number | null {
   const s = readCache<ScoresResponse>(cacheKeys.scores);
   if (!s) return null;
-  for (const list of Object.values(s.tiers) as ScoreItem[][]) {
-    const hit = list.find((i) => i.trading_code.toUpperCase() === code);
+  // A cached copy from an older build may lack `tiers` or a code.
+  for (const list of Object.values(s.tiers ?? {}) as ScoreItem[][]) {
+    const hit = (list ?? []).find((i) => i?.trading_code?.toUpperCase() === code);
     if (hit) return hit.ltp ?? null;
   }
   return null;

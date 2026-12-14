@@ -202,7 +202,7 @@ export function buildWatchUpdates({
   for (const r of updates?.results ?? []) {
     const code = r.code.toUpperCase();
     if (!codes.has(code)) continue;
-    const lv = RESULT_LEVEL[r.level];
+    const lv = RESULT_LEVEL[r.level] ?? RESULT_LEVEL.neutral;
     const mv = resultMove(r);
     const days = ago(r.post_date);
     add({

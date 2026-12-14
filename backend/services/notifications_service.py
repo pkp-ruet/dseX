@@ -86,7 +86,7 @@ def _user(uid: str) -> dict:
 def _has_shares(u: dict) -> bool:
     if u.get("portfolio") or u.get("watchlist"):
         return True
-    return any(p.get("holdings") for p in u.get("extra_portfolios") or [])
+    return any(isinstance(p, dict) and p.get("holdings") for p in u.get("extra_portfolios") or [])
 
 
 def _seen_iso(u: dict) -> Optional[str]:

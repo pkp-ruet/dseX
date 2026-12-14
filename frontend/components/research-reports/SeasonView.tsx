@@ -12,6 +12,8 @@ import { CompanyName, RrSection, ShowMore } from "./parts";
 
 const SECTORS_SHOWN = 10;
 
+/** A move this page doesn't know yet (a newer backend) reads plainly. */
+const MOVE_UNKNOWN = { en: "Not compared", bn: "তুলনা করা যায়নি" };
 const MOVE_WORDS: Record<SeasonRow["move"], { en: string; bn: string }> = {
   up: { en: "Profit up", bn: "মুনাফা বেড়েছে" },
   same: { en: "About the same", bn: "প্রায় একই" },
@@ -87,7 +89,7 @@ function Season({ data, quotes }: { data: ResultsSeason; quotes?: Quotes | null 
           tier: asTier(r.tier),
           fig: r.pct != null
             ? { en: signedPct(r.pct), bn: signedPct(r.pct), tone: r.bucket === "up" ? "positive" : r.bucket === "down" ? "negative" : "" }
-            : { en: MOVE_WORDS[r.move].en, bn: MOVE_WORDS[r.move].bn, tone: r.bucket === "loss" ? "negative" : r.move === "to_profit" ? "positive" : "", words: true },
+            : { en: (MOVE_WORDS[r.move] ?? MOVE_UNKNOWN).en, bn: (MOVE_WORDS[r.move] ?? MOVE_UNKNOWN).bn, tone: r.bucket === "loss" ? "negative" : r.move === "to_profit" ? "positive" : "", words: true },
           // Words-only moves (a loss on either side) sort after every percentage.
           sort: { pct: r.pct, fell: r.pct, posted: r.posted },
           tags: [r.bucket, r.move, ...(r.cash_out ? ["cash_out"] : [])],

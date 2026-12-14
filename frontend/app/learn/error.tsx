@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
-import ErrorState from "@/components/ui/ErrorState";
+import RouteError from "@/components/ui/RouteError";
 import { T } from "@/components/i18n/T";
 
 /** Route error boundary — same surface as app/error.tsx, route-specific copy. */
@@ -12,14 +11,12 @@ export default function LearnError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
-  useEffect(() => {
-    console.error("learn failed to render:", error);
-  }, [error]);
-
   return (
-    <ErrorState
+    <RouteError
+      error={error}
+      reset={reset}
+      where="learn"
       title={<T en="We couldn't load this guide" bn="এই গাইডটি এখন লোড করা যাচ্ছে না" />}
-      onRetry={reset}
       links={[{ href: "/learn", label: <T en="All guides" bn="সব গাইড" /> }]}
     />
   );

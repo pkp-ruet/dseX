@@ -51,6 +51,7 @@ py scripts/recommend_preview.py             # recommendation engine / For you
 py scripts/fair_value_calibration.py        # fair price lines
 py scripts/buy_list_week.py                 # Buy List day by day
 py scripts/portfolio_builder_preview.py     # builder rules
+py scripts/account_sweep.py [--email X]   # every account through every signed-in GET (no writes, no sends); exit 1 on a failure
 ```
 
 ## Writing for readers (applies to every page, push, email)
@@ -142,6 +143,14 @@ Enforced by `npm run lint` → `scripts/design-lint.mjs`.
 
 Connection singleton `db/connection.py`; indexes in `db/models.py:ensure_indexes()` (users indexes in `auth_service.ensure_users_indexes()`). Unique keys: `companies(trading_code)`, `stock_prices(trading_code,date)`, `financials(trading_code,year)`, `shareholdings(trading_code,as_of_date)`, `company_financials_ext(trading_code,year)`, `company_news(trading_code,post_date,title)`, `dividend_declarations(trading_code,declaration_date)`, `dse_market_summary(date)`, `users(user_id|email|phone)`. Snapshots (no TTL, no backfill — they only grow forward): `signal_snapshots`, `stock_report_snapshots`, `buy_list_snapshots`, `screener_list_snapshots`, `market_snapshots`, `portfolio_snapshots`, `fair_market_context`. TTL: `push_sends` / `email_sends` 180 days (campaign ids must be day-scoped), `user_events` 90, `portfolio_watch_events` 180, `morning_briefs` 30, `weekly_letters` 120.
 
+### Failures (user, 2026-12-15: "we can not tolerate this kind of failure", a reader must never be the one who tells us)
+
+- **Every crash reaches us**: browser errors → `POST /api/client-errors` (`lib/report-error.ts`, `components/system/ErrorReporter.tsx`); server errors → `services/error_capture.py` `ErrorCaptureMiddleware` (innermost middleware, plain 500 that keeps CORS); caught fallbacks → `error_report_service.swallowed(exc, where)`. Grouped by signature in `app_errors` (60-day TTL), a new kind pushes the admins, list at `/admin/errors`. Builds carry `NEXT_PUBLIC_COMMIT`.
+- **One broken part never takes the page**: signed-in page sections sit in `ui/SectionBoundary` (layout chrome with `fallback="hide"`); derived data built in a parent goes through `lib/safe.ts` `safely`/`safelyThen`; hashes via `hashId()`/`safeDecode` (lint fails raw `decodeURIComponent`). Every `error.tsx` is `ui/RouteError` (lint) and `app/global-error.tsx` exists; both clear the reader's saved page data so a bad cache can't make a crash stick.
+- **A failed read is said, never shown as empty**: the home bundle sends `holdings_failed`, the portfolio page keeps the last known shares with a toast, else the error card.
+- **Stored per-reader data is read defensively** (`portfolio_store.normalize_holding`/`clean_log`, `get_user_watchlist`), and per-reader job loops have their own try. Every `portfolio_watch_events` write goes through `portfolio_watch.stamp` (day, level, text); a new kind goes in `STORED_KINDS`, `KIND_WORDS` and `PortfolioWatchEvent.kind` (`test_watch_events.py`).
+- Run `py scripts/account_sweep.py` after changing what is stored per reader or a signed-in endpoint.
+
 ## Frontend
 
 ### The map: `lib/places.ts`
@@ -171,7 +180,7 @@ THE app map — every page belongs to one place; the menu, footer, bottom bar, b
 | `/stock-insights/*` | Six Premium research reports (URLs kept). |
 | `/learn`, `/blog` | Three sections (Getting started free, Investing basics, Advanced Premium after the first section); lessons are data in `lib/learn/`. Never rename a live slug. |
 | `/premium` | Plans first (3 months ৳299 · 1 year ৳999), one tick list, pay in a 3-step sheet (`PaySheet`). |
-| `/admin/analytics`, `/admin/payments`, `/admin/feedback` | Admin only. Analytics counted in Mongo (`usage_analytics_service`); never stream raw `user_events` to Python. The **money funnel** (2026-12-11, `money_funnel.py` pure + `money_funnel_service.py`): free readers active → saw a lock → tapped → opened /premium → opened the pay sheet → sent → paid, where readers tap, and where payers came from (payment `src`, else free week, else the page before /premium). Lock steps come from `funnel_events` (180-day TTL), which `lib/track.ts` `trackEvent` fills for signed-in readers from the Premium GA events (`FUNNEL_EVENTS`); a new Premium event name goes in both lists. |
+| `/admin/analytics`, `/admin/payments`, `/admin/feedback`, `/admin/errors` | Admin only. Analytics counted in Mongo (`usage_analytics_service`); never stream raw `user_events` to Python. The **money funnel** (2026-12-11, `money_funnel.py` pure + `money_funnel_service.py`): free readers active → saw a lock → tapped → opened /premium → opened the pay sheet → sent → paid, where readers tap, and where payers came from (payment `src`, else free week, else the page before /premium). Lock steps come from `funnel_events` (180-day TTL), which `lib/track.ts` `trackEvent` fills for signed-in readers from the Premium GA events (`FUNNEL_EVENTS`); a new Premium event name goes in both lists. |
 
 ### Premium
 

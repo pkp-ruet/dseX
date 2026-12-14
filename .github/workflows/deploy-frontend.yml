@@ -32,6 +32,8 @@ jobs:
       NEXT_PUBLIC_GA_ID: ${{ secrets.NEXT_PUBLIC_GA_ID }}
       NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${{ secrets.NEXT_PUBLIC_GOOGLE_CLIENT_ID }}
       NEXT_PUBLIC_VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
+      # Error reports name the build they came from (lib/report-error.ts).
+      NEXT_PUBLIC_COMMIT: ${{ github.sha }}
       # Lets the build's backend requests skip the per-address rate limits.
       REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
     steps:

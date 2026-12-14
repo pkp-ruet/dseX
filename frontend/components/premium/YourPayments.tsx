@@ -24,7 +24,7 @@ export default function YourPayments({ items }: { items: PremiumPayment[] }) {
       </h3>
       <ul className="soft-card divide-y divide-border overflow-hidden">
         {items.map((p) => {
-          const s = STATUS[p.status];
+          const s = STATUS[p.status] ?? STATUS.pending;
           const pl = planByKey(p.plan);
           return (
             <li key={p.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-3 text-sm">

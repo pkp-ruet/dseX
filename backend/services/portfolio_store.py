@@ -11,6 +11,7 @@ Reader cost settings (``portfolio_settings``) are per user, not per portfolio.
 """
 from __future__ import annotations
 
+import math
 import re
 import uuid
 from datetime import datetime, timezone
@@ -41,16 +42,39 @@ def _date_part(value) -> Optional[str]:
     return s[:10] if len(s) >= 10 else s
 
 
+def _num(v, default: float = 0.0) -> float:
+    """A stored number as a finite float: "1,000" → 1000, NaN / inf / junk → default.
+    A NaN once made a reader's portfolio unreadable (JSON can't carry it)."""
+    if isinstance(v, str):
+        v = v.replace(",", "").strip()
+    try:
+        f = float(v)
+    except (TypeError, ValueError):
+        return default
+    return f if math.isfinite(f) else default
+
+
 def normalize_holding(h: dict) -> dict:
-    """Coerce a stored holding into the shape the frontend consumes."""
-    code = (h.get("trading_code") or "").upper()
+    """Coerce a stored holding into the shape the frontend consumes. Never
+    raises on odd stored values."""
+    code = str(h.get("trading_code") or "").upper()
     return {
-        "id": h.get("id") or code,
+        "id": str(h.get("id") or code),
         "trading_code": code,
-        "buy_price": round(float(h.get("buy_price") or 0), 4),
-        "qty": int(h.get("qty") or 0),
+        "buy_price": round(_num(h.get("buy_price")), 4),
+        "qty": int(_num(h.get("qty"))),
         "added_at": _date_part(h.get("added_at")),
     }
+
+
+def clean_log(entries) -> list[dict]:
+    """Log entries safe to send: dicts only, non-finite numbers → None."""
+    out = []
+    for e in entries or []:
+        if not isinstance(e, dict):
+            continue
+        out.append({k: (None if isinstance(v, float) and not math.isfinite(v) else v) for k, v in e.items()})
+    return out
 
 
 def clean_name(name: str) -> str:
@@ -84,19 +108,31 @@ def load(user_id: str, pid: str = MAIN_PID) -> dict:
             {"user_id": user_id}, {"portfolio": 1, "portfolio_log": 1, "transactions": 1}
         ) or {}
         txns = doc.get("transactions")
-        if txns is not None:
+        if txns is not None and doc.get("portfolio") is None:
+            # Only an account that never had holdings is rebuilt from the old
+            # ledger. One that has both keeps its holdings (the daily job may
+            # have added bonus shares since); the old field is just dropped.
             from backend.services import portfolio_service
 
-            holdings = [normalize_holding(h) for h in portfolio_service.derive_holdings(txns)]
+            try:
+                holdings = [normalize_holding(h) for h in portfolio_service.derive_holdings(txns)
+                            if isinstance(h, dict)]
+            except Exception as e:  # noqa: BLE001 — a broken old ledger must not lock the reader out
+                from backend.services import error_report_service as ers
+                ers.swallowed(e, "portfolio:legacy-ledger", user_id)
+                holdings = []
             _users().update_one(
                 {"user_id": user_id},
                 {"$set": {"portfolio": holdings}, "$unset": {"transactions": ""}},
             )
             user_cache.invalidate(user_cache.NS_TRANSACTIONS, user_id)
         else:
-            holdings = [normalize_holding(h) for h in (doc.get("portfolio") or [])]
-        out = {"pid": MAIN_PID, "name": MAIN_NAME, "holdings": holdings,
-               "log": list(doc.get("portfolio_log") or [])}
+            if txns is not None:
+                _users().update_one({"user_id": user_id}, {"$unset": {"transactions": ""}})
+                user_cache.invalidate(user_cache.NS_TRANSACTIONS, user_id)
+            holdings = [normalize_holding(h) for h in (doc.get("portfolio") or []) if isinstance(h, dict)]
+        out = {"pid": MAIN_PID, "name": MAIN_NAME, "holdings": [h for h in holdings if h["trading_code"]],
+               "log": clean_log(doc.get("portfolio_log"))}
     else:
         doc = _users().find_one(
             {"user_id": user_id, "extra_portfolios.id": pid},
@@ -105,9 +141,10 @@ def load(user_id: str, pid: str = MAIN_PID) -> dict:
         if not doc or not doc.get("extra_portfolios"):
             raise KeyError(pid)
         p = doc["extra_portfolios"][0]
+        holdings = [normalize_holding(h) for h in (p.get("holdings") or []) if isinstance(h, dict)]
         out = {"pid": pid, "name": p.get("name") or "Portfolio",
-               "holdings": [normalize_holding(h) for h in (p.get("holdings") or [])],
-               "log": list(p.get("log") or [])}
+               "holdings": [h for h in holdings if h["trading_code"]],
+               "log": clean_log(p.get("log"))}
 
     user_cache.set(user_cache.NS_PORTFOLIO, _cache_key(user_id, pid), out)
     return out
@@ -121,6 +158,9 @@ def list_portfolios(user_id: str) -> list[dict]:
     ) or {}
     out = [{"id": MAIN_PID, "name": MAIN_NAME, "count": len(doc.get("portfolio") or [])}]
     for p in doc.get("extra_portfolios") or []:
+        # An entry without an id can never be opened or removed: left out.
+        if not isinstance(p, dict) or not p.get("id"):
+            continue
         out.append({"id": p.get("id"), "name": p.get("name") or "Portfolio",
                     "count": len(p.get("holdings") or [])})
     return out

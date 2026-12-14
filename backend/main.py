@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from backend.services.rate_limit import RateLimitMiddleware
 from backend.services.etag import ETagMiddleware
+from backend.services.error_capture import ErrorCaptureMiddleware
 
 from backend.routers import scores, companies, dividends, audit, prices, market_movers, market_intelligence, market_index, auth, user, portfolio, dse_today, admin, market_analysis, market_state, stock_visits, top20, daily_tips, recommendations, feedback, campaigns, email, notifications, price_alerts, trust, corporate_actions, sectors, home, premium, watchlist_glance, custom_lists, results
 from backend.routers import rankings
@@ -18,8 +19,16 @@ from backend.routers import survey
 from backend.routers import company_list
 from backend.routers import home_today
 from backend.routers import stock_reads
+from backend.routers import errors
 
 app = FastAPI(title="dseX API", version="1.0.0")
+
+# ---------------------------------------------------------------------------
+# Unhandled exceptions (backend/services/error_capture.py): stored in
+# `app_errors`, a new kind alerts the admins, the browser gets a plain 500.
+# Added first so it sits innermost, inside CORS.
+# ---------------------------------------------------------------------------
+app.add_middleware(ErrorCaptureMiddleware)
 
 # ---------------------------------------------------------------------------
 # ETag / 304 for GET replies (backend/services/etag.py): a browser that already
@@ -99,6 +108,7 @@ app.include_router(survey.router)
 app.include_router(home_today.router)
 app.include_router(stock_reads.router)
 app.include_router(company_list.router)
+app.include_router(errors.router)
 
 
 def _startup_step(name, fn) -> None:

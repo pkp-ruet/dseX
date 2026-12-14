@@ -35,7 +35,7 @@ export default function AnalysisPart({
   const more = NUMBERS[part.key];
   return (
     <article id={id} className="stock-anchor soft-card an-pc" aria-labelledby={`${id}-t`}>
-      {PART_ALIASES[part.key].map((a) => (
+      {(PART_ALIASES[part.key] ?? []).map((a) => (
         <span key={a} id={a} className="stock-anchor block" aria-hidden="true" />
       ))}
       <header className="an-pc-head">

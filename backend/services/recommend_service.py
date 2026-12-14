@@ -193,8 +193,15 @@ def _mine(holdings: list[dict], watchlist: list[str], facts: dict[str, dict]) ->
 
 
 def _load_holdings(user: dict) -> list[dict]:
+    """The reader's shares; a failed read leaves them out (recorded) rather
+    than failing the whole list."""
     from backend.routers.portfolio import get_portfolio
-    return (get_portfolio(user) or {}).get("holdings") or []
+    try:
+        return (get_portfolio(user) or {}).get("holdings") or []
+    except Exception as e:  # noqa: BLE001
+        from backend.services import error_report_service as ers
+        ers.swallowed(e, "recommend:holdings", user.get("user_id"))
+        return []
 
 
 def _load_watchlist(user: dict) -> list[str]:

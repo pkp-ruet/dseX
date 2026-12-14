@@ -234,7 +234,9 @@ export default async function StockDetailPage({ params }: PageProps) {
   // The four tabs (2026-12-07, https://claude.ai/artifact/3DsWF7nvRPXSge7H34vRDL).
   const priceDay = String(detail.latest_price.market_date ?? detail.latest_price.date ?? "").slice(0, 10) || null;
   const plainNews = readNews(news, profile.trading_code);
-  const weekAgo = priceDay ? new Date(Date.parse(priceDay) - 7 * 86_400_000).toISOString().slice(0, 10) : null;
+  // A price day that doesn't parse leaves the count at 0 instead of throwing.
+  const priceMs = priceDay ? Date.parse(priceDay) : NaN;
+  const weekAgo = Number.isFinite(priceMs) ? new Date(priceMs - 7 * 86_400_000).toISOString().slice(0, 10) : null;
   const newThisWeek = weekAgo ? plainNews.filter((n) => n.date > weekAgo).length : 0;
   const viewBody =
     report && analysis ? (

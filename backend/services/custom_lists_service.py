@@ -141,11 +141,21 @@ def _docs(user_id: str) -> list[dict]:
 def list_for_user(user_id: str) -> list[dict]:
     out = []
     for d in _docs(user_id):
+        if not isinstance(d, dict):
+            continue
         try:
             live = _live(d.get("spec") or {})
         except ValueError:
             live = None  # a sector that left the DSE — the card says so
-        out.append(_public(d, live) | {"broken": live is None})
+        except Exception as e:  # noqa: BLE001 — an old saved spec must not fail every list
+            from backend.services import error_report_service as ers
+            ers.swallowed(e, "custom-lists:live", user_id)
+            live = None
+        try:
+            out.append(_public(d, live) | {"broken": live is None})
+        except Exception as e:  # noqa: BLE001
+            from backend.services import error_report_service as ers
+            ers.swallowed(e, "custom-lists:public", user_id)
     return out
 
 

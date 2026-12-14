@@ -145,6 +145,8 @@ RULES: list[Rule] = [
     # Writes.
     _rule("stock-visit", "POST", r"^/api/stock-visit/", 60, 30, by_ip=True),
     _rule("feedback", "POST", r"^/api/feedback", 10 * PER_HOUR, 5, by_ip=True),
+    # Page crash reports (routers/errors.py): a crashing page may report a few at once.
+    _rule("client-errors", "POST", r"^/api/client-errors$", 20, 10, by_ip=True),
     _rule("push-test", "POST", r"^/api/notifications/test$", 6 * PER_HOUR, 3),
     _rule("push-subscribe", "POST", r"^/api/notifications/subscribe$", 20 * PER_HOUR, 10),
     _rule("survey", "PATCH POST", r"^/api/user/survey", 60, 20),

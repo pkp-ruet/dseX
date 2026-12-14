@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type Reac
 import { T } from "@/components/i18n/T";
 import { IconChartBars, IconClipboardCheck, IconNews } from "@/components/ui/icons";
 import { trackEvent } from "@/lib/track";
+import { hashId, safeDecode } from "@/lib/safe";
+import SectionBoundary from "@/components/ui/SectionBoundary";
 
 export type StockTabKey = "numbers" | "view" | "updates";
 
@@ -84,7 +86,7 @@ export default function StockTabs({ panels }: { panels: StockTabPanel[] }) {
   // Open the tab a hash points into, on load and on every hash change.
   useEffect(() => {
     const pick = () => {
-      const id = decodeURIComponent(window.location.hash.replace(/^#/, ""));
+      const id = hashId();
       if (id) open(id, true);
     };
     pick();
@@ -99,7 +101,7 @@ export default function StockTabs({ panels }: { panels: StockTabPanel[] }) {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
       const a = (e.target as HTMLElement | null)?.closest?.("a[href^='#']") as HTMLAnchorElement | null;
       if (!a) return;
-      const id = decodeURIComponent(a.getAttribute("href")!.slice(1));
+      const id = safeDecode((a.getAttribute("href") ?? "").slice(1));
       const el = id ? document.getElementById(id) : null;
       const tab = panelOf(id);
       if (!tab) return;
@@ -175,7 +177,7 @@ export default function StockTabs({ panels }: { panels: StockTabPanel[] }) {
           data-active={p.key === active ? "1" : "0"}
           className="st-panel"
         >
-          {p.body}
+          <SectionBoundary where={`stock:${p.key}`}>{p.body}</SectionBoundary>
         </div>
       ))}
     </div>

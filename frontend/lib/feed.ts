@@ -70,12 +70,15 @@ const DHAKA_TIME = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Dhaka", ho
 const DHAKA_HOUR = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dhaka", hour: "2-digit", hour12: false });
 
 export function dhakaDay(iso: string): string {
-  return DHAKA_DAY.format(new Date(iso));
+  const d = new Date(iso);
+  // A date that doesn't parse would make `format` throw (RangeError).
+  return Number.isNaN(d.getTime()) ? "" : DHAKA_DAY.format(d);
 }
 
 /** "4:05 PM" / "বিকেল 4:05". */
 export function timeWords(iso: string): Pair {
   const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return { en: "", bn: "" };
   const en = DHAKA_TIME.format(d);
   const h = Number(DHAKA_HOUR.format(d));
   const part = h < 5 ? "রাত" : h < 12 ? "সকাল" : h < 15 ? "দুপুর" : h < 18 ? "বিকেল" : h < 20 ? "সন্ধ্যা" : "রাত";

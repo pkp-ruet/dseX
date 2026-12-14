@@ -112,6 +112,13 @@ def ref_code(user_id: str) -> str:
 
 
 def _as_utc(value) -> Optional[datetime]:
+    # An ISO string (an older write) still counts, so an extension adds to the
+    # days a reader has left instead of starting from today.
+    if isinstance(value, str):
+        try:
+            value = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        except ValueError:
+            return None
     if not isinstance(value, datetime):
         return None
     return value if value.tzinfo else value.replace(tzinfo=timezone.utc)

@@ -22,6 +22,7 @@ import GrowthChart from "./analytics/GrowthChart";
 import { NewBadge, feedbackHref, unseenWords, useFeedbackUnseen } from "./FeedbackUnseen";
 
 const ADMIN_LINKS = [
+  { href: "/admin/errors", label: "Errors" },
   { href: "/admin/payments", label: "Payments" },
   { href: "/admin/scores", label: "Score Adjustments" },
   { href: "/admin/tips", label: "Edit Tips" },

@@ -17,7 +17,8 @@ const DHAKA_MS = 6 * 3_600_000;
 /** "2026-11-19": the Dhaka calendar day of an instant. */
 export function dhakaDay(at: string | number | Date): string {
   const t = new Date(at).getTime();
-  return new Date(t + DHAKA_MS).toISOString().slice(0, 10);
+  // A stored date that doesn't parse (an old copy on the device) gives "", not a RangeError.
+  return Number.isFinite(t) ? new Date(t + DHAKA_MS).toISOString().slice(0, 10) : "";
 }
 
 /** "19 Nov 2026" / "19 নভেম্বর 2026" for a Dhaka day. */

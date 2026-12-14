@@ -5,6 +5,7 @@ import { T } from "@/components/i18n/T";
 import { Locked } from "@/components/premium/AnswerLock";
 import { OpenScope, useLockScope } from "@/components/premium/LockScope";
 import { usePremiumOpen } from "@/components/premium/usePremiumOpen";
+import { hashId } from "@/lib/safe";
 
 /**
  * Everything we say about a stock, behind one door (2026-11-01, user: "the
@@ -37,7 +38,7 @@ function useLockedHash(enabled: boolean): boolean {
   useEffect(() => {
     if (!enabled) return;
     const check = () => {
-      const id = decodeURIComponent(window.location.hash.replace(/^#/, ""));
+      const id = hashId();
       if (!id || id === "ch-premium") return;
       const el = document.getElementById(id);
       if (!el || !el.closest(".premium-locked") || el.offsetParent !== null) return;

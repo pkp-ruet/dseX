@@ -7,7 +7,8 @@ import { perShareTk } from "@/components/dividend-calendar/DividendRow";
 import { dayParts, dayShort, type Pair } from "@/components/dividend-calendar/dates";
 import type { DividendForecast } from "@/lib/api";
 
-function pctWord(v: number): string {
+function pctWord(v: number | null | undefined): string {
+  if (v == null || !Number.isFinite(v)) return "";
   return `${Number.isInteger(v) ? v : v.toFixed(1)}%`;
 }
 

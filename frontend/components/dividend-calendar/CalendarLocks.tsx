@@ -14,6 +14,7 @@ import { CALENDAR_PREMIUM_ANCHOR } from "@/components/dividend-calendar/RemindBu
 import { DIVIDEND_TAX, useMainQty } from "@/components/dividend-calendar/IncomeCard";
 import type { YoursInput } from "@/components/dividend-calendar/CalendarTabs";
 import type { CalendarPromo, LockedCalendar, LockedDays, LockedList } from "@/lib/dividend-promo";
+import { hashId } from "@/lib/safe";
 
 /**
  * The rest of the calendar, locked (2026-11-25, step 5 of the "One job, one
@@ -380,7 +381,7 @@ export default function CalendarLocks({
   // A link to one of the calendar's lists (#coming-next …) opens its locked twin.
   useEffect(() => {
     const pick = () => {
-      const id = decodeURIComponent(window.location.hash.replace(/^#/, ""));
+      const id = hashId();
       const key = id === "your-dividends" ? "record-dates" : id;
       if (!panels.some((p) => p.key === key)) return;
       setActive(key);

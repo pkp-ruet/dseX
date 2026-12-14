@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState, type MouseEvent } from "react";
+import { safely } from "@/lib/safe";
+import SectionBoundary from "@/components/ui/SectionBoundary";
 import { useAuth } from "@/context/AuthContext";
 import { useLang } from "@/context/LangContext";
 import { usePremium } from "@/lib/premium";
@@ -9,6 +11,7 @@ import {
   getMarketState,
   getHomeToday,
   type HomeBundle,
+  type PortfolioHolding,
   type HomeToday,
   type ScoreItem,
   type ScoresResponse,
@@ -41,8 +44,9 @@ import ExploreIntro from "@/components/home/daily/ExploreIntro";
 
 function flatten(scores: ScoresResponse | null): Map<string, ScoreItem> {
   if (!scores) return new Map();
-  const all = Object.values(scores.tiers).flat();
-  return new Map(all.map((s) => [s.trading_code.toUpperCase(), s]));
+  // A cached copy from an older build may lack `tiers` or a code.
+  const all = Object.values(scores.tiers ?? {}).flat();
+  return new Map(all.filter((s) => s?.trading_code).map((s) => [s.trading_code.toUpperCase(), s]));
 }
 
 /**
@@ -121,15 +125,19 @@ export default function PersonalizedHome() {
     (isAlive: () => boolean = () => true) => {
       const jobs: Promise<unknown>[] = [
         loadHomeBundle()
-          .then((b) => {
+          .then((fresh) => {
             if (!isAlive()) return;
+            // The portfolio read failed: keep the last known shares (never the
+            // new-account screen for a reader who owns shares).
+            const known = fresh.holdings_failed && userId ? readCache<PortfolioHolding[]>(cacheKeys.portfolio(userId)) : null;
+            const b = known ? { ...fresh, holdings: known, holdings_failed: false } : fresh;
             setBundle(b);
             primeWatchlist(b.watchlist);
             primeAlerts(b.alerts ?? []);
-            if (userId) {
+            if (userId && !b.holdings_failed) {
               writeCache(cacheKeys.homeBundle(userId), b);
               // Keep the per-piece caches the portfolio / watchlist pages read warm.
-              writeCache(cacheKeys.portfolio(userId), b.holdings);
+              if (!fresh.holdings_failed) writeCache(cacheKeys.portfolio(userId), b.holdings);
             }
             if (b.market_index) writeCache(cacheKeys.marketIndex, b.market_index);
             if (b.near_extremes) writeCache(cacheKeys.extremes, b.near_extremes);
@@ -174,7 +182,8 @@ export default function PersonalizedHome() {
   }, [runFetches]);
 
   // holdings: null while unknown, [] once we know there are none.
-  const holdings = bundle ? bundle.holdings : bundleSettled ? [] : null;
+  // A failed read with nothing known stays unknown (null), not "no shares".
+  const holdings = bundle ? (bundle.holdings_failed ? null : bundle.holdings) : bundleSettled ? [] : null;
   const marketIndex = bundle?.market_index ?? null;
   const hasWatchlist = codes.length > 0;
   const hasPortfolio = (holdings?.length ?? 0) > 0;
@@ -187,24 +196,35 @@ export default function PersonalizedHome() {
     : new Date().toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
 
   // The portfolio's move today (the money button shows it).
-  const todayMove = hasPortfolio ? portfolioTodayMove(holdings!, priceMap, bundle?.ex_moves) : null;
+  const todayMove = hasPortfolio
+    ? safely(() => portfolioTodayMove(holdings!, priceMap, bundle?.ex_moves), null, "home:today-move")
+    : null;
   // Before the open (or on a non-trading day) the prices are the previous close.
   const when = marketSession() === "pre" || !isTradingDay() ? "last" : "today";
 
   // The feed rows this reader may see, and this week's dates: "New on your
   // shares" and the share rows read the same two lists.
   const feed = bundle?.feed;
-  const shownFeed = useMemo(() => (feed ? visibleFeed(feed.items, feed.premium).shown : []), [feed]);
+  const shownFeed = useMemo(
+    () => safely(() => (feed ? visibleFeed(feed.items, feed.premium).shown : []), [], "home:feed"),
+    [feed],
+  );
   const resultsSoon = bundle?.results_soon ?? [];
   const ownDividends = bundle?.dividend_cash ?? [];
-  const dates = useMemo(() => buildDates(isoToday, resultsSoon, ownDividends), [isoToday, resultsSoon, ownDividends]);
+  const dates = useMemo(
+    () => safely(() => buildDates(isoToday, resultsSoon, ownDividends), [], "home:dates"),
+    [isoToday, resultsSoon, ownDividends],
+  );
 
   // The reader's own codes, for H / ★ in the week strip.
   const held = useMemo(() => [...new Set((holdings ?? []).map((h) => h.trading_code.toUpperCase()))], [holdings]);
   const watched = useMemo(() => codes.map((c) => c.toUpperCase()).filter((c) => !held.includes(c)), [codes, held]);
   // A day-old copy from the device would show yesterday's week as today's.
   const todayFresh = today && today.as_of === isoToday ? today : null;
-  const shortcutText = useMemo(() => shortcutLines(todayFresh, marketIndex), [todayFresh, marketIndex]);
+  const shortcutText = useMemo(
+    () => safely(() => shortcutLines(todayFresh, marketIndex), {}, "home:shortcuts"),
+    [todayFresh, marketIndex],
+  );
 
   // One delegated listener: any link tapped inside a `[data-card]` wrapper
   // records which card it came from. No per-component wiring.
@@ -224,16 +244,18 @@ export default function PersonalizedHome() {
             (`.hm-hero`, home.css). Recently opened shares live in the search
             pop-up only since the same day. */}
         <div className="hm-top hm-hero">
-          <HomeHeader
-            name={user?.display_name}
-            dateStr={dateStr}
-            isNew={isNewUser}
-            holdings={holdings}
-            priceMap={priceMap}
-            todayMove={todayMove}
-            when={when}
-            lang={lang}
-          />
+          <SectionBoundary where="home:HomeHeader">
+            <HomeHeader
+              name={user?.display_name}
+              dateStr={dateStr}
+              isNew={isNewUser}
+              holdings={holdings}
+              priceMap={priceMap}
+              todayMove={todayMove}
+              when={when}
+              lang={lang}
+            />
+          </SectionBoundary>
         </div>
 
         {/* Order (2026-12-08, user: "Yes, reorder"): the reader's own shares
@@ -242,54 +264,72 @@ export default function PersonalizedHome() {
             A brand-new account has no shares block: its first step sits
             right under the greeting. */}
         {isBrandNew && (
-          <HomeCard lang={lang} brandNew hasShares={false} holdings={holdings} />
+          <SectionBoundary where="home:HomeCard">
+            <HomeCard lang={lang} brandNew hasShares={false} holdings={holdings} />
+          </SectionBoundary>
         )}
 
-        <Shortcuts lang={lang} lines={shortcutText} crowns={!isPremium} />
+        <SectionBoundary where="home:Shortcuts">
+          <Shortcuts lang={lang} lines={shortcutText} crowns={!isPremium} />
+        </SectionBoundary>
 
         {!isBrandNew && (
-          <YourShares
-            lang={lang}
-            holdings={holdings}
-            watchlist={codes}
-            priceMap={priceMap}
-            exMoves={bundle?.ex_moves}
-            shown={shownFeed}
-            // The dates ahead on their shares are Premium (2026-12-06).
-            dates={isPremium || sharesOpen ? dates : []}
-            todayIso={isoToday}
-          />
+          <SectionBoundary where="home:YourShares">
+            <YourShares
+              lang={lang}
+              holdings={holdings}
+              watchlist={codes}
+              priceMap={priceMap}
+              exMoves={bundle?.ex_moves}
+              shown={shownFeed}
+              // The dates ahead on their shares are Premium (2026-12-06).
+              dates={isPremium || sharesOpen ? dates : []}
+              todayIso={isoToday}
+            />
+          </SectionBoundary>
         )}
 
         {/* The Buy List, featured near the top (2026-12-06). */}
-        <BuyListFeature lang={lang} data={todayFresh?.buy_list} premium={isPremium} />
+        <SectionBoundary where="home:BuyListFeature">
+          <BuyListFeature lang={lang} data={todayFresh?.buy_list} premium={isPremium} />
+        </SectionBoundary>
 
         <div className="hm-mline">
-          <MarketLine
-            index={marketIndex}
-            mood={marketState?.mood ?? null}
-            history={marketState?.history ?? null}
-            lang={lang}
-          />
+          <SectionBoundary where="home:MarketLine">
+            <MarketLine
+              index={marketIndex}
+              mood={marketState?.mood ?? null}
+              history={marketState?.history ?? null}
+              lang={lang}
+            />
+          </SectionBoundary>
         </div>
 
         {todayFresh?.days && (
-          <WeekOnDse key={todayFresh.as_of} lang={lang} days={todayFresh.days} todayIso={isoToday} held={held} watched={watched} />
+          <SectionBoundary key={todayFresh.as_of} where="home:WeekOnDse">
+            <WeekOnDse lang={lang} days={todayFresh.days} todayIso={isoToday} held={held} watched={watched} />
+          </SectionBoundary>
         )}
 
         {!isBrandNew && (
-          <HomeCard
-            lang={lang}
-            brandNew={false}
-            hasShares={hasPortfolio || hasWatchlist}
-            holdings={holdings}
-          />
+          <SectionBoundary where="home:HomeCard">
+            <HomeCard
+              lang={lang}
+              brandNew={false}
+              hasShares={hasPortfolio || hasWatchlist}
+              holdings={holdings}
+            />
+          </SectionBoundary>
         )}
 
         {/* Introduces the Explore tab where readers already are (2026-12-06). */}
-        <ExploreIntro lang={lang} today={todayFresh} />
+        <SectionBoundary where="home:ExploreIntro">
+          <ExploreIntro lang={lang} today={todayFresh} />
+        </SectionBoundary>
 
-        <PremiumPromoCard lang={lang} hasPortfolio={hasPortfolio} />
+        <SectionBoundary where="home:PremiumPromoCard">
+          <PremiumPromoCard lang={lang} hasPortfolio={hasPortfolio} />
+        </SectionBoundary>
 
       </div>
     </PullToRefresh>

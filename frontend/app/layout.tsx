@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { Inter, Hind_Siliguri } from "next/font/google";
+import SectionBoundary from "@/components/ui/SectionBoundary";
+import ErrorReporter from "@/components/system/ErrorReporter";
 import "./globals.css";
 // Page-area styles, layered AFTER globals.css so an equal-specificity rule here
 // wins. One file per area; globals.css holds tokens + shared primitives only.
@@ -173,26 +175,27 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <AuthProvider>
           <LangProvider>
           <GoogleAuthProvider>
-            <PingTracker />
-            <NavProgress />
-            <Navbar />
+            <ErrorReporter />
+            <SectionBoundary where="layout:PingTracker" fallback="hide"><PingTracker /></SectionBoundary>
+            <SectionBoundary where="layout:NavProgress" fallback="hide"><NavProgress /></SectionBoundary>
+            <SectionBoundary where="layout:Navbar" fallback="hide"><Navbar /></SectionBoundary>
             {/* Spacer occupies the fixed navbar's 56px so the banner sits just below it */}
             <div aria-hidden="true" className="h-14 shrink-0" />
-            <MarketDataBanner />
+            <SectionBoundary where="layout:MarketDataBanner" fallback="hide"><MarketDataBanner /></SectionBoundary>
             {/* Bottom-bar clearance lives on the Footer (it is the last thing on the page) */}
             <main id="main" tabIndex={-1} className="flex-1 max-w-5xl mx-auto w-full min-w-0 px-4 sm:px-6 pb-8 md:pb-10">
               {children}
             </main>
-            <Footer />
-            <MobileBottomBar />
-            <GlobalSearch />
-            <Toaster />
-            <LimitSheet />
-            <WatchRulesHost />
-            <SurveyHost />
-            <FreeWeekHost />
-            <PushOptInPrompt />
-            <InstallPrompt />
+            <SectionBoundary where="layout:Footer" fallback="hide"><Footer /></SectionBoundary>
+            <SectionBoundary where="layout:MobileBottomBar" fallback="hide"><MobileBottomBar /></SectionBoundary>
+            <SectionBoundary where="layout:GlobalSearch" fallback="hide"><GlobalSearch /></SectionBoundary>
+            <SectionBoundary where="layout:Toaster" fallback="hide"><Toaster /></SectionBoundary>
+            <SectionBoundary where="layout:LimitSheet" fallback="hide"><LimitSheet /></SectionBoundary>
+            <SectionBoundary where="layout:WatchRulesHost" fallback="hide"><WatchRulesHost /></SectionBoundary>
+            <SectionBoundary where="layout:SurveyHost" fallback="hide"><SurveyHost /></SectionBoundary>
+            <SectionBoundary where="layout:FreeWeekHost" fallback="hide"><FreeWeekHost /></SectionBoundary>
+            <SectionBoundary where="layout:PushOptInPrompt" fallback="hide"><PushOptInPrompt /></SectionBoundary>
+            <SectionBoundary where="layout:InstallPrompt" fallback="hide"><InstallPrompt /></SectionBoundary>
           </GoogleAuthProvider>
           </LangProvider>
         </AuthProvider>

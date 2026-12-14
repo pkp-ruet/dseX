@@ -45,6 +45,7 @@ import {
 import type { GradeLift, GradePath, NextMove, PathStep } from "@/lib/portfolio-next";
 import type { ProInsights } from "@/lib/portfolio-pro";
 import type { Bi, Tone } from "@/lib/stock-report";
+import { WATCH_KINDS } from "@/lib/feed";
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
@@ -2887,6 +2888,10 @@ function kindPhrase(kind: PortfolioWatchEvent["kind"] | "flip", n: number, cash:
       return one ? B("a watched share at a good price", "ওয়াচলিস্টের একটি শেয়ার ভালো দামে") : B(`${n} watched shares at a good price`, `ওয়াচলিস্টের ${n}টি শেয়ার ভালো দামে`);
     case "sell":
       return one ? B("a sell alert", "একটি বিক্রির সতর্কতা") : B(`${n} sell alerts`, `${n}টি বিক্রির সতর্কতা`);
+    case "rule":
+      return one ? B("one of your watch rules", "আপনার একটি নজরের নিয়ম") : B(`${n} of your watch rules`, `আপনার ${n}টি নজরের নিয়ম`);
+    case "plan":
+      return one ? B("news on a share in your plan", "আপনার পরিকল্পনার একটি শেয়ারের খবর") : B(`news on ${n} shares in your plan`, `আপনার পরিকল্পনার ${n}টি শেয়ারের খবর`);
     default:
       return one ? B("a new call on one of your shares", "আপনার একটি শেয়ারে নতুন সিদ্ধান্ত") : B(`new calls on ${n} of your shares`, `আপনার ${n}টি শেয়ারে নতুন সিদ্ধান্ত`);
   }
@@ -2985,7 +2990,8 @@ function buildPromo(
   const push = (day: string, it: Item) => byDay.set(day, [...(byDay.get(day) ?? []), it]);
   for (const e of inp.watch) {
     // An event without a day would sort as undefined and crash the page.
-    if (!e.day || e.day < since) continue;
+    // Only what Premium holds back counts here (a fired rule is open to all).
+    if (!e.day || e.day < since || !WATCH_KINDS.has(e.kind)) continue;
     push(e.day, { kind: e.kind, tone: LEVEL_TONE[e.level] ?? "neutral", cash: e.kind === "record" ? recordCash(e) : 0 });
   }
   for (const e of inp.flips) {

@@ -277,6 +277,7 @@ def run_brief(force: bool = False) -> dict:
         for e in watch.build_events(held, facts, day, watched):
             if e.get("kind") != "results":
                 continue
+            e = watch.stamp(e, day)
             res = _events().update_one(
                 {"user_id": uid, "id": e["id"]},
                 {"$setOnInsert": {**e, "user_id": uid, "created_at": now, "via": "brief"}},

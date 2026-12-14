@@ -46,6 +46,8 @@ const TSX_RULES = [
   // which preloads on touch / hover only.
   { name: "next/link import (use @/components/ui/Link)", re: /from\s+["']next\/link["']/g, skipFile: /components[\\/]ui[\\/]Link\.tsx$/ },
   // Clean pass (2026-11-30): icons come in 12 (inside small marks), 16, 20 and 24.
+  // A bad "%" in a link's #hash threw and took the whole page down (2026-12-15).
+  { name: "raw decodeURIComponent (use safeDecode / hashId from lib/safe)", re: /\bdecodeURIComponent\(/g, skipFile: /lib[\\/](?:safe|screener)\.ts$/ },
   { name: "icon size (use 12, 16, 20 or 24)", re: /<(?:Icon\w*|PlaceIcon|SectorIcon)\b[^>]*\bsize=\{(?!(?:12|16|20|24)\})\d+\}/g },
 ];
 
@@ -196,6 +198,15 @@ for (const d of SRC_DIRS) {
         }
       });
     }
+  }
+}
+
+// Crashes are reported (2026-12-15): every route error page goes through
+// RouteError, which tells us, clears the reader's saved page data and retries.
+for (const file of walk(join(ROOT, "app"))) {
+  if (!/[\\/]error\.tsx$/.test(file)) continue;
+  if (!/<RouteError\b/.test(readFileSync(file, "utf8"))) {
+    findings.push(`${relative(ROOT, file)}:1  route error page without <RouteError> (it reports the crash and clears cached page data)`);
   }
 }
 

@@ -41,7 +41,7 @@ async function loadFeed(): Promise<HomeFeed | null> {
 
 async function legacyBundle(): Promise<HomeBundle> {
   const [portfolio, watchlist, alerts, index, extremes, feed] = await Promise.all([
-    settle(apiGetPortfolio(), { holdings: [] }),
+    settle(apiGetPortfolio(), null),
     settle(apiGetWatchlist(), { codes: [] }),
     settle(apiGetAlerts(), { alerts: [] }),
     settle(getMarketIndex(), null),
@@ -50,7 +50,8 @@ async function legacyBundle(): Promise<HomeBundle> {
   ]);
   return {
     generated_at: new Date().toISOString(),
-    holdings: portfolio.holdings ?? [],
+    holdings: portfolio?.holdings ?? [],
+    holdings_failed: portfolio === null,
     watchlist,
     alerts: alerts.alerts ?? [],
     market_index: index,

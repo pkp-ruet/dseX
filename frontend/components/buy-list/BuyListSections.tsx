@@ -11,6 +11,7 @@ import { companyShort, money } from "@/lib/formatters";
 import { trackEvent } from "@/lib/track";
 import { type BuyLabelKey, type BuyList, type BuyListItem } from "@/lib/buy-list";
 import type { BiText } from "@/lib/api";
+import { hashId } from "@/lib/safe";
 
 const SECTIONS: { key: BuyLabelKey; id: string; title: BiText; line: BiText }[] = [
   {
@@ -107,7 +108,7 @@ export default function BuyListSections({ data }: { data: BuyList }) {
 
   useEffect(() => {
     const fromHash = () => {
-      const hash = decodeURIComponent(window.location.hash.replace(/^#/, ""));
+      const hash = hashId();
       const code = hash.replace(/^bl-/, "").toUpperCase();
       if (!hash.startsWith("bl-") || !place.has(code)) return;
       requestAnimationFrame(() => document.getElementById(`bl-${code}`)?.scrollIntoView({ block: "center" }));

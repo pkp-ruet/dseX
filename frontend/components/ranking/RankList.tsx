@@ -12,6 +12,7 @@ import { trackEvent } from "@/lib/track";
 import { sectorBn } from "@/lib/bn";
 import { CHECKS, CHECK_WORD, type CheckKey, type CheckWord } from "@/lib/rank-groups";
 import type { RankRow } from "./rank-types";
+import { safeDecode } from "@/lib/safe";
 
 export type { RankRow } from "./rank-types";
 
@@ -26,7 +27,7 @@ const NONE = { en: "not measured", bn: "মাপা হয়নি" };
  *  a dashed ring when the check had no figures. */
 function Mark({ k, w, small }: { k: CheckKey; w: CheckWord | undefined; small?: boolean }) {
   const label = CHECKS.find((c) => c.key === k)!.label;
-  const word = w ? CHECK_WORD[w] : NONE;
+  const word = (w && CHECK_WORD[w]) || NONE;
   return (
     <span className={`rkm${small ? " rkm--sm" : ""}`} data-w={w ?? "none"} title={`${label.en}: ${word.en}`}>
       <span aria-hidden="true">{SIGN[w ?? "none"]}</span>
@@ -143,7 +144,7 @@ export default function RankList({ rows, members = [] }: { rows: RankRow[]; memb
     const go = () => {
       const m = /^#rk-([A-Za-z0-9&._%-]+)$/.exec(window.location.hash);
       if (!m) return;
-      const code = decodeURIComponent(m[1]).toUpperCase();
+      const code = safeDecode(m[1]).toUpperCase();
       const at = rows.findIndex((r) => r.code.toUpperCase() === code);
       if (at < 0) return;
       setQ("");

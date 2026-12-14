@@ -15,6 +15,7 @@ import ForYouPremium, { FOR_YOU_PREMIUM_ANCHOR } from "@/components/for-you/ForY
 import HowWePick from "@/components/for-you/HowWePick";
 import { ForYouIntro, SectionHead } from "@/components/for-you/ForYouParts";
 import ForYouList, { ForYouLockedList } from "@/components/for-you/ForYouList";
+import { hashId } from "@/lib/safe";
 
 /**
  * "Based on your shares" (`/for-you`; Discover until 2026-11-18). One
@@ -63,7 +64,7 @@ export default function ForYouClient() {
   // after the page, so the browser can't jump there on its own.
   useEffect(() => {
     if (!data || typeof window === "undefined") return;
-    const id = decodeURIComponent(window.location.hash.slice(1));
+    const id = hashId();
     if (!id || !(id.startsWith("pick-") || id.startsWith("fu-g-") || id === "how" || id === FOR_YOU_PREMIUM_ANCHOR)) return;
     const raf = requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: "start" }));
     return () => cancelAnimationFrame(raf);

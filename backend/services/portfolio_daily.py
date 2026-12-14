@@ -578,58 +578,63 @@ def run_portfolio_daily(not_before_dhaka_hour: Optional[int] = None) -> dict:
     from backend.services import portfolio_store as store
 
     for u in users:
-        uid = u.get("user_id")
-        if not uid:
-            continue
-        def _apply(doc: dict) -> tuple[list, dict]:
-            st, ch = [], {}
-            for pid, holdings, plog in _portfolios_of(doc):
-                new_h, new_log, applied = ledger.apply_auto(holdings, plog, acts, last_trade, trade_day)
-                if applied:
-                    ch[pid] = (new_h, new_log)
-                st.append((pid, new_h, len(applied)))
-            return st, ch
+        try:
+            uid = u.get("user_id")
+            if not uid:
+                continue
+            def _apply(doc: dict) -> tuple[list, dict]:
+                st, ch = [], {}
+                for pid, holdings, plog in _portfolios_of(doc):
+                    new_h, new_log, applied = ledger.apply_auto(holdings, plog, acts, last_trade, trade_day)
+                    if applied:
+                        ch[pid] = (new_h, new_log)
+                    st.append((pid, new_h, len(applied)))
+                return st, ch
 
-        states, changes = _apply(u)
-        # Compare-and-set on what was read: a reader who edited their portfolio
-        # since the read keeps their edit. Their page applies the same actions
-        # when it opens, so read them again and retry once; if that also
-        # loses, the actions wait for the next run, but the day's snapshot and
-        # events still go out on what is stored.
-        if changes and not store.save_if_unchanged(uid, u, changes):
-            fresh = users_col.find_one({"user_id": uid}, fields) or u
-            states, changes = _apply(fresh)
-            if changes and not store.save_if_unchanged(uid, fresh, changes):
-                counts["conflicts"] += 1
-                states = [(pid, holdings, 0) for pid, holdings, _log in _portfolios_of(fresh)]
-            u = fresh
-        for pid, new_h, n_applied in states:
-            counts["actions"] += n_applied
-            if new_h:
-                v = ledger.value_of(new_h, prices)
-                _snapshots().update_one(
-                    {"user_id": uid, "pid": pid, "date": trade_day},
-                    {"$set": {**v, "dsex": dsex, "updated_at": now}},
-                    upsert=True,
-                )
-                counts["snapshots"] += 1
-        held, cost, since = reader_positions([(pid, new_h) for pid, new_h, _ in states])
-        names = {p.get("id"): p.get("name") or "" for p in u.get("extra_portfolios") or []}
-        pfs = []
-        for pid, new_h, _n in states:
-            q: dict[str, int] = {}
-            for h in new_h:
-                q[h["trading_code"]] = q.get(h["trading_code"], 0) + int(h.get("qty") or 0)
-            pfs.append((pid, names.get(pid, ""), q))
-        per_user_pfs[uid] = pfs
-        per_user_held[uid] = held
-        per_user_cost[uid] = cost
-        per_user_since[uid] = since
-        per_user_fee[uid] = ledger.clean_settings(u.get("portfolio_settings"))["fee_pct"]
-        held_all.update(held)
-        watched = {str(c).upper() for c in (u.get("watchlist") or []) if c} - set(held)
-        per_user_watched[uid] = watched
-        followed_all.update(watched)
+            states, changes = _apply(u)
+            # Compare-and-set on what was read: a reader who edited their portfolio
+            # since the read keeps their edit. Their page applies the same actions
+            # when it opens, so read them again and retry once; if that also
+            # loses, the actions wait for the next run, but the day's snapshot and
+            # events still go out on what is stored.
+            if changes and not store.save_if_unchanged(uid, u, changes):
+                fresh = users_col.find_one({"user_id": uid}, fields) or u
+                states, changes = _apply(fresh)
+                if changes and not store.save_if_unchanged(uid, fresh, changes):
+                    counts["conflicts"] += 1
+                    states = [(pid, holdings, 0) for pid, holdings, _log in _portfolios_of(fresh)]
+                u = fresh
+            for pid, new_h, n_applied in states:
+                counts["actions"] += n_applied
+                if new_h:
+                    v = ledger.value_of(new_h, prices)
+                    _snapshots().update_one(
+                        {"user_id": uid, "pid": pid, "date": trade_day},
+                        {"$set": {**v, "dsex": dsex, "updated_at": now}},
+                        upsert=True,
+                    )
+                    counts["snapshots"] += 1
+            held, cost, since = reader_positions([(pid, new_h) for pid, new_h, _ in states])
+            names = {p.get("id"): p.get("name") or "" for p in u.get("extra_portfolios") or []}
+            pfs = []
+            for pid, new_h, _n in states:
+                q: dict[str, int] = {}
+                for h in new_h:
+                    q[h["trading_code"]] = q.get(h["trading_code"], 0) + int(h.get("qty") or 0)
+                pfs.append((pid, names.get(pid, ""), q))
+            per_user_pfs[uid] = pfs
+            per_user_held[uid] = held
+            per_user_cost[uid] = cost
+            per_user_since[uid] = since
+            per_user_fee[uid] = ledger.clean_settings(u.get("portfolio_settings"))["fee_pct"]
+            held_all.update(held)
+            watched = {str(c).upper() for c in (u.get("watchlist") or []) if c} - set(held)
+            per_user_watched[uid] = watched
+            followed_all.update(watched)
+        except Exception as _e:  # noqa: BLE001 — one reader's odd data must not stop the run for the rest
+            from backend.services import error_report_service as _ers
+            _ers.swallowed(_e, "portfolio-daily", (u or {}).get("user_id"))
+            continue
 
     # Watch rules (THE Premium line, step 4): each reader's own, the active
     # ones up to their cap (shared with armed price alerts), the rest paused.
@@ -639,20 +644,25 @@ def run_portfolio_daily(not_before_dhaka_hour: Optional[int] = None) -> dict:
     per_user_rules: dict[str, tuple[list, list]] = {}
     rule_all: set[str] = set()
     for u in users:
-        uid = u.get("user_id")
-        rules = [r for r in u.get("watch_rules") or []
-                 if isinstance(r, dict) and r.get("code") and r.get("kind") in wr.KINDS]
-        if not uid or not rules:
+        try:
+            uid = u.get("user_id")
+            rules = [r for r in u.get("watch_rules") or []
+                     if isinstance(r, dict) and r.get("code") and r.get("kind") in wr.KINDS]
+            if not uid or not rules:
+                continue
+            limit = entitlements.limits_for(u, now)["alerts"]
+            active, paused = wr.active_rules(rules, limit, armed_by_user.get(uid, 0))
+            if not entitlements.is_premium(u, now):
+                # Our view of the price is our judgement (2026-11-30): told only
+                # to a reader with the analysis; anyone else hears "a rule fired".
+                paused = paused + [r for r in active if r.get("kind") in wr.PREMIUM_KINDS]
+                active = [r for r in active if r.get("kind") not in wr.PREMIUM_KINDS]
+            per_user_rules[uid] = (active, paused)
+            rule_all.update(str(r["code"]).upper() for r in rules)
+        except Exception as _e:  # noqa: BLE001 — one reader's odd data must not stop the run for the rest
+            from backend.services import error_report_service as _ers
+            _ers.swallowed(_e, "portfolio-daily", (u or {}).get("user_id"))
             continue
-        limit = entitlements.limits_for(u, now)["alerts"]
-        active, paused = wr.active_rules(rules, limit, armed_by_user.get(uid, 0))
-        if not entitlements.is_premium(u, now):
-            # Our view of the price is our judgement (2026-11-30): told only
-            # to a reader with the analysis; anyone else hears "a rule fired".
-            paused = paused + [r for r in active if r.get("kind") in wr.PREMIUM_KINDS]
-            active = [r for r in active if r.get("kind") not in wr.PREMIUM_KINDS]
-        per_user_rules[uid] = (active, paused)
-        rule_all.update(str(r["code"]).upper() for r in rules)
 
     facts = _facts(held_all, today, held_all | followed_all, rule_all)
     # Sell alerts (four-jobs plan step 2): the company side once, then per reader.
@@ -667,85 +677,90 @@ def run_portfolio_daily(not_before_dhaka_hour: Optional[int] = None) -> dict:
     sends = get_db()["push_sends"]
 
     for u in users:
-        uid = u.get("user_id")
-        if uid not in per_user_held:  # a conflict above: next run
-            continue
-        held = per_user_held.get(uid) or {}
-        watched = per_user_watched.get(uid) or set()
-        active, paused = per_user_rules.get(uid) or ([], [])
-        if not held and not watched and not active and not paused:
-            continue
-        built = watch.build_events(held, facts, day, watched, per_user_cost.get(uid),
-                                   per_user_since.get(uid), per_user_fee.get(uid))
-        fired = wr.evaluate(active, facts, day, today, built, paused)
-        # A rule that says what the watcher would say replaces its event.
-        cov = wr.covered(fired)
-        built = [e for e in built if (e.get("code"), e.get("kind")) not in cov]
-        if sell_company is not None and held:
-            sells = sell_alerts.build(held, per_user_pfs.get(uid) or [], sell_company,
-                                      facts.get("prices") or {}, facts.get("trade_day") or day, day,
-                                      per_user_cost.get(uid), recent_sell.get(uid), recent_size.get(uid))
-            if sells and entitlements.is_premium(u, now):
-                # A Premium reader's sell alert says what the watcher's own
-                # event on the share would; a free reader keeps that event
-                # (the sell alert is counted for them, not shown).
-                scov = sell_alerts.covered(sells)
-                built = [e for e in built if (e.get("code"), e.get("kind")) not in scov]
-            built = built + sells
-            counts["sells"] = counts.get("sells", 0) + len(sells)
-        fresh = []
-        for e in built + fired:
-            # Every stored event carries its day (rule events come without
-            # one; the portfolio page sorts and filters by it).
-            e = {**e, "day": e.get("day") or day}
-            res = _events().update_one(
-                {"user_id": uid, "id": e["id"]},
-                {"$setOnInsert": {**e, "user_id": uid, "created_at": now}},
+        try:
+            uid = u.get("user_id")
+            if uid not in per_user_held:  # a conflict above: next run
+                continue
+            held = per_user_held.get(uid) or {}
+            watched = per_user_watched.get(uid) or set()
+            active, paused = per_user_rules.get(uid) or ([], [])
+            if not held and not watched and not active and not paused:
+                continue
+            built = watch.build_events(held, facts, day, watched, per_user_cost.get(uid),
+                                       per_user_since.get(uid), per_user_fee.get(uid))
+            fired = wr.evaluate(active, facts, day, today, built, paused)
+            # A rule that says what the watcher would say replaces its event.
+            cov = wr.covered(fired)
+            built = [e for e in built if (e.get("code"), e.get("kind")) not in cov]
+            if sell_company is not None and held:
+                sells = sell_alerts.build(held, per_user_pfs.get(uid) or [], sell_company,
+                                          facts.get("prices") or {}, facts.get("trade_day") or day, day,
+                                          per_user_cost.get(uid), recent_sell.get(uid), recent_size.get(uid))
+                if sells and entitlements.is_premium(u, now):
+                    # A Premium reader's sell alert says what the watcher's own
+                    # event on the share would; a free reader keeps that event
+                    # (the sell alert is counted for them, not shown).
+                    scov = sell_alerts.covered(sells)
+                    built = [e for e in built if (e.get("code"), e.get("kind")) not in scov]
+                built = built + sells
+                counts["sells"] = counts.get("sells", 0) + len(sells)
+            fresh = []
+            for e in built + fired:
+                # Every stored event carries its day and text (rule events
+                # come without a day; the portfolio page sorts by it).
+                e = watch.stamp(e, day)
+                res = _events().update_one(
+                    {"user_id": uid, "id": e["id"]},
+                    {"$setOnInsert": {**e, "user_id": uid, "created_at": now}},
+                    upsert=True,
+                )
+                if res.upserted_id is not None:
+                    fresh.append(e)
+            counts["events"] += len(fresh)
+            counts["rules"] = counts.get("rules", 0) + sum(1 for e in fresh if e.get("kind") == "rule")
+            # The week's free event is one of the watcher's: a rule is already open.
+            watcher_fresh = [e for e in fresh if e.get("kind") != "rule"]
+            free = _mark_free(uid, watcher_fresh, day) if watcher_fresh else None
+            # A paused rule never pushes (it is told only in Updates).
+            fresh = [e for e in fresh if not e.get("paused")]
+
+            if not (fresh and push_ok):
+                continue
+            prefs = {**push_service.DEFAULT_PREFS, **(u.get("notification_prefs") or {})}
+            if not (u.get("push_enabled") and prefs.get("portfolio_watch", True)):
+                continue
+            lang = prefs.get("language", "bn")
+            if entitlements.shares_open(u, now):
+                # Premium or the 7-day taste (taste.py). The after-close note: several things open the notifications list;
+                # a lone result / grade change still opens its card on the stock page.
+                campaign_id = f"pwatch-{uid}-{day}"
+                # Sell alerts are Premium: the 7-day taste opens the watcher, not them.
+                told = (fresh if entitlements.is_premium(u, now)
+                        else [e for e in fresh if e.get("kind") not in ("sell", "buy_now")])
+                payload = after_close_payload(told, lang)
+            else:
+                # Free reader: a teaser — this week's free event in full, or the
+                # count + kinds + codes — capped so the watcher never nags.
+                campaign_id = f"pteaser-{uid}-{day}"
+                if _teasers_this_week(sends, uid, now) >= watch.TEASER_WEEKLY_CAP:
+                    continue
+                payload = watch.teaser_payload(fresh, free, lang, "/notifications?src=watch-teaser")
+            if not payload or sends.find_one({"campaign_id": campaign_id, "user_id": uid}, {"_id": 1}):
+                continue
+            result = push_service.send_to_user(uid, payload)
+            if result["sent"] > 0:
+                counts["teasers" if campaign_id.startswith("pteaser-") else "pushed"] += 1
+            sends.update_one(
+                {"campaign_id": campaign_id, "user_id": uid},
+                {"$set": {"campaign_id": campaign_id, "user_id": uid,
+                          "status": "sent" if result["sent"] else "failed",
+                          "result": result, "sent_at": datetime.now(timezone.utc)}},
                 upsert=True,
             )
-            if res.upserted_id is not None:
-                fresh.append(e)
-        counts["events"] += len(fresh)
-        counts["rules"] = counts.get("rules", 0) + sum(1 for e in fresh if e.get("kind") == "rule")
-        # The week's free event is one of the watcher's: a rule is already open.
-        watcher_fresh = [e for e in fresh if e.get("kind") != "rule"]
-        free = _mark_free(uid, watcher_fresh, day) if watcher_fresh else None
-        # A paused rule never pushes (it is told only in Updates).
-        fresh = [e for e in fresh if not e.get("paused")]
-
-        if not (fresh and push_ok):
+        except Exception as _e:  # noqa: BLE001 — one reader's odd data must not stop the run for the rest
+            from backend.services import error_report_service as _ers
+            _ers.swallowed(_e, "portfolio-daily", (u or {}).get("user_id"))
             continue
-        prefs = {**push_service.DEFAULT_PREFS, **(u.get("notification_prefs") or {})}
-        if not (u.get("push_enabled") and prefs.get("portfolio_watch", True)):
-            continue
-        lang = prefs.get("language", "bn")
-        if entitlements.shares_open(u, now):
-            # Premium or the 7-day taste (taste.py). The after-close note: several things open the notifications list;
-            # a lone result / grade change still opens its card on the stock page.
-            campaign_id = f"pwatch-{uid}-{day}"
-            # Sell alerts are Premium: the 7-day taste opens the watcher, not them.
-            told = (fresh if entitlements.is_premium(u, now)
-                    else [e for e in fresh if e.get("kind") not in ("sell", "buy_now")])
-            payload = after_close_payload(told, lang)
-        else:
-            # Free reader: a teaser — this week's free event in full, or the
-            # count + kinds + codes — capped so the watcher never nags.
-            campaign_id = f"pteaser-{uid}-{day}"
-            if _teasers_this_week(sends, uid, now) >= watch.TEASER_WEEKLY_CAP:
-                continue
-            payload = watch.teaser_payload(fresh, free, lang, "/notifications?src=watch-teaser")
-        if not payload or sends.find_one({"campaign_id": campaign_id, "user_id": uid}, {"_id": 1}):
-            continue
-        result = push_service.send_to_user(uid, payload)
-        if result["sent"] > 0:
-            counts["teasers" if campaign_id.startswith("pteaser-") else "pushed"] += 1
-        sends.update_one(
-            {"campaign_id": campaign_id, "user_id": uid},
-            {"$set": {"campaign_id": campaign_id, "user_id": uid,
-                      "status": "sent" if result["sent"] else "failed",
-                      "result": result, "sent_at": datetime.now(timezone.utc)}},
-            upsert=True,
-        )
 
     counts["recaps"] = _send_trial_recaps(now, day, push_ok)
     counts["taste_recaps"] = _send_taste_recaps(now, day, push_ok)
@@ -793,28 +808,33 @@ def _send_taste_recaps(now: datetime, day: str, push_ok: bool) -> int:
         {"_id": 0, "user_id": 1, "taste_started_at": 1, "taste_recap_sent_at": 1,
          "push_enabled": 1, "notification_prefs": 1, "premium_until": 1},
     ):
-        if not taste.recap_due(u, now) or u.get("premium_until"):
+        try:
+            if not taste.recap_due(u, now) or u.get("premium_until"):
+                continue
+            uid = u["user_id"]
+            started = u["taste_started_at"]
+            users_col.update_one({"user_id": uid}, {"$set": {"taste_recap_sent_at": now}})
+            prefs = {**push_service.DEFAULT_PREFS, **(u.get("notification_prefs") or {})}
+            if not (push_ok and u.get("push_enabled")):
+                continue
+            events = list(_events().find({"user_id": uid, "created_at": {"$gte": started},
+                                          "kind": {"$nin": list(watch.NEVER_FREE_KINDS)}}, {"_id": 0, "kind": 1}))
+            lang = prefs.get("language", "bn")
+            kinds = watch.digest(events).get("kinds") or []
+            payload = taste.recap_payload(watch.kinds_phrase(kinds, lang), len(events), lang)
+            result = push_service.send_to_user(uid, payload)
+            get_db()["push_sends"].update_one(
+                {"campaign_id": f"taste-{uid}-{day}", "user_id": uid},
+                {"$set": {"campaign_id": f"taste-{uid}-{day}", "user_id": uid,
+                          "status": "sent" if result["sent"] else "failed", "result": result, "sent_at": now}},
+                upsert=True,
+            )
+            if result["sent"]:
+                sent += 1
+        except Exception as _e:  # noqa: BLE001 — one reader's odd data must not stop the run for the rest
+            from backend.services import error_report_service as _ers
+            _ers.swallowed(_e, "portfolio-daily", (u or {}).get("user_id"))
             continue
-        uid = u["user_id"]
-        started = u["taste_started_at"]
-        users_col.update_one({"user_id": uid}, {"$set": {"taste_recap_sent_at": now}})
-        prefs = {**push_service.DEFAULT_PREFS, **(u.get("notification_prefs") or {})}
-        if not (push_ok and u.get("push_enabled")):
-            continue
-        events = list(_events().find({"user_id": uid, "created_at": {"$gte": started},
-                                      "kind": {"$nin": list(watch.NEVER_FREE_KINDS)}}, {"_id": 0, "kind": 1}))
-        lang = prefs.get("language", "bn")
-        kinds = watch.digest(events).get("kinds") or []
-        payload = taste.recap_payload(watch.kinds_phrase(kinds, lang), len(events), lang)
-        result = push_service.send_to_user(uid, payload)
-        get_db()["push_sends"].update_one(
-            {"campaign_id": f"taste-{uid}-{day}", "user_id": uid},
-            {"$set": {"campaign_id": f"taste-{uid}-{day}", "user_id": uid,
-                      "status": "sent" if result["sent"] else "failed", "result": result, "sent_at": now}},
-            upsert=True,
-        )
-        if result["sent"]:
-            sent += 1
     return sent
 
 
@@ -845,37 +865,42 @@ def _send_free_week_notes(now: datetime, day: str, push_ok: bool) -> dict:
          "free_week_ended_at": 1, "premium_until": 1, "premium_source": 1,
          "push_enabled": 1, "notification_prefs": 1},
     ):
-        uid = u["user_id"]
-        if free_week.recap_due(u, now):
-            kind, stamp = "recaps", "free_week_recap_at"
-        elif free_week.ended_due(u, now):
-            kind, stamp = "ended", "free_week_ended_at"
-        else:
+        try:
+            uid = u["user_id"]
+            if free_week.recap_due(u, now):
+                kind, stamp = "recaps", "free_week_recap_at"
+            elif free_week.ended_due(u, now):
+                kind, stamp = "ended", "free_week_ended_at"
+            else:
+                continue
+            users_col.update_one({"user_id": uid}, {"$set": {stamp: now}})
+            prefs = {**push_service.DEFAULT_PREFS, **(u.get("notification_prefs") or {})}
+            if not (push_ok and u.get("push_enabled")):
+                continue
+            lang = prefs.get("language", "bn")
+            if kind == "recaps":
+                started = u["free_week_started_at"]
+                events = list(_events().find({"user_id": uid, "created_at": {"$gte": started}},
+                                             {"_id": 0, "kind": 1}))
+                kinds = watch.digest(events).get("kinds") or []
+                payload = free_week.recap_payload(watch.kinds_phrase(kinds, lang), len(events),
+                                                  _analyses_read(uid, started), lang)
+            else:
+                payload = free_week.ended_payload(lang)
+            campaign = f"freeweek-{kind}-{uid}-{day}"
+            result = push_service.send_to_user(uid, payload)
+            get_db()["push_sends"].update_one(
+                {"campaign_id": campaign, "user_id": uid},
+                {"$set": {"campaign_id": campaign, "user_id": uid,
+                          "status": "sent" if result["sent"] else "failed", "result": result, "sent_at": now}},
+                upsert=True,
+            )
+            if result["sent"]:
+                out[kind] += 1
+        except Exception as _e:  # noqa: BLE001 — one reader's odd data must not stop the run for the rest
+            from backend.services import error_report_service as _ers
+            _ers.swallowed(_e, "portfolio-daily", (u or {}).get("user_id"))
             continue
-        users_col.update_one({"user_id": uid}, {"$set": {stamp: now}})
-        prefs = {**push_service.DEFAULT_PREFS, **(u.get("notification_prefs") or {})}
-        if not (push_ok and u.get("push_enabled")):
-            continue
-        lang = prefs.get("language", "bn")
-        if kind == "recaps":
-            started = u["free_week_started_at"]
-            events = list(_events().find({"user_id": uid, "created_at": {"$gte": started}},
-                                         {"_id": 0, "kind": 1}))
-            kinds = watch.digest(events).get("kinds") or []
-            payload = free_week.recap_payload(watch.kinds_phrase(kinds, lang), len(events),
-                                              _analyses_read(uid, started), lang)
-        else:
-            payload = free_week.ended_payload(lang)
-        campaign = f"freeweek-{kind}-{uid}-{day}"
-        result = push_service.send_to_user(uid, payload)
-        get_db()["push_sends"].update_one(
-            {"campaign_id": campaign, "user_id": uid},
-            {"$set": {"campaign_id": campaign, "user_id": uid,
-                      "status": "sent" if result["sent"] else "failed", "result": result, "sent_at": now}},
-            upsert=True,
-        )
-        if result["sent"]:
-            out[kind] += 1
     return out
 
 
@@ -893,26 +918,31 @@ def _send_trial_recaps(now: datetime, day: str, push_ok: bool) -> int:
         {"_id": 0, "user_id": 1, "premium_until": 1, "trial_started_at": 1,
          "push_enabled": 1, "notification_prefs": 1},
     ):
-        uid = u["user_id"]
-        started = u.get("trial_started_at") or (now - timedelta(days=30))
-        caught = _events().count_documents({"user_id": uid, "created_at": {"$gte": started}})
-        until = u["premium_until"]
-        until = until if until.tzinfo else until.replace(tzinfo=timezone.utc)
-        days_left = max(1, (until - now).days)
-        users_col.update_one({"user_id": uid}, {"$set": {"trial_recap_sent_at": now}})
-        prefs = {**push_service.DEFAULT_PREFS, **(u.get("notification_prefs") or {})}
-        if not (push_ok and u.get("push_enabled")):
+        try:
+            uid = u["user_id"]
+            started = u.get("trial_started_at") or (now - timedelta(days=30))
+            caught = _events().count_documents({"user_id": uid, "created_at": {"$gte": started}})
+            until = u["premium_until"]
+            until = until if until.tzinfo else until.replace(tzinfo=timezone.utc)
+            days_left = max(1, (until - now).days)
+            users_col.update_one({"user_id": uid}, {"$set": {"trial_recap_sent_at": now}})
+            prefs = {**push_service.DEFAULT_PREFS, **(u.get("notification_prefs") or {})}
+            if not (push_ok and u.get("push_enabled")):
+                continue
+            result = push_service.send_to_user(
+                uid, watch.trial_recap_payload(caught, days_left, prefs.get("language", "bn"))
+            )
+            get_db()["push_sends"].update_one(
+                {"campaign_id": f"trialrecap-{uid}-{day}", "user_id": uid},
+                {"$set": {"campaign_id": f"trialrecap-{uid}-{day}", "user_id": uid,
+                          "status": "sent" if result["sent"] else "failed",
+                          "result": result, "sent_at": now}},
+                upsert=True,
+            )
+            if result["sent"]:
+                sent += 1
+        except Exception as _e:  # noqa: BLE001 — one reader's odd data must not stop the run for the rest
+            from backend.services import error_report_service as _ers
+            _ers.swallowed(_e, "portfolio-daily", (u or {}).get("user_id"))
             continue
-        result = push_service.send_to_user(
-            uid, watch.trial_recap_payload(caught, days_left, prefs.get("language", "bn"))
-        )
-        get_db()["push_sends"].update_one(
-            {"campaign_id": f"trialrecap-{uid}-{day}", "user_id": uid},
-            {"$set": {"campaign_id": f"trialrecap-{uid}-{day}", "user_id": uid,
-                      "status": "sent" if result["sent"] else "failed",
-                      "result": result, "sent_at": now}},
-            upsert=True,
-        )
-        if result["sent"]:
-            sent += 1
     return sent

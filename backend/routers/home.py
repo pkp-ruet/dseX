@@ -49,6 +49,8 @@ def _safe(label: str, fn: Callable[[], T], default: T) -> T:
         return fn()
     except Exception as e:  # noqa: BLE001 — one broken card must not blank the page
         logger.warning("home bundle: %s failed: %s", label, e, exc_info=True)
+        from backend.services import error_report_service as ers
+        ers.swallowed(e, f"home:{label}")
         return default
 
 
@@ -61,8 +63,11 @@ def _dump(obj: Any) -> Any:
 def home_bundle(current_user: dict = Depends(get_current_user)):
     user_id = current_user["user_id"]
 
-    portfolio = _safe("portfolio", lambda: get_portfolio(current_user), {"holdings": []})
-    holdings = portfolio.get("holdings") or []
+    # A failed portfolio read is said, not passed off as "no shares": the home
+    # keeps the reader's last known shares instead of the new-account screen.
+    portfolio = _safe("portfolio", lambda: get_portfolio(current_user), None)
+    holdings_failed = portfolio is None
+    holdings = (portfolio or {}).get("holdings") or []
     codes = _safe("watchlist", lambda: get_user_watchlist(user_id), [])
     meta = _safe("watchlist_meta", lambda: get_user_watchlist_meta(user_id), {})
 
@@ -92,6 +97,7 @@ def home_bundle(current_user: dict = Depends(get_current_user)):
     return {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "holdings": holdings,
+        "holdings_failed": holdings_failed,
         "watchlist": {"codes": codes, "meta": meta},
         "alerts": alerts,
         "market_index": market_index,

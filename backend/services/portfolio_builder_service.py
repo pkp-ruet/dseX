@@ -274,6 +274,8 @@ def run_plan_watch(now: datetime, day: str, push_ok: bool) -> dict:
         logger.warning("plan watch: red flags failed", exc_info=True)
         red_new = {}
 
+    from backend.services.portfolio_watch import stamp as pw_stamp
+
     db = get_db()
     events_col, sends = db["portfolio_watch_events"], db["push_sends"]
     uids = [p["_id"] for p in plans]
@@ -294,6 +296,7 @@ def run_plan_watch(now: datetime, day: str, push_ok: bool) -> dict:
         events = pw.plan_events(pid, p["plan"], day, closes, pool_codes, gate_fail, red_new, held, followed)
         fresh = []
         for e in events:
+            e = pw_stamp(e, day)
             res = events_col.update_one({"user_id": uid, "id": e["id"]},
                                         {"$setOnInsert": {**e, "user_id": uid, "created_at": now}}, upsert=True)
             if res.upserted_id is not None:

@@ -106,7 +106,7 @@ export function BuyRowPanel({ item }: { item: BuyListItem }) {
           <ul className="blx-chk-grid">
             {CHECKS.map(({ key, label }) => {
               const w = checks[key];
-              const word = w ? CHECK_WORD[w] : { en: "Not measured", bn: "মাপা হয়নি" };
+              const word = (w && CHECK_WORD[w]) || { en: "Not measured", bn: "মাপা হয়নি" };
               return (
                 <li key={key} data-w={w ?? "none"}>
                   <i aria-hidden="true" />

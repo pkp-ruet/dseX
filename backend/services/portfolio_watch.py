@@ -516,8 +516,37 @@ KIND_WORDS = {
     "drop": ("big one-day fall", "big one-day falls", "একদিনে বড় দরপতন"),
     "low52": ("fall to a yearly low", "falls to a yearly low", "বছরের সর্বনিম্ন দরে পতন"),
     "breakeven": ("share back to your price", "shares back to your price", "ক্রয়মূল্যে ফেরা শেয়ার"),
+    # Every stored kind has words, so a summary counts what the Updates page lists.
+    "rule": ("watch rule that fired", "watch rules that fired", "আপনার নজরের নিয়ম"),
+    "plan": ("update on a share in your plan", "updates on shares in your plan", "পরিকল্পনার শেয়ারের খবর"),
 }
 _KIND_ORDER = list(KIND_WORDS)
+
+# Every kind stored in `portfolio_watch_events` (answer / buylist: retired
+# writers, still read until the events age out). The frontend's
+# `PortfolioWatchEvent.kind` and KIND_WORDS cover each one (test_watch_events).
+STORED_KINDS = ("record", "results", "grade", "category", "drop", "low52", "red_flag", "answer", "buylist",
+                "breakeven", "price_view", "sell", "buy_now", "rule", "plan")
+# What every stored event carries: the portfolio page and the Updates feed
+# read these without checking (2026-12-15: events without `day` crashed it).
+EVENT_KEYS = ("id", "kind", "code", "level", "day", "title_en", "title_bn", "body_en", "body_bn")
+LEVELS = ("good", "watch", "bad")
+
+
+def stamp(e: dict, day: str) -> dict:
+    """The event as it is stored: `day` set, a known level, text fields
+    present. Every writer of `portfolio_watch_events` saves through this."""
+    out = dict(e)
+    out["day"] = out.get("day") or day
+    if out.get("level") not in LEVELS:
+        out["level"] = "watch"
+    out["code"] = str(out.get("code") or "").upper()
+    for k in ("title_en", "body_en"):
+        out[k] = out.get(k) or ""
+    out["title_bn"] = out.get("title_bn") or out["title_en"]
+    out["body_bn"] = out.get("body_bn") or out["body_en"]
+    return out
+
 DIGEST_ITEMS = 8
 
 

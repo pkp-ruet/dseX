@@ -2198,7 +2198,7 @@ export async function apiGetPortfolioHistory(pid?: string | null): Promise<Portf
 
 export interface PortfolioWatchEvent {
   id: string;
-  kind: "record" | "results" | "grade" | "category" | "drop" | "low52" | "red_flag" | "answer" | "buylist" | "breakeven" | "price_view" | "sell" | "buy_now" | "rule";
+  kind: "record" | "results" | "grade" | "category" | "drop" | "low52" | "red_flag" | "answer" | "buylist" | "breakeven" | "price_view" | "sell" | "buy_now" | "rule" | "plan";
   code: string;
   level: "good" | "watch" | "bad";
   title_en: string;
@@ -2244,6 +2244,8 @@ export interface PortfolioSignalEvent {
 export interface HomeBundle {
   generated_at: string;
   holdings: PortfolioHolding[];
+  /** The portfolio couldn't be read this time (`holdings` is then [] and means nothing). */
+  holdings_failed?: boolean;
   watchlist: WatchlistResponse;
   alerts: PriceAlert[];
   market_index: MarketIndexData | null;
@@ -2633,6 +2635,29 @@ export interface AdminFeedbackUnseen {
 
 export async function apiGetFeedbackUnseen(): Promise<AdminFeedbackUnseen> {
   return apiAuthFetch<AdminFeedbackUnseen>("/api/admin/feedback/unseen");
+}
+
+/** One kind of error (page crash or server error), grouped by signature. */
+export interface AdminErrorRow {
+  sig: string;
+  source: "client" | "server";
+  message: string;
+  where: string | null;
+  route: string;
+  path: string;
+  kind: string;
+  stack: string;
+  count: number;
+  readers: number;
+  reader_ids: string[];
+  first_seen: string;
+  last_seen: string;
+  ua?: string;
+  build?: string;
+}
+
+export async function apiGetAdminErrors(days = 14): Promise<{ errors: AdminErrorRow[] }> {
+  return apiAuthFetch<{ errors: AdminErrorRow[] }>(`/api/admin/errors?days=${days}`);
 }
 
 export async function apiMarkFeedbackSeen(what: "reviews" | "survey"): Promise<{ ok: boolean }> {

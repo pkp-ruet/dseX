@@ -481,7 +481,8 @@ def get_user_watchlist(user_id: str) -> list[str]:
     if cached is not None:
         return cached
     doc = _users().find_one({"user_id": user_id}, {"watchlist": 1})
-    codes = doc.get("watchlist", []) if doc else []
+    # A null field or a non-text entry would break every reader of the list.
+    codes = [c for c in ((doc or {}).get("watchlist") or []) if isinstance(c, str) and c]
     user_cache.set(user_cache.NS_WATCHLIST, user_id, codes)
     return codes
 

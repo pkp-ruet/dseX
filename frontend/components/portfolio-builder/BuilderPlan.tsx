@@ -117,7 +117,7 @@ export default function BuilderPlan({
             </span>
           )}
           <span className="pb-ans">
-            <T en={PURPOSE_WORDS[a.purpose].chip.en} bn={PURPOSE_WORDS[a.purpose].chip.bn} />
+            <T en={PURPOSE_WORDS[a.purpose]?.chip.en ?? ""} bn={PURPOSE_WORDS[a.purpose]?.chip.bn ?? ""} />
           </span>
           {a.likes.map((k) => (
             <span key={k} className="pb-ans">
@@ -265,7 +265,7 @@ export default function BuilderPlan({
                 {plan.jobs.map((j) => (
                   <li key={j.job}>
                     <i data-job={j.job} aria-hidden="true" />
-                    <T en={JOB_WORDS[j.job].en} bn={JOB_WORDS[j.job].bn} />
+                    <T en={JOB_WORDS[j.job]?.en ?? ""} bn={JOB_WORDS[j.job]?.bn ?? ""} />
                     <span className="num">{taka(j.amount)}</span>
                   </li>
                 ))}
@@ -419,7 +419,7 @@ export default function BuilderPlan({
                       <button type="button" aria-current={on ? "true" : undefined} onClick={() => onOpenPlan(p.id)}>
                         <span className="num">{taka(p.answers.amount)}</span>
                         <span>
-                          <T en={PURPOSE_WORDS[p.answers.purpose].chip.en} bn={PURPOSE_WORDS[p.answers.purpose].chip.bn} />
+                          <T en={PURPOSE_WORDS[p.answers.purpose]?.chip.en ?? ""} bn={PURPOSE_WORDS[p.answers.purpose]?.chip.bn ?? ""} />
                         </span>
                         <span>
                           <T en={`${p.shares} shares · ${d.en}`} bn={`${p.shares}টি শেয়ার · ${d.bn}`} />
@@ -488,7 +488,7 @@ function Row({
           <span className="pb-tags">
             <span className="pb-job" data-job={item.job}>
               <i aria-hidden="true" />
-              <T en={JOB_WORDS[item.job].en} bn={JOB_WORDS[item.job].bn} />
+              <T en={JOB_WORDS[item.job]?.en ?? ""} bn={JOB_WORDS[item.job]?.bn ?? ""} />
             </span>
             {item.adds_to && (
               <span className="pb-tag">

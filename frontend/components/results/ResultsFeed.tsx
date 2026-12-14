@@ -149,7 +149,7 @@ function Feed({ rows, counts }: { rows: LatestResultRow[]; counts: Record<Level,
 /** A report's own lines under the company: the level and which report, the
  *  EPS against a year ago, and (Premium, `Locked`) what it means. */
 function ResultLines({ r }: { r: LatestResultRow }) {
-  const lv = RESULT_LEVEL[r.level];
+  const lv = RESULT_LEVEL[r.level] ?? RESULT_LEVEL.neutral;
   const q = quarterLabel(r);
   const hasEps = r.eps_cum != null && r.eps_cum_prev != null;
   return (

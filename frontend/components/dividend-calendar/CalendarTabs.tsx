@@ -8,6 +8,7 @@ import type { Pair } from "@/components/dividend-calendar/dates";
 import IncomeCard, {
   incomeByMonth, useMainQty, type IncomeForecast, type IncomeRecord,
 } from "@/components/dividend-calendar/IncomeCard";
+import { hashId } from "@/lib/safe";
 
 export interface CalendarPanel {
   /** Also the panel's id, so the old section anchors (#agms …) still open it. */
@@ -65,7 +66,7 @@ export default function CalendarTabs({ panels: base, yours }: { panels: Calendar
 
   useEffect(() => {
     const pick = (e?: Event) => {
-      const id = decodeURIComponent(window.location.hash.replace(/^#/, ""));
+      const id = hashId();
       if (!panels.some((p) => p.key === id)) return;
       if (!e && handled.current === id) return;
       handled.current = id;
