@@ -1,151 +1,71 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "@/components/ui/Link";
+import Sheet from "@/components/ui/Sheet";
 import BuyBelowAlert from "@/components/stock/report/BuyBelowAlert";
-import BuyRow from "@/components/buy-list/BuyRow";
+import BuyRow, { BuyRowPanel } from "@/components/buy-list/BuyRow";
 import { T } from "@/components/i18n/T";
-import { IconChevronDown, IconInfo } from "@/components/ui/icons";
+import { IconInfo } from "@/components/ui/icons";
 import { companyShort, money } from "@/lib/formatters";
-import { sectorBn } from "@/lib/bn";
 import { trackEvent } from "@/lib/track";
-import {
-  SHOW_PER_BUSINESS,
-  byBusiness,
-  type BuyBusiness,
-  type BuyLabelKey,
-  type BuyList,
-  type BuyListItem,
-} from "@/lib/buy-list";
+import { type BuyLabelKey, type BuyList, type BuyListItem } from "@/lib/buy-list";
+import type { BiText } from "@/lib/api";
 
-const SECTION_ID: Record<BuyLabelKey, string> = { now: "bl-now", parts: "bl-parts", wait: "bl-wait" };
+const SECTIONS: { key: BuyLabelKey; id: string; title: BiText; line: BiText }[] = [
+  {
+    key: "now",
+    id: "bl-now",
+    title: { en: "Good price now", bn: "এখন ভালো দাম" },
+    line: {
+      en: "The price looks good on our checks today.",
+      bn: "আজ আমাদের মূল্যায়নে দাম ভালো।",
+    },
+  },
+  {
+    key: "parts",
+    id: "bl-parts",
+    title: { en: "Buy slowly", bn: "ধীরে কিনুন" },
+    line: {
+      en: "About fair on our price checks. Buying a part now and the rest over a few months is safer than all at once.",
+      bn: "দামের মূল্যায়নে মোটামুটি ন্যায্য। একবারে সব না কিনে এখন কিছুটা, বাকিটা কয়েক মাসে কেনাই বেশি নিরাপদ।",
+    },
+  },
+  {
+    key: "wait",
+    id: "bl-wait",
+    title: { en: "Wait for the price", bn: "দাম কমার অপেক্ষা" },
+    line: {
+      en: "Strong companies, but the price is high today. Each shows the price that ends the wait.",
+      bn: "শক্তিশালী কোম্পানি, তবে আজ দাম বেশি। প্রতিটির পাশে কেনার উপযোগী দাম দেওয়া আছে।",
+    },
+  },
+];
 
-/** One business: its heading, its first shares, the rest one tap away. */
-function BusinessGroup({
-  g,
-  shown,
-  expanded,
-  onExpand,
-  open,
-  onOpen,
-}: {
-  g: BuyBusiness;
-  shown: number;
-  expanded: boolean;
-  onExpand: () => void;
-  open: string | null;
-  onOpen: (code: string) => void;
-}) {
-  const rows = expanded ? g.items : g.items.slice(0, shown);
-  const extra = g.items.length - shown;
-  const insurer = g.key === "Insurance";
-  return (
-    <div className="blx-biz">
-      <div className="blx-biz-head">
-        <h3 className="blx-biz-name">
-          <T en={g.name.en} bn={g.name.bn} />
-        </h3>
-        <span className="blx-biz-n nums">
-          <T
-            en={g.items.length === 1 ? "1 company" : `${g.items.length} companies`}
-            bn={`${g.items.length}টি কোম্পানি`}
-          />
-        </span>
-      </div>
-      {insurer && (
-        <p className="blx-biz-note">
-          <T
-            en="Insurers are graded on 3 of our 4 company checks, so we know less about them."
-            bn="বিমা কোম্পানির গ্রেড হয় 4টির মধ্যে 3টি মানদণ্ডে, তাই এগুলো সম্পর্কে তথ্য তুলনামূলক কম।"
-          />
-        </p>
-      )}
-      <div className="blx-card">
-        {rows.map((it) => (
-          <BuyRow key={it.code} item={it} open={open === it.code} onToggle={() => onOpen(it.code)} />
-        ))}
-        {extra > 0 && (
-          <button type="button" className="blx-more" aria-expanded={expanded} onClick={onExpand}>
-            <span>
-              {expanded ? (
-                <T en="Show fewer" bn="কম দেখান" />
-              ) : (
-                <T
-                  en={`Show ${extra} more: ${g.items.slice(shown).map((i) => i.code).join(", ")}`}
-                  bn={`আরও ${extra}টি দেখুন: ${g.items.slice(shown).map((i) => i.code).join(", ")}`}
-                />
-              )}
-            </span>
-            <span className="blx-why-ic" data-up={expanded ? "" : undefined} aria-hidden="true">
-              <IconChevronDown size={16} />
-            </span>
-          </button>
-        )}
-      </div>
-    </div>
-  );
+/** The list's order: by label, the backend's order inside each. */
+function ordered(items: BuyListItem[]): BuyListItem[] {
+  const at = (i: BuyListItem) => SECTIONS.findIndex((s) => s.key === (i.label?.key ?? "parts"));
+  return [...items].sort((a, b) => at(a) - at(b));
 }
 
-/** A section that folds: its title, count and line are the button. */
-function Fold({
-  id,
-  open,
-  onToggle,
-  title,
-  count,
-  line,
-  tone,
-  children,
-}: {
-  id: string;
-  open: boolean;
-  onToggle: () => void;
-  title: ReactNode;
-  count: number;
-  line: ReactNode;
-  tone?: "wait" | "fair" | "close";
-  children: ReactNode;
-}) {
-  return (
-    <section id={id} className="blx-sec blx-sec--fold" data-open={open ? "" : undefined} aria-labelledby={`${id}-t`}>
-      <button type="button" className="blx-fold" aria-expanded={open} onClick={onToggle}>
-        <span className="blx-fold-txt">
-          <span id={`${id}-t`} className="blx-h2">
-            <span className={`blx-h2-mark blx-h2-mark--${tone ?? "fair"}`} aria-hidden="true" />
-            {title} <span className={`blx-h2-n nums${tone === "wait" ? " blx-h2-n--wait" : ""}`}>{count}</span>
-          </span>
-          <span className="blx-lead">{line}</span>
-        </span>
-        <span className="blx-why blx-why--fold">
-          {open ? <T en="Hide" bn="লুকান" /> : <T en={`Show ${count}`} bn={`${count}টি দেখুন`} />}
-          <span className="blx-why-ic" data-up={open ? "" : undefined}>
-            <IconChevronDown size={16} />
-          </span>
-        </span>
-      </button>
-      {open && children}
-    </section>
-  );
-}
-
-/** A "Wait" share in one line: what it is, today's price, the price that
- *  ends the wait, and an alert there. */
-function WaitRow({ item }: { item: BuyListItem }) {
+/** A "Wait" share as a short card: its place, the company, today's price,
+ *  the price that ends the wait and an alert there. The name opens the sheet. */
+function WaitRow({ item, n, onOpen }: { item: BuyListItem; n: number; onOpen: () => void }) {
   const w = item.label?.wait_for ?? null;
-  const above = w != null && item.price != null && w > 0 ? Math.round((item.price / w - 1) * 100) : null;
   return (
-    <li id={`bl-${item.code}`} className="blx-wait">
-      <span className="blx-wait-id">
-        <Link prefetch={false} href={`/stock/${item.code}#ch-analysis`} className="blx-name blx-link">
+    <li id={`bl-${item.code}`} className="blx-row blx-wait" data-label="wait">
+      <span className="blx-n nums" aria-hidden="true">
+        {n}
+      </span>
+      <span className="blx-id">
+        <button type="button" className="blx-name blx-name-btn" aria-haspopup="dialog" onClick={onOpen}>
+          <span className="sr-only">{`${n}. `}</span>
           {companyShort(item.name) || item.code}
-        </Link>
+        </button>
         <span className="blx-sub nums">
           {item.code}
           <span aria-hidden="true"> · </span>
           <T en={`today ${money(item.price)}`} bn={`আজ ${money(item.price)}`} />
-          {above != null && above > 0 && (
-            <T en={`, ${above}% above`} bn={`, ${above}% বেশি`} />
-          )}
         </span>
       </span>
       {w != null && (
@@ -164,196 +84,100 @@ function WaitRow({ item }: { item: BuyListItem }) {
 }
 
 /**
- * The Buy List's sections (2026-12-06, user: "it should tell what is best to
- * buy now in a clear and analytical way"; mockup
- * https://claude.ai/artifact/SANDTxEFxn6xR9CySGKmND): every company that
- * passed our three questions, under its price label. "Good price now" is
- * open and grouped by business, the best `SHOW_PER_BUSINESS` of each first;
- * "Fair price, buy slowly", "Worth owning, wait for the price" and "Close,
- * not yet" fold. The first share opens; `#bl-CODE` opens that share (and its
- * fold and business), `#bl-now` / `#bl-parts` / `#bl-wait` open a section.
+ * The Buy List (2026-12-14, user: "it's hard to grasp this page as a list";
+ * mockup https://claude.ai/artifact/M8gSdk6dKWwEiWtryWSGqN): one numbered list
+ * read top to bottom, no tabs or folds (user: a switch "makes list complicated
+ * and confusing"). The three labels are plain section titles and the numbers
+ * run on through them; each share is its own card and opens in a sheet. No
+ * filter (user removed the business chips): every card names its business.
+ * "Wait" shares are short cards and end the list ("Close, not yet" removed,
+ * user 2026-12-15).
+ * `#bl-CODE` opens that share, `#bl-now` / `#bl-parts` / `#bl-wait` are the
+ * section anchors.
  */
-export default function BuyListSections({ data, close }: { data: BuyList; close: ReactNode }) {
-  const items = data.items;
-  const shown = data.rules.show_per_business ?? SHOW_PER_BUSINESS;
-  const { now, parts, waits } = useMemo(() => {
-    const of = (k: BuyLabelKey) => items.filter((i) => (i.label?.key ?? "parts") === k);
-    return { now: byBusiness(of("now"), sectorBn), parts: byBusiness(of("parts"), sectorBn), waits: of("wait") };
-  }, [items]);
-  const nowN = now.reduce((n, g) => n + g.items.length, 0);
-  const partsN = parts.reduce((n, g) => n + g.items.length, 0);
-  const nowFin = now.reduce((n, g) => n + g.items.filter((i) => i.financial).length, 0);
+export default function BuyListSections({ data }: { data: BuyList }) {
+  const list = useMemo(() => ordered(data.items), [data.items]);
+  const place = useMemo(() => new Map(list.map((i, k) => [i.code, k + 1])), [list]);
 
-  const [open, setOpen] = useState<string | null>(now[0]?.items[0]?.code ?? parts[0]?.items[0]?.code ?? null);
-  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
-  const [folds, setFolds] = useState<Record<string, boolean>>({ parts: nowN === 0, wait: false, close: false });
+  const [open, setOpen] = useState<string | null>(null);
+  const openShare = useCallback((code: string) => {
+    setOpen(code);
+    trackEvent("buy_list_open", { code });
+  }, []);
 
   useEffect(() => {
-    const hash = decodeURIComponent(window.location.hash.replace(/^#/, ""));
-    if (!hash) return;
-    if (hash === "bl-parts" || hash === "bl-wait" || hash === "bl-close") {
-      setFolds((f) => ({ ...f, [hash.slice(3)]: true }));
-      requestAnimationFrame(() => document.getElementById(hash)?.scrollIntoView({ block: "start" }));
-      return;
-    }
-    const code = hash.replace(/^bl-/, "").toUpperCase();
-    const item = items.find((i) => i.code === code);
-    if (!item) return;
-    const key = item.label?.key ?? "parts";
-    if (key !== "now") setFolds((f) => ({ ...f, [key]: true }));
-    setExpanded((e) => ({ ...e, [`${key}:${item.sector || ""}`]: true }));
-    setOpen(code);
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() => document.getElementById(`bl-${code}`)?.scrollIntoView({ block: "start" })),
-    );
-  }, [items]);
+    const fromHash = () => {
+      const hash = decodeURIComponent(window.location.hash.replace(/^#/, ""));
+      const code = hash.replace(/^bl-/, "").toUpperCase();
+      if (!hash.startsWith("bl-") || !place.has(code)) return;
+      requestAnimationFrame(() => document.getElementById(`bl-${code}`)?.scrollIntoView({ block: "center" }));
+      setOpen(code);
+    };
+    fromHash();
+    window.addEventListener("hashchange", fromHash);
+    return () => window.removeEventListener("hashchange", fromHash);
+  }, [place]);
 
-  // Only one share is open at a time, so opening a share closes the one
-  // above it and everything under that one moves up by its panel's height:
-  // the reader landed on the bottom of the share they had just opened
-  // (2026-12-06). Remember where the tapped row sat on screen and put it back
-  // there once the panels have changed. `.blx` has `overflow-anchor: none`,
-  // so the browser's own scroll anchoring doesn't correct it a second time.
-  const pin = useRef<{ code: string; top: number } | null>(null);
-  useLayoutEffect(() => {
-    const p = pin.current;
-    pin.current = null;
-    if (!p) return;
-    const el = document.getElementById(`bl-${p.code}`);
-    if (!el) return;
-    const moved = el.getBoundingClientRect().top - p.top;
-    if (Math.abs(moved) > 1) window.scrollBy(0, moved);
-  }, [open]);
-
-  const toggleRow = (code: string) => {
-    const el = document.getElementById(`bl-${code}`);
-    if (el) pin.current = { code, top: el.getBoundingClientRect().top };
-    setOpen((cur) => {
-      const next = cur === code ? null : code;
-      if (next) trackEvent("buy_list_open", { code });
-      return next;
-    });
-  };
-  const toggleFold = (k: string) =>
-    setFolds((f) => {
-      if (!f[k]) trackEvent("buy_list_fold", { section: k });
-      return { ...f, [k]: !f[k] };
-    });
-  const groups = (label: BuyLabelKey, list: BuyBusiness[]) =>
-    list.map((g) => {
-      const k = `${label}:${g.key}`;
-      return (
-        <BusinessGroup
-          key={k}
-          g={g}
-          shown={shown}
-          expanded={!!expanded[k]}
-          onExpand={() => setExpanded((e) => ({ ...e, [k]: !e[k] }))}
-          open={open}
-          onOpen={toggleRow}
-        />
-      );
-    });
+  const current = open ? (list.find((i) => i.code === open) ?? null) : null;
 
   return (
     <div className="blx">
-      {nowN > 0 && (
-        <section id={SECTION_ID.now} className="blx-sec" aria-labelledby="bl-now-t">
-          <div className="blx-sec-head">
-            <h2 id="bl-now-t" className="blx-h2">
-              <span className="blx-h2-mark blx-h2-mark--now" aria-hidden="true" />
-              <T en="Good price now" bn="এখন ভালো দাম" /> <span className="blx-h2-n blx-h2-n--now nums">{nowN}</span>
+      {SECTIONS.map((s) => {
+        const rows = list.filter((i) => (i.label?.key ?? "parts") === s.key);
+        if (!rows.length) return null;
+        const fin = s.key === "now" ? rows.filter((i) => i.financial).length : 0;
+        return (
+          <section key={s.key} id={s.id} className="blx-sec" aria-labelledby={`${s.id}-t`}>
+            <h2 id={`${s.id}-t`} className="blx-h2">
+              <T en={s.title.en} bn={s.title.bn} />
+              <span className="blx-h2-n nums">{rows.length}</span>
             </h2>
             <p className="blx-lead">
-              <T
-                en="Each dot is one of our three price checks. In each business, the most green first, then the steadiest company. Not a forecast."
-                bn="প্রতিটি বিন্দু দামের তিনটি মানদণ্ডের একটি। প্রতিটি ব্যবসায় যার সবুজ বিন্দু বেশি, সেটি আগে; তারপর সবচেয়ে স্থিতিশীল কোম্পানি। এটি কোনো পূর্বাভাস নয়।"
-              />
+              <T en={s.line.en} bn={s.line.bn} />
             </p>
-            <p className="blx-legend" aria-hidden="true">
-              <span><span className="blx-dot blx-dot--cheap" /><T en="Cheap" bn="সস্তা" /></span>
-              <span><span className="blx-dot blx-dot--fair" /><T en="Fair" bn="ন্যায্য" /></span>
-              <span><span className="blx-dot blx-dot--dear" /><T en="High" bn="বেশি" /></span>
-              <span><span className="blx-dot blx-dot--none" /><T en="Can't read" bn="পড়া যায়নি" /></span>
-            </p>
-          </div>
-          {groups("now", now)}
-          {nowFin > 0 && (
-            <p className="blx-spread">
-              <IconInfo size={20} />
-              <span>
-                <T
-                  en={`${nowFin} of these ${nowN} are banks, finance companies or insurers. A spread portfolio keeps them under half of the money. `}
-                  bn={`এই ${nowN}টির মধ্যে ${nowFin}টি ব্যাংক, আর্থিক প্রতিষ্ঠান বা বিমা কোম্পানি। বৈচিত্র্যময় পোর্টফোলিওতে এ ধরনের শেয়ার মোট বিনিয়োগের অর্ধেকের কম রাখা হয়। `}
-                />
-                <Link href="/portfolio#ch-answer" className="font-semibold text-primary">
-                  <T en="Check your portfolio" bn="আপনার পোর্টফোলিও দেখুন" />
-                </Link>
-              </span>
-            </p>
-          )}
-        </section>
-      )}
+            <ol className="blx-list">
+              {rows.map((it) =>
+                s.key === "wait" ? (
+                  <WaitRow key={it.code} item={it} n={place.get(it.code) ?? 0} onOpen={() => openShare(it.code)} />
+                ) : (
+                  <BuyRow key={it.code} item={it} n={place.get(it.code)} onOpen={() => openShare(it.code)} />
+                ),
+              )}
+            </ol>
+            {fin > 0 && (
+              <p className="blx-spread">
+                <IconInfo size={16} />
+                <span>
+                  <T
+                    en={`${fin} of these ${rows.length} are banks, finance companies or insurers. A spread portfolio keeps them under half of the money. `}
+                    bn={`এই ${rows.length}টির মধ্যে ${fin}টি ব্যাংক, আর্থিক প্রতিষ্ঠান বা বিমা কোম্পানি। বৈচিত্র্যময় পোর্টফোলিওতে এ ধরনের শেয়ার মোট বিনিয়োগের অর্ধেকের কম রাখা হয়। `}
+                  />
+                  <Link href="/portfolio#ch-answer" className="font-semibold text-primary">
+                    <T en="Check your portfolio" bn="আপনার পোর্টফোলিও দেখুন" />
+                  </Link>
+                </span>
+              </p>
+            )}
+          </section>
+        );
+      })}
 
-      {partsN > 0 && (
-        <Fold
-          id={SECTION_ID.parts}
-          open={!!folds.parts}
-          onToggle={() => toggleFold("parts")}
-          title={<T en="Fair price, buy slowly" bn="ন্যায্য দাম, ধীরে কিনুন" />}
-          count={partsN}
-          line={
+      <Sheet
+        open={current != null}
+        onClose={() => setOpen(null)}
+        size="lg"
+        title={current ? companyShort(current.name) || current.code : ""}
+        subtitle={
+          current ? (
             <T
-              en="About fair on our price checks. Buying a part now and the rest over a few months is safer than all at once."
-              bn="দামের মূল্যায়নে মোটামুটি ন্যায্য। একবারে সব না কিনে এখন কিছুটা, বাকিটা কয়েক মাসে কেনাই বেশি নিরাপদ।"
+              en={`Number ${place.get(current.code)} on today's list · ${current.code} · ${money(current.price)}`}
+              bn={`আজকের তালিকায় ${place.get(current.code)} নম্বর · ${current.code} · ${money(current.price)}`}
             />
-          }
-        >
-          <div className="blx-fold-body">{groups("parts", parts)}</div>
-        </Fold>
-      )}
-
-      {waits.length > 0 && (
-        <Fold
-          id={SECTION_ID.wait}
-          open={!!folds.wait}
-          onToggle={() => toggleFold("wait")}
-          tone="wait"
-          title={<T en="Worth owning, wait for the price" bn="রাখার মতো, দাম কমার অপেক্ষা করুন" />}
-          count={waits.length}
-          line={
-            <T
-              en="Strong companies, but the price is high today. Each shows the price that ends the wait."
-              bn="শক্তিশালী কোম্পানি, তবে আজ দাম বেশি। প্রতিটির পাশে কেনার উপযোগী দাম দেওয়া আছে।"
-            />
-          }
-        >
-          <ul className="blx-card blx-waits">
-            {waits.map((it) => (
-              <WaitRow key={it.code} item={it} />
-            ))}
-          </ul>
-        </Fold>
-      )}
-
-      {data.almost.length > 0 && (
-        <Fold
-          id="bl-close"
-          tone="close"
-          open={!!folds.close}
-          onToggle={() => toggleFold("close")}
-          title={<T en="Close, not yet" bn="কাছাকাছি, এখনো নয়" />}
-          count={data.almost.length}
-          line={
-            <T
-              en="Strong companies one step away, and what would bring them in."
-              bn="তালিকা থেকে এক ধাপ দূরে থাকা শক্তিশালী কোম্পানি, আর কী হলে তালিকায় আসবে।"
-            />
-          }
-        >
-          {close}
-        </Fold>
-      )}
+          ) : null
+        }
+      >
+        {current && <BuyRowPanel item={current} />}
+      </Sheet>
     </div>
   );
 }

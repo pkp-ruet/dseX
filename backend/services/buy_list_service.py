@@ -507,7 +507,6 @@ def _compute() -> tuple[dict, dict]:
             "group_weeks": 8, "profit_years": bl.PROFIT_YEARS_MIN, "profit_window": bl.PROFIT_YEARS_WINDOW,
             "cash_years": bl.CASH_YEARS, "cash_misses": bl.CASH_MISSES,
             "trade_lakh": round(bl.TRADE_JOIN_MN * 10),
-            "show_per_business": bl.SHOW_PER_BUSINESS,
             "top_of_year": bl.TOP_OF_YEAR,
         },
     }

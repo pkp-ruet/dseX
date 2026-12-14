@@ -6,77 +6,27 @@ import { T } from "@/components/i18n/T";
 import { PersonalMark } from "@/components/market-analysis/PersonalCodes";
 import { dayShort } from "@/components/dividend-calendar/dates";
 import { DateTile } from "@/components/dividend-calendar/DateGroup";
-import { IconArrowRight, IconCheck, IconChevronDown } from "@/components/ui/icons";
+import { IconArrowRight, IconCheck, IconChevronRight } from "@/components/ui/icons";
 import Money from "@/components/ui/Money";
+import Tag from "@/components/ui/Tag";
 import TierPill from "@/components/ui/TierPill";
 import { companyShort, money } from "@/lib/formatters";
+import { sectorBn } from "@/lib/bn";
 import type { TierKey } from "@/lib/constants";
 import { CHECKS, CHECK_WORD } from "@/lib/rank-groups";
-import { recordLine, voteCounts, type BuyListItem, type BuyListNext, type BuyRuler } from "@/lib/buy-list";
+import {
+  businessOf,
+  recordLine,
+  type BuyListItem,
+  type BuyListNext,
+} from "@/lib/buy-list";
 import type { BiText } from "@/lib/api";
 
 const TIERS = new Set(["excellent", "good", "average", "weak"]);
 
-const VOTE_WORD: Record<NonNullable<BuyRuler["vote"]>, BiText> = {
-  cheap: { en: "cheap", bn: "সস্তা" },
-  fair: { en: "fair", bn: "ন্যায্য" },
-  dear: { en: "high", bn: "বেশি" },
-};
-
-/** The three price checks as three dots: green cheap, grey ring fair,
- *  amber high, dashed when a check can't read this share. `bare` = the dots
- *  alone (the opened share's price block says the rest). */
-export function PriceDots({ item, bare = false }: { item: BuyListItem; bare?: boolean }) {
-  const rulers = item.rulers ?? [];
-  if (!rulers.length) return null;
-  const { cheap, dear, read } = voteCounts(item);
-  const en = `Price: ${cheap} of ${read} checks say cheap${dear ? `, ${dear} high` : ""}`;
-  const bn = `দাম: ${read}টি মানদণ্ডের ${cheap}টিতে সস্তা${dear ? `, ${dear}টিতে বেশি` : ""}`;
-  return (
-    <span className="blx-dots">
-      <span className="blx-dots-row" aria-hidden="true">
-        {rulers.map((r) => (
-          <span key={r.key} className={`blx-dot blx-dot--${r.vote ?? "none"}`} />
-        ))}
-      </span>
-      {bare ? (
-        <span className="sr-only">
-          <T en={en} bn={bn} />
-        </span>
-      ) : (
-        <T en={en} bn={bn} />
-      )}
-    </span>
-  );
-}
-
-/** The four business checks as four small dots beside the group word: the
- *  ranking's colours (green strong, open ring fair, red weak, dashed not
- *  measured). The words are for screen readers and the tooltip. */
-function CheckMarks({ item }: { item: BuyListItem }) {
-  const checks = item.checks;
-  if (!checks || !Object.keys(checks).length) return null;
-  const words = CHECKS.map(({ key, label }) => {
-    const w = checks[key];
-    const word = w ? CHECK_WORD[w] : { en: "not measured", bn: "মাপা হয়নি" };
-    return { key, w, en: `${label.en} ${word.en}`, bn: `${label.bn} ${word.bn}` };
-  });
-  const title = words.map((x) => x.en).join(" · ");
-  return (
-    <span className="blx-chk" title={title}>
-      {words.map((x) => (
-        <i key={x.key} data-w={x.w ?? "none"} aria-hidden="true" />
-      ))}
-      <span className="sr-only">
-        <T en={words.map((x) => x.en).join(", ")} bn={words.map((x) => x.bn).join(", ")} />
-      </span>
-    </span>
-  );
-}
-
 /** The row's one line: the price to wait for on a "Wait" share, else what
  *  stands out about the company (2026-12-06: the business, never the price;
- *  the price is the dots under it). An older backend: the old reasons. */
+ *  the section title says the price). An older backend: the old reasons. */
 function rowLine(item: BuyListItem): BiText | null {
   const label = item.label;
   if (label?.key === "wait" && label.wait_for != null) {
@@ -192,7 +142,6 @@ export function BuyRowPanel({ item }: { item: BuyListItem }) {
             <h4>
               <T en="Today's price" bn="আজকের দাম" />
             </h4>
-            <PriceDots item={item} bare />
           </div>
           {priceLine && (
             <p className="blx-blk-line">
@@ -202,22 +151,14 @@ export function BuyRowPanel({ item }: { item: BuyListItem }) {
           <ul className="blx-checks">
             {rulers.map((r) => (
               <li key={r.key}>
-                <span className={`blx-dot blx-dot--${r.vote ?? "none"}`} aria-hidden="true" />
                 <span className="blx-check-name">
                   <T en={r.label.en} bn={r.label.bn} />
                   <span className="blx-check-val nums">
-                    {" · "}
                     <T en={r.value.en} bn={r.value.bn} />
                   </span>
                 </span>
                 <span className={`blx-check-word blx-check-word--${r.vote ?? "none"}`}>
                   <T en={r.word.en} bn={r.word.bn} />
-                  {r.vote && (
-                    <span className="sr-only">
-                      {" "}
-                      (<T en={VOTE_WORD[r.vote].en} bn={VOTE_WORD[r.vote].bn} />)
-                    </span>
-                  )}
                 </span>
               </li>
             ))}
@@ -263,76 +204,105 @@ export function BuyRowPanel({ item }: { item: BuyListItem }) {
   );
 }
 
+/** Today's move, small beside the price. */
+function DayMove({ pct }: { pct: number | null }) {
+  if (pct == null) return null;
+  const tone = pct > 0 ? "blx-move--up" : pct < 0 ? "blx-move--down" : "";
+  return <span className={`blx-move nums ${tone}`.trim()}>{`${pct > 0 ? "+" : pct < 0 ? "−" : ""}${Math.abs(pct).toFixed(1)}%`}</span>;
+}
+
 /**
- * One share on the Buy List (2026-12-06): company and today's price; code,
- * our group and its four business checks as dots; one line about the
- * business; the three price checks as dots. A tap opens the panel in place.
- * `static` = always open, not a button (the free share of the day in the
- * Premium card).
+ * One share on the Buy List, as its own card (2026-12-14, user: the page "looks
+ * little noisy… need more separation border between the stocks… hard to grasp
+ * this page as a list"; mockup https://claude.ai/artifact/M8gSdk6dKWwEiWtryWSGqN):
+ * its place on today's list, the company with its code and business, today's
+ * price and one line about the company. No price reading on the card (user,
+ * 2026-12-15: the dots were "very complicated to understand"): the section
+ * title says it, the sheet spells out the three checks in words. A labelled
+ * "See why" (user, 2026-12-15: readers may miss that a card opens). A tap opens the share in a sheet (`onOpen`). `isStatic` = the
+ * free share of the day in the Premium card: no number, the details open
+ * under it instead of in a sheet.
  */
 export default function BuyRow({
   item,
-  open,
-  onToggle,
+  n,
+  onOpen,
   isStatic = false,
 }: {
   item: BuyListItem;
-  open: boolean;
-  onToggle?: () => void;
+  /** The share's place on today's list. */
+  n?: number;
+  onOpen?: () => void;
   isStatic?: boolean;
 }) {
   const line = rowLine(item);
-  const tier = item.tier && TIERS.has(item.tier) ? (item.tier as TierKey) : null;
   const wait = item.label?.key === "wait";
+  const biz = businessOf(item, sectorBn);
   const head = (
     <>
-      <span className="blx-top">
-        <span className="blx-id">
-          <span className="blx-name">{companyShort(item.name) || item.code}</span>
-          <span className="blx-sub">
-            <span className="blx-code">{item.code}</span>
-            {tier && <TierPill tier={tier} />}
-            <CheckMarks item={item} />
-            <PersonalMark code={item.code} />
-          </span>
-        </span>
-        <span className="blx-price">
-          <Money text={money(item.price)} />
-        </span>
-      </span>
-      {line && (
-        <span className={`blx-line${wait ? " blx-line--wait" : ""}`}>
-          <T en={line.en} bn={line.bn} />
+      {n != null && (
+        <span className="blx-n nums" aria-hidden="true">
+          {n}
         </span>
       )}
-      <span className="blx-foot">
-        <PriceDots item={item} />
-        {!isStatic && (
-          <span className="blx-why">
-            {open ? <T en="Hide" bn="লুকান" /> : <T en="See why" bn="কারণ দেখুন" />}
-            <span className="blx-why-ic">
-              <IconChevronDown size={16} />
-            </span>
+      <span className="blx-id">
+        <span className="blx-name">
+          {n != null && <span className="sr-only">{`${n}. `}</span>}
+          {companyShort(item.name) || item.code}
+        </span>
+        <span className="blx-sub">
+          <span>
+            {item.code}
+            <span aria-hidden="true"> · </span>
+            <T en={biz.name.en} bn={biz.name.bn} />
           </span>
-        )}
+          {item.new && (
+            <Tag tone="good">
+              <T en="New" bn="নতুন" />
+            </Tag>
+          )}
+          <PersonalMark code={item.code} />
+        </span>
       </span>
+      <span className="blx-price">
+        <Money text={money(item.price)} />
+        <DayMove pct={item.change_pct} />
+      </span>
+      {(line || !isStatic) && (
+        <span className="blx-foot">
+          {line ? (
+            <span className={`blx-line${wait ? " blx-line--wait" : ""}`}>
+              {!wait && <IconCheck size={12} />}
+              <T en={line.en} bn={line.bn} />
+            </span>
+          ) : (
+            <span />
+          )}
+          {!isStatic && (
+            <span className="blx-why" aria-hidden="true">
+              <T en="See why" bn="কারণ দেখুন" />
+              <IconChevronRight size={16} />
+            </span>
+          )}
+        </span>
+      )}
     </>
   );
-  return (
-    <div id={`bl-${item.code}`} className="blx-row" data-open={open || isStatic ? "" : undefined}>
-      {isStatic ? (
-        <div className="blx-head">{head}</div>
-      ) : (
-        <button
-          type="button"
-          className="blx-head"
-          aria-expanded={open}
-          onClick={onToggle}
-        >
+  if (isStatic) {
+    return (
+      <div id={`bl-${item.code}`} className="blx-row blx-row--static" data-label={item.label?.key}>
+        <div className="blx-head" data-n={n != null ? "" : undefined}>
           {head}
-        </button>
-      )}
-      {(open || isStatic) && <BuyRowPanel item={item} />}
-    </div>
+        </div>
+        <BuyRowPanel item={item} />
+      </div>
+    );
+  }
+  return (
+    <li id={`bl-${item.code}`} className="blx-row" data-label={item.label?.key}>
+      <button type="button" className="blx-head" data-n={n != null ? "" : undefined} aria-haspopup="dialog" onClick={onOpen}>
+        {head}
+      </button>
+    </li>
   );
 }

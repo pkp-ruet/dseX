@@ -12,7 +12,7 @@ import { T } from "@/components/i18n/T";
 /** "Alert me" beside the report's buy-below price: opens the price-alert sheet
  *  with that target filled in (the same sheet as the hero's button).
  *  `label` replaces "Alert me"; `compact` = a square bell (the Buy List's
- *  "Close, not yet" rows). */
+ *  "Wait" cards). */
 export default function BuyBelowAlert({
   code, target, ltp, w52High, w52Low, label, compact = false,
 }: {

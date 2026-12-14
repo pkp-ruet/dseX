@@ -33,9 +33,8 @@ Every company that passes is on the list (2026-12-06, user: "this are also
 worth buying company but we are leaving this just because our own sector
 cap"; the caps held out 20 of 38 on 3 Dec, 6 of them at a good price, while
 three capped-in banks were "Wait" or "in parts"). No cap and no fixed size:
-the page groups the shares by business and shows the best
-``SHOW_PER_BUSINESS`` of each first, the rest one tap away, and says once
-that banks, finance companies and insurers together belong under half of a
+the page shows every share in one numbered list (business chips filter
+it, 2026-12-14) and says once that banks, finance companies and insurers together belong under half of a
 portfolio. Order: the label (now · parts · wait), then the most price
 checks that say cheap, then the most durable (``durability``). Changes after
 every close. A member that only trades too little one day (``SOFT_MISSES``)
@@ -97,7 +96,6 @@ TRADE_JOIN_MN = 3.0        # ৳30 lakh on a normal day (the middle day of 30) t
 TRADE_LEAVE_MN = 2.0       # ... ৳20 lakh to stay
 BLOCK_RED = frozenset({"audit", "factory", "losses", "loans", "category", "stale", "late"})
 # ---- the list
-SHOW_PER_BUSINESS = 3      # the page shows this many of a business, the rest on a tap
 NEXT_DAYS = 14             # results and dividend dates shown on a share's case
 ALMOST_ROWS = 8
 # ---- the price label

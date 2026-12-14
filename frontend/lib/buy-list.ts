@@ -185,8 +185,6 @@ export interface BuyList {
     cash_years?: number;
     cash_misses?: number;
     trade_lakh?: number;
-    /** The page shows this many of a business first (2026-12-06). */
-    show_per_business?: number;
     /** The caps, from a backend older than 2026-12-06. */
     sector_cap?: number;
     financial_cap?: number;
@@ -298,54 +296,6 @@ export const LABEL_RULES: { key: BuyLabelKey; word: BiText; rule: BiText }[] = [
   },
 ];
 
-/** The page shows this many of one business first, the rest on a tap
- *  (backend `buy_list.SHOW_PER_BUSINESS`). */
-export const SHOW_PER_BUSINESS = 3;
-
-export interface BuyBusiness {
-  /** DSE's sector name ("" when the share has none). */
-  key: string;
-  name: BiText;
-  items: BuyListItem[];
-}
-
-/**
- * The shares of one label grouped by business (2026-12-06), in the list's
- * own order: a business sits where its best share sits, and inside it the
- * shares keep the backend's order (most price checks that say cheap, then
- * the steadiest company). Pure.
- */
-export function byBusiness(items: BuyListItem[], bnOf: (sector: string) => string): BuyBusiness[] {
-  const out: BuyBusiness[] = [];
-  const at = new Map<string, BuyBusiness>();
-  for (const it of items) {
-    const key = it.sector || "";
-    let g = at.get(key);
-    if (!g) {
-      g = {
-        key,
-        name: key ? { en: key, bn: it.sector_bn || bnOf(key) } : { en: "Other", bn: "অন্যান্য" },
-        items: [],
-      };
-      at.set(key, g);
-      out.push(g);
-    }
-    g.items.push(it);
-  }
-  return out;
-}
-
-/** How a share's three price checks voted: cheap, high and how many could
- *  read it. */
-export function voteCounts(item: Pick<BuyListItem, "rulers">): { cheap: number; dear: number; read: number } {
-  const votes = (item.rulers ?? []).map((r) => r.vote).filter(Boolean);
-  return {
-    cheap: votes.filter((v) => v === "cheap").length,
-    dear: votes.filter((v) => v === "dear").length,
-    read: votes.length,
-  };
-}
-
 /** "6 of its last 6 years" style record sentence for an opened share. */
 export function recordLine(item: Pick<BuyListItem, "record" | "financial">): BiText | null {
   const r = item.record;
@@ -361,4 +311,21 @@ export function recordLine(item: Pick<BuyListItem, "record" | "financial">): BiT
     en: `Its record: ${pEn}${cEn ? `, and ${cEn}` : ""}.`,
     bn: `রেকর্ড: ${pBn}${cBn ? `, এবং ${cBn}` : ""}।`,
   };
+}
+
+/** Shorter names for the long DSE sectors, for the list's rows and chips. */
+const SHORT_BUSINESS: Record<string, BiText> = {
+  "Pharmaceuticals & Chemicals": { en: "Pharma", bn: "ওষুধ ও রসায়ন" },
+  "Financial Institutions": { en: "Finance", bn: "আর্থিক প্রতিষ্ঠান" },
+  Telecommunication: { en: "Telecom", bn: "টেলিকম" },
+};
+
+/** A share's business in a few words (`key` = DSE's sector, "" for none). */
+export function businessOf(
+  item: Pick<BuyListItem, "sector" | "sector_bn">,
+  bnOf: (sector: string) => string,
+): { key: string; name: BiText } {
+  const key = item.sector || "";
+  if (!key) return { key, name: { en: "Other", bn: "অন্যান্য" } };
+  return { key, name: SHORT_BUSINESS[key] ?? { en: key, bn: item.sector_bn || bnOf(key) } };
 }

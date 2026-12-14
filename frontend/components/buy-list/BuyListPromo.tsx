@@ -9,7 +9,6 @@ import { BUY_LIST_ANCHOR, placeShort, type BuyList } from "@/lib/buy-list";
 const GETS = [
   { en: "Every share on the list, and why it's there", bn: "তালিকার প্রতিটি শেয়ার, আর কেন তালিকায় আছে" },
   { en: "How to buy each today: now, in parts, or wait for a price", bn: "আজ প্রতিটি কেনার উপায়: এখনই, ধাপে ধাপে, নাকি দাম কমার অপেক্ষায়" },
-  { en: "The strong companies close to joining, and an alert when one comes in", bn: "তালিকার কাছাকাছি শক্তিশালী কোম্পানি, আর কোনোটি তালিকায় এলে অ্যালার্ট" },
 ];
 
 /** Locked rows shown before "+ N more". */
@@ -29,7 +28,6 @@ export default function BuyListPromo({ data }: { data: BuyList }) {
   const locked = data.items.filter((i) => i !== example);
   const shown = locked.slice(0, LOCKED_SHOWN);
   const rest = locked.length - shown.length;
-  const close = data.almost.length;
 
   return (
     <PremiumCard
@@ -85,7 +83,7 @@ export default function BuyListPromo({ data }: { data: BuyList }) {
             />
           </p>
           <div className="bl-pr-free">
-            <BuyRow item={example} open isStatic />
+            <BuyRow item={example} isStatic />
           </div>
         </>
       )}
@@ -125,16 +123,9 @@ export default function BuyListPromo({ data }: { data: BuyList }) {
               </li>
             ))}
           </ol>
-          {(rest > 0 || close > 0) && (
+          {rest > 0 && (
             <p className="bl-pr-more">
-              <T
-                en={[rest > 0 ? `+ ${rest} more on the list` : "", close > 0 ? `${close} strong companies close to joining` : ""]
-                  .filter(Boolean)
-                  .join(" · ")}
-                bn={[rest > 0 ? `তালিকায় আরও ${rest}টি` : "", close > 0 ? `আরও ${close}টি শক্তিশালী কোম্পানি তালিকার কাছাকাছি` : ""]
-                  .filter(Boolean)
-                  .join(" · ")}
-              />
+              <T en={`+ ${rest} more on the list`} bn={`তালিকায় আরও ${rest}টি`} />
             </p>
           )}
         </>
