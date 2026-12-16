@@ -42,6 +42,9 @@ def test_stamp_fills_what_the_page_reads_without_checking():
 
 def _builder_events():
     yield watch_rules._ev("price_view", "GP", "Fair", "watch", "Our view changed", "মত বদলেছে")
+    # The after-close job crashed 479 times on this one (2026-12-17: its level map was deleted).
+    yield pw._price_view_event("GP", {"to": {"en": "Low", "bn": "কম"}, "from": {"en": "Fair", "bn": "ঠিক"},
+                                      "line": {"en": "The price fell.", "bn": "দাম কমেছে।"}, "day": DAY})
     yield pw._low_event("GP", 220.0, DAY)
     yield pw._drop_event("GP", 100, -7.5, 220.0, DAY)
     yield sell_alerts._event("GP", "worse", DAY, {"en": "GP got weaker", "bn": "দুর্বল"},

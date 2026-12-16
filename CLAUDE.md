@@ -112,6 +112,7 @@ Enforced by `npm run lint` → `scripts/design-lint.mjs`.
 - **Yearly results from the dividend notice** (`services/notices.py`): a notice year newer than DSE's audited table becomes a `provisional` financials row (EPS, NAV, NOCFPS). Quarterly posts parsed by `services/interim_service.py` (P/E on TTM EPS, P/B on interim NAV). Other notices (insider trades, ratings, board meetings, inspections, DSE queries, category changes) are parsed in `notices.py`.
 - **Yearly profit on the stock page comes from DSE's table** (`stock_report.dse_profit_years`); Amarstock `net_profit` only as a fallback (never for lenders, never mixed in one series).
 - **Loans** (user, 2026-12-11): the score row's `loan_mn` (`scoring_service.effective_loan_mn`) = the larger of DSE's company-page figure and the accounts' `total_debt`, accounts at most 2 years older than the reference year; ordinary companies only. Every page that shows or judges loans reads `loan_mn` (falls back to DSE's figure for older rows). DSE shows ৳0 for some companies with borrowings or leases.
+- **Mutual funds have no score** (kept in `companies` with `is_mutual_fund`): the portfolio takes names and closes from `GET /api/companies/quotes` (every listed code) and scores only for judgement (2026-12-17: a reader couldn't find their fund by name and it showed no value).
 - **Memory (Render 512 MB)**: never `list()` a year of `stock_prices`; aggregate in Mongo or stream with `.batch_size(1000)`. Thread pool capped (`THREADPOOL_SIZE` 20).
 
 ### Caches and freshness

@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import {
   getScores,
-  getAllCodes,
+  getAllQuotes,
   getRange52w,
   getWatchlistNews,
   getDividendsUpcoming,
@@ -16,6 +16,8 @@ import {
   getWatchlistGlance,
   flattenTiers,
   type ScoreItem,
+  type LivePrice,
+  type Quote,
   type ScoresResponse,
   type PortfolioHolding,
   type Range52wItem,
@@ -144,7 +146,7 @@ interface ComputedRow {
 
 function compute(
   holding: PortfolioHolding,
-  priceMap: Map<string, ScoreItem>,
+  priceMap: Map<string, LivePrice>,
   ranges: Map<string, Range52wItem>,
 ): ComputedRow {
   const item = priceMap.get(holding.trading_code);
@@ -291,9 +293,19 @@ export default function PortfolioClient() {
     const cached = readCache<ScoresResponse>(cacheKeys.scores);
     return flattenScores(cached);
   });
-  const [allCodes, setAllCodes] = useState<string[]>(
-    () => readCache<string[]>(cacheKeys.allCodes) ?? [],
-  );
+  const [quotes, setQuotes] = useState<Quote[]>(() => readCache<Quote[]>(cacheKeys.quotes) ?? []);
+  // Codes to search when adding a share: every listed one, mutual funds included.
+  const allCodes = useMemo(() => quotes.map((q) => q.code.toUpperCase()), [quotes]);
+  // Name and price of every holding: the scores, else the quote (2026-12-17: mutual
+  // funds have no score, so a fund showed no name, price or value).
+  const livePrices = useMemo(() => {
+    const m = new Map<string, LivePrice>();
+    for (const q of quotes) {
+      m.set(q.code.toUpperCase(), { ltp: q.ltp, change_pct: q.chg, company_name: q.name });
+    }
+    for (const [code, s] of priceMap) m.set(code, s);
+    return m;
+  }, [quotes, priceMap]);
   const [ranges, setRanges] = useState<Map<string, Range52wItem>>(new Map());
   const [dividends, setDividends] = useState<DividendsUpcoming | null>(
     () => readCache<DividendsUpcoming>(cacheKeys.dividends),
@@ -458,7 +470,7 @@ export default function PortfolioClient() {
     Promise.allSettled([
       apiGetPortfolio(pid),
       getScores(),
-      getAllCodes(),
+      getAllQuotes(),
       getDividendsUpcoming(),
       getMarketIndex(),
       getDividendCalendar(),
@@ -480,9 +492,8 @@ export default function PortfolioClient() {
           writeCache(cacheKeys.scores, s.value);
         }
         if (c.status === "fulfilled") {
-          const upper = c.value.map((x) => x.toUpperCase());
-          setAllCodes(upper);
-          writeCache(cacheKeys.allCodes, upper);
+          setQuotes(c.value);
+          writeCache(cacheKeys.quotes, c.value);
         }
         if (d.status === "fulfilled") {
           setDividends(d.value);
@@ -607,11 +618,11 @@ export default function PortfolioClient() {
   }, [newsCodesKey]);
 
   const rows = useMemo(
-    () => holdings.map((h) => compute(h, priceMap, ranges)),
-    [holdings, priceMap, ranges],
+    () => holdings.map((h) => compute(h, livePrices, ranges)),
+    [holdings, livePrices, ranges],
   );
 
-  const todayMove = useMemo(() => portfolioTodayMove(holdings, priceMap), [holdings, priceMap]);
+  const todayMove = useMemo(() => portfolioTodayMove(holdings, livePrices), [holdings, livePrices]);
 
   // Biggest value first unless the reader picked another order (kept on this device).
   const [sort, setSort] = useState<{ key: SortKey; dir: "asc" | "desc" }>({ key: "value", dir: "desc" });
@@ -708,7 +719,7 @@ export default function PortfolioClient() {
   const { isPremium, state: planState } = usePremium();
   // An extra portfolio kept from a free month that has ended: readable, not editable.
   const readOnly = !isMain && !isPremium;
-  const made = useMemo(() => moneyMade(holdings, priceMap, log, settings), [holdings, priceMap, log, settings]);
+  const made = useMemo(() => moneyMade(holdings, livePrices, log, settings), [holdings, livePrices, log, settings]);
 
   // Updates on the stocks in the open portfolio only — chapter 2 is about these.
   const heldUpper = useMemo(
@@ -2059,7 +2070,7 @@ export default function PortfolioClient() {
         <AddHoldingModal
           mode={addMode}
           allCodes={allCodes}
-          priceMap={priceMap}
+          priceMap={livePrices}
           existingCodes={existingCodes}
           initialCode={addInitial}
           watchCodes={watchCodes}
@@ -2198,7 +2209,7 @@ export default function PortfolioClient() {
               {holdings.map((h) => (
                 <option key={h.id} value={h.trading_code}>
                   {h.trading_code}
-                  {priceMap.get(h.trading_code)?.company_name ? ` · ${priceMap.get(h.trading_code)?.company_name}` : ""}
+                  {livePrices.get(h.trading_code)?.company_name ? ` · ${livePrices.get(h.trading_code)?.company_name}` : ""}
                 </option>
               ))}
             </select>

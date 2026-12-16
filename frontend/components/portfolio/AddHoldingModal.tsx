@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { apiAddHolding, type PortfolioHolding, type PortfolioLogEntry, type ScoreItem } from "@/lib/api";
+import { apiAddHolding, type PortfolioHolding, type PortfolioLogEntry, type LivePrice } from "@/lib/api";
 import { companyShort, taka } from "@/lib/formatters";
 import Button from "@/components/ui/Button";
 import Sheet from "@/components/ui/Sheet";
@@ -18,7 +18,7 @@ interface Props {
    *  one owned, the owned ones as picks); "add" (recording the shares you have). */
   mode?: "buy" | "add";
   allCodes: string[];
-  priceMap: Map<string, ScoreItem>;
+  priceMap: Map<string, LivePrice>;
   existingCodes: Set<string>;
   onClose: () => void;
   /** Called with the server's authoritative holdings (and log) after a successful add. */

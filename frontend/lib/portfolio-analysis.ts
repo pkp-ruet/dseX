@@ -37,7 +37,7 @@ export type AnalysisLang = "en" | "bn";
  */
 export function portfolioTodayMove(
   holdings: PortfolioHolding[],
-  priceMap: Map<string, ScoreItem>,
+  priceMap: Map<string, Pick<ScoreItem, "ltp" | "change_pct">>,
   /** The day's move with a record date's dividend / bonus taken out (bundle
    *  `ex_moves`) — DSE's raw change reads it as a fall (2026-11-04). */
   exMoves?: Record<string, number>,

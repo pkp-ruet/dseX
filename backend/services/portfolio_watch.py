@@ -232,6 +232,7 @@ def _red_flag_event(code: str, change: dict) -> Optional[dict]:
 
 
 _DECISION_LEVEL = {"buy": "good", "wait": "watch", "no_reason": "watch", "avoid": "bad", "unrated": "watch"}
+_PRICE_LEVEL = {"Low": "good", "Fair": "watch", "High": "watch"}
 
 
 def _price_view_event(code: str, change: dict) -> Optional[dict]:

@@ -765,6 +765,24 @@ export async function getAllCodes(): Promise<string[]> {
   return apiFetch<string[]>("/api/companies/codes", 86400);
 }
 
+/** Name and official close of every listed code, mutual funds included (the
+ *  scores leave funds out). The portfolio reads it for shares with no score. */
+export interface Quote {
+  code: string;
+  name: string | null;
+  ltp: number | null;
+  /** Today's change, %. */
+  chg: number | null;
+}
+
+/** What the portfolio needs to value a holding: a scored company's row or a
+ *  quote, whichever there is. */
+export type LivePrice = Pick<ScoreItem, "ltp" | "change_pct" | "company_name">;
+
+export async function getAllQuotes(): Promise<Quote[]> {
+  return apiFetch<Quote[]>("/api/companies/quotes", 300);
+}
+
 export async function getCompanyDetail(code: string): Promise<CompanyDetail> {
   return apiFetch<CompanyDetail>(`/api/company/${code.toUpperCase()}`, 86400);
 }

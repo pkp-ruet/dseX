@@ -69,7 +69,8 @@ export const cacheKeys = {
   dividends: `${CACHE_PREFIX}dividends`,
   /** Trimmed `/api/dividend-calendar` (record dates only) for the portfolio page. */
   dividendCalendar: `${CACHE_PREFIX}dividendCalendar`,
-  allCodes: `${CACHE_PREFIX}allCodes`,
+  /** `/api/companies/quotes`: every listed code's name and close (funds included). */
+  quotes: `${CACHE_PREFIX}quotes`,
   marketIndex: `${CACHE_PREFIX}marketIndex`,
   marketState: `${CACHE_PREFIX}marketState`,
   /** `/api/home/today`: the home's week strip, today's lists, the shortcut numbers. */

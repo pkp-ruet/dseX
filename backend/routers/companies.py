@@ -4,7 +4,7 @@ from fastapi import APIRouter, HTTPException
 from backend.services.db_service import (
     get_company, load_latest_prices, load_price_history,
     load_financials, load_extended_financials, load_shareholdings,
-    load_company_news, load_dividend_declarations, load_all_company_codes,
+    load_company_news, load_dividend_declarations, load_all_company_codes, load_companies,
     compute_52w_range, compute_52w_traded, compute_signal_flags, load_news_for_codes,
     load_market_news, load_settled_actions, adjust_price_rows,
 )
@@ -50,9 +50,39 @@ def _int_or_none(v):
     return int(f)
 
 
+def _finite(v) -> Optional[float]:
+    """A number JSON can carry, else None."""
+    try:
+        f = float(v)
+    except (TypeError, ValueError):
+        return None
+    return f if math.isfinite(f) else None
+
+
 @router.get("/api/companies/codes")
 def get_all_codes() -> list[str]:
     return load_all_company_codes()
+
+
+@router.get("/api/companies/quotes")
+def get_all_quotes() -> list[dict]:
+    """Name and official close of every listed code, mutual funds included
+    (2026-12-17: the portfolio read names and prices from the scores, which
+    leave funds out, so a fund could not be found by name and showed no value)."""
+    prices = load_latest_prices()
+    out = []
+    for c in load_companies():
+        code = str(c.get("trading_code") or "").upper()
+        if not code:
+            continue
+        p = prices.get(code) or {}
+        out.append({
+            "code": code,
+            "name": c.get("company_name") or None,
+            "ltp": _finite(p.get("ltp")),
+            "chg": _finite(p.get("change_pct")),
+        })
+    return out
 
 
 @router.get("/api/news/multi")
