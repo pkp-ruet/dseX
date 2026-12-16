@@ -34,6 +34,10 @@ jobs:
       NEXT_PUBLIC_VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
       # Error reports name the build they came from (lib/report-error.ts).
       NEXT_PUBLIC_COMMIT: ${{ github.sha }}
+      # One mark per deploy (a rerun of the same commit is a new build with
+      # other chunk files). A tab whose mark differs from /version.json is
+      # running an old build: it reloads instead of reporting (lib/report-error.ts).
+      NEXT_PUBLIC_BUILD_ID: ${{ github.run_id }}-${{ github.run_attempt }}
       # Lets the build's backend requests skip the per-address rate limits.
       REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
     steps:

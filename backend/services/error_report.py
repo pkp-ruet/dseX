@@ -39,9 +39,36 @@ _NOISE = [
 ]
 
 
+_FRAME_LINE = re.compile(r"^\s*(at\s|\S*@)")
+
+
+def _no_frame_of_ours(stack: str) -> bool:
+    """A browser stack whose frames never touch our bundle (`/_next/`): a
+    script the browser itself injected (Chrome on iPhone reports its own as
+    page lines, e.g. `/buy-list:199` of a one-line HTML page) or code a tool
+    ran through eval (`eval_script:1`). A stack with no frames is kept."""
+    frames = [ln for ln in (stack or "").splitlines() if _FRAME_LINE.match(ln)]
+    return bool(frames) and not any("/_next/" in ln for ln in frames)
+
+
 def is_noise(message: str, stack: str = "") -> bool:
     text = f"{message or ''}\n{stack or ''}"
-    return any(p.search(text) for p in _NOISE)
+    return any(p.search(text) for p in _NOISE) or _no_frame_of_ours(stack)
+
+
+# Crawlers that run our JS: they render a page long after fetching it, so a
+# redeploy in between gives a "missing chunk" that no reader ever sees
+# (2026-12-15: five of thirteen reports were OAI-SearchBot).
+_BOT_UA = re.compile(
+    r"googlebot|bingbot|applebot|yandex|baiduspider|duckduckbot|bytespider|petalbot"
+    r"|oai-searchbot|gptbot|chatgpt-user|claudebot|perplexity|ahrefs|semrush|mj12bot"
+    r"|facebookexternalhit|headlesschrome|lighthouse|compatible; [\w.-]*bot",
+    re.I,
+)
+
+
+def is_bot(ua: str) -> bool:
+    return bool(_BOT_UA.search(ua or ""))
 
 
 def clean_text(value, limit: int) -> str:

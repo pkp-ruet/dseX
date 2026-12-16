@@ -52,7 +52,7 @@ def record(source: str, message: str, stack: str = "", path: str = "", where: Op
         stack = er.clean_text(stack, er.MAX_STACK)
         path = er.clean_text(path, er.MAX_PATH)
         where = er.clean_text(where, er.MAX_WHERE) or None
-        if source == "client" and er.is_noise(message, stack):
+        if source == "client" and (er.is_noise(message, stack) or er.is_bot(ua)):
             return None
         sig = er.signature(source, message, stack, path, where)
         now = datetime.now(timezone.utc)

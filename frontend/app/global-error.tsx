@@ -7,7 +7,7 @@ import ErrorState from "@/components/ui/ErrorState";
 import { T } from "@/components/i18n/T";
 import { LANG_BOOT_SCRIPT, DEFAULT_LANG } from "@/lib/lang";
 import { THEME_BOOT_SCRIPT } from "@/lib/theme";
-import { clearPageCaches, reportError } from "@/lib/report-error";
+import { clearPageCaches, reportPageCrash } from "@/lib/report-error";
 
 /**
  * The last boundary: a crash in the root layout itself (navbar, providers),
@@ -16,7 +16,7 @@ import { clearPageCaches, reportError } from "@/lib/report-error";
  */
 export default function GlobalError({ error }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
-    reportError(error, "route:global", "global");
+    reportPageCrash(error, "route:global", "global");
     clearPageCaches();
   }, [error]);
 

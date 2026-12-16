@@ -4,7 +4,7 @@ import { startTransition, useEffect, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import ErrorState from "@/components/ui/ErrorState";
 import { T } from "@/components/i18n/T";
-import { clearPageCaches, reportError } from "@/lib/report-error";
+import { clearPageCaches, reportPageCrash } from "@/lib/report-error";
 
 interface Props {
   error: Error & { digest?: string };
@@ -28,7 +28,8 @@ export default function RouteError({ error, reset, where, title, links }: Props)
   const serverSide = Boolean(error.digest);
 
   useEffect(() => {
-    reportError(error, `route:${where}`, serverSide ? "server-render" : "route");
+    // A tab running an old build reloads instead (lib/report-error.ts).
+    reportPageCrash(error, `route:${where}`, serverSide ? "server-render" : "route");
     clearPageCaches();
   }, [error, where, serverSide]);
 

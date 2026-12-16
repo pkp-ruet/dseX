@@ -35,6 +35,28 @@ def test_noise_is_dropped():
         assert er.is_noise(m), m
     assert er.is_noise("x", "at chrome-extension://abc/content.js:1:1")
     assert not er.is_noise("TypeError: Cannot read properties of undefined (reading 'localeCompare')", STACK_A)
+    # Safari's frame format is ours too.
+    assert not er.is_noise("x", "31825@https://www.topstockbd.com/_next/static/chunks/app/page-73ef1dab.js:1:43423")
+    # A stack with no frames at all is kept.
+    assert not er.is_noise("x", "")
+
+
+def test_a_stack_that_never_touches_our_bundle_is_dropped():
+    # Real reports, 2026-12-15: Chrome on iPhone's own script (page lines of a
+    # one-line HTML page) and a tool running the page through eval.
+    ios = "@https://www.topstockbd.com/buy-list:199:68\nCk@https://www.topstockbd.com/:236:377"
+    assert er.is_noise("RangeError: Maximum call stack size exceeded.", ios)
+    assert er.is_noise("TypeError: not a function", "    at value (eval_script:1:240927)\n    at ui (eval_script:1:94106)")
+
+
+def test_crawlers_are_bots_and_phones_are_not():
+    oai = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) "
+           "Chrome/131.0.0.0 Safari/537.36; compatible; OAI-SearchBot/1.4; +https://openai.com/searchbot")
+    assert er.is_bot(oai)
+    assert er.is_bot("Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)")
+    for ua in ("Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 Version/26.6.1 Mobile/15E148 Safari/604.1",
+               "Mozilla/5.0 (Linux; Android 10; Cubot P40) AppleWebKit/537.36 Chrome/158.0.0.0 Mobile Safari/537.36", ""):
+        assert not er.is_bot(ua), ua
 
 
 def test_path_pattern():
