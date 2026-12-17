@@ -37,7 +37,9 @@ def verify_password(plain: str, hashed: Optional[str]) -> bool:
 # JWT helpers
 # ---------------------------------------------------------------------------
 
-def create_access_token(user_id: str) -> str:
+def create_access_token(user_id: str, via: Optional[str] = None) -> str:
+    """`via="google"` marks a session started with Google sign-in; renewals carry
+    it forward. Only such sessions get admin powers (`entitlements.admin_session`)."""
     now = datetime.now(timezone.utc)
     payload = {
         "sub": user_id,
@@ -45,6 +47,8 @@ def create_access_token(user_id: str) -> str:
         "iat": now,
         "exp": now + timedelta(minutes=JWT_EXPIRE_MINUTES),
     }
+    if via:
+        payload["via"] = via
     return jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
 
 
@@ -184,12 +188,12 @@ _PUBLIC_FIELDS = (
 
 def public_user(user: dict) -> dict:
     """The browser-facing slice of a sanitized user, plus `is_admin`."""
-    from backend.services.entitlements import is_admin, plan_fields
+    from backend.services.entitlements import admin_session, plan_fields
 
     out = {k: user.get(k) for k in _PUBLIC_FIELDS}
     out["watchlist"] = out["watchlist"] or []
     out["total_visits"] = out["total_visits"] or 0
-    out["is_admin"] = is_admin(user)
+    out["is_admin"] = admin_session(user)
     # How the account signs in (the profile's Sign-in row). Left out only when
     # the database can't be read, and the profile then hides the row.
     out["google_linked"] = bool(user.get("google_id"))

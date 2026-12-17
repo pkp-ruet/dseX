@@ -68,23 +68,26 @@ def _as_utc(value) -> Optional[datetime]:
     return value if value.tzinfo else value.replace(tzinfo=timezone.utc)
 
 
-# Accounts created before this moment keep admin on their email alone; any later
-# one needs a verified email (Google sign-in). Register never verifies an email,
-# so before 2026-10-28 anyone could register an ADMIN_EMAILS address that had no
-# account yet and become admin.
-ADMIN_UNVERIFIED_BEFORE = datetime(2026, 10, 28, 18, 0, tzinfo=timezone.utc)
 
 
 def is_admin(user: Optional[dict]) -> bool:
-    """THE admin rule (admin routes, scores refresh, /me `is_admin`, premium)."""
+    """THE admin rule: an ADMIN_EMAILS address that Google has verified.
+    Register never verifies an email, so a password-only account is never admin
+    (2026-12-18: the pre-2026-10-28 exemption was removed after an unverified
+    password admin was used in a probe)."""
     from backend.config import ADMIN_EMAILS
 
     if not user or (user.get("email") or "").lower() not in ADMIN_EMAILS:
         return False
-    if user.get("email_verified") is True:
-        return True
-    created = _as_utc(user.get("created_at"))
-    return bool(created and created < ADMIN_UNVERIFIED_BEFORE)
+    return user.get("email_verified") is True
+
+
+def admin_session(user: Optional[dict]) -> bool:
+    """Admin powers for this request: an admin account AND a session started
+    with Google sign-in (the token's `via` claim, put on the user by
+    `routers.auth.get_current_user` as `_session_via`). A guessed or reused
+    password on an admin account opens nothing (2026-12-18)."""
+    return is_admin(user) and (user or {}).get("_session_via") == "google"
 
 
 def is_premium(user: Optional[dict], now: Optional[datetime] = None) -> bool:

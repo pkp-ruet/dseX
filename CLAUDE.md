@@ -124,7 +124,7 @@ Enforced by `npm run lint` → `scripts/design-lint.mjs`.
 
 ### Auth
 
-- `routers/auth.py` `get_current_user` / `get_current_admin_user`. **Admin = `entitlements.is_admin`** (email in `ADMIN_EMAILS` **and** verified or created before the cut-off).
+- `routers/auth.py` `get_current_user` / `get_current_admin_user`. **Admin = `entitlements.is_admin`** (email in `ADMIN_EMAILS` **and** Google-verified; no exemption for old accounts). **Admin powers = `admin_session`**: also needs a session started with Google sign-in (token claim `via: "google"`, carried on renewal; set on the request's user as `_session_via`) — a password session on an admin account opens nothing (lockdown 2026-12-18, after a probe used an unverified password admin to grant Premium). Admin writes and refused admin-list attempts are stored in `admin_actions` (`services/admin_audit.py`, 180 days).
 - Tokens last 30 days and renew on `POST /api/auth/ping` after a day. Only login tokens decode (`decode_access_claims`); `tokens_valid_after` revokes. Email unsubscribe/open tokens never work as logins.
 - Google sign-in (`POST /api/auth/google`) matches by `google_id`, then email (an unverified password is dropped when linking), else creates. Adding a password to a Google account needs a fresh Google confirm (`POST /api/auth/password`, refusals are 403s, never 401).
 

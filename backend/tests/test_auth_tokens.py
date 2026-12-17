@@ -75,3 +75,9 @@ def test_verify_password_without_a_hash():
     assert verify_password("x", "not-a-bcrypt-hash") is False
     h = hash_password("secret")
     assert verify_password("secret", h) and not verify_password("nope", h)
+
+
+def test_google_sessions_are_marked():
+    # Only a token made by Google sign-in carries via=google (admin powers).
+    assert decode_access_claims(create_access_token("u1", via="google"))["via"] == "google"
+    assert "via" not in decode_access_claims(create_access_token("u1"))

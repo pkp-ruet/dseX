@@ -8,7 +8,7 @@ from typing import Literal, Optional
 from backend.services import grade_rules
 from fastapi import APIRouter, Depends, Header, HTTPException, Response
 from backend.routers.auth import get_current_user_optional
-from backend.services.entitlements import is_admin as _is_admin
+from backend.services.entitlements import admin_session as _is_admin
 from backend.services.scoring_service import (
     build_scores_df, invalidate_scores_cache, reload_after_scrape,
 )

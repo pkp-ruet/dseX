@@ -52,10 +52,21 @@ def test_admin_needs_a_verified_email_on_new_accounts():
     assert not ent.is_admin(new)
     assert not is_premium(new, NOW)
     assert ent.is_admin({**new, "email_verified": True})
-    # Accounts that already existed keep admin on their email.
-    assert ent.is_admin({"email": "boss@example.com", "created_at": datetime(2025, 1, 5)})
+    # No exemption for old accounts any more (2026-12-18): an unverified
+    # password admin from before 2026-10-28 was used in a probe.
+    assert not ent.is_admin({"email": "boss@example.com", "created_at": datetime(2025, 1, 5)})
     assert not ent.is_admin({"email": "someone@example.com", "email_verified": True})
     assert not ent.is_admin(None)
+
+
+def test_admin_powers_need_a_google_session():
+    boss = {"email": "boss@example.com", "email_verified": True}
+    assert ent.admin_session({**boss, "_session_via": "google"})
+    # The same admin signed in with a password (or an old token) gets nothing.
+    assert not ent.admin_session(boss)
+    assert not ent.admin_session({**boss, "_session_via": None})
+    assert not ent.admin_session({"email": "someone@example.com", "email_verified": True, "_session_via": "google"})
+    assert not ent.admin_session(None)
 
 
 def test_limits():

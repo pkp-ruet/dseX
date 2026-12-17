@@ -1,6 +1,6 @@
 from typing import Literal, Optional
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from backend.routers.auth import get_current_admin_user
@@ -204,7 +204,8 @@ class PremiumGrantBody(BaseModel):
 
 
 @router.post("/premium")
-def grant_premium_endpoint(body: PremiumGrantBody, _: dict = Depends(get_current_admin_user)):
+def grant_premium_endpoint(request: Request, body: PremiumGrantBody, admin: dict = Depends(get_current_admin_user)):
+    from backend.services import admin_audit
     from backend.services.auth_service import normalize_email
     from backend.services.entitlements import grant_premium
 
@@ -212,6 +213,8 @@ def grant_premium_endpoint(body: PremiumGrantBody, _: dict = Depends(get_current
     if not doc:
         raise HTTPException(status_code=404, detail="User not found")
     until = grant_premium(doc["user_id"], body.days)
+    admin_audit.record(request, admin, "allowed", {
+        "action": "premium_grant", "target": normalize_email(body.email), "days": body.days})
     return {"user_id": doc["user_id"], "premium_until": until.isoformat() if until else None}
 
 

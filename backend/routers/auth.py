@@ -2,7 +2,7 @@ import logging
 from datetime import datetime, timezone
 from typing import Optional
 
-from fastapi import APIRouter, HTTPException, Depends, Body
+from fastapi import APIRouter, HTTPException, Depends, Body, Request
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from pydantic import BaseModel, Field, field_validator
 
@@ -26,7 +26,7 @@ from backend.services.auth_service import (
     PASSWORD_MAX,
 )
 from backend.services.db_service import get_db
-from backend.services.entitlements import is_admin
+from backend.services.entitlements import admin_session
 from backend.services.rate_limit import LOGIN_FAILURES, retry_after
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
@@ -50,6 +50,7 @@ def get_current_user(
         raise HTTPException(status_code=401, detail="User not found")
     if token_revoked(claims, user):
         raise HTTPException(status_code=401, detail="Invalid or expired token")
+    user["_session_via"] = claims.get("via")
     return user
 
 
@@ -66,13 +67,28 @@ def get_current_user_optional(
     user = get_user_by_id(claims["sub"])
     if not user or not user.get("is_active") or token_revoked(claims, user):
         return None
+    user["_session_via"] = claims.get("via")
     return user
 
 
-def get_current_admin_user(current_user: dict = Depends(get_current_user)) -> dict:
-    if not is_admin(current_user):
+def get_current_admin_user(request: Request, current_user: dict = Depends(get_current_user)) -> dict:
+    """Admin routes: an admin account signed in with Google in this session.
+    Writes, and refused attempts by admin-list accounts, go to `admin_actions`."""
+    from backend.services import admin_audit
+    from backend.services.entitlements import is_admin
+
+    if not admin_session(current_user):
+        if is_admin(current_user) or _on_admin_list(current_user):
+            admin_audit.record(request, current_user, "refused")
         raise HTTPException(status_code=403, detail="Forbidden")
+    if request.method not in admin_audit.READ_METHODS:
+        admin_audit.record(request, current_user, "allowed")
     return current_user
+
+
+def _on_admin_list(user: Optional[dict]) -> bool:
+    from backend.config import ADMIN_EMAILS
+    return bool(user) and (user.get("email") or "").lower() in ADMIN_EMAILS
 
 
 # ---------------------------------------------------------------------------
@@ -253,7 +269,8 @@ def google_sign_in(body: GoogleAuthRequest):
     user = sanitize_user(user_doc)
     # A new Google account's document has no password field at all.
     user["has_password"] = bool(user_doc.get("password_hash"))
-    token = create_access_token(user["user_id"])
+    user["_session_via"] = "google"
+    token = create_access_token(user["user_id"], via="google")
     return {"access_token": token, "token_type": "bearer", "user": public_user(user)}
 
 
@@ -304,7 +321,7 @@ def set_password(body: SetPasswordRequest, current_user: dict = Depends(get_curr
     out = {"ok": True, "changed": changed, "user": public_user({**user, "has_password": True})}
     if changed:
         # The change signed out every earlier sign-in, this device's too.
-        out["access_token"] = create_access_token(uid)
+        out["access_token"] = create_access_token(uid, via=current_user.get("_session_via"))
     return out
 
 
@@ -364,5 +381,5 @@ def ping(
     # get_current_user already checked this token, so its claims are valid.
     claims = decode_access_claims(creds.credentials) if creds else None
     if claims and should_renew(claims):
-        return {"ok": True, "access_token": create_access_token(uid)}
+        return {"ok": True, "access_token": create_access_token(uid, via=claims.get("via"))}
     return {"ok": True}
