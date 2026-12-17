@@ -12,7 +12,7 @@ Mockups for the user = a simple HTML page artifact, never a design canvas.
 
 ## Stack
 
-- **Backend**: Python 3.11 · FastAPI · MongoDB Atlas · pymongo. JWT (HS256, `python-jose`) + `bcrypt`; Google Sign-In verified with `google-auth` (needs `requests` in `backend/requirements.txt`).
+- **Backend**: Python 3.11 · FastAPI · MongoDB Atlas · pymongo. JWT (HS256, `PyJWT`, replaced the unmaintained python-jose 2026-12-18) + `bcrypt`; Google Sign-In verified with `google-auth` (needs `requests` in `backend/requirements.txt`).
 - **Frontend**: Next.js 15 App Router · React 19 · TypeScript · Tailwind · Recharts. `@react-oauth/google`.
 - **Scrapers**: Python (requests + BeautifulSoup + lxml). No Streamlit.
 - **Deployment**: frontend on **Cloudflare Workers** (OpenNext `@opennextjs/cloudflare`, Workers Paid; `frontend/wrangler.jsonc`, `frontend/open-next.config.ts`, R2 page cache, D1 tags, Durable Object queue; setup in `frontend/CLOUDFLARE.md`). Backend on Render, DB on Atlas.

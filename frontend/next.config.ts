@@ -1,5 +1,43 @@
 import type { NextConfig } from "next";
 
+// ---------------------------------------------------------------------------
+// Content-Security-Policy (2026-12-18, after a scripted probe). Login tokens
+// live in localStorage, so the policy's job is to keep an injected script from
+// loading code or sending data anywhere but here, the API and Google.
+// 'unsafe-inline' stays in script-src: Next writes each page's data as inline
+// scripts, and nonces would make every ISR page dynamic. Hosts allowed:
+//   API (NEXT_PUBLIC_API_URL) · Google Analytics (googletagmanager, GA) ·
+//   Google sign-in (accounts.google.com/gsi). Nothing else loads from outside.
+// Anything the browser blocks is reported to /admin/errors as "CSP blocked …"
+// (components/system/ErrorReporter.tsx). A new outside service goes here.
+// ---------------------------------------------------------------------------
+const API_ORIGIN = (() => {
+  try {
+    return new URL(process.env.NEXT_PUBLIC_API_URL || "https://dsex.onrender.com").origin;
+  } catch {
+    return "https://dsex.onrender.com";
+  }
+})();
+const DEV = process.env.NODE_ENV !== "production";
+const GA = "https://*.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com";
+const GSI = "https://accounts.google.com/gsi/";
+const CSP = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${DEV ? " 'unsafe-eval'" : ""} https://*.googletagmanager.com https://accounts.google.com/gsi/client`,
+  `style-src 'self' 'unsafe-inline' ${GSI}style`,
+  `img-src 'self' data: blob: ${GA}`,
+  "font-src 'self' data:",
+  `connect-src 'self' ${API_ORIGIN} ${GA} ${GSI}${DEV ? " ws: wss:" : ""}`,
+  `frame-src ${GSI}`,
+  "worker-src 'self'",
+  "manifest-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+  ...(API_ORIGIN.startsWith("https:") ? ["upgrade-insecure-requests"] : []),
+].join("; ");
+
 const nextConfig: NextConfig = {
   trailingSlash: false,
   env: {
@@ -18,6 +56,9 @@ const nextConfig: NextConfig = {
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
+          { key: "Content-Security-Policy", value: CSP },
+          // HTTPS only for a year; browsers ignore it on plain-http localhost.
+          { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
         ],
       },
       {

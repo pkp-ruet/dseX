@@ -6,7 +6,8 @@ import uuid
 _DHAKA_TZ = ZoneInfo("Asia/Dhaka")  # DSE timezone, fixed UTC+6 (no DST)
 
 import bcrypt as _bcrypt
-from jose import jwt, JWTError
+import jwt
+from jwt import PyJWTError as JWTError
 
 from backend.config import JWT_SECRET, JWT_ALGORITHM, JWT_EXPIRE_MINUTES
 from backend.services.db_service import get_db
@@ -57,7 +58,8 @@ def decode_access_claims(token: str) -> Optional[dict]:
     also carry `typ: "access"` (older ones have no `typ` and stay valid until
     they expire)."""
     try:
-        payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+        # leeway: PyJWT refuses an `iat` a few seconds ahead of this server's clock
+        payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM], leeway=60)
     except JWTError:
         return None
     if payload.get("purpose") or "exp" not in payload or not payload.get("sub"):

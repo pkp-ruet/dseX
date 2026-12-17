@@ -21,7 +21,17 @@ from backend.routers import home_today
 from backend.routers import stock_reads
 from backend.routers import errors
 
-app = FastAPI(title="dseX API", version="1.0.0")
+# API docs (/docs, /redoc, /openapi.json) only off Render: in production they
+# handed anyone a full map of every endpoint (2026-12-18, after a scripted probe).
+# Render sets RENDER=true on its own; API_DOCS=1 turns them back on there.
+_SHOW_DOCS = not os.getenv("RENDER") or os.getenv("API_DOCS") == "1"
+app = FastAPI(
+    title="dseX API",
+    version="1.0.0",
+    docs_url="/docs" if _SHOW_DOCS else None,
+    redoc_url="/redoc" if _SHOW_DOCS else None,
+    openapi_url="/openapi.json" if _SHOW_DOCS else None,
+)
 
 # ---------------------------------------------------------------------------
 # Unhandled exceptions (backend/services/error_capture.py): stored in

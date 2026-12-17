@@ -2,8 +2,8 @@
 Email sending (Resend + Brevo transactional APIs) + signed link tokens.
 
 No SMTP and no new dependency — both providers are reached over the `requests`
-lib the backend already ships, and link tokens reuse the existing `python-jose`
-JWT machinery (signed with JWT_SECRET). Used by the re-engagement campaign
+lib the backend already ships, and link tokens reuse the existing PyJWT
+machinery (signed with JWT_SECRET). Used by the re-engagement campaign
 flow (campaign_service / routers).
 
 `send_transactional` is a thin dispatcher: it tries providers in
@@ -17,7 +17,8 @@ from datetime import datetime, timezone
 from typing import Optional
 
 import requests
-from jose import jwt, JWTError
+import jwt
+from jwt import PyJWTError as JWTError
 
 from backend.config import (
     JWT_SECRET,

@@ -1,7 +1,7 @@
 """Login tokens vs email-link tokens, and password checks (pure, no DB)."""
 from datetime import datetime, timedelta, timezone
 
-from jose import jwt
+import jwt
 
 from backend.config import JWT_ALGORITHM, JWT_SECRET
 from backend.services.auth_service import (

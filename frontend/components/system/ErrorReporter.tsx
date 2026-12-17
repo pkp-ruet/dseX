@@ -19,11 +19,29 @@ export default function ErrorReporter() {
     const onRejection = (ev: PromiseRejectionEvent) => {
       reportError(ev.reason, "promise", "rejection");
     };
+    // The Content-Security-Policy (next.config.ts) blocked something: a host we
+    // forgot to allow shows up on /admin/errors before a reader finds the
+    // broken part. Host only, never the full address (it could carry a token).
+    // Extensions' own blocks and inline/eval blocks tell us nothing to allow.
+    const onCsp = (ev: SecurityPolicyViolationEvent) => {
+      if (ev.sourceFile && !ev.sourceFile.startsWith(window.location.origin)) return;
+      let host = "";
+      try {
+        const url = new URL(ev.blockedURI);
+        if (url.protocol !== "https:" && url.protocol !== "http:" && url.protocol !== "wss:") return;
+        host = url.host;
+      } catch {
+        return;
+      }
+      reportError(`CSP blocked ${ev.effectiveDirective} from ${host}`, "csp", "csp");
+    };
     window.addEventListener("error", onError);
     window.addEventListener("unhandledrejection", onRejection);
+    document.addEventListener("securitypolicyviolation", onCsp);
     return () => {
       window.removeEventListener("error", onError);
       window.removeEventListener("unhandledrejection", onRejection);
+      document.removeEventListener("securitypolicyviolation", onCsp);
     };
   }, []);
   return null;
