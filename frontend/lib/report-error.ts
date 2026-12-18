@@ -49,6 +49,21 @@ function isChunkError(error: unknown): boolean {
   return e?.name === "ChunkLoadError" || /Loading (CSS )?chunk \S+ failed/i.test(String(e?.message ?? ""));
 }
 
+/* Code from an older deploy that the browser still had saved, running beside
+ * this build's files (2026-12-18: Chrome reused 30-day-old pages and page data
+ * from its own cache; `worker.ts` now stops that, but copies already saved
+ * live on). It shows as an error thrown while a module first runs (the top
+ * frame is a webpack module factory, named by its number: "at 26251 (…)"), or
+ * React getting `undefined` for a component (React error 130). The tab has the current
+ * build, so `isStaleTab` can't see it; one reload fetches fresh pages. */
+const MODULE_FACTORY_FRAME = /\n\s*at \d+ \([^)\s]*\/_next\/static\/chunks\//;
+
+function isOldCodeError(error: unknown): boolean {
+  const e = error as { message?: unknown; stack?: unknown } | null;
+  const stack = String(e?.stack ?? "");
+  return MODULE_FACTORY_FRAME.test(stack) || /Minified React error \x23130\b/.test(String(e?.message ?? ""));
+}
+
 const RELOAD_KEY = "dsex.stale-reload";
 
 /** Reload once per page and build; false when already tried (or no storage
@@ -74,15 +89,17 @@ function reloadOnce(): boolean {
 export function reportPageCrash(error: unknown, where: string, kind: string): void {
   if (typeof window === "undefined") return;
   void isStaleTab().then((stale) => {
-    if ((stale || isChunkError(error)) && reloadOnce()) return;
+    if ((stale || isChunkError(error) || isOldCodeError(error)) && reloadOnce()) return;
     if (!stale) send(error, where, kind);
   });
 }
 
 export function reportError(error: unknown, where: string, kind = "crash"): void {
   if (typeof window === "undefined") return;
-  // Checked before sending: a stale tab's crash is not ours to fix.
+  // Checked before sending: a stale tab's crash is not ours to fix. Old saved
+  // code reloads once; if the crash survives the reload, it is reported.
   void isStaleTab().then((stale) => {
+    if (!stale && isOldCodeError(error) && reloadOnce()) return;
     if (!stale) send(error, where, kind);
   });
 }

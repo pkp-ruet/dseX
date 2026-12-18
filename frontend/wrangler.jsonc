@@ -4,7 +4,9 @@
   // One-time setup (bucket, database, secrets): see CLOUDFLARE.md.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "topstockbd",
-  "main": ".open-next/worker.js",
+  // worker.ts wraps .open-next/worker.js: pages and page data get
+  // `Cache-Control: private, no-cache` for browsers (see the file).
+  "main": "worker.ts",
   "compatibility_date": "2026-10-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": {

@@ -19,6 +19,7 @@ Mockups for the user = a simple HTML page artifact, never a design canvas.
   - **Both deploys are manual** (user decision): backend = Render's Manual Deploy; frontend = run `.github/workflows/deploy-frontend.yml` by hand. Never add a push trigger or auto-deploy.
   - **Backend first** when the frontend needs a new endpoint: wait until Render says Live, then run the frontend workflow (the build reads the backend and fails on a missing endpoint). `GET /health` returns `commit`.
   - After deploying a **scoring change**: `POST /api/scores/refresh?recompute=true` with an admin Bearer token (the stored snapshot is served until then).
+  - **Worker entry is `frontend/worker.ts`** (wraps `.open-next/worker.js`, re-exports `DOQueueHandler`): pages and RSC data go to browsers as `Cache-Control: private, no-cache`. Next's `s-maxage…, stale-while-revalidate=30 days` with no validators let Chrome reuse old-deploy pages whose old chunks crashed beside new code (2026-12-18, "undefined reading EXCELLENT"). `lib/report-error.ts` reloads once on such old-code errors.
   - No `export const runtime = "edge"` (OpenNext has none). OpenNext doesn't support Windows builds — use WSL for `npm run deploy` locally. A local `next build` reads `.env.local` (`API_URL=http://localhost:8000`).
   - Share images (`next/og`): every element with more than one child needs `display: "flex"`; write mixed text as one template string.
 
