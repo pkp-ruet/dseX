@@ -36,15 +36,15 @@ export const metadata: Metadata = {
 const FAQ = [
   {
     q: "How does the portfolio builder pick the shares?",
-    a: "It starts only from the companies our analysis rates strong: a profit in the latest results, no serious warnings, loans under what they have saved, and traded enough. Each share gets a job: hold steady, pay cash, grow, or bought at a low price. What your money is for decides how much goes to each job. No share gets more than 20% of the money and no business more than 30%.",
+    a: "It starts only from the category A companies our analysis rates strong: a profit in the latest results, no serious warnings, loans under what they have saved, and traded enough. Each share gets a job: hold steady, pay cash, grow, or bought at a low price. What your money is for decides how much goes to each job. No share gets more than 20% of the money, no business more than 30%, and a share picked to grow or for its low price at most 15%.",
     qBn: "পোর্টফোলিও বিল্ডার কীভাবে শেয়ার বাছাই করে?",
-    aBn: "বাছাই শুরু হয় শুধু আমাদের বিশ্লেষণে শক্তিশালী কোম্পানি থেকে, যেগুলোর সর্বশেষ আর্থিক ফলে মুনাফা আছে, গুরুতর সতর্কতা নেই, ঋণ রিজার্ভের চেয়ে কম এবং যথেষ্ট লেনদেন হয়। প্রতিটি শেয়ারের একটি ভূমিকা থাকে: স্থির ভিত্তি, নগদ আয়, প্রবৃদ্ধি বা কম দামে কেনা। আপনার লক্ষ্য অনুযায়ী ঠিক হয় কোন ভূমিকায় কতটা টাকা যাবে। কোনো শেয়ারে মোট টাকার 20%-এর বেশি রাখা হয় না, কোনো ব্যবসায় 30%-এর বেশি নয়।",
+    aBn: "বাছাই শুরু হয় শুধু আমাদের বিশ্লেষণে শক্তিশালী A ক্যাটাগরির কোম্পানি থেকে, যেগুলোর সর্বশেষ আর্থিক ফলে মুনাফা আছে, গুরুতর সতর্কতা নেই, ঋণ রিজার্ভের চেয়ে কম এবং যথেষ্ট লেনদেন হয়। প্রতিটি শেয়ারের একটি ভূমিকা থাকে: স্থির ভিত্তি, নগদ আয়, প্রবৃদ্ধি বা কম দামে কেনা। আপনার লক্ষ্য অনুযায়ী ঠিক হয় কোন ভূমিকায় কতটা টাকা যাবে। কোনো শেয়ারে মোট টাকার 20%-এর বেশি রাখা হয় না, কোনো ব্যবসায় 30%-এর বেশি নয়, আর প্রবৃদ্ধি বা কম দামের জন্য বাছাই করা শেয়ারে 15%-এর বেশি নয়।",
   },
   {
-    q: "Why does a share say “Wait for a better price”?",
-    a: "Some strong companies cost a little more today than we would pay. The plan keeps their money aside and gives the price to buy at, with a price alert one tap away.",
-    qBn: "কোনো শেয়ারে “ভালো দামের অপেক্ষা” লেখা থাকে কেন?",
-    aBn: "কিছু শক্তিশালী কোম্পানির দাম আজ আমাদের হিসাবের চেয়ে কিছুটা বেশি। পরিকল্পনা সেগুলোর টাকা আলাদা রাখে এবং কোন দামে কিনবেন তা জানিয়ে দেয়; এক ট্যাপেই প্রাইস অ্যালার্ট দেওয়া যায়।",
+    q: "Why does a share show a price to buy at?",
+    a: "Some strong companies cost a little more today than we would pay. The plan gives the price to buy them at, with a price alert one tap away.",
+    qBn: "কোনো শেয়ারে কেনার দাম দেওয়া থাকে কেন?",
+    aBn: "কিছু শক্তিশালী কোম্পানির দাম আজ আমাদের হিসাবের চেয়ে কিছুটা বেশি। পরিকল্পনা জানিয়ে দেয় কোন দামে কিনবেন; এক ট্যাপেই প্রাইস অ্যালার্ট দেওয়া যায়।",
   },
   {
     q: "Is it free?",
@@ -104,8 +104,8 @@ export default function PortfolioBuilderPage() {
           </>,
           <>
             Every share comes from the companies our analysis rates strong, the same grade you see on each stock page
-            and on the <Link href="/dsestockranking">company ranking</Link>. Shares that are worth buying today are
-            listed to buy now; a strong company whose price is a little high waits, with the price to buy it at. Once
+            and on the <Link href="/dsestockranking">company ranking</Link>. Each share comes with how many to buy and
+            at what price; a strong company whose price is a little high today comes with the price to buy it at. Once
             you have bought, add the shares to your <Link href="/portfolio">portfolio</Link> and we check them every
             day.
           </>,
@@ -118,8 +118,8 @@ export default function PortfolioBuilderPage() {
           </>,
           <>
             প্রতিটি শেয়ার আসে আমাদের বিশ্লেষণে শক্তিশালী কোম্পানি থেকে, প্রতিটি শেয়ারের পেজে আর{" "}
-            <Link href="/dsestockranking">কোম্পানির র‍্যাঙ্কিংয়ে</Link> যে গ্রেড দেখেন সেটিই। আজ কেনার মতো শেয়ার
-            এখনই কেনার অংশে থাকে; শক্তিশালী কোম্পানির দাম কিছুটা বেশি হলে তা অপেক্ষার অংশে যায়, সঙ্গে কোন দামে কিনবেন তা-ও। কেনার পর
+            <Link href="/dsestockranking">কোম্পানির র‍্যাঙ্কিংয়ে</Link> যে গ্রেড দেখেন সেটিই। প্রতিটি শেয়ারের সঙ্গে থাকে কতটি
+            কিনবেন আর কোন দামে; শক্তিশালী কোম্পানির দাম আজ কিছুটা বেশি হলে কোন দামে কিনবেন তা-ও দেওয়া থাকে। কেনার পর
             শেয়ারগুলো আপনার <Link href="/portfolio">পোর্টফোলিওতে</Link> যোগ করুন, আমরা প্রতিদিন যাচাই করব।
           </>,
         ]}

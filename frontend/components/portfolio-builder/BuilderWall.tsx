@@ -8,7 +8,7 @@ import { T } from "@/components/i18n/T";
 /**
  * The Premium wall (2026-11-23, user: "free user see the whole thing for the
  * first time but build again will open a premium wall for them"). Opens over
- * the free plan from Build again, "Not for me" or a new answer. The plan
+ * the free plan from Build again or a new answer. The plan
  * stays theirs: "Keep my plan" closes it.
  */
 export default function BuilderWall({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -47,7 +47,6 @@ export default function BuilderWall({ open, onClose }: { open: boolean; onClose:
           items={[
             { en: "Build again, as many times as you want", bn: "যতবার চান, আবার বানান" },
             { en: "Try another amount, purpose or kind of company", bn: "অন্য অঙ্ক, অন্য লক্ষ্য বা অন্য ধরনের কোম্পানি দিয়ে চেষ্টা করুন" },
-            { en: "Swap any share you don't want", bn: "যে শেয়ার পছন্দ নয়, বদলে নিন" },
             { en: "Your last 10 plans kept", bn: "শেষ 10টি পরিকল্পনা সংরক্ষিত থাকে" },
           ]}
         />

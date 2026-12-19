@@ -25,6 +25,14 @@ does in the mix. Plan + mockup: https://claude.ai/artifact/17PPMcRFtJd3S841YC97B
    taka with the broker fee set aside first, so a plan never costs more than
    the amount.
 
+The 2026-12-20 review (user: "improve our suggestion"): category A only in
+every plan (a B company paid a small dividend or none); "grows" needs five
+years of growth, not one good quarter, and a 3-month read counts for less;
+a company with a warning to read ranks a little lower; a "grows" or
+"low price" share takes at most ``RISKY_SHARE_MAX_PCT`` of the money (they
+were often a lone pick holding a fifth of it); the cash line says the taka
+the reader's own shares would bring, never "per ৳100".
+
 Never a performance claim or an expected return. The same answers on the
 same day give the same plan. Tests: ``backend/tests/test_portfolio_builder.py``.
 """
@@ -71,6 +79,10 @@ MAX_SHARES = 10
 # Spread lines. The portfolio check calls one share over 25% "Sell some" and
 # one business over 40% heavy, so a new plan stays well inside both.
 ONE_SHARE_MAX_PCT = 20.0
+# A "grows" or "low price" share carries more doubt (one good year, a price
+# low for a reason), so it takes less (2026-12-20, from 5 shares up).
+RISKY_JOBS = frozenset({"grow", "low"})
+RISKY_SHARE_MAX_PCT = 15.0
 SECTOR_MAX_PCT = 30.0
 FIN_MAX_PCT = 30.0
 # Each share's money under this much of what it trades on a normal day, so a
@@ -95,10 +107,17 @@ LEFT_NOTE_PCT = 10.0
 
 # Job lines.
 HOLD_MCAP_MN = 10_000             # ৳1,000 crore
+HOLD_MID_MCAP_MN = 7_500          # ৳750 crore, when profit has been steady (below)
+HOLD_MID_STABILITY = 0.9
 HOLD_TRADE_MN = 5.0               # ৳50 lakh a day
 CASH_YIELD_PCT = 4.0
 GROW_PCT = 10.0
 GROW_CAGR = 5.0                   # the 5-year profit growth part of the grade (0–10)
+GROW_LONG = 7.0                   # from here the words say it grew over 5 years
+# How much a profit move counts by how many months it covers.
+TREND_TRUST = ((3, 0.6), (6, 0.8))
+# A company with a warning worth reading ranks this much lower.
+WATCH_DISCOUNT = 0.9
 LOW_P4 = 6.0                      # under the middle of our fair price (5.5)
 # Likes.
 BIG_MCAP_MN = 50_000              # ৳5,000 crore
@@ -198,6 +217,14 @@ def share_cap_pct(n: int) -> float:
     return max(ONE_SHARE_MAX_PCT, 100.0 / n) if 0 < n < 5 else ONE_SHARE_MAX_PCT
 
 
+def job_cap_pct(job: str, n: int) -> float:
+    """One share's line in % of the new money: a "grows" or "low price"
+    share at most RISKY_SHARE_MAX_PCT from 5 shares (an equal part under 5)."""
+    if n >= 5 and job in RISKY_JOBS:
+        return min(share_cap_pct(n), RISKY_SHARE_MAX_PCT)
+    return share_cap_pct(n)
+
+
 def sector_cap_pct(n: int) -> float:
     return max(SECTOR_MAX_PCT, share_cap_pct(n))
 
@@ -285,10 +312,11 @@ def job_fits(c: dict) -> dict[str, float]:
     mcap = _n(c.get("mcap_mn")) or 0.0
     trade = trading_mn(c)
     cat = (c.get("cat") or "").strip().upper()
-    if cat == "A" and mcap >= HOLD_MCAP_MN and (trade is None or trade >= HOLD_TRADE_MN):
+    stab = _n(c.get("eps_stability"))
+    stab = 0.5 if stab is None else max(0.0, min(1.0, stab))
+    big = mcap >= HOLD_MCAP_MN or (mcap >= HOLD_MID_MCAP_MN and stab >= HOLD_MID_STABILITY)
+    if cat == "A" and big and (trade is None or trade >= HOLD_TRADE_MN):
         size = min(1.0, (mcap / 100_000) ** 0.5)
-        stab = _n(c.get("eps_stability"))
-        stab = 0.5 if stab is None else max(0.0, min(1.0, stab))
         out["hold"] = 0.5 * quality + 0.3 * size + 0.2 * stab
 
     y = _n(c.get("div_yield_pct"))
@@ -297,14 +325,26 @@ def job_fits(c: dict) -> dict[str, float]:
 
     trend = rl.profit_trend(c)[0]
     cagr = _n(c.get("p1_eps_cagr"))
-    if trend is not None and trend >= GROW_PCT and (cagr is None or cagr >= GROW_CAGR):
-        out["grow"] = 0.5 * min(trend, 60.0) / 60 + 0.3 * (cagr if cagr is not None else GROW_CAGR) / 10 + 0.2 * quality
+    # 2026-12-20: five years of growth, not one good quarter.
+    if trend is not None and trend >= GROW_PCT and cagr is not None and cagr >= GROW_CAGR:
+        out["grow"] = 0.3 * trend_trust(c) * min(trend, 60.0) / 60 + 0.5 * cagr / 10 + 0.2 * quality
 
     p4 = _n(c.get("p4_val"))
     conf = ((c.get("fair_value") or {}).get("confidence") or "").lower()
     if p4 is not None and p4 >= LOW_P4 and conf != "low":
         out["low"] = 0.6 * min(1.0, (p4 - 5.5) / 3) + 0.4 * quality
     return out
+
+
+def trend_trust(c: dict) -> float:
+    """How much this year's profit move counts: a 3-month read less than a year."""
+    if _n(c.get("interim_eps_yoy_pct")) is None:
+        return 1.0
+    months = _n(c.get("interim_months"))
+    for upto, trust in TREND_TRUST:
+        if months is not None and months <= upto:
+            return trust
+    return 1.0
 
 
 def price_state(c: dict) -> Optional[str]:
@@ -336,6 +376,9 @@ def left_out(c: dict, answers: dict, per_share: float, mine: Optional[dict] = No
             return "held"
         if room(c, answers["amount"], mine) < per_share * MIN_ROOM_PART:
             return "heavy"
+    # Category A only (2026-12-20): B means a small dividend or none last year.
+    if (c.get("cat") or "").strip().upper() != "A":
+        return "category"
     leave = set(answers.get("leave_out") or [])
     sc = c.get("sector_class") or "GENERAL"
     if "banks" in leave and sc in _LENDERS:
@@ -345,7 +388,7 @@ def left_out(c: dict, answers: dict, per_share: float, mine: Optional[dict] = No
     if "tobacco" in leave and "tobacco" in f"{c.get('name') or ''} {c.get('sector') or ''}".lower():
         return "leave_out"
     if answers.get("purpose") == "safe":
-        if (c.get("cat") or "").strip().upper() != "A" or _financial(c):
+        if _financial(c):
             return "safe"
         loans = _n(c.get("loan_pct_mcap"))
         if loans is not None and loans > SAFE_LOANS_PCT:
@@ -383,6 +426,8 @@ def _value(c: dict, fit: float, likes: set[str], state: str, mine: Optional[dict
     bonus = 1 + 0.25 * len(traits(c) & likes)
     conv = (_n(c.get("conviction")) or 50.0) / 100
     v = fit * bonus * (0.5 + 0.5 * conv) * (1.0 if state == "now" else 0.8)
+    if c.get("risk"):
+        v *= WATCH_DISCOUNT
     if mine is not None and (c.get("sector") or "") not in mine["sector"]:
         v *= NEW_BUSINESS_BONUS
     return v
@@ -474,14 +519,15 @@ def limits(chosen: list[dict], amount: float, mine: Optional[dict] = None) -> tu
         groups = [(idx, sector_cap_pct(n)) for idx in by_sector.values() if len(idx) > 1]
         if len(fin) > 1:
             groups.append((fin, FIN_MAX_PCT))
-        return [share_cap_pct(n)] * n, groups
+        return [job_cap_pct(p["job"], n) for p in chosen], groups
 
     total = mine["total"]
 
     def pct(taka: float) -> float:
         return max(0.0, min(100.0, taka / amount * 100)) if amount > 0 else 0.0
 
-    shares = [pct(ONE_SHARE_MAX_PCT / 100 * total - mine["code"].get(p["c"].get("code"), 0.0)) for p in chosen]
+    shares = [min(pct(ONE_SHARE_MAX_PCT / 100 * total - mine["code"].get(p["c"].get("code"), 0.0)),
+                  job_cap_pct(p["job"], n)) for p in chosen]
     groups = [(idx, pct(SECTOR_MAX_PCT / 100 * total - mine["sector"].get(sec, 0.0))) for sec, idx in by_sector.items()]
     if fin:
         groups.append((fin, pct(FIN_MAX_PCT / 100 * total - mine["fin"])))
@@ -582,20 +628,35 @@ def _group(c: dict) -> tuple[str, str]:
     return TIER_WORDS.get(key, "Unrated"), TIER_WORDS_BN.get(key, "রেটিং নেই")
 
 
-def why(c: dict, job: str) -> dict:
-    """One sentence on why this share is in the plan, in its job's words."""
+def why(c: dict, job: str, qty: Optional[int] = None) -> dict:
+    """One sentence on why this share is in the plan, in its job's words.
+    ``qty`` = the plan's shares, so the cash line can say the reader's taka."""
     g_en, g_bn = _group(c)
     if job == "hold":
         cr_en, cr_bn = _crore(_n(c.get("mcap_mn")) or 0.0)
+        stab = _n(c.get("eps_stability"))
+        if stab is not None and stab >= HOLD_MID_STABILITY:
+            return _bi(f"A big company worth {cr_en} whose profit has held up for 5 years, {g_en.lower()} on our checks.",
+                       f"{cr_bn} বাজার মূলধনের বড় কোম্পানি, 5 বছর ধরে মুনাফা স্থির; আমাদের মূল্যায়নে {g_bn}।")
         return _bi(f"A big, steady company worth {cr_en}, {g_en.lower()} on our checks.",
                    f"{cr_bn} বাজার মূলধনের বড়, স্থিতিশীল কোম্পানি, আমাদের মূল্যায়নে {g_bn}।")
     if job == "cash":
-        y = _r(_n(c.get("div_yield_pct")) or 0.0)
-        return _bi(f"Paid cash in each of the last 5 years: about ৳{y} a year on every ৳100 at today's price.",
-                   f"টানা 5 বছর নগদ ডিভিডেন্ড দিয়েছে। আজকের দামে বছরে প্রায় {y}% ইল্ড।")
+        dps = cash_ps(c)
+        if qty and dps:
+            got = qty * dps * (1 - DIV_TAX_PCT / 100)
+            return _bi(f"Paid cash in each of the last 5 years. At last year's dividend, these shares would bring "
+                       f"about {_taka(got)} a year after tax.",
+                       f"টানা 5 বছর নগদ ডিভিডেন্ড দিয়েছে। গত বছরের হারে এই শেয়ারগুলো থেকে করের পর বছরে প্রায় "
+                       f"{_taka(got)} আসবে।")
+        return _bi("Paid cash in each of the last 5 years, and the dividend looks steady.",
+                   "টানা 5 বছর নগদ ডিভিডেন্ড দিয়েছে, ডিভিডেন্ড স্থির মনে হচ্ছে।")
     if job == "grow":
         t, t_en, t_bn = rl.profit_trend(c)
         t = _r(t or 0.0, 0)
+        cagr = _n(c.get("p1_eps_cagr"))
+        if cagr is not None and cagr >= GROW_LONG:
+            return _bi(f"Profit up {t}% ({t_en}), and it has grown over the last 5 years too.",
+                       f"মুনাফা {t}% বেড়েছে ({t_bn}), গত 5 বছরেও মুনাফা বেড়েছে।")
         return _bi(f"Profit up {t}% ({t_en}), and the company is {g_en.lower()} on our checks.",
                    f"মুনাফা {t}% বেড়েছে ({t_bn}), আর আমাদের মূল্যায়নে কোম্পানিটি {g_bn}।")
     fv = c.get("fair_value") or {}
@@ -745,7 +806,7 @@ def build(cands: list[dict], answers: dict, fdr_rate: Optional[float] = None,
         cash_year += cy
         g_en, g_bn = _group(c)
         adds = mine is not None and c["code"] in mine["code"]
-        reason = why(c, r["job"])
+        reason = why(c, r["job"], r["qty"])
         if adds:
             reason = _bi(f"You already own it. {reason['en']}", f"শেয়ারটি আপনার পোর্টফোলিওতে আছে। {reason['bn']}")
         items.append({
@@ -808,6 +869,27 @@ def build(cands: list[dict], answers: dict, fdr_rate: Optional[float] = None,
                        for h in sorted(held_rows, key=lambda h: -(_n(h.get("value")) or 0))]
         out["notes"] = mine_notes(mine, held_rows, answers["amount"]) + stronger_notes(held_rows, cands) + plan_notes
     return out
+
+
+# The guest sample (2026-12-20): what a plan looks like before signing in.
+SAMPLE_ANSWERS = {"amount": 100_000, "purpose": "mix", "horizon": "gt3", "likes": [], "leave_out": [],
+                  "exclude": [], "start": "fresh"}
+
+
+def masked(plan: dict) -> dict:
+    """A plan with the companies held back: each share's job, business, group
+    and money (to the nearest ৳100, so a price can't be worked back), no
+    name, code, count or reason. The first plan is free once signed in."""
+    items = [{"job": i["job"], "state": i["state"], "sector": i.get("sector"), "sector_bn": i.get("sector_bn"),
+              "tier": i.get("tier"), "group": i.get("group"),
+              "amount": int(round((i.get("amount") or 0) / 100.0)) * 100,
+              "weight_pct": round(i.get("weight_pct") or 0)}
+             for i in plan.get("items") or []]
+    t = plan.get("totals") or {}
+    return {"answers": {k: plan["answers"][k] for k in ("amount", "purpose")}, "as_of": plan.get("as_of"),
+            "items": items, "jobs": plan.get("jobs") or [],
+            "totals": {k: t.get(k) for k in ("amount", "cash_year", "shares", "businesses", "now_count", "wait_count")},
+            "pool": plan.get("pool")}
 
 
 def summary(doc: dict) -> dict:

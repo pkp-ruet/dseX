@@ -135,6 +135,7 @@ RULES: list[Rule] = [
     _rule("set-password", "POST", r"^/api/auth/password$", 10 * PER_HOUR, 5),
     # Expensive public compute.
     _rule("sample-plan", "GET", r"^/api/portfolio/sample-plan$", 20, 10),
+    _rule("builder-sample", "GET", r"^/api/portfolio-builder/sample$", 20, 10),
     _rule("glance", "GET", r"^/api/watchlist/glance$", 30, 15),
     _rule("watch-updates", "GET", r"^/api/watchlist/updates$", 30, 15),
     _rule("news-multi", "GET", r"^/api/news/multi$", 30, 15),

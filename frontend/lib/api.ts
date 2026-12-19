@@ -11,7 +11,7 @@ import type {
 } from "@/lib/research-reports";
 import type { StockReport } from "@/lib/stock-report";
 import type { BuyList } from "@/lib/buy-list";
-import type { BuilderAnswers, BuildResult, KeptPlan, KeptPlans } from "@/lib/portfolio-builder";
+import type { BuilderAnswers, BuildResult, KeptPlan, KeptPlans, SamplePlan } from "@/lib/portfolio-builder";
 import type { SurveyState, Answers as SurveyAnswers, AnswerValue as SurveyAnswerValue } from "@/lib/survey";
 
 /**
@@ -3431,4 +3431,11 @@ export async function apiGetBuilderPlans(): Promise<KeptPlans> {
 
 export async function apiGetBuilderPlan(id: string): Promise<KeptPlan> {
   return apiAuthFetch(`/api/user/portfolio-builder/${encodeURIComponent(id)}`);
+}
+
+/** Public: today's ৳1 lakh plan with the companies held back (the sign-in card). */
+export async function getBuilderSample(): Promise<SamplePlan> {
+  const res = await fetch(`${getApiUrl()}/api/portfolio-builder/sample`, { cache: "no-cache" });
+  if (!res.ok) throw new Error(`builder sample ${res.status}`);
+  return (await res.json()) as SamplePlan;
 }

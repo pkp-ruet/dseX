@@ -346,3 +346,57 @@ def test_taka_grouping():
     assert pb._taka(100000) == "৳1,00,000"
     assert pb._taka(12345678) == "৳1,23,45,678"
     assert pb._taka(950) == "৳950"
+
+
+# --- the 2026-12-20 review -------------------------------------------------
+
+def test_every_plan_is_category_a():
+    mk = _market() + [_c("BCAT", sector="Jute", cat="B", conviction=99.0, mcap_mn=90_000.0)]
+    for purpose in pb.PURPOSES:
+        codes = {i["code"] for i in pb.build(mk, _ans(purpose=purpose))["items"]}
+        assert "BCAT" not in codes, purpose
+
+
+def test_grows_needs_five_years_not_one_good_quarter():
+    one_quarter = _c("JUMP", interim_eps_yoy_pct=80.0, p1_eps_cagr=1.0)
+    assert "grow" not in pb.job_fits(one_quarter)
+    assert "grow" not in pb.job_fits(_c("NOCAGR", interim_eps_yoy_pct=80.0, p1_eps_cagr=None))
+    long_run = _c("STEADY", interim_eps_yoy_pct=20.0, p1_eps_cagr=9.0)
+    assert "grow" in pb.job_fits(long_run)
+    short = pb.job_fits({**long_run, "interim_months": 3})["grow"]
+    year = pb.job_fits({**long_run, "interim_months": 12})["grow"]
+    assert short < year
+
+
+def test_a_warning_ranks_a_little_lower():
+    clean, warned = _c("CLEAN"), _c("WARNED", risk={"en": "x", "bn": "y", "level": "amber"})
+    assert pb._value(warned, 0.8, set(), "now") < pb._value(clean, 0.8, set(), "now")
+
+
+@pytest.mark.parametrize("purpose", list(pb.PURPOSES))
+def test_grows_and_low_price_take_less(purpose):
+    plan = pb.build(_market(), _ans(purpose=purpose))
+    if len(plan["items"]) >= 5:
+        for i in plan["items"]:
+            if i["job"] in pb.RISKY_JOBS:
+                assert i["weight_pct"] <= pb.RISKY_SHARE_MAX_PCT + 0.5, i
+
+
+def test_cash_line_says_the_readers_taka():
+    plan = pb.build(_market(), _ans(purpose="income"))
+    cash = [i for i in plan["items"] if i["job"] == "cash"]
+    assert cash
+    for i in cash:
+        assert "৳100" not in i["why"]["en"] and pb._taka(i["cash_year"]) in i["why"]["en"]
+
+
+def test_guest_sample_holds_the_companies_back():
+    plan = pb.build(_market(), dict(pb.SAMPLE_ANSWERS))
+    m = pb.masked(plan)
+    assert m["items"] and len(m["items"]) == len(plan["items"])
+    text = repr(m)
+    for i in plan["items"]:
+        assert i["code"] not in text and i["name"] not in text
+    for i in m["items"]:
+        assert set(i) == {"job", "state", "sector", "sector_bn", "tier", "group", "amount", "weight_pct"}
+        assert i["amount"] % 100 == 0

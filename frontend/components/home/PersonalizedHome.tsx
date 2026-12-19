@@ -39,6 +39,7 @@ import MarketLine from "@/components/home/personalized/MarketLine";
 import PremiumPromoCard from "@/components/home/personalized/PremiumPromoCard";
 import Shortcuts from "@/components/home/daily/Shortcuts";
 import WeekOnDse from "@/components/home/daily/WeekOnDse";
+import BuilderFeature from "@/components/home/daily/BuilderFeature";
 import BuyListFeature from "@/components/home/daily/BuyListFeature";
 import ExploreIntro from "@/components/home/daily/ExploreIntro";
 
@@ -292,6 +293,17 @@ export default function PersonalizedHome() {
         {/* The Buy List, featured near the top (2026-12-06). */}
         <SectionBoundary where="home:BuyListFeature">
           <BuyListFeature lang={lang} data={todayFresh?.buy_list} premium={isPremium} />
+        </SectionBoundary>
+
+        {/* The portfolio builder (2026-12-20, user: "its hard to find. make a
+            promotion in homepage"): how to split money across strong shares,
+            right after the list of which ones. */}
+        <SectionBoundary where="home:BuilderFeature">
+          <BuilderFeature
+            lang={lang}
+            kept={(user?.builder?.count ?? 0) > 0}
+            firstFree={!user?.builder?.free_used}
+          />
         </SectionBoundary>
 
         <div className="hm-mline">

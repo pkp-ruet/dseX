@@ -852,3 +852,56 @@ html[data-signed-in="1"] .home-landing { display: none; }
 }
 .hm-sc-a:active .hm-sc-ic { transform: scale(0.95); }
 .hm-sc-ic { border-radius: 50%; }
+
+/* ---------- The portfolio builder (2026-12-20) ----------
+   User: "its hard to find. make a promotion in homepage". After the Buy List
+   card on both homes: a teal-edged card (teal = the builder, blue = the
+   Buy List and Explore), a tinted band with the mark, title and line, then
+   the shape of a plan in the plan's job colours (`[data-job]` from
+   portfolio-builder.css), the three questions and one button. From 1024px
+   it spans the page: band left, shape and button right. */
+.hm-bld {
+  display: grid; min-width: 0; overflow: hidden;
+  border: 1px solid rgb(var(--info-rgb) / 0.4); border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.hm-bld-band {
+  display: flex; align-items: flex-start; gap: var(--space-4);
+  padding: var(--space-6) var(--space-4) var(--space-4) calc(var(--space-4) + var(--space-1));
+  background: rgb(var(--info-rgb) / 0.08);
+}
+.hm-bld-mark {
+  flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 999px;
+  background: var(--info); color: var(--on-fill);
+}
+.hm-bld-head { display: grid; gap: var(--space-1); min-width: 0; }
+.hm-bld-eye { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-size: var(--fs-2xs); font-weight: 600; color: var(--info); }
+.hm-bld-free {
+  display: inline-flex; align-items: center; min-height: 22px; padding: 0 var(--space-2); border-radius: 999px;
+  background: rgb(var(--positive-rgb) / 0.12); color: var(--positive); font-size: var(--fs-2xs); font-weight: 600;
+}
+.hm-bld-h { font-size: var(--fs-xl); font-weight: 700; line-height: 1.25; color: var(--text); text-wrap: balance; }
+.hm-bld-lead { margin-top: var(--space-1); font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }
+.hm-bld-body { display: grid; gap: var(--space-4); padding: var(--space-4) var(--space-4) calc(var(--space-4) + var(--space-1)) calc(var(--space-4) + var(--space-1)); }
+.hm-bld-shape { display: grid; gap: var(--space-2); }
+.hm-bld-bar { display: flex; gap: 3px; height: 12px; border-radius: 999px; overflow: hidden; }
+.hm-bld-bar i { display: block; height: 100%; background: var(--job); }
+.hm-bld-jobs { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; padding: 0; list-style: none; }
+.hm-bld-jobs li { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-xs); font-weight: 600; color: var(--text); }
+.hm-bld-jobs i { width: 10px; height: 10px; border-radius: 3px; background: var(--job); }
+.hm-bld-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.hm-bld-steps li {
+  display: grid; justify-items: start; gap: 6px; padding: var(--space-3);
+  border: 1px solid var(--border); border-radius: var(--radius);
+  font-size: var(--fs-xs); font-weight: 600; line-height: 1.35; color: var(--text);
+}
+.hm-bld-n {
+  display: grid; place-items: center; width: 24px; height: 24px; border-radius: 999px;
+  border: 1.5px solid var(--info); color: var(--info); font-size: var(--fs-2xs); font-weight: 600;
+}
+.hm-bld-btn { gap: var(--space-2); }
+@media (min-width: 1024px) {
+  .hm-bld { grid-column: 1 / -1; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .hm-bld-band { padding: var(--space-8) var(--space-6); }
+  .hm-bld-body { align-content: center; padding: var(--space-6) var(--space-8); border-left: 1px solid rgb(var(--info-rgb) / 0.2); }
+}

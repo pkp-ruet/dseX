@@ -209,15 +209,6 @@ export default function BuilderClient() {
     toTop();
   };
 
-  const notForMe = (code: string) => {
-    if (!shown) return;
-    if (freeUsed) {
-      setWall(true);
-      return;
-    }
-    build({ ...shown.plan.answers, exclude: [...shown.plan.answers.exclude, code] });
-  };
-
   const followAll = async () => {
     if (!shown) return;
     const codes = shown.plan.items.map((i) => i.code);
@@ -288,7 +279,6 @@ export default function BuilderClient() {
           currentId={shown.id}
           building={building}
           onBuildAgain={buildAgain}
-          onNotForMe={notForMe}
           onBought={() => setBought(true)}
           onFollowAll={followAll}
           onAlert={setAlertFor}

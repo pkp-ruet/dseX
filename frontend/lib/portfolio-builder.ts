@@ -5,7 +5,7 @@
  * mockup: https://claude.ai/artifact/17PPMcRFtJd3S841YC97BM.
  *
  * Signed in only. A free reader's first plan is open in full; Build again
- * (a new answer, "Not for me") is Premium; Premium builds as often as it likes.
+ * (a new answer) is Premium; Premium builds as often as it likes.
  */
 import type { GlanceRow, PortfolioHolding, ScoreItem } from "@/lib/api";
 import type { ComputedRow } from "@/lib/portfolio-analysis";
@@ -50,6 +50,15 @@ export const AMOUNT_CHIPS: { value: number; label: Bi }[] = [
   { value: 100_000, label: { en: "৳1 lakh", bn: "৳1 লাখ" } },
   { value: 500_000, label: { en: "৳5 lakh", bn: "৳5 লাখ" } },
 ];
+
+/** Mirrors backend `MIX`: how the purpose splits the money across jobs, in %.
+ *  The question shows it as a small bar under each purpose (2026-12-20). */
+export const PURPOSE_MIX: Record<Purpose, Partial<Record<Job, number>>> = {
+  income: { hold: 30, cash: 50, low: 20 },
+  growth: { hold: 30, grow: 40, low: 30 },
+  safe: { hold: 60, cash: 40 },
+  mix: { hold: 35, cash: 25, grow: 20, low: 20 },
+};
 
 export const PURPOSE_WORDS: Record<Purpose, { name: Bi; line: Bi; chip: Bi }> = {
   income: {
@@ -293,6 +302,31 @@ export function planChecks(plan: BuilderPlan, priceMap: Map<string, ScoreItem>, 
 /** Every code a plan touches (its shares and the reader's own). */
 export function planCodes(plan: BuilderPlan): string[] {
   return [...new Set([...plan.items.map((i) => i.code), ...(plan.held ?? []).map((h) => h.code)].map((c) => c.toUpperCase()))];
+}
+
+/** The plan as a plain list to send a broker (2026-12-20): one line a share,
+ *  code, how many, at what price ("or less" for a share whose price is a
+ *  little high today). */
+export function brokerList(plan: BuilderPlan, bn: boolean): string {
+  return plan.items
+    .map((i) =>
+      i.state === "wait"
+        ? `${i.code}  ${i.qty} @ ${unitPrice(i.wait_under)} ${bn ? "বা কমে" : "or less"}`
+        : `${i.code}  ${i.qty} @ ${unitPrice(i.price)}`,
+    )
+    .join("\n");
+}
+
+/** Today's ৳1 lakh plan with the companies held back (`GET
+ *  /api/portfolio-builder/sample`, backend `portfolio_builder.masked`): what a
+ *  guest sees on the sign-in card. */
+export interface SamplePlan {
+  answers: { amount: number; purpose: Purpose };
+  as_of: string | null;
+  items: { job: Job; state: "now" | "wait"; sector: string | null; sector_bn: string | null; tier: string; group: Bi; amount: number; weight_pct: number }[];
+  jobs: (Bi & { job: Job; amount: number; pct: number })[];
+  totals: { amount: number; cash_year: number; shares: number; businesses: number; now_count: number; wait_count: number };
+  pool: { strong: number; fit: number } | null;
 }
 
 /** "৳1,00,000" in the Bangladeshi grouping (lakh / crore), whole taka. */

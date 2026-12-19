@@ -6,6 +6,7 @@ import GuestShares from "@/components/home/guest/GuestShares";
 import Shortcuts from "@/components/home/daily/Shortcuts";
 import WeekOnDse from "@/components/home/daily/WeekOnDse";
 import BuyListFeature from "@/components/home/daily/BuyListFeature";
+import BuilderFeature from "@/components/home/daily/BuilderFeature";
 import ExploreIntro from "@/components/home/daily/ExploreIntro";
 import { shortcutLines } from "@/lib/home-today";
 import type { HomeToday, MarketIndexData, MarketStateData } from "@/lib/api";
@@ -63,6 +64,8 @@ export default function GuestHome({ d }: { d: GuestHomeData }) {
           bn={<BuyListFeature lang="bn" data={today.buy_list} premium={false} />}
         />
       )}
+      {/* The portfolio builder after the Buy List (2026-12-20). */}
+      <TBlock en={<BuilderFeature lang="en" />} bn={<BuilderFeature lang="bn" />} />
       <GuestShares rows={d.shares} />
       <div className="hm-mline">
         <TBlock

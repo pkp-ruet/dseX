@@ -9,6 +9,8 @@ Signed in only (user decision: "user must sign in to use this builder").
                                              second is ``403 limit_reached:portfolio_builder``.
 - ``GET  /api/user/portfolio-builder``       the reader's kept plans (summaries) + the newest
 - ``GET  /api/user/portfolio-builder/{id}``  one kept plan
+- ``GET  /api/portfolio-builder/sample``      public: today's ৳1 lakh plan with the
+                                             companies held back (the sign-in card, 2026-12-20)
 """
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
@@ -17,6 +19,12 @@ from backend.routers.auth import get_current_user
 from backend.services import portfolio_builder_service as svc
 
 router = APIRouter(prefix="/api/user", tags=["portfolio-builder"])
+public_router = APIRouter(prefix="/api", tags=["portfolio-builder"])
+
+
+@public_router.get("/portfolio-builder/sample")
+def get_sample():
+    return svc.sample()
 
 
 class BuildRequest(BaseModel):

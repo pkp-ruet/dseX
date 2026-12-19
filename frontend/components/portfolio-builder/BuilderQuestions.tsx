@@ -10,6 +10,8 @@ import {
   DEFAULT_ANSWERS,
   HORIZONS,
   HORIZON_WORDS,
+  JOBS,
+  JOB_WORDS,
   LEAVE_OUT,
   LEAVE_WORDS,
   LIKES,
@@ -18,6 +20,7 @@ import {
   MAX_LIKES,
   MIN_AMOUNT,
   PURPOSES,
+  PURPOSE_MIX,
   PURPOSE_WORDS,
   shareCount,
   taka,
@@ -31,6 +34,8 @@ import {
  * progress bar; from 900px all three side by side on one card with one
  * button. Every question already has an answer, so "Build my portfolio"
  * works at once. When building again the last answers come filled in.
+ * 2026-12-20: each purpose shows how it splits the money (`PURPOSE_MIX`,
+ * the plan's job colours), and the amount says about how much each share gets.
  */
 export default function BuilderQuestions({
   answers,
@@ -214,8 +219,8 @@ export default function BuilderQuestions({
                 />
               ) : (
                 <T
-                  en={`With ${taka(amount)} we pick ${shareCount(amount)} shares.`}
-                  bn={`${taka(amount)} দিয়ে ${shareCount(amount)}টি শেয়ার বাছাই করা হবে।`}
+                  en={`With ${taka(amount)} we pick ${shareCount(amount)} shares, about ${taka(perShare(amount))} each.`}
+                  bn={`${taka(amount)} দিয়ে ${shareCount(amount)}টি শেয়ার বাছাই করা হবে, প্রতিটিতে প্রায় ${taka(perShare(amount))}।`}
                 />
               )}
             </p>
@@ -252,6 +257,7 @@ export default function BuilderQuestions({
                   <span>
                     <T en={PURPOSE_WORDS[p].line.en} bn={PURPOSE_WORDS[p].line.bn} />
                   </span>
+                  <MixBar purpose={p} />
                 </span>
               </button>
             ))}
@@ -363,5 +369,34 @@ export default function BuilderQuestions({
         </p>
       </div>
     </section>
+  );
+}
+
+/** About how much one share gets, to the nearest ৳100. */
+function perShare(amount: number): number {
+  return Math.round(amount / shareCount(amount) / 100) * 100;
+}
+
+/** How a purpose splits the money: a thin bar in the plan's job colours and
+ *  the jobs' names, biggest part first. */
+function MixBar({ purpose }: { purpose: (typeof PURPOSES)[number] }) {
+  const mix = PURPOSE_MIX[purpose];
+  const jobs = JOBS.filter((j) => (mix[j] ?? 0) > 0).sort((a, b) => (mix[b] ?? 0) - (mix[a] ?? 0));
+  return (
+    <span className="pbq-mix">
+      <span className="pbq-mix-bar" aria-hidden="true">
+        {jobs.map((j) => (
+          <i key={j} data-job={j} style={{ width: `${mix[j]}%` }} />
+        ))}
+      </span>
+      <span className="pbq-mix-words">
+        {jobs.map((j) => (
+          <span key={j} data-job={j}>
+            <i aria-hidden="true" />
+            <T en={JOB_WORDS[j].en} bn={JOB_WORDS[j].bn} />
+          </span>
+        ))}
+      </span>
+    </span>
   );
 }

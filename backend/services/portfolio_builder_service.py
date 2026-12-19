@@ -108,6 +108,14 @@ def preview(answers: dict, holdings: Optional[list[dict]] = None) -> dict:
     return pb.build(p["cands"], answers, fdr_rate=_fdr_rate(), as_of=p.get("as_of"), holdings=held)
 
 
+@_ttl_cache(900)
+def sample() -> dict:
+    """The guest sample: ৳1 lakh, "a bit of everything", today, companies held back."""
+    p = pool()
+    plan = pb.build(p["cands"], dict(pb.SAMPLE_ANSWERS), fdr_rate=_fdr_rate(), as_of=p.get("as_of"))
+    return pb.masked(plan)
+
+
 def _now() -> datetime:
     return datetime.now(timezone.utc)
 
