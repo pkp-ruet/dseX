@@ -121,11 +121,15 @@ export default function PremiumPromo({
   const g = analysis.grade;
   // Counts only: how many good things and things to watch, never which
   // (`tally` counts before the short lists are cut; older backends send none).
-  const nGood = analysis.tally?.good ?? analysis.good?.length ?? 0;
-  const nWatch = analysis.tally?.watch ?? analysis.watch?.length ?? 0;
+  // The Analysis tab's own lists (`plain.good` / `plain.worries`) when sent, so
+  // the card and the tab count the same things (2026-12-19 review: KOHINOOR's
+  // card said "2 good, 2 to watch" while its analysis listed 3 of each).
+  const plain = analysis.plain ?? null;
+  const nGood = plain ? plain.good.length : analysis.tally?.good ?? analysis.good?.length ?? 0;
+  const nWatch = plain ? plain.worries.length : analysis.tally?.watch ?? analysis.watch?.length ?? 0;
   const serious = analysis.tally?.serious ?? 0;
   // One real line free on every share: the first good thing.
-  const freeGood = analysis.good?.[0] ?? null;
+  const freeGood = (plain ? plain.good[0] : analysis.good?.[0]) ?? null;
   const restGood = Math.max(0, nGood - (freeGood ? 1 : 0));
   const found = foundLine(name, nGood, nWatch);
   const nChanges = analysis.changes?.length ?? 0;

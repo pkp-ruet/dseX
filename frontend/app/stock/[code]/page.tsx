@@ -71,7 +71,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   const ltpFmt = ltp != null ? (ltp >= 100 ? Math.round(ltp).toLocaleString() : ltp.toFixed(1)) : "--";
   const chgFmt = changePct != null ? `${changePct >= 0 ? "+" : ""}${changePct.toFixed(1)}` : null;
-  const epsFmt = eps != null ? eps.toFixed(1) : null;
+  // Two decimals and the year, as the Numbers tab shows it (one decimal read as
+  // a third EPS beside the cover's 12-month figure).
+  const epsFmt = eps != null ? `${eps.toFixed(2)} (${latestFin.year})` : null;
   const divFmt = divPct != null ? Math.round(divPct) : null;
 
   const details: string[] = [];

@@ -54,6 +54,9 @@ OWNER_TREND_DAYS = 490
 CASH_WEAK_RATIO = 50.0
 # ... and at or above this is a strong year.
 CASH_STRONG_RATIO = 80.0
+# "Almost all of the profit came in as cash" from here (2026-12-19 review: 78%
+# and 86% read "almost all"); 60 up to it reads "most".
+CASH_ALMOST_ALL = 90.0
 # "Cash fell while profit rose" only counts when profit rose at least this much.
 CASH_GAP_PROFIT_RISE_PCT = 10.0
 # Notices older than this don't raise a flag (governance_items uses a year too).
@@ -238,6 +241,16 @@ def _day_short(v) -> tuple[str, str]:
     if not d:
         return "", ""
     return f"{d.day} {_MON_EN[d.month]}", f"{d.day} {_MON_BN[d.month]}"
+
+
+def _day_when(v, today) -> tuple[str, str]:
+    """"11 Mar" in today's year, "11 Mar 2027" in another: a 2027 rating due
+    "around 16 Mar" read as the past one (2026-12-19 review), while every
+    sentence stays within its three numbers."""
+    d, t = _d(v), _d(today)
+    if d and t and d.year != t.year:
+        return _day(d)
+    return _day_short(v)
 
 
 def _mon(v) -> tuple[str, str]:
@@ -863,7 +876,7 @@ def build_this_year(inp: dict) -> Optional[dict]:
             prev_ann = next((a for a in annuals if a["year"] == table["fy_end"].year - 1), None)
             if bar is None and prev_ann:
                 bar = _f(prev_ann.get("eps"))
-        d_en, d_bn = _day_short(next_info["date"])
+        d_en, d_bn = _day_when(next_info["date"], inp.get("today"))
         if next_info["date"]:
             when_en = f"The next results, for {qwords['en']}, should come {'around' if next_info['approx'] else 'on'} {d_en}"
             when_bn = f"এরপর {name_bn} আসার কথা {d_bn}{' নাগাদ' if next_info['approx'] else ''}"
@@ -944,12 +957,18 @@ def build_cash(inp: dict, this_year: Optional[dict] = None) -> Optional[dict]:
         return None
     notices = inp.get("notices") or {}
     years: dict[int, tuple[float, str]] = {}
+    # DSE's yearly profit (৳ mn) for accounts with a cash line but no profit
+    # line (GP: no cash answer and no chart, 2026-12-19 review).
+    dse_profit = {r["_year"]: _f(r.get("profit_mn")) * 1e6 for r in _sorted_fin(inp.get("financials") or [])
+                  if _f(r.get("profit_mn")) is not None and not r.get("provisional")}
     for r in inp.get("extended_financials") or []:
         try:
             y = int(r.get("year"))
         except (TypeError, ValueError):
             continue
         np_, ocf = _f(r.get("net_profit")), _f(r.get("operating_cf"))
+        if np_ is None:
+            np_ = dse_profit.get(y)
         if np_ and np_ > 0 and ocf is not None:
             years[y] = (_clamp_ratio(ocf / np_ * 100.0), "accounts")
     for a in _annuals(notices):
@@ -996,7 +1015,7 @@ def build_cash(inp: dict, this_year: Optional[dict] = None) -> Optional[dict]:
     else:
         part_en, part_bn = (
             ("all of the profit it showed came in as real money", "যে মুনাফা দেখানো হয়েছে, তার পুরোটাই নগদে হাতে এসেছে") if lat >= 100
-            else ("almost all of the profit it showed came in as real money", "যে মুনাফা দেখানো হয়েছে, তার প্রায় পুরোটাই নগদে হাতে এসেছে") if lat >= 80
+            else ("almost all of the profit it showed came in as real money", "যে মুনাফা দেখানো হয়েছে, তার প্রায় পুরোটাই নগদে হাতে এসেছে") if lat >= CASH_ALMOST_ALL
             else ("most of the profit it showed came in as real money", "যে মুনাফা দেখানো হয়েছে, তার বেশিরভাগই নগদে হাতে এসেছে") if lat >= 60
             else ("about half of the profit it showed came in as real money", "যে মুনাফা দেখানো হয়েছে, তার প্রায় অর্ধেক নগদে হাতে এসেছে") if lat >= 45
             else ("less than half of the profit it showed came in as real money", "যে মুনাফা দেখানো হয়েছে, তার অর্ধেকেরও কম নগদে হাতে এসেছে") if lat >= 25
@@ -1058,7 +1077,7 @@ def build_cash(inp: dict, this_year: Optional[dict] = None) -> Optional[dict]:
     watch = None
     nxt = (this_year or {}).get("next") if this_year else None
     if nxt and nxt.get("date"):
-        d_en, d_bn = _day_short(nxt["date"])
+        d_en, d_bn = _day_when(nxt["date"], inp.get("today"))
         watch = bi(f"We check this again when the next results come, around {d_en}.",
                    f"পরের ফল আসার কথা {d_bn} নাগাদ। তখন আমরা বিষয়টি আবার দেখব।")
 
@@ -1826,6 +1845,88 @@ def _safety_sentence(ds: Optional[dict]) -> Optional[dict]:
     return bi(f"{en}: {line_en}", f"{bn}: {ds['line_bn']}")
 
 
+_PAID_RE = re.compile(r"disburs", re.IGNORECASE)
+
+
+def _dividend_payments(inp: dict) -> list[dict]:
+    """Each of the company's own declarations in the ledger, newest first: the
+    kind, its fiscal year, cash a share, bonus shares, and the day it was
+    declared, its record date and the day DSE posted that it was paid (the
+    first "... Dividend Disbursement" notice after the record date, within 90
+    days). 2026-12-19 review: the page showed only one bar a year, so a new,
+    smaller interim (LHB) or a missing one (GP) could not be seen."""
+    face = _f(inp.get("face_value")) or 10.0
+    mine = own_rows(inp.get("ledger") or [])
+    ye = year_end_month(mine)
+    paid_days = sorted(d for d in (_d(n.get("post_date")) for n in inp.get("news") or []
+                                   if _PAID_RE.search(n.get("title") or "")) if d)
+    rows = sorted(mine, key=lambda r: _d(r.get("record_date")) or _d(r.get("declaration_date")) or date.min)
+    out, used = [], set()
+    for r in rows:
+        cash = _f(r.get("cash_pct"))
+        if cash is None:
+            cash = _f(r.get("dividend_pct"))
+        bonus = _f(r.get("stock_pct")) or 0.0
+        if not cash and not bonus:
+            continue
+        rd = _d(r.get("record_date"))
+        paid = None
+        if rd:
+            paid = next((d for d in paid_days if d > rd and (d - rd).days <= 90 and d not in used), None)
+            if paid:
+                used.add(paid)
+        interim = str(r.get("dividend_type") or "").strip().lower().startswith("interim")
+        pe = _d(r.get("period_end"))
+        out.append({
+            "kind": bi("Interim", "অন্তর্বর্তী") if interim else bi("Final", "চূড়ান্ত"),
+            "fy": fiscal_year(pe, ye) if pe else None,
+            "cash_ps": round(cash * face / 100.0, 2) if cash else 0.0,
+            "cash_pct": cash or 0.0,
+            "stock_pct": bonus or None,
+            "declared": _iso(r.get("declaration_date")),
+            "record_date": _iso(rd),
+            "paid": _iso(paid),
+            "agm": _iso(r.get("agm_date")),
+            "_interim": interim,
+            "_pe": pe,
+        })
+    out.reverse()
+    return out
+
+
+def _interim_change(payments: list[dict], cur_y: Optional[int]) -> Optional[dict]:
+    """The running year's interims against the same interims a year earlier,
+    when the year after the last full one has interims only: LHB's yield read
+    on last year's ৳4 while its new interim was cut from ৳1.80 to ৳1.00."""
+    if not cur_y:
+        return None
+    new_y = cur_y + 1
+    new = [p for p in payments if p["fy"] == new_y]
+    if not new or any(not p["_interim"] for p in new):
+        return None
+    # Each new interim against the one for the same period a year earlier
+    # (MARICO pays one a quarter; a missing one means no comparison).
+    old = []
+    for p in new:
+        pe = p.get("_pe")
+        twin = next((o for o in payments if o["fy"] == cur_y and o["_interim"] and pe and o.get("_pe")
+                     and o["_pe"].month == pe.month and o["_pe"].year == pe.year - 1), None)
+        if twin is None:
+            return None
+        old.append(twin)
+    a, b = round(sum(p["cash_ps"] for p in new), 2), round(sum(p["cash_ps"] for p in old), 2)
+    if not b:
+        return None
+    if a < b * 0.98:
+        return bi(f"For {new_y} so far it has paid an interim of {tk2(a)} a share, less than the {tk2(b)} interim a year earlier.",
+                  f"{new_y} সালের জন্য এ পর্যন্ত শেয়ারপ্রতি {tk2(a)} অন্তর্বর্তী ডিভিডেন্ড দিয়েছে, যা এক বছর আগের {tk2(b)}-এর চেয়ে কম।")
+    if a > b * 1.02:
+        return bi(f"For {new_y} so far it has paid an interim of {tk2(a)} a share, more than the {tk2(b)} interim a year earlier.",
+                  f"{new_y} সালের জন্য এ পর্যন্ত শেয়ারপ্রতি {tk2(a)} অন্তর্বর্তী ডিভিডেন্ড দিয়েছে, যা এক বছর আগের {tk2(b)}-এর চেয়ে বেশি।")
+    return bi(f"For {new_y} so far it has paid an interim of {tk2(a)} a share, the same as a year earlier.",
+              f"{new_y} সালের জন্য এ পর্যন্ত শেয়ারপ্রতি {tk2(a)} অন্তর্বর্তী ডিভিডেন্ড দিয়েছে, এক বছর আগের সমান।")
+
+
 def build_dividend(inp: dict, growth: float = 0.0) -> Optional[dict]:
     from backend.services.dividend_safety import dividend_safety
 
@@ -1964,7 +2065,11 @@ def build_dividend(inp: dict, growth: float = 0.0) -> Optional[dict]:
         safe = _safety_sentence(safety)
         head = bi(change["en"] + (f" {safe['en']}" if safe else ""), change["bn"] + (f" {safe['bn']}" if safe else ""))
 
+    payments = _dividend_payments(inp)
     meaning = []
+    interim_line = _interim_change(payments, cur_y)
+    if interim_line:
+        meaning.append(interim_line)
     if cur and cash_cover is not None and cash_cover < 1 and inp.get("sector_class") not in _LENDERS:
         meaning.append(bi("In that year the cash the business brought in was not enough to pay it all.",
                           "সে বছর ব্যবসা থেকে যত নগদ টাকা এসেছে, তা পুরো ডিভিডেন্ড দেওয়ার জন্য যথেষ্ট ছিল না।"))
@@ -2044,6 +2149,7 @@ def build_dividend(inp: dict, growth: float = 0.0) -> Optional[dict]:
         history=history,
         next_range={"low": next_range["low"], "high": next_range["high"]} if next_range else None,
         on_10k=on_10k, tax_pct=DIV_TAX_PCT, record_dates=rec_rows,
+        payments=[{k: v for k, v in p.items() if not k.startswith("_")} for p in payments],
         _cur=cur, _prev=prev, _latest_full=latest,
         safety=({"level": safety["level"], "word": bi(safety["word_en"], safety["word_bn"]),
                  "line_en": safety["line_en"], "line_bn": safety["line_bn"]} if cur and safety else None),
@@ -2925,8 +3031,8 @@ def build_sector(inp: dict) -> Optional[dict]:
     if not ranks:
         return None
 
-    sector = inp.get("sector") or ""
-    sector_bn = inp.get("sector_bn") or sector
+    sector = inp.get("peer_sector") or inp.get("sector") or ""
+    sector_bn = inp.get("peer_sector_bn") or inp.get("sector_bn") or sector
     n_peers = len(peers)
     size = None
     sr = next((r for r in ranks if r["label"]["en"] == "Our score"), None)
@@ -2982,7 +3088,7 @@ def build_sector(inp: dict) -> Optional[dict]:
         "sector",
         bi("Where does it stand in its sector?", "নিজের সেক্টরে এর অবস্থান কোথায়?"),
         word, tone, head,
-        bi(f"{sector} companies on DSE · latest audited accounts · today's prices",
+        bi(f"{sector[:1].upper()}{sector[1:]} companies on DSE · latest audited accounts · today's prices",
            f"ডিএসইর {sector_bn} সেক্টরের কোম্পানি · সর্বশেষ নিরীক্ষিত হিসাব · আজকের দাম"),
         free_line=bi(f"Where it ranks among the {n_peers} companies in its sector.", f"নিজের সেক্টরের {n_peers}টি কোম্পানির মধ্যে এর অবস্থান।"),
         inside=[bi("What its place in its sector means for you", "সেক্টরে অবস্থানের তাৎপর্য আপনার জন্য"),
@@ -3035,8 +3141,8 @@ def build_alternatives(inp: dict) -> Optional[dict]:
             why = bi(f"{g_en}, and it makes a profit.", f"{g_bn}। কোম্পানিটি মুনাফাও করছে।")
         items.append({"code": c, "name": names.get(c), "score": round(s, 1), "pe": round(pe, 2), "why": why})
     n = len(items)
-    sector = inp.get("sector") or ""
-    sector_bn = inp.get("sector_bn") or sector
+    sector = inp.get("peer_sector") or inp.get("sector") or ""
+    sector_bn = inp.get("peer_sector_bn") or inp.get("sector_bn") or sector
     return _section(
         "alternatives",
         bi("Are there stronger companies for less?", "কম দামে আরও শক্তিশালী কোম্পানি আছে কি?"),
@@ -3665,7 +3771,8 @@ def build_next(inp: dict, this_year: Optional[dict], dividend: Optional[dict], s
     items.sort(key=lambda i: i["date"])
     items = items[:6]
     def phrase(it):
-        d_en, d_bn = _day_short(it["date"])
+        # With the year: "around 16 Mar" for a 2027 rating read as the past one.
+        d_en, d_bn = _day_when(it["date"], today)
         lab = _lc(it["label"]["en"])
         if it["kind"] in ("agm", "record", "rating") or lab.startswith("last") or lab.startswith("results"):
             lab = "the " + lab
@@ -3820,7 +3927,7 @@ def build_scorecard(sections: dict, inp: dict) -> list[dict]:
         last = ca["years"][-1]
         r_ = last["ratio"]
         ca_detail = (bi("More cash went out than came in", "যত নগদ এসেছে তার চেয়ে বেশি বেরিয়ে গেছে") if r_ < 0
-                     else bi("Almost all of the profit came in as cash", "মুনাফার প্রায় পুরোটাই নগদে এসেছে") if r_ >= CASH_STRONG_RATIO
+                     else bi("Almost all of the profit came in as cash", "মুনাফার প্রায় পুরোটাই নগদে এসেছে") if r_ >= CASH_ALMOST_ALL
                      else bi("Most of the profit came in as cash", "মুনাফার বেশিরভাগ নগদে এসেছে") if r_ >= 60
                      else bi("About half of the profit came in as cash", "মুনাফার প্রায় অর্ধেক নগদে এসেছে") if r_ >= 45
                      else bi("Little of the profit came in as cash", "মুনাফার সামান্যই নগদে এসেছে"))
@@ -3923,7 +4030,7 @@ def build_summary(sections: dict, inp: dict) -> list[dict]:
     else:
         nxt = (sections.get("this_year") or {}).get("next")
         if nxt and nxt.get("date"):
-            d_en, d_bn = _day_short(nxt["date"])
+            d_en, d_bn = _day_when(nxt["date"], (inp or {}).get("today"))
             out.append(bi(f"Nothing serious to watch right now. The next check is the results around {d_en}.",
                           f"এখন নজরে রাখার মতো গুরুতর কিছু নেই। পরের পর্যালোচনা {d_bn} নাগাদ, ফল প্রকাশের সময়।"))
         else:

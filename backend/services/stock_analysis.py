@@ -1343,8 +1343,8 @@ def _peers(inp: dict, row: dict) -> Optional[dict]:
     mine = _GROUP_ORDER.index(my_tier)
     stronger = [r["trading_code"] for r in others if _GROUP_ORDER.index(tier_key(_f(r.get("score")))) > mine]
     n = len(others)
-    sector = inp.get("sector") or ""
-    sector_bn = inp.get("sector_bn") or sector
+    sector = inp.get("peer_sector") or inp.get("sector") or ""
+    sector_bn = inp.get("peer_sector_bn") or inp.get("sector_bn") or sector
     if not stronger:
         line = bi(f"None of its {n} closest companies in {sector} is in a stronger group.",
                   f"{sector_bn} সেক্টরে আকারে সবচেয়ে কাছের {n}টি কোম্পানির কোনোটিই বেশি শক্তিশালী গ্রুপে নেই।")

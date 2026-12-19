@@ -176,6 +176,21 @@ export interface DividendSection extends SectionBase {
   on_10k: { shares: number; gross: number; net: number } | null;
   /** Tax on cash dividends used in the sums, % (10). */
   tax_pct: number;
+  /** Each declaration in the ledger (about the last 14 months), newest first:
+   *  fiscal year, kind, cash ৳ a share, bonus %, declared / record / paid days
+   *  (paid = DSE's disbursement notice; null until posted). Public facts. */
+  payments?: {
+    kind: Bi;
+    fy: number | null;
+    cash_ps: number;
+    cash_pct: number;
+    stock_pct: number | null;
+    declared: string | null;
+    record_date: string | null;
+    paid: string | null;
+    /** The yearly meeting that approves a final dividend, when the notice gave it. */
+    agm?: string | null;
+  }[];
   /** Past record dates and what a dividend-only buyer kept (Premium), newest first. */
   record_dates: {
     date: string;

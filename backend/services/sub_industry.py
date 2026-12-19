@@ -18,6 +18,13 @@ SUB_INDUSTRY: dict[str, str] = {
     "BATBC": "Tobacco",
     "BSC": "Shipping",
     "BERGERPBL": "Paints",
+    # Soaps, hair oil, cleaning and beauty brands that DSE files under
+    # "Pharmaceuticals & Chemicals" (2026-12-19 review: MARICO and KOHINOOR were
+    # ranked against drug makers).
+    "MARICO": "Consumer goods",
+    "KOHINOOR": "Consumer goods",
+    "RECKITTBEN": "Consumer goods",
+    "KEYACOSMET": "Consumer goods",
 }
 
 # DSE sectors that are catch-alls of unrelated businesses.
@@ -27,7 +34,12 @@ _LABEL_BN = {
     "Tobacco": "তামাক",
     "Shipping": "জাহাজ পরিবহন",
     "Paints": "রং",
+    "Consumer goods": "ভোগ্যপণ্য",
 }
+
+# A sub-industry ranks and compares on its own only with this many listed
+# companies (itself included); fewer and the DSE sector stays the group.
+MIN_GROUP = 3
 
 
 def sub_industry(code: str) -> Optional[str]:
@@ -36,6 +48,23 @@ def sub_industry(code: str) -> Optional[str]:
 
 def peer_group_key(code: str, sector: Optional[str]) -> str:
     return sub_industry(code) or (sector or "")
+
+
+def label_bn(sub: str) -> str:
+    return _LABEL_BN.get(sub, sub)
+
+
+def narrow_rows(code: str, rows: list[dict]) -> tuple[list[dict], Optional[str]]:
+    """The sector's score rows narrowed to the company's sub-industry when it
+    has one with at least `MIN_GROUP` listed companies, and that sub-industry's
+    name; else the rows unchanged and None."""
+    sub = sub_industry(code)
+    if not sub:
+        return rows, None
+    mine = [r for r in rows if sub_industry(r.get("trading_code") or "") == sub]
+    if len(mine) < MIN_GROUP:
+        return rows, None
+    return mine, sub
 
 
 def peer_note(code: str, sector: Optional[str], same_group_peers: int) -> Optional[dict]:

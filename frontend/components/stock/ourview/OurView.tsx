@@ -151,10 +151,21 @@ export default function OurView({
         ))}
         <p className="pv-eyebrow">
           <AnalysisBadge />
-          {updated && (
+          {/* The analysis is rebuilt every close, so its date is the price day;
+              the results it reads have their own date (2026-12-19 review: "29 Oct"
+              alone read as an analysis weeks behind the price). */}
+          {(report.as_of || updated) && (
             <span>
               <T en="Our analysis · " bn="আমাদের বিশ্লেষণ · " />
-              <DateT iso={updated.date} />
+              {report.as_of ? <DateT iso={report.as_of} /> : <DateT iso={updated!.date} />}
+              {report.as_of && updated && updated.date !== report.as_of && (
+                <>
+                  <T en=" · last changed " bn=" · সর্বশেষ বদল " />
+                  <DateT iso={updated.date} />
+                  {", "}
+                  {tx(updated.reason)}
+                </>
+              )}
             </span>
           )}
         </p>

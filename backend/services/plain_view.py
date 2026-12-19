@@ -205,7 +205,9 @@ def _q_growth(sections: dict, parts: dict) -> dict:
                if len(series) >= 3 else None)
     n = len(series)
     ups = sum(1 for a, b in zip(series, series[1:]) if b[1] > a[1])
-    s1 = (bi(f"Profit went up in {ups} of the last {n - 1} years.", f"গত {n - 1} বছরের মধ্যে {ups} বছর মুনাফা বেড়েছে।")
+    # Total profit, in taka (the series): profit a share can dip in a year of
+    # bonus shares while the total rises (KOHINOOR 2023, 2026-12-19 review).
+    s1 = (bi(f"Its total profit went up in {ups} of the last {n - 1} years.", f"গত {n - 1} বছরের মধ্যে {ups} বছর মোট মুনাফা বেড়েছে।")
           if n >= 3 else None)
     # A year earlier: the last full year's change (when this year is a
     # quarter, that is the newest yearly figure; when it is a full year, the
@@ -286,9 +288,12 @@ def _q_cash(inp: dict, sections: dict) -> Optional[dict]:
     elif r >= 95:
         ans, tone = bi("Yes", "হ্যাঁ"), "good"
         say = bi("All the profit it showed came in as real cash.", "ঘোষিত মুনাফার পুরোটাই নগদে এসেছে।")
-    elif r >= sr.CASH_STRONG_RATIO:
+    elif r >= sr.CASH_ALMOST_ALL:
         ans, tone = bi("Yes", "হ্যাঁ"), "good"
         say = bi("Almost all the profit it showed came in as real cash.", "ঘোষিত মুনাফার প্রায় পুরোটাই নগদে এসেছে।")
+    elif r >= sr.CASH_STRONG_RATIO:
+        ans, tone = bi("Yes", "হ্যাঁ"), "good"
+        say = bi("Most of the profit it showed came in as real cash.", "ঘোষিত মুনাফার বেশিরভাগই নগদে এসেছে।")
     elif r >= 60:
         ans, tone = bi("Mostly", "বেশিরভাগ"), "okay"
         say = bi("Most of the profit it showed came in as real cash.", "ঘোষিত মুনাফার বেশিরভাগই নগদে এসেছে।")
@@ -503,20 +508,24 @@ def _q_dividend(sections: dict) -> dict:
     s1 = (bi(f"It gave cash every year for the last {n} years.", f"টানা {n} বছর নগদ ডিভিডেন্ড দিয়েছে।") if n >= 3 and k == n
           else bi(f"It gave cash in {k} of the last {n} years.", f"গত {n} বছরের মধ্যে {k} বছর নগদ ডিভিডেন্ড দিয়েছে।") if n >= 2 else None)
     prev = vals[-2] if n >= 2 else None
+    # The years by name (2026-12-19 review: in Dec 2026 "last year ৳1.75" was
+    # PRIMEBANK's 2024 dividend, "this year" its 2025 one).
+    cur_y = dv.get("year") or (hist[-1]["year"] if hist else None)
+    prev_y = hist[-2]["year"] if n >= 2 else None
     s2 = None
     if prev is not None and prev > 0:
         if cur > prev * 1.02:
-            s2 = bi("This year it gave a bit more.", "এ বছর আগের চেয়ে কিছুটা বেশি দিয়েছে।")
+            s2 = bi(f"For {cur_y} it gave more than for {prev_y}.", f"{cur_y} সালের জন্য {prev_y} সালের চেয়ে বেশি দিয়েছে।")
         elif cur < prev * 0.98:
-            s2 = bi("This year it gave less.", "এ বছর আগের চেয়ে কম দিয়েছে।")
+            s2 = bi(f"For {cur_y} it gave less than for {prev_y}.", f"{cur_y} সালের জন্য {prev_y} সালের চেয়ে কম দিয়েছে।")
         else:
-            s2 = bi("This year the same as last year.", "এ বছর আগের বছরের সমান দিয়েছে।")
+            s2 = bi(f"For {cur_y} it gave the same as for {prev_y}.", f"{cur_y} সালের জন্য {prev_y} সালের সমান দিয়েছে।")
     if level == "risk":
         s2 = _join(s2, bi("It may not be able to keep paying this much.", "এই হারে ডিভিডেন্ড দিয়ে যাওয়া কঠিন হতে পারে।"))
     net = cur * SHARES * (1 - TAX / 100)
     you = bi(f"With {SHARES} shares, you get about {_tk(round(net))} a year, after tax.",
              f"{SHARES}টি শেয়ার থাকলে কর বাদে বছরে প্রায় {_tk(round(net))} পাবেন।")
-    before = bi(f"Last year: {_tk(prev)} for each share.", f"গত বছর: প্রতি শেয়ারে {_tk(prev)}।") if prev else None
+    before = bi(f"For {prev_y}: {_tk(prev)} for each share.", f"{prev_y} সালের জন্য: প্রতি শেয়ারে {_tk(prev)}।") if prev else None
     short = {"good": bi("Dividend every year", "প্রতি বছর ডিভিডেন্ড") if k == n and n >= 3 else bi("A steady dividend", "নিয়মিত ডিভিডেন্ড"),
              "okay": bi("The dividend may change", "ডিভিডেন্ড বদলাতে পারে"),
              "bad": bi("The dividend is at risk", "ডিভিডেন্ড ঝুঁকিতে")}[tone]
@@ -852,7 +861,7 @@ def _changes_line(tier: Optional[str], sections: dict, price: Optional[dict], qs
     """When will our view change: the next results, the price lines, a fix."""
     out = []
     nx = next((it for it in (sections.get("next") or {}).get("items") or [] if it.get("kind") == "results" and it.get("date")), None)
-    d = _day(nx["date"]) if nx else None
+    d = _date_y(nx["date"]) if nx else None
     when_en = f" (around {d[0]})" if d else ""
     when_bn = f" ({d[1]}-এর কাছাকাছি)" if d else ""
     if tier in ("excellent", "good"):

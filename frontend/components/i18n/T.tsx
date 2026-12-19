@@ -18,11 +18,25 @@ export function T({ en, bn }: { en: ReactNode; bn: ReactNode }) {
       <span data-l="en" lang="en">
         {en}
       </span>
+      {joinsDigits(en, bn) && <span hidden> / </span>}
       <span data-l="bn" lang="bn">
         {bn}
       </span>
     </>
   );
+}
+
+/**
+ * Anything that reads the HTML without its CSS (link previews, AI readers,
+ * copy from view-source) gets both halves run together, and where the English
+ * ends in a digit and the Bengali starts with one, two numbers merge: "of 7" +
+ * "7টির মধ্যে" read as "of 77" (2026-12-19 review of five stock pages). A
+ * hidden " / " keeps them apart; it never renders.
+ */
+function joinsDigits(en: ReactNode, bn: ReactNode): boolean {
+  const end = typeof en === "string" || typeof en === "number" ? String(en).trimEnd().slice(-1) : "";
+  const start = typeof bn === "string" || typeof bn === "number" ? String(bn).trimStart().charAt(0) : "";
+  return /[0-9৳%]/.test(end) && /[0-9৳−+-]/.test(start);
 }
 
 /** Block-level twin of `T` — for copy that holds paragraphs or lists. */

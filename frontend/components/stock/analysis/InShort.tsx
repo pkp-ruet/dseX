@@ -71,12 +71,19 @@ export default function InShort({
       ))}
       <p className="an-eyebrow">
         <AnalysisBadge />
-        {updated && (
+        {(report.as_of || updated) && (
           <span>
             <T en="Updated " bn="হালনাগাদ " />
-            <DateT iso={updated.date} />
-            {", "}
-            {tx(updated.reason)}
+            <DateT iso={report.as_of ?? updated!.date} />
+            {updated && (
+              <>
+                {" · "}
+                <T en="last changed " bn="সর্বশেষ বদল " />
+                <DateT iso={updated.date} />
+                {", "}
+                {tx(updated.reason)}
+              </>
+            )}
           </span>
         )}
       </p>

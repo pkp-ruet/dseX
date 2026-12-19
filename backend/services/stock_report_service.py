@@ -312,6 +312,10 @@ def gather(code: str, *, company: Optional[dict] = None, score_row: Optional[dic
         prices_adj = prices or []
     watch_items = [i for i in (flags or {}).get("items") or [] if i.get("tone") == "watch"]
     sector_rows = _sector_rows(sector)
+    # Companies DSE files under a sector that isn't their business (MARICO,
+    # KOHINOOR under pharma) rank and compare within their own kind.
+    from backend.services.sub_industry import narrow_rows, label_bn
+    sector_rows, peer_group = narrow_rows(code, sector_rows)
     sector_codes = {r["trading_code"] for r in sector_rows}
     return {
         "code": code,
@@ -320,6 +324,9 @@ def gather(code: str, *, company: Optional[dict] = None, score_row: Optional[dic
         "sector": sector,
         "sector_bn": sector_bn,
         "sector_class": sector_class,
+        # The name of the group `sector_rows` holds when it isn't the DSE sector.
+        "peer_sector": peer_group.lower() if peer_group else None,
+        "peer_sector_bn": label_bn(peer_group) if peer_group else None,
         "category": company.get("market_category"),
         "face_value": company.get("face_value"),
         # The score row's loans (larger of DSE and the accounts) when scored with them.

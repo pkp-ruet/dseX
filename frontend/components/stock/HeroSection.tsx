@@ -110,10 +110,23 @@ function CoverFacts({ detail }: { detail: CompanyDetail }) {
   const face = num(profile.face_value) ?? 10;
   const fins = [...(financials as Record<string, unknown>[])].sort((a, b) => (num(b.year) ?? 0) - (num(a.year) ?? 0));
   const epsFin = fins.find((f) => (num(f.eps) ?? num(f.eps_cont_basic) ?? num(f.eps_basic)) != null);
-  const eps = num(valuation?.eps) ?? (epsFin ? num(epsFin.eps) ?? num(epsFin.eps_cont_basic) ?? num(epsFin.eps_basic) : null);
+  // The P/E beside it is on the last 12 months when interim results exist, so
+  // the EPS is too, and says so: the Numbers tab shows the full-year figure.
+  const ttmEps = num(valuation?.eps);
+  const eps = ttmEps ?? (epsFin ? num(epsFin.eps) ?? num(epsFin.eps_cont_basic) ?? num(epsFin.eps_basic) : null);
+  const epsBasis = ttmEps != null ? valuation?.eps_basis : null;
+  const epsYear = epsFin ? num(epsFin.year) : null;
+  const epsWhen: Bi | null = epsBasis
+    ? { en: epsBasis.short_en, bn: epsBasis.short_bn ?? epsBasis.short_en }
+    : ttmEps == null && epsYear != null
+      ? { en: `year ${epsYear}`, bn: `${epsYear} সাল` }
+      : null;
   const divFin = fins.find((f) => num(f.cash_dividend_pct) != null);
   const cashPs = divFin ? ((num(divFin.cash_dividend_pct) ?? 0) * face) / 100 : null;
   const yld = num(sr.div_yield_pct);
+  const srDps = num(sr.div_latest_dps);
+  const adjDps =
+    cashPs != null && srDps != null && divFin && num(sr.div_latest_fy) === num(divFin.year) && Math.abs(srDps - cashPs) > cashPs * 0.01 ? srDps : null;
   const pe = num(valuation?.current_pe) ?? num(sr.current_pe);
   const mcapCr = ltp != null && shares ? (ltp * shares) / 1e7 : null;
   const facts: { k: Bi; v: Bi; s?: Bi | null }[] = [];
@@ -127,14 +140,21 @@ function CoverFacts({ detail }: { detail: CompanyDetail }) {
   });
   if (eps != null) {
     const t = `${eps < 0 ? "−" : ""}৳${Math.abs(eps).toFixed(2)}`;
-    facts.push({ k: { en: "Profit for each share (EPS)", bn: "ইপিএস (শেয়ারপ্রতি মুনাফা)" }, v: { en: t, bn: t } });
+    facts.push({ k: { en: "Profit for each share (EPS)", bn: "ইপিএস (শেয়ারপ্রতি মুনাফা)" }, v: { en: t, bn: t }, s: epsWhen });
   }
   if (cashPs != null) {
     const t = cashPs > 0 ? `৳${cashPs.toFixed(2)}` : null;
     facts.push({
       k: { en: "Cash dividend for each share", bn: "শেয়ারপ্রতি নগদ ডিভিডেন্ড" },
       v: t ? { en: t, bn: t } : { en: "None", bn: "নেই" },
-      s: t && yld != null && yld > 0 ? { en: `${yld.toFixed(1)}% of price`, bn: `ইল্ড ${yld.toFixed(1)}%` } : null,
+      // The yield is on today's share count after bonus shares: say the
+      // figure it uses when that differs (PRIMEBANK ৳2.50 → ৳2.38, 7.0%).
+      s:
+        t && yld != null && yld > 0
+          ? adjDps
+            ? { en: `${yld.toFixed(1)}% of price on today's shares (৳${adjDps.toFixed(2)})`, bn: `ইল্ড ${yld.toFixed(1)}% (বর্তমান শেয়ারে ৳${adjDps.toFixed(2)})` }
+            : { en: `${yld.toFixed(1)}% of price`, bn: `ইল্ড ${yld.toFixed(1)}%` }
+          : null,
     });
   }
   if (!facts.length) return null;

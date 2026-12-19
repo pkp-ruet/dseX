@@ -205,11 +205,72 @@ const OWNERS: { key: OwnerKey; detailKey: string; name: Bi; color: string }[] = 
 
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const MON_BN = ["জানু", "ফেব্রু", "মার্চ", "এপ্রি", "মে", "জুন", "জুলা", "আগ", "সেপ্টে", "অক্টো", "নভে", "ডিসে"];
+const monthText = (iso: string | undefined) => {
+  const [y, m] = (iso ?? "").split("-").map(Number);
+  return y && m ? { en: `${MON[m - 1]} ${y}`, bn: `${MON_BN[m - 1]} ${y}` } : { en: "", bn: "" };
+};
 const monthLabel = (iso: string | undefined) => {
   if (!iso) return null;
   const [y, m] = iso.split("-").map(Number);
   return <T en={`${MON[m - 1]} ${y}`} bn={`${MON_BN[m - 1]} ${y}`} />;
 };
+
+/** Each recent dividend with its dates (2026-12-19 review: the yearly bars hid
+ *  a smaller new interim and every declared / record / paid day). */
+function DividendPayments({ rows }: { rows: NonNullable<NonNullable<StockReport["sections"]["dividend"]>["payments"]> }) {
+  const day = (iso: string | null) =>
+    iso ? <T en={formatDate(iso)} bn={bnDate(iso) || formatDate(iso)} /> : <T en="not posted yet" bn="এখনো জানানো হয়নি" />;
+  return (
+    <div className="snk-pay">
+      <h4 className="snk-pay-h">
+        <T en="Recent payments" bn="সাম্প্রতিক ডিভিডেন্ড" />
+      </h4>
+      <ul>
+        {rows.map((p, i) => (
+          <li key={`${p.declared}-${i}`}>
+            <p className="snk-pay-what">
+              <span className="font-semibold">
+                <T
+                  en={`${p.fy ? `${p.fy} ` : ""}${p.kind.en.toLowerCase()}`}
+                  bn={`${p.fy ? `${p.fy} সালের ` : ""}${p.kind.bn}`}
+                />
+              </span>
+              <span className="nums">
+                {" "}
+                <T
+                  en={`${p.cash_ps > 0 ? `${money(p.cash_ps)} a share (${p.cash_pct}%)` : "no cash"}${p.stock_pct ? ` + ${p.stock_pct}% bonus shares` : ""}`}
+                  bn={`${p.cash_ps > 0 ? `শেয়ারপ্রতি ${money(p.cash_ps)} (${p.cash_pct}%)` : "নগদ নেই"}${p.stock_pct ? ` + ${p.stock_pct}% বোনাস শেয়ার` : ""}`}
+                />
+              </span>
+            </p>
+            <p className="snk-pay-days">
+              <T en="Declared " bn="ঘোষণা " />
+              {day(p.declared)}
+              <T en=" · record date " bn=" · রেকর্ড ডেট " />
+              {day(p.record_date)}
+              {p.agm && (
+                <>
+                  <T en=" · AGM " bn=" · এজিএম " />
+                  {day(p.agm)}
+                </>
+              )}
+              <T en=" · paid " bn=" · পরিশোধ " />
+              {day(p.paid)}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** "the 6 months to Sep 2026" → "6 months to Sep 2026": the cumulative figure
+ *  named by its period, never as one quarter (it read "Q2 ৳102.82" for a
+ *  6-month total). */
+function periodWords(p: string | null | undefined): string {
+  const t = (p ?? "").replace(/^the /, "").trim();
+  return t ? t.charAt(0).toUpperCase() + t.slice(1) : "Latest results";
+}
 
 export default function StockNumbers({ detail, report }: { detail: CompanyDetail; report: StockReport | null }) {
   const { profile, latest_price: lp, financials, extended_financials, score_row, valuation, related_stocks, shareholding } = detail;
@@ -229,14 +290,35 @@ export default function StockNumbers({ detail, report }: { detail: CompanyDetail
   const yr = (f: Record<string, unknown>) => String(num(f.year));
   const epsOf = (f: Record<string, unknown>) => num(f.eps) ?? num(f.eps_cont_basic) ?? num(f.eps_basic);
   const epsPts: BarPoint[] = fins.filter((f) => epsOf(f) != null).map((f) => ({ x: yr(f), v: epsOf(f), label: short(epsOf(f)!) }));
+  // Years profit a share fell while total profit rose (more shares, KOHINOOR 2023).
+  const splitYears = fins
+    .map((f, i) => ({ f, p: fins[i - 1] }))
+    .filter(({ f, p }) => {
+      if (!p) return false;
+      const e1 = epsOf(f), e0 = epsOf(p), n1 = num(f.profit_mn), n0 = num(p.profit_mn);
+      return e1 != null && e0 != null && n1 != null && n0 != null && e0 > 0 && n0 > 0 && e1 < e0 && n1 > n0;
+    })
+    .map(({ f }) => yr(f));
   const navPts: BarPoint[] = fins
     .filter((f) => num(f.nav_per_share) != null)
     .map((f) => ({ x: yr(f), v: num(f.nav_per_share), label: short(num(f.nav_per_share)!) }));
+  // A big fall in NAV in a year it paid more cash than it earned (MARICO
+  // 2026, −61.5%: ৳384 a share paid on ৳187 of profit): say why.
+  const navPaidOut = (() => {
+    const a = navPts[navPts.length - 2], b = navPts[navPts.length - 1];
+    if (!a || !b || a.v == null || b.v == null || a.v <= 0 || b.v > a.v * 0.85) return null;
+    const paidMore = fins.slice(-2).some((f) => {
+      const e = epsOf(f), c = num(f.cash_dividend_pct);
+      return e != null && e > 0 && c != null && (c * face) / 100 > e;
+    });
+    return paidMore ? b.x : null;
+  })();
   const pe = num(valuation?.current_pe) ?? num(sr.current_pe);
   const pePts: BarPoint[] = fins
     .filter((f) => (num(f.pe_ratio_basic) ?? 0) > 0)
     .map((f) => ({ x: yr(f), v: num(f.pe_ratio_basic), label: num(f.pe_ratio_basic)!.toFixed(1) }));
   if (pe != null && pe > 0 && pePts.length) pePts.push({ x: "Now", v: pe, label: pe.toFixed(1) });
+  const payments = report?.sections.dividend?.payments ?? [];
   const divPts = fins
     .filter((f) => num(f.cash_dividend_pct) != null || num(f.stock_dividend_pct) != null)
     .map((f) => ({ x: yr(f), a: num(f.cash_dividend_pct) ?? 0, b: num(f.stock_dividend_pct) ?? 0 }));
@@ -269,11 +351,30 @@ export default function StockNumbers({ detail, report }: { detail: CompanyDetail
     .map((y) => ({ x: String(y.year), v: y.revenue_cr, label: crBody(y.revenue_cr!) }));
 
   // Profit vs the cash that came in (company accounts, in taka → ৳ crore).
+  // Profit from the accounts, else DSE's table for that year (GP's accounts
+  // carry cash but no profit line, so the chart was missing, 2026-12-19).
+  const acctProfit = (e: Record<string, unknown>) => {
+    const np = num(e.net_profit);
+    return np != null ? np / 1e7 : profitByYear.get(num(e.year)!) ?? null;
+  };
   const cashGroups = [...(extended_financials as Record<string, unknown>[])]
-    .filter((e) => num(e.year) != null && num(e.net_profit) != null && num(e.operating_cf) != null)
+    .filter((e) => num(e.year) != null && num(e.operating_cf) != null && acctProfit(e) != null)
     .sort((a, b) => num(a.year)! - num(b.year)!)
     .slice(-6)
-    .map((e) => ({ x: String(num(e.year)), vals: [num(e.net_profit)! / 1e7, num(e.operating_cf)! / 1e7] }));
+    .map((e) => ({ x: String(num(e.year)), vals: [acctProfit(e)!, num(e.operating_cf)! / 1e7] }));
+  // The year the dividend notice reported, before the accounts have it: the
+  // analysis reads that year ("about half came in as cash in 2026"), so the
+  // chart shows it too (2026-12-19 review: KOHINOOR's chart ended on 2025,
+  // where cash was above profit). Cash = its profit × the notice's ratio.
+  const noticeCash = (report?.sections.cash?.years ?? []).slice(-1)[0];
+  if (noticeCash && noticeCash.basis === "notice" && cashGroups.length) {
+    const lastY = Number(cashGroups[cashGroups.length - 1].x);
+    const p = profitByYear.get(noticeCash.year);
+    if (noticeCash.year > lastY && p != null && p > 0) {
+      cashGroups.push({ x: String(noticeCash.year), vals: [p, (p * noticeCash.ratio) / 100] });
+      if (cashGroups.length > 6) cashGroups.shift();
+    }
+  }
 
   // Quarters, grouped by fiscal year (backend services/number_series.py).
   const qRows = detail.series?.quarters ?? [];
@@ -300,6 +401,16 @@ export default function StockNumbers({ detail, report }: { detail: CompanyDetail
     .slice(0, 5)
     .map((p) => ({ x: p.trading_code, v: p.pe!, label: p.pe!.toFixed(1) }));
   if (peerPts.length && pe != null && pe > 0) peerPts.push({ x: profile.trading_code, v: pe, label: pe.toFixed(1) });
+
+  // A year that doesn't end in December is named by its end ("year to Mar
+  // 2026"): MARICO's "2026" (Apr 2025 to Mar 2026, +9.9%) read as the same
+  // year as its 6 months to Sep 2026 (−7%) (2026-12-19 review).
+  const yeMonth = num(sr.ye_month);
+  const odd = yeMonth != null && yeMonth >= 1 && yeMonth <= 11;
+  const fyName = {
+    en: (y: string) => (odd ? `year to ${MON[yeMonth! - 1]} ${y}` : y),
+    bn: (y: string) => (odd ? `${MON_BN[yeMonth! - 1]} ${y}-এ শেষ বছর` : y),
+  };
 
   // ---- tiles
   const lastFin = fins[fins.length - 1];
@@ -337,7 +448,7 @@ export default function StockNumbers({ detail, report }: { detail: CompanyDetail
     const c = change(epsNow, epsPrev);
     tiles.push({
       key: "eps",
-      label: { en: `Profit for each share, ${yr(lastFin)}`, bn: `ইপিএস, ${yr(lastFin)}` },
+      label: { en: `Profit for each share, ${fyName.en(yr(lastFin))}`, bn: `ইপিএস, ${fyName.bn(yr(lastFin))}` },
       icon: <IconTrendUp size={20} />,
       value: same(tk2(epsNow)),
       tone: epsNow < 0 ? "bad" : null,
@@ -356,8 +467,8 @@ export default function StockNumbers({ detail, report }: { detail: CompanyDetail
           {res && (
             <span>
               <T
-                en={`${res.quarter ? `Q${res.quarter}` : "Latest"} ${tk2(res.eps_cum)} · a year ago ${tk2(res.eps_cum_prev)}`}
-                bn={`${res.quarter ? `Q${res.quarter}` : "সর্বশেষ"} ${tk2(res.eps_cum)} · এক বছর আগে ${tk2(res.eps_cum_prev)}`}
+                en={`${periodWords(res.period_en)} ${tk2(res.eps_cum)} · a year ago ${tk2(res.eps_cum_prev)}`}
+                bn={`${res.period_bn || "সর্বশেষ"} ${tk2(res.eps_cum)} · এক বছর আগে ${tk2(res.eps_cum_prev)}`}
               />
               {res.eps_yoy_pct != null && (
                 <b className="nums" data-tone={res.eps_yoy_pct > 0.5 ? "good" : res.eps_yoy_pct < -0.5 ? "bad" : undefined}>
@@ -371,6 +482,12 @@ export default function StockNumbers({ detail, report }: { detail: CompanyDetail
     });
   }
   const nav = num(sr.nav_ps) ?? (navPts.length ? navPts[navPts.length - 1].v : null);
+  const navDate = typeof sr.interim_nav_date === "string" && num(sr.interim_nav) != null && num(sr.interim_nav) === num(sr.nav_ps) ? sr.interim_nav_date : null;
+  const navWhen = navDate
+    ? { en: formatDate(navDate), bn: bnDate(navDate) || formatDate(navDate) }
+    : num(sr.nav_ps) == null && navPts.length
+      ? { en: `year end ${navPts[navPts.length - 1].x}`, bn: `${navPts[navPts.length - 1].x} সালের শেষে` }
+      : null;
   const pb = num(valuation?.current_pb);
   if (nav != null) {
     tiles.push({
@@ -379,7 +496,15 @@ export default function StockNumbers({ detail, report }: { detail: CompanyDetail
       icon: <IconBlocks size={20} />,
       value: same(tk2(nav)),
       tone: nav < 0 ? "bad" : null,
-      sub: pb != null && pb > 0 ? { en: `Price against it (P/B) ${pb.toFixed(2)}`, bn: `পিবি ${pb.toFixed(2)}` } : null,
+      // Said with its date: the interim figure (PRIMEBANK ৳41.09 at Sep 2026)
+      // differs from the chart's last year end (৳40.0) (2026-12-19 review).
+      sub:
+        navWhen || (pb != null && pb > 0)
+          ? {
+              en: [navWhen ? `At ${navWhen.en}` : null, pb != null && pb > 0 ? `price against it (P/B) ${pb.toFixed(2)}` : null].filter(Boolean).join(" · "),
+              bn: [navWhen ? `${navWhen.bn} অনুযায়ী` : null, pb != null && pb > 0 ? `পিবি ${pb.toFixed(2)}` : null].filter(Boolean).join(" · "),
+            }
+          : null,
     });
   }
   if (mcapMn != null) {
@@ -395,17 +520,21 @@ export default function StockNumbers({ detail, report }: { detail: CompanyDetail
   if (lastDiv) {
     const yld = num(sr.div_yield_pct);
     const cashPs = (lastDiv.a * face) / 100;
+    const srDps = num(sr.div_latest_dps);
+    const adjDps = srDps != null && String(num(sr.div_latest_fy)) === lastDiv.x && Math.abs(srDps - cashPs) > cashPs * 0.01 ? srDps : null;
     tiles.push({
       key: "dividend",
-      label: { en: `Dividend, ${lastDiv.x}`, bn: `ডিভিডেন্ড, ${lastDiv.x}` },
+      label: { en: `Dividend, ${fyName.en(lastDiv.x)}`, bn: `ডিভিডেন্ড, ${fyName.bn(lastDiv.x)}` },
       icon: <IconCoin size={20} />,
       value: lastDiv.a > 0 ? { en: `${lastDiv.a}% cash`, bn: `${lastDiv.a}% নগদ` } : { en: "No cash", bn: "নগদ নেই" },
       tone: lastDiv.a > 0 ? null : "watch",
       sub:
         lastDiv.a > 0
           ? {
-              en: `${tk2(cashPs)} a share${yld != null && yld > 0 ? ` · ${yld.toFixed(1)}% of price` : ""}${lastDiv.b > 0 ? ` · +${lastDiv.b}% bonus` : ""}`,
-              bn: `শেয়ারপ্রতি ${tk2(cashPs)}${yld != null && yld > 0 ? ` · ইল্ড ${yld.toFixed(1)}%` : ""}${lastDiv.b > 0 ? ` · +${lastDiv.b}% বোনাস` : ""}`,
+              // After bonus shares the yield is on today's larger share count
+              // (PRIMEBANK: ৳2.50 ÷ 1.05 = ৳2.38, 7.0%), so it says so beside ৳2.50.
+              en: `${tk2(cashPs)} a share${lastDiv.b > 0 ? ` + ${lastDiv.b}% bonus` : ""}${yld != null && yld > 0 ? ` · ${yld.toFixed(1)}% of price${adjDps ? ` (${tk2(adjDps)} on today's shares)` : ""}` : ""}`,
+              bn: `শেয়ারপ্রতি ${tk2(cashPs)}${lastDiv.b > 0 ? ` + ${lastDiv.b}% বোনাস` : ""}${yld != null && yld > 0 ? ` · ইল্ড ${yld.toFixed(1)}%${adjDps ? ` (বর্তমান শেয়ারে ${tk2(adjDps)})` : ""}` : ""}`,
             }
           : lastDiv.b > 0
             ? { en: `+${lastDiv.b}% bonus shares`, bn: `+${lastDiv.b}% বোনাস শেয়ার` }
@@ -551,6 +680,14 @@ export default function StockNumbers({ detail, report }: { detail: CompanyDetail
                 short={<Bars points={epsPts.slice(-FREE_POINTS)} aria="Profit for each share by year" />}
                 full={<Bars points={epsPts} aria="Profit for each share by year" />}
               />
+              {splitYears.length > 0 && (
+                <p className="snk-note">
+                  <T
+                    en={`In ${splitYears.join(", ")} profit for each share fell while total profit rose: new shares (often bonus shares) split the profit over more shares.`}
+                    bn={`${splitYears.join(", ")} সালে মোট মুনাফা বাড়লেও শেয়ারপ্রতি মুনাফা কমেছে, কারণ নতুন শেয়ার (সাধারণত বোনাস শেয়ার) যোগ হওয়ায় মুনাফা বেশি শেয়ারে ভাগ হয়েছে।`}
+                  />
+                </p>
+              )}
             </ChartCard>
           )}
           {profitPts.length > 0 && (
@@ -605,6 +742,14 @@ export default function StockNumbers({ detail, report }: { detail: CompanyDetail
                 short={<Bars points={navPts.slice(-FREE_POINTS)} aria="What it owns for each share by year" />}
                 full={<Bars points={navPts} aria="What it owns for each share by year" />}
               />
+              {navPaidOut && (
+                <p className="snk-note">
+                  <T
+                    en={`It fell in ${navPaidOut} because the company paid out more in dividends than it earned, from money it had kept in earlier years.`}
+                    bn={`${navPaidOut} সালে এটি কমেছে, কারণ কোম্পানি আয়ের চেয়ে বেশি ডিভিডেন্ড দিয়েছে, আগের বছরগুলোতে জমানো মুনাফা থেকে।`}
+                  />
+                </p>
+              )}
             </ChartCard>
           )}
           {pePts.length > 1 && (
@@ -641,6 +786,7 @@ export default function StockNumbers({ detail, report }: { detail: CompanyDetail
               <p className="snk-note">
                 <T en={`100% = ৳${face} a share (the face value).`} bn={`100% = শেয়ারপ্রতি ৳${face} (অভিহিত মূল্য)।`} />
               </p>
+              {payments.length > 0 && <DividendPayments rows={payments} />}
             </ChartCard>
           )}
           {!lender && lastCash && cashGroups.length > 1 && (
@@ -682,8 +828,13 @@ export default function StockNumbers({ detail, report }: { detail: CompanyDetail
               chip={
                 sponsorMove != null
                   ? {
-                      label: { en: "Founders:", bn: "উদ্যোক্তা:" },
-                      text: Math.abs(sponsorMove) < 0.01 ? "±0" : `${sponsorMove >= 0 ? "+" : "−"}${Math.abs(sponsorMove).toFixed(2)}`,
+                      // Its period said (2026-12-19 review: PRIMEBANK's −4.81 ran from
+                      // Dec 2024 while the text spoke of a later fall).
+                      label: {
+                        en: `Founders since ${monthText(ownerDates[0]).en}:`,
+                        bn: `${monthText(ownerDates[0]).bn} থেকে উদ্যোক্তা:`,
+                      },
+                      text: Math.abs(sponsorMove) < 0.05 ? "±0" : `${sponsorMove >= 0 ? "+" : "−"}${Math.abs(sponsorMove).toFixed(1)}`,
                       tone: sponsorMove > 0.05 ? "good" : sponsorMove < -0.05 ? "bad" : null,
                     }
                   : null
