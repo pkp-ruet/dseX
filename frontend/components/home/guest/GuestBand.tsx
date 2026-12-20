@@ -39,7 +39,7 @@ export default function GuestBand({ money, when }: { money: GuestMoney | null; w
         </div>
 
         {money && (
-          <Link href="/sample-portfolio/diversified" className="hm-g-money" data-card="guest-money">
+          <Link href="/sample-portfolio/diversified" className="hm-g-money sig" data-card="guest-money">
             <span className="hm-g-money-top">
               <span>
                 <T en="Your portfolio" bn="আপনার পোর্টফোলিও" />

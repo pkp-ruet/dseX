@@ -130,7 +130,7 @@ export default function StockRow({
               {masked ? (
                 <MaskedName name={name} />
               ) : (
-                <span className="min-w-0 truncate text-sm font-semibold leading-tight text-text-main">{name || code}</span>
+                <span className="min-w-0 truncate text-sm font-medium leading-tight text-text-main">{name || code}</span>
               )}
               {tags}
             </span>
@@ -147,7 +147,7 @@ export default function StockRow({
               <MaskedName name={name} />
             ) : (
               <>
-                <span className="min-w-0 max-w-full truncate text-sm font-semibold leading-tight text-text-main">
+                <span className="min-w-0 max-w-full truncate text-sm font-medium leading-tight text-text-main">
                   {name || code}
                 </span>
                 {name && (
@@ -178,7 +178,7 @@ export default function StockRow({
             <>
               <span className="block text-sm font-semibold tabular-nums nums text-text-main">{money(price)}</span>
               {change != null && (
-                <span className={`block text-xs font-semibold tabular-nums nums ${changeTone(change)}`}>
+                <span className={`block text-xs tabular-nums nums ${changeTone(change)}`}>
                   {changePct(change)}
                 </span>
               )}

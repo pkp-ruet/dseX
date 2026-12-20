@@ -57,8 +57,12 @@ const CSS_RULES = [
   { name: "raw font-size (use var(--fs-*))", re: /font-size:\s*(?=\S)\d*\.?\d+(?:px|rem)\b/g },
   { name: "raw border-radius (use var(--radius*))", re: /border-radius:\s*(?=\S)(?!(?:var\(|999|50%|[0-4]px\b|0\b|inherit))[^;]+;/g },
   { name: "raw box-shadow (use var(--shadow-*))", re: /box-shadow:\s*(?=\S)(?!(?:none|var\(|inset|0 0 0 \d|inherit))[^;]+;/g },
-  // Clean pass (2026-11-30): three weights by role (Inter is a variable font now).
-  { name: "font weight (use 400, 600 or 700)", re: /font-weight:\s*(?:[123589]00|bolder|lighter)\b/g },
+  // Four weights by role (Inter is a variable font): 400 sentences and labels,
+  // 500 names in rows (2026-12-21 design upgrade), 600 titles and buttons, 700 big.
+  // One spacing rhythm (2026-12-21 design upgrade): paddings and gaps over 4px
+  // come from --space-* (4 8 12 16 20 24 32 40 48 64), never a raw px/rem.
+  { name: "raw padding or gap (use var(--space-*))", re: /(?<![\w-])(?:padding|gap|row-gap|column-gap)(?:-[a-z-]+)?:[^;{}]*?(?<![\w.(+-])(?:(?:[5-9]|[1-9]\d+)(?:\.\d+)?px|\d*\.?\d+rem)\b/g },
+  { name: "font weight (use 400, 500, 600 or 700)", re: /font-weight:\s*(?:[12389]00|bolder|lighter)\b/g },
 ];
 
 // Clean pass (2026-11-30): gold is for where you can buy. No gold-tinted panel

@@ -15,7 +15,7 @@ import { T } from "@/components/i18n/T";
 import { useLang } from "@/context/LangContext";
 import PremiumPlanCta from "@/components/premium/PremiumPlanCta";
 import PasswordSheet from "@/components/auth/PasswordSheet";
-import { PREMIUM_PATH } from "@/lib/premium";
+import { PREMIUM_PATH, usePremium } from "@/lib/premium";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL || "https://dsex.onrender.com";
@@ -37,6 +37,7 @@ async function updateProfile(displayName: string) {
 export default function ProfileClient() {
   const router = useRouter();
   const { user, isLoading, isLoggedIn, logout, refreshUser } = useAuth();
+  const plan = usePremium();
   const { lang } = useLang();
   const L = (en: string, bn: string) => (lang === "bn" ? bn : en);
 
@@ -119,7 +120,7 @@ export default function ProfileClient() {
 
       <div className="flex flex-col gap-4">
         {/* Your plan — with what it allows and what you use (#plan: the limit toasts open it) */}
-        <div id="plan" className="soft-card p-4 scroll-mt-24">
+        <div id="plan" className={`soft-card p-4 scroll-mt-24${plan.state === "premium" ? " sig" : ""}`}>
           <div className="flex items-center justify-between gap-3 mb-2">
             <span className="text-xs text-text-muted">
               <T en="Your plan" bn="আপনার প্ল্যান" />

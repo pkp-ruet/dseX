@@ -14,6 +14,7 @@ import { sectorBn } from "@/lib/bn";
 import type { CompanyDetail } from "@/lib/api";
 import { PLAIN_TO_TONE, type NextSection } from "@/lib/stock-report";
 import Money from "@/components/ui/Money";
+import BrandMark, { BrandWord } from "@/components/ui/BrandMark";
 
 interface Props {
   detail: CompanyDetail;
@@ -235,13 +236,13 @@ export default function HeroSection({ detail }: Props) {
         </ol>
       </nav>
 
-      <header id="ch-overview" className="stock-anchor cv soft-card">
+      <header id="ch-overview" className="stock-anchor cv soft-card sig">
         {/* Who made it and when, inside the card, so a cropped screenshot
             still carries both (2026-11-23, the post-ready cover). */}
         <div className="cv-brand">
           <span className="cv-mark" aria-hidden="true">
-            <span>TopStock</span>
-            <span className="cv-mark-bd">BD</span>
+            <BrandMark size={20} />
+            <BrandWord />
           </span>
           {brandDay && (
             <span className="cv-brand-day">

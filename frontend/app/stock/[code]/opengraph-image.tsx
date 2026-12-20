@@ -1,9 +1,10 @@
 import { ImageResponse } from "next/og";
 import { getCompanyDetail } from "@/lib/api";
 import { getTier, TIER_LABELS, TIER_COLORS } from "@/lib/constants";
+import { OgBrand } from "@/app/api/og/brand";
 
 // Node runtime: the Cloudflare (OpenNext) build has no edge runtime.
-export const alt = "TopStockBD DSEF Score";
+export const alt = "TopStockBD stock analysis";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -42,8 +43,8 @@ export default async function OgImage({ params }: { params: Promise<{ code: stri
       >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
           <div style={{ display: "flex", flexDirection: "column" }}>
-            <div style={{ fontSize: 20, color: "#1B529F", fontWeight: 700, marginBottom: 8 }}>
-              TopStockBD
+            <div style={{ display: "flex", marginBottom: 12 }}>
+              <OgBrand size={22} />
             </div>
             <div style={{ fontSize: 56, fontWeight: 800, color: "#16202D", lineHeight: 1.1 }}>
               {code}

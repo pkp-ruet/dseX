@@ -6,6 +6,8 @@ interface CardProps {
   /** Adds the hover-lift transition (shadow + subtle raise). */
   hover?: boolean;
   padding?: "none" | "sm" | "md" | "lg";
+  /** "signature": the ONE deep-navy card a page leads with (`.sig`). */
+  tone?: "default" | "signature";
   as?: ElementType;
   /** Landmark / live-region semantics when the card IS the region (e.g. role="status"). */
   role?: string;
@@ -28,11 +30,12 @@ export default function Card({
   className = "",
   hover = false,
   padding = "md",
+  tone = "default",
   as: Tag = "div",
   ...rest
 }: CardProps) {
   return (
-    <Tag {...rest} className={`soft-card ${hover ? "hover-lift" : ""} ${PAD[padding]} ${className}`}>
+    <Tag {...rest} className={`soft-card ${tone === "signature" ? "sig" : ""} ${hover ? "hover-lift" : ""} ${PAD[padding]} ${className}`}>
       {children}
     </Tag>
   );

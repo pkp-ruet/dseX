@@ -12,19 +12,19 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: var(--space-2);
   font-family: inherit;
   font-size: var(--fs-sm);
   font-weight: 600;
   line-height: 1;
   min-height: 40px;
-  padding: 0 16px;
+  padding: 0 var(--space-4);
   border-radius: 999px;
   border: 1px solid transparent;
   text-decoration: none;
   cursor: pointer;
   white-space: nowrap;
-  transition: background 0.15s, color 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.12s;
+  transition: background var(--dur-1) var(--ease), color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease), box-shadow var(--dur-1) var(--ease), transform var(--dur-1) var(--ease);
   background: var(--negative);
   color: var(--on-fill);
 }
@@ -34,8 +34,8 @@
 .btn-danger:focus-visible { outline: 2px solid var(--negative); outline-offset: 2px; }
 
 /* Sizes: sm 36 / md 40 (default) / lg 48 */
-.btn-sm { min-height: 36px; padding: 0 12px; font-size: var(--fs-xs); }
-.btn-link.btn-sm { padding: 0 8px; }
+.btn-sm { min-height: 36px; padding: 0 var(--space-3); font-size: var(--fs-xs); }
+.btn-link.btn-sm { padding: 0 var(--space-2); }
 
 /* Icon-only: a square the same height as the text button; caller must pass aria-label */
 .btn-icon { padding: 0; width: 40px; min-width: 40px; }
@@ -61,7 +61,7 @@
 .skeleton-row {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 10px 0;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
 }
 .skeleton-row + .skeleton-row { border-top: 1px solid var(--cell-rule, var(--border)); }

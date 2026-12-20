@@ -119,10 +119,10 @@ export default function HomeHeader({
 
   let card;
   if (holdings === null) {
-    card = <span className="hm-money hm-money--wait animate-pulse" aria-hidden />;
+    card = <span className="hm-money hm-money--wait sig animate-pulse" aria-hidden />;
   } else if (holdings.length === 0) {
     card = (
-      <Link href="/portfolio" className="hm-money hm-money--tap">
+      <Link href="/portfolio" className="hm-money hm-money--tap sig">
         <span className="hm-money-top">
           <span className="hm-money-lbl">
             <span className="hm-money-ic" aria-hidden>
@@ -148,7 +148,7 @@ export default function HomeHeader({
     card = (
       <button
         type="button"
-        className="hm-money hm-money--tap"
+        className="hm-money hm-money--tap sig"
         onClick={toggle}
         aria-pressed={false}
         aria-label={bn ? "পোর্টফোলিওর মূল্য দেখুন" : "Show my portfolio value"}
@@ -216,7 +216,7 @@ export default function HomeHeader({
       );
     }
     card = (
-      <div className="hm-money">
+      <div className="hm-money sig">
         <span className="hm-money-top">
           <span className="hm-money-lbl">
             <span className="hm-money-ic" aria-hidden>

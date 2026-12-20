@@ -2,6 +2,7 @@
 
 import { useRef, type KeyboardEvent, type ReactNode } from "react";
 import Button from "@/components/ui/Button";
+import { useGlider } from "@/lib/use-glider";
 
 /**
  * THE segmented tabs (2026-10 redesign, step 0): a row of `Button variant="tab"`
@@ -26,6 +27,7 @@ export default function Tabs<K extends string>({
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  useGlider(ref, ".btn-tab.is-active", value);
 
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
@@ -42,8 +44,9 @@ export default function Tabs<K extends string>({
       role="tablist"
       aria-label={ariaLabel}
       onKeyDown={onKey}
-      className={`flex flex-wrap gap-2 ${className}`.trim()}
+      className={`glide-host flex flex-wrap gap-2 ${className}`.trim()}
     >
+      <span className="glider" aria-hidden="true" />
       {tabs.map((t) => {
         const on = t.key === value;
         return (

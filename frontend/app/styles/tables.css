@@ -37,7 +37,7 @@
   color: var(--text);
 }
 .data-table thead th {
-  padding: 0 12px;
+  padding: 0 var(--space-3);
   height: 40px;
   text-align: left;
   vertical-align: middle;
@@ -61,7 +61,7 @@
   gap: 4px;
   width: 100%;
   min-height: 40px;
-  padding: 0 12px;
+  padding: 0 var(--space-3);
   margin: 0;
   background: transparent;
   border: 0;
@@ -71,7 +71,7 @@
   color: inherit;
   cursor: pointer;
   white-space: nowrap;
-  transition: color 0.12s, background 0.12s;
+  transition: color var(--dur-1) var(--ease), background var(--dur-1) var(--ease);
 }
 .dt-num .dt-sort { justify-content: flex-end; }
 .dt-sort:hover { color: var(--text); background: color-mix(in srgb, var(--primary) 6%, transparent); }
@@ -84,12 +84,12 @@ th[aria-sort="ascending"] .dt-sort-icon,
 th[aria-sort="descending"] .dt-sort-icon { opacity: 1; }
 
 .data-table tbody td {
-  padding: 10px 12px;
+  padding: var(--space-2) var(--space-3);
   vertical-align: middle;
   white-space: nowrap;
 }
 .data-table tbody tr + tr td { border-top: 1px solid var(--cell-rule); }
-.data-table tbody tr { transition: background 0.1s; }
+.data-table tbody tr { transition: background var(--dur-1) var(--ease); }
 .data-table tbody tr:hover { background: var(--surface-2); }
 .data-table td.dt-num { text-align: right; font-variant-numeric: tabular-nums; }
 .data-table td[data-cell="rank"] {
@@ -101,14 +101,14 @@ th[aria-sort="descending"] .dt-sort-icon { opacity: 1; }
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
-.data-table td[data-cell="star"] { width: 40px; padding: 4px 0 4px 6px; }
+.data-table td[data-cell="star"] { width: 40px; padding: 4px 0 4px var(--space-2); }
 .data-table td[data-cell="rank"] + td[data-cell="star"] { padding-left: 0; }
 .data-table td[data-cell="ident"] { min-width: 0; }
 /* Identity block: code on top, company name beneath, truncated on one line. */
 .dt-code {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
   font-family: var(--font-ui);
   font-size: var(--fs-sm);
   font-weight: 600;
@@ -117,7 +117,7 @@ th[aria-sort="descending"] .dt-sort-icon { opacity: 1; }
   text-decoration: none;
 }
 .dt-code:hover { color: var(--primary-ink); text-decoration: underline; }
-.dt-ident-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.dt-ident-row { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
 .dt-name {
   display: block;
   margin-top: 1px;
@@ -132,7 +132,7 @@ th[aria-sort="descending"] .dt-sort-icon { opacity: 1; }
 .dt-price { font-weight: 700; color: var(--text); }
 .dt-change { font-weight: 600; }
 .dt-muted { color: var(--text-muted); }
-.dt-score { display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.dt-score { display: inline-flex; align-items: center; justify-content: flex-end; gap: var(--space-2); }
 .dt-score .dt-tier { display: inline-flex; }
 /* Captions only exist on phones. */
 .data-table td[data-cell="meta"]::before { display: none; }
@@ -145,13 +145,13 @@ th[aria-sort="descending"] .dt-sort-icon { opacity: 1; }
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   margin-bottom: 12px;
 }
 .dt-search,
 .dt-select {
   height: 40px;
-  padding: 0 12px;
+  padding: 0 var(--space-3);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
@@ -159,7 +159,7 @@ th[aria-sort="descending"] .dt-sort-icon { opacity: 1; }
   font: inherit;
   font-size: var(--fs-sm);
   outline: none;
-  transition: border-color 0.15s, box-shadow 0.15s;
+  transition: border-color var(--dur-1) var(--ease), box-shadow var(--dur-1) var(--ease);
 }
 .dt-search { flex: 1 1 200px; min-width: 0; }
 .dt-search::placeholder { color: var(--text-muted); opacity: 0.8; }
@@ -173,7 +173,7 @@ th[aria-sort="descending"] .dt-sort-icon { opacity: 1; }
   justify-content: center;
   min-width: 40px;
   min-height: 40px;
-  padding: 0 12px;
+  padding: 0 var(--space-3);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
@@ -182,7 +182,7 @@ th[aria-sort="descending"] .dt-sort-icon { opacity: 1; }
   font-size: var(--fs-xs);
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.15s, color 0.15s, border-color 0.15s;
+  transition: background var(--dur-1) var(--ease), color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease);
 }
 .dt-pill:hover { color: var(--text); background: var(--surface-2); }
 .dt-pill:active { background: color-mix(in srgb, var(--primary) 12%, transparent); }
@@ -201,14 +201,14 @@ th[aria-sort="descending"] .dt-sort-icon { opacity: 1; }
   .data-table-wrap { background: transparent; border: 0; border-radius: 0; overflow: visible; }
   .data-table { display: block; }
   .data-table thead { display: none; }
-  .data-table tbody { display: flex; flex-direction: column; gap: 8px; }
+  .data-table tbody { display: flex; flex-direction: column; gap: var(--space-2); }
   .data-table tbody tr {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    column-gap: 8px;
+    column-gap: var(--space-2);
     row-gap: 0;
-    padding: 10px 12px;
+    padding: var(--space-2) var(--space-3);
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
@@ -234,10 +234,10 @@ th[aria-sort="descending"] .dt-sort-icon { opacity: 1; }
     flex: 1 1 0;
     min-width: 0;
     margin-top: 10px;
-    padding-top: 8px;
+    padding-top: var(--space-2);
     border-top: 1px solid var(--cell-rule);
     font-size: var(--fs-xs);
-    font-weight: 600;
+    font-weight: 400;
     overflow: hidden;
     text-overflow: ellipsis;
   }
@@ -246,7 +246,7 @@ th[aria-sort="descending"] .dt-sort-icon { opacity: 1; }
     display: block;
     margin-bottom: 2px;
     font-size: var(--fs-2xs);
-    font-weight: 600;
+    font-weight: 400;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--text-muted);
@@ -256,7 +256,7 @@ th[aria-sort="descending"] .dt-sort-icon { opacity: 1; }
   .data-table tbody tr:has(> td.dt-empty) { display: block; padding: 0; border: 0; background: transparent; }
   .dt-name { max-width: 100%; }
   .dt-score .dt-tier { display: none; }
-  .dt-toolbar { gap: 6px; }
+  .dt-toolbar { gap: var(--space-2); }
   .dt-search { flex: 1 1 100%; }
   .dt-select { flex: 1 1 0; }
   .dt-count { flex: 0 0 100%; margin-left: 0; }
@@ -285,7 +285,7 @@ th[aria-sort="descending"] .dt-sort-icon { opacity: 1; }
   color: var(--text-muted);
   cursor: pointer;
   line-height: 0;
-  transition: color 0.15s, background 0.15s, transform 0.12s;
+  transition: color var(--dur-1) var(--ease), background var(--dur-1) var(--ease), transform var(--dur-1) var(--ease);
   -webkit-tap-highlight-color: transparent;
 }
 .star-btn--lg { width: 44px; height: 44px; }
@@ -298,15 +298,15 @@ th[aria-sort="descending"] .dt-sort-icon { opacity: 1; }
 .star-btn[aria-pressed="true"]:hover { color: var(--gold-ink); background: transparent; }
 
 /* --- The free company list (/stocks, 2026-12-06): warnings key + one tag a row --- */
-.sd-key { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin: 0 0 12px; }
+.sd-key { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); margin: 0 0 12px; }
 .sd-fold { flex: 1 1 22rem; }
 .sd-fold > summary { cursor: pointer; min-height: 40px; display: flex; align-items: center; font-size: var(--fs-sm); color: var(--text); }
 .sd-fold > summary:focus-visible { outline: none; box-shadow: var(--ring); border-radius: var(--radius-sm); }
-.sd-list { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 10px; }
-.sd-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.sd-list { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: var(--space-2); }
+.sd-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--space-2); }
 .sd-list p { flex-basis: 100%; margin: 0; font-size: var(--fs-sm); color: var(--text); }
 .sd-n { font-size: var(--fs-xs); color: var(--text-muted); }
 .sd-note { margin: 10px 0 0; font-size: var(--fs-xs); color: var(--text-muted); }
-.sd-rank { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; font-size: var(--fs-sm); font-weight: 600; color: var(--gold-ink); }
+.sd-rank { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 40px; font-size: var(--fs-sm); font-weight: 600; color: var(--gold-ink); }
 .sd-rank:hover { text-decoration: underline; }
 .sd-warn { display: block; margin-top: 4px; }

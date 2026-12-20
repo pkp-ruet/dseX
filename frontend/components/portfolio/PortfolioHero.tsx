@@ -90,7 +90,7 @@ export default function PortfolioHero({
 
   return (
     <section className={`pf-money ${bnCls}`} aria-label={L("Your portfolio value", "আপনার পোর্টফোলিওর মূল্য")}>
-      <div className="soft-card pf-money-card">
+      <div className="soft-card sig pf-money-card">
         <div className="pf-money-main">
           <div className="pf-money-top">
             <p className="pf-money-label">

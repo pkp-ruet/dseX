@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Hind_Siliguri } from "next/font/google";
+import { Inter, Noto_Sans_Bengali } from "next/font/google";
 import SectionBoundary from "@/components/ui/SectionBoundary";
 import ErrorReporter from "@/components/system/ErrorReporter";
 import "./globals.css";
@@ -41,8 +41,9 @@ import "./styles/explore.css";
 // One Latin family. Since the clean pass (2026-11-30) Inter is the variable
 // font with its optical-size axis: large titles and big numbers draw with the
 // display cut (tighter, crisper), body text with the text cut, from one file.
-// Still three weights by role (400 / 600 / 700): tailwind.config.ts maps
-// font-medium to 400 and font-extrabold / black to 700, and the CSS uses no other.
+// Four weights by role (400 / 500 / 600 / 700; 500 for names in rows since the
+// 2026-12-21 design upgrade): tailwind.config.ts maps font-extrabold / black
+// to 700, and the CSS uses no other.
 const inter = Inter({
   subsets: ["latin"],
   axes: ["opsz"],
@@ -52,10 +53,12 @@ const inter = Inter({
 
 // Bengali web font. Inter (latin subset) has no Bengali glyphs, so the global
 // font stack falls back to this one for every Bengali character; `.font-bn`
-// only adds the taller line height.
-const hindSiliguri = Hind_Siliguri({
+// only adds the taller line height. Noto Sans Bengali since 2026-12-21 (design
+// upgrade: Hind Siliguri was narrow and its semibold looked thin beside
+// Inter's digits). The variable file carries every weight we use in one font.
+const notoBengali = Noto_Sans_Bengali({
   subsets: ["bengali"],
-  weight: ["400", "500", "600", "700"],
+  weight: "variable",
   variable: "--font-bengali",
   display: "swap",
 });
@@ -153,7 +156,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       // off during page changes (it warns without it, and will stop doing so).
       data-scroll-behavior="smooth"
       suppressHydrationWarning
-      className={`${inter.variable} ${hindSiliguri.variable}`}
+      className={`${inter.variable} ${notoBengali.variable}`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: LANG_BOOT_SCRIPT }} />

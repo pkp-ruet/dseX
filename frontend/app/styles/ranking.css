@@ -5,8 +5,8 @@
    PageGuide uses it on the other hub pages. */
 
 /* ---- Header ---- */
-.rkh-eye { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
-.rkh-crown { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--gold-ink); }
+.rkh-eye { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px var(--space-3); }
+.rkh-crown { display: inline-flex; align-items: center; gap: var(--space-2); font-weight: 600; color: var(--gold-ink); }
 
 /* ---- Layout: the list needs ~760px for its four check columns, so the side
    cards sit beside it only on a wide page; else they wrap under it, side by
@@ -25,9 +25,9 @@
   display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center;
   padding: var(--space-4); border-bottom: 1px solid var(--cell-rule); background: var(--surface);
 }
-@media (min-width: 640px) { .rkb-bar { position: sticky; top: 56px; z-index: 5; padding: var(--space-4) 20px; } }
+@media (min-width: 640px) { .rkb-bar { position: sticky; top: 56px; z-index: 5; padding: var(--space-4) var(--space-5); } }
 .rkb-search {
-  flex: 1 1 240px; display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 14px;
+  flex: 1 1 240px; display: flex; align-items: center; gap: var(--space-2); height: 44px; padding: 0 var(--space-4);
   border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text-muted);
 }
 .rkb-search:focus-within { box-shadow: var(--ring); border-color: var(--primary-soft); }
@@ -37,7 +37,7 @@
 }
 .rkb-select { position: relative; display: inline-flex; align-items: center; flex: 0 1 auto; min-width: 0; color: var(--text-muted); }
 .rkb-select select {
-  appearance: none; height: 44px; max-width: 16rem; padding: 0 36px 0 14px;
+  appearance: none; height: 44px; max-width: 16rem; padding: 0 var(--space-8) 0 var(--space-4);
   border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface);
   font: inherit; font-size: var(--fs-sm); color: var(--text); cursor: pointer;
 }
@@ -49,12 +49,12 @@
 .rkb-head { display: none; }
 @media (min-width: 760px) {
   .rkb-head, .rkr { grid-template-columns: 60px minmax(0, 1fr) repeat(4, 76px) 28px; }
-  .rkb-head { display: grid; padding: var(--space-3) 20px; font-size: var(--fs-xs); color: var(--text-muted); align-items: end; }
+  .rkb-head { display: grid; padding: var(--space-3) var(--space-5); font-size: var(--fs-xs); color: var(--text-muted); align-items: end; }
 }
-.rkb-head-co { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+.rkb-head-co { display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--space-4); }
 .rkb-head-c { text-align: center; }
-.rkb-key { display: inline-flex; flex-wrap: wrap; gap: 4px 12px; }
-.rkb-key > span { display: inline-flex; align-items: center; gap: 5px; }
+.rkb-key { display: inline-flex; flex-wrap: wrap; gap: 4px var(--space-3); }
+.rkb-key > span { display: inline-flex; align-items: center; gap: var(--space-1); }
 
 .rkb-list { margin: 0; padding: 0; list-style: none; }
 .rkb-list > li { border-top: 1px solid var(--cell-rule); }
@@ -63,7 +63,7 @@
   width: 100%; padding: var(--space-4); border: 0; background: transparent;
   font: inherit; color: var(--text); text-align: left; cursor: pointer;
 }
-@media (min-width: 760px) { .rkr { padding: var(--space-4) 20px; } }
+@media (min-width: 760px) { .rkr { padding: var(--space-4) var(--space-5); } }
 .rkr:hover { background: color-mix(in srgb, var(--primary) 4%, var(--surface)); }
 .rkr:focus-visible { outline: none; box-shadow: inset var(--ring); }
 
@@ -78,8 +78,8 @@
 .rkr-rank[data-top="3"] { background: color-mix(in srgb, var(--warm) 16%, var(--surface)); color: var(--warm-ink); }
 
 .rkr-co { display: grid; gap: 2px; min-width: 0; }
-.rkr-name { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.rkr-name-t { font-size: var(--fs-base); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rkr-name { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.rkr-name-t { font-size: var(--fs-base); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rkr-onlist { display: inline-flex; flex: none; color: var(--gold-ink); }
 .rkr-meta { font-size: var(--fs-xs); color: var(--text-muted); }
 .rkr-fact { font-size: var(--fs-xs); color: var(--positive); }
@@ -87,7 +87,7 @@
 @media (min-width: 760px) {
   .rkr > .rkm { display: inline-flex; }
 }
-.rkr-chev { display: grid; place-items: center; color: var(--text-muted); transition: transform 0.15s ease; }
+.rkr-chev { display: grid; place-items: center; color: var(--text-muted); transition: transform var(--dur-1) var(--ease); }
 .is-open .rkr-chev { transform: rotate(180deg); }
 
 /* A check as a round mark */
@@ -102,26 +102,26 @@
 .rkm[data-w="none"] { border: 1.5px dashed var(--border); color: var(--text-muted); }
 
 /* A row opened */
-.rko { display: grid; gap: var(--space-4); padding: 0 var(--space-4) 20px; }
+.rko { display: grid; gap: var(--space-4); padding: 0 var(--space-4) var(--space-5); }
 @media (min-width: 760px) {
-  .rko { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; padding: 0 20px 20px calc(60px + 20px + var(--space-3)); }
+  .rko { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; --rko-num: 60px; padding: 0 var(--space-5) var(--space-5) calc(var(--rko-num) + var(--space-5) + var(--space-3)); }
 }
 .rko-h { margin: 0 0 var(--space-2); font-size: var(--fs-base); font-weight: 600; color: var(--text); }
 .rko-list { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--fs-sm); line-height: 1.45; color: var(--text); }
-.rko-list li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; align-items: start; }
+.rko-list li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: var(--space-2); align-items: start; }
 .rko-list b { font-weight: 600; }
 .rko-side { display: grid; gap: var(--space-3); align-content: start; }
 .rko-next { display: grid; gap: 2px; margin: 0; font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }
 .rko-next b { font-weight: 600; }
-.rko-onlist { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: var(--fs-sm); color: var(--gold-ink); }
+.rko-onlist { display: inline-flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--fs-sm); color: var(--gold-ink); }
 .rko-onlist a { color: var(--gold-ink); font-weight: 600; }
 .rko-acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 
 /* Foot of the list */
-.rkb-none { margin: 0; padding: var(--space-6) 20px; font-size: var(--fs-sm); color: var(--text); border-top: 1px solid var(--cell-rule); }
-.rkb-more { display: grid; justify-items: center; gap: var(--space-2); padding: 20px; border-top: 1px solid var(--border); }
+.rkb-none { margin: 0; padding: var(--space-6) var(--space-5); font-size: var(--fs-sm); color: var(--text); border-top: 1px solid var(--cell-rule); }
+.rkb-more { display: grid; justify-items: center; gap: var(--space-2); padding: var(--space-5); border-top: 1px solid var(--border); }
 .rkb-more-btn {
-  min-height: 44px; padding: 0 20px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface);
+  min-height: 44px; padding: 0 var(--space-5); border: 1px solid var(--border); border-radius: 999px; background: var(--surface);
   font: inherit; font-size: var(--fs-sm); font-weight: 600; color: var(--text); cursor: pointer;
 }
 .rkb-more-btn:hover { border-color: var(--primary-soft); color: var(--primary-ink); }
@@ -129,7 +129,7 @@
 .rkb-count { font-size: var(--fs-xs); color: var(--text-muted); }
 
 /* ---- Side cards ---- */
-.rk-side { display: grid; gap: var(--space-3); padding: 20px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+.rk-side { display: grid; gap: var(--space-3); padding: var(--space-5); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
 .rk-side-t { margin: 0; font-size: var(--fs-md); font-weight: 600; color: var(--text); }
 .rk-side-l { margin: 0; font-size: var(--fs-sm); color: var(--text); }
 .rk-side-link {
@@ -139,21 +139,21 @@
 .rk-side-link:hover { text-decoration: underline; }
 .rky-list, .rks-list { display: grid; margin: 0; padding: 0; list-style: none; }
 .rky-list > li + li, .rks-list > li + li { border-top: 1px solid var(--cell-rule); }
-.rky-row, .rks-row { display: flex; align-items: center; gap: var(--space-3); min-height: 52px; padding: 6px 0; color: var(--text); text-decoration: none; }
+.rky-row, .rks-row { display: flex; align-items: center; gap: var(--space-3); min-height: 52px; padding: var(--space-2) 0; color: var(--text); text-decoration: none; }
 .rky-row:hover .rky-co b, .rks-row:hover .rks-co b { color: var(--primary-ink); }
 .rky-rank { width: 48px; flex: none; font-size: var(--fs-md); font-weight: 700; }
 .rky-co, .rks-co { flex: 1; display: grid; min-width: 0; }
-.rky-co b, .rks-co b { font-size: var(--fs-base); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rky-co b, .rks-co b { font-size: var(--fs-base); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rky-co span, .rks-co span { font-size: var(--fs-xs); color: var(--text-muted); }
 .rky-marks { display: inline-flex; gap: 3px; flex: none; }
-.rky-lock { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; font-size: var(--fs-sm); font-weight: 600; color: var(--gold-ink); text-decoration: none; }
+.rky-lock { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 40px; font-size: var(--fs-sm); font-weight: 600; color: var(--gold-ink); text-decoration: none; }
 .rky-lock:hover { text-decoration: underline; }
 .rks-rank { flex: none; font-size: var(--fs-sm); color: var(--text-muted); }
-.rks-lock { flex: none; display: inline-flex; align-items: center; gap: 5px; font-size: var(--fs-xs); color: var(--gold-ink); }
+.rks-lock { flex: none; display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--fs-xs); color: var(--gold-ink); }
 
 /* ---- The Premium card's locked rows (RankingPromo) ---- */
 .rkp-rows { list-style: none; margin: 0 0 var(--space-4); padding: 0; }
-.rkp-row { display: flex; align-items: center; gap: 12px; min-height: 44px; border-top: 1px solid var(--border); }
+.rkp-row { display: flex; align-items: center; gap: var(--space-3); min-height: 44px; border-top: 1px solid var(--border); }
 .rkp-rank { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: var(--radius-sm); background: var(--surface-2); font-size: var(--fs-xs); font-weight: 600; color: var(--text); }
 .rkp-bar { height: 12px; border-radius: 999px; background: var(--surface-2); }
 .rkp-lock { margin-left: auto; color: var(--gold-ink); display: inline-flex; }

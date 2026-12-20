@@ -9,6 +9,18 @@ mobile. Brand tokens mirror frontend/app/globals.css (light-only).
 import html
 from typing import Optional
 
+
+def brand_img(px: int = 22) -> str:
+    """The rising-T mark (frontend components/ui/BrandMark.tsx) as an email
+    image: the app icon from the site, since mail apps drop inline SVG.
+    2026-12-21 design upgrade."""
+    from backend.config import PUBLIC_SITE_URL
+
+    return (
+        f'<img src="{PUBLIC_SITE_URL}/icons/icon-192.png" width="{px}" height="{px}" alt="" '
+        'style="display:inline-block;vertical-align:middle;border:0;margin-right:8px;" />'
+    )
+
 # Brand palette (hardcoded — email clients can't read CSS variables)
 INDIGO = "#4338CA"
 INDIGO_DARK = "#3730A3"
@@ -384,7 +396,7 @@ def build_html(
     <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:{BG};border:1px solid {BORDER};border-radius:12px;overflow:hidden;">
 
       <tr><td style="background:{SURFACE};padding:18px 24px;border-bottom:1px solid {BORDER};">
-        <span style="font-size:18px;font-weight:800;color:{INDIGO};letter-spacing:.3px;">TopStock</span><span style="font-size:18px;font-weight:800;color:{MUTED};"> BD</span>
+        {brand_img(24)}<span style="font-size:18px;font-weight:700;color:{TEXT};vertical-align:middle;">TopStock</span><span style="font-size:18px;font-weight:400;color:{MUTED};vertical-align:middle;"> BD</span>
         <div style="font-size:12px;color:{MUTED};margin-top:2px;">Dhaka Stock Exchange, decoded</div>
       </td></tr>
 

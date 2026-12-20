@@ -15,6 +15,7 @@ from fastapi.responses import HTMLResponse, Response
 
 from backend.services.db_service import get_db
 from backend.services.email_service import verify_email_token
+from backend.services.email_templates import brand_img
 
 log = logging.getLogger("email")
 router = APIRouter(prefix="/api/email", tags=["email"])
@@ -65,7 +66,7 @@ def _page(title: str, body: str) -> str:
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title></head>
 <body style="margin:0;background:{_BG};font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;">
 <div style="max-width:480px;margin:8vh auto;padding:0 20px;text-align:center;">
-  <div style="font-size:20px;font-weight:800;color:{_INDIGO};">TopStock<span style="color:{_MUTED};"> BD</span></div>
+  <div style="font-size:20px;font-weight:700;color:{_TEXT};">{brand_img(26)}<span style="vertical-align:middle;">TopStock</span><span style="font-weight:400;color:{_MUTED};vertical-align:middle;"> BD</span></div>
   <div style="background:#fff;border:1px solid #E9E3D8;border-radius:12px;padding:28px 24px;margin-top:18px;">
     {body}
   </div>

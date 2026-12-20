@@ -3,6 +3,7 @@ import { flattenTiers, getScores, getCompanyDetail, getDseToday, getTop20, getMa
 import { getTier, TIER_LABELS, TIER_COLORS } from "@/lib/constants";
 import { formatDate } from "@/lib/formatters";
 import type { ScoreItem, Top20Item } from "@/lib/api";
+import { OgBrand } from "../../brand";
 
 // Node runtime: the Cloudflare (OpenNext) build has no edge runtime.
 
@@ -60,18 +61,7 @@ function Header() {
         borderBottom: `1px solid ${COLORS.surface}`,
       }}
     >
-      <div
-        style={{
-          display: "flex",
-          fontFamily: "serif",
-          fontSize: 40,
-          fontWeight: 800,
-          color: COLORS.primary,
-          letterSpacing: -0.5,
-        }}
-      >
-        TopStockBD
-      </div>
+      <OgBrand size={40} />
       <div
         style={{
           display: "flex",

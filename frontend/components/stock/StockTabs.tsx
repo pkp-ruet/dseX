@@ -6,6 +6,7 @@ import { IconChartBars, IconClipboardCheck, IconNews } from "@/components/ui/ico
 import { trackEvent } from "@/lib/track";
 import { hashId, safeDecode } from "@/lib/safe";
 import SectionBoundary from "@/components/ui/SectionBoundary";
+import { useGlider } from "@/lib/use-glider";
 
 export type StockTabKey = "numbers" | "view" | "updates";
 
@@ -53,6 +54,8 @@ export default function StockTabs({ panels }: { panels: StockTabPanel[] }) {
   // The first tab (Numbers) opens unless a link names another.
   const [active, setActive] = useState<StockTabKey>(panels[0]?.key ?? "numbers");
   const bar = useRef<HTMLDivElement>(null);
+  const tabRow = useRef<HTMLDivElement>(null);
+  useGlider(tabRow, ".st-tab[data-on]", active);
   const keys = panels.map((p) => p.key);
 
   const open = useCallback(
@@ -140,7 +143,8 @@ export default function StockTabs({ panels }: { panels: StockTabPanel[] }) {
   return (
     <div className="st-wrap">
       <div ref={bar} id="st-bar" className="st-bar-wrap stock-anchor">
-        <div className="st-bar" role="tablist" aria-label="Stock page" onKeyDown={onKey}>
+        <div ref={tabRow} className="st-bar glide-host" role="tablist" aria-label="Stock page" onKeyDown={onKey}>
+          <span className="glider" aria-hidden="true" />
           {TABS.filter((t) => keys.includes(t.key)).map((t) => {
             const on = t.key === active;
             const badge = panels.find((p) => p.key === t.key)?.badge;

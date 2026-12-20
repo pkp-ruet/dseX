@@ -2,6 +2,7 @@ import { ImageResponse } from "next/og";
 import { getCompanyDetail } from "@/lib/api";
 import { getTier, TIER_LABELS, TIER_COLORS } from "@/lib/constants";
 import type { CheckKey, Tone } from "@/lib/stock-report";
+import { OgBrand } from "../brand";
 
 // Node runtime: the Cloudflare (OpenNext) build has no edge runtime.
 
@@ -57,7 +58,7 @@ export async function GET(req: Request) {
         }}
       >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <div style={{ fontSize: 30, fontWeight: 700, color: C.primary }}>TopStockBD</div>
+          <OgBrand size={30} />
           <div style={{ fontSize: 24, color: C.muted }}>{`Stock report · ${code}`}</div>
         </div>
 

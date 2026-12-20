@@ -35,3 +35,26 @@
   margin-top: var(--space-4);
 }
 
+
+/* ---- Desktop: two columns (2026-12-21 design upgrade) ----
+   The cover lays out by its own width (container `cover`, analysis.css), so
+   in the 340px column it takes its phone shape. The column sticks under the
+   navbar only where the screen is tall enough to show the whole cover. */
+.stock-cover-col { container: cover / inline-size; min-width: 0; }
+.stock-main-col { min-width: 0; }
+@media (min-width: 1100px) {
+  .stock-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    grid-template-areas: "main cover";
+    gap: var(--space-6);
+    align-items: start;
+  }
+  .stock-cover-col { grid-area: cover; }
+  .stock-main-col { grid-area: main; }
+  .stock-cols .st-wrap { margin-top: 0; }
+  .stock-cols .st-bar-wrap { margin-inline: 0; padding-inline: 0; }
+}
+@media (min-width: 1100px) and (min-height: 820px) {
+  .stock-cover-col { position: sticky; top: calc(56px + var(--space-4)); }
+}

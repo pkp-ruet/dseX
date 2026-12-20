@@ -1,4 +1,5 @@
 import Link from "@/components/ui/Link";
+import BrandMark, { BrandWord } from "@/components/ui/BrandMark";
 
 import { T } from "@/components/i18n/T";
 import FooterFold from "@/components/layout/FooterFold";
@@ -63,7 +64,8 @@ export default function Footer() {
           <div className="ft-top">
             <div className="ft-about-col">
               <p className="ft-brand">
-                TopStock<span>BD</span>
+                <BrandMark size={24} />
+                <BrandWord />
               </p>
               <p className="ft-tag">
                 <T

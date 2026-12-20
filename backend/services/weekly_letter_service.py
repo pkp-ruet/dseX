@@ -21,6 +21,7 @@ from datetime import date, datetime, timedelta, timezone
 from typing import Optional
 
 from backend.services import weekly_letter as wl
+from backend.services.email_templates import brand_img
 from backend.services.db_service import get_db
 
 log = logging.getLogger("weekly_letter")
@@ -194,7 +195,7 @@ def _email_html(letter: dict, lang: str, user_id: str, premium: bool) -> tuple[s
     body = (
         '<div style="background:#F1F4F8;padding:24px 16px;font-family:Inter,Arial,sans-serif">'
         '<div style="max-width:560px;margin:0 auto;background:#FFFFFF;border:1px solid #D5DDE8;border-radius:12px;padding:24px">'
-        '<div style="font-size:13px;color:#1E5BB0;font-weight:600">TopStockBD</div>'
+        f'<div style="font-size:13px;color:#1E5BB0;font-weight:600">{brand_img(20)}TopStockBD</div>'
         f'<h1 style="font-size:22px;color:#16202D;margin:6px 0 4px">{subject}</h1>'
         f'<p style="font-size:14px;color:#16202D;margin:0">{lead}</p>'
         + "".join(blocks)

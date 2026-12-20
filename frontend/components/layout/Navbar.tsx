@@ -20,9 +20,9 @@ import {
   IconPen,
   IconSearch,
   IconStar,
-  IconTrendUp,
 } from "@/components/ui/icons";
 import Button from "@/components/ui/Button";
+import BrandMark, { BrandWord } from "@/components/ui/BrandMark";
 import { userIsPremium } from "@/lib/premium";
 import { T } from "@/components/i18n/T";
 import { useLang } from "@/context/LangContext";
@@ -218,7 +218,7 @@ export default function Navbar() {
   return (
     <>
       <header className="navbar-header fixed top-0 left-0 right-0 z-50">
-        <div className="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
           <Link
             href="/"
             className="navbar-brand"
@@ -226,11 +226,8 @@ export default function Navbar() {
             aria-label={bn ? "TopStockBD — হোম" : "TopStockBD — Home"}
             title={bn ? "হোম" : "Home"}
           >
-            <span className="navbar-brand-mark" aria-hidden="true">
-              <IconTrendUp size={16} />
-            </span>
-            <span className="navbar-brand-dse">TopStock</span>
-            <span className="navbar-brand-score">BD</span>
+            <BrandMark size={28} className="navbar-brand-mark" />
+            <BrandWord className="navbar-brand-word" />
           </Link>
 
           {/* Desktop nav — hidden on mobile via CSS. Every control is one quiet
@@ -397,7 +394,8 @@ export default function Navbar() {
               onClick={closeMenu}
               aria-label={bn ? "TopStockBD — হোম" : "TopStockBD — Home"}
             >
-              TopStock<span>BD</span>
+              <BrandMark size={28} />
+              <BrandWord />
             </Link>
             {/* Desktop shows "Menu" instead of the brand (the navbar's brand is right above it). */}
             <span className="mobile-menu-title" aria-hidden="true">

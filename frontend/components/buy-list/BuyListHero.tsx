@@ -22,7 +22,7 @@ export default function BuyListHero({ data }: { data: BuyList }) {
   return (
     <section className="blh" aria-label="Today's Buy List">
       <PlaceTrail />
-      <div className="blh-panel">
+      <div className="blh-panel sig">
         <PageHeader
           className="blh-header"
           top={false}

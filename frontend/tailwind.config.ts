@@ -58,7 +58,7 @@ const config: Config = {
         "tier-weak": "var(--tier-weak)",
       },
       fontFamily: {
-        // Inter first; Bengali characters fall through to Hind Siliguri.
+        // Inter first; Bengali characters fall through to Noto Sans Bengali.
         sans: ["var(--font-inter)", "var(--font-bengali)", "Inter", "system-ui", "sans-serif"],
         // One Latin family (2026-10 redesign, decision 3): `font-display` is Inter too,
         // kept as an alias so existing headings don't need touching.
@@ -67,7 +67,7 @@ const config: Config = {
       // Three weights by role (clean pass 2026-11-30): Inter is a variable font now,
       // so the in-between steps are pinned to the three the design uses.
       fontWeight: {
-        medium: "400",
+        medium: "500", // names in rows (2026-12-21 design upgrade)
         extrabold: "700",
         black: "700",
       },

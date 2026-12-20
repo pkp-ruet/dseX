@@ -24,7 +24,7 @@
 
 /* Key under a picture */
 .rv-key { list-style: none; margin: var(--space-2) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px var(--space-4); font-size: var(--fs-2xs); color: var(--text-muted); }
-.rv-key > li { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.rv-key > li { display: inline-flex; align-items: center; gap: var(--space-2); min-width: 0; }
 .rv-key i { flex: none; width: 10px; height: 10px; border-radius: 3px; background: var(--sw); }
 .rv-key-note { color: var(--text-muted); }
 .rv-key-col { flex-direction: column; flex-wrap: nowrap; }
@@ -66,7 +66,7 @@
 .rv-sq-fig > .rv-key { flex: 1 1 10rem; margin-top: 0; }
 
 /* ---- Check dots ------------------------------------------------------ */
-.rv-dots { display: flex; flex-wrap: wrap; gap: 6px; }
+.rv-dots { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .rv-dots > i { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: var(--fs-2xs); font-weight: 600; color: var(--on-fill); }
 .rv-dots > i[data-tone="good"] { background: rgb(var(--positive-rgb) / 0.75); }
 .rv-dots > i[data-tone="fair"] { background: var(--watch); }
@@ -85,13 +85,13 @@
 .rv-pair-bars > span[data-neg="true"] { background: var(--negative); min-height: 2px; }
 .rv-pair-name { font-size: var(--fs-2xs); color: var(--text-muted); line-height: 1.2; }
 .rv-legend { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-top: var(--space-2); font-size: var(--fs-2xs); color: var(--text-muted); }
-.rv-legend > span { display: inline-flex; align-items: center; gap: 6px; }
+.rv-legend > span { display: inline-flex; align-items: center; gap: var(--space-2); }
 .rv-legend i { width: 10px; height: 10px; border-radius: 3px; }
 .rv-legend i[data-kind="prev"] { background: rgb(var(--text-muted-rgb) / 0.3); }
 .rv-legend i[data-kind="cur"] { background: var(--text); }
 
 /* ---- Year bars ------------------------------------------------------- */
-.rv-years { position: relative; display: flex; align-items: flex-end; gap: 6px; height: 130px; padding-top: 18px; }
+.rv-years { position: relative; display: flex; align-items: flex-end; gap: var(--space-2); height: 130px; padding-top: var(--space-4); }
 .rv-year { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
 .rv-year-v { margin-bottom: 2px; font-size: var(--fs-2xs); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); white-space: nowrap; }
 .rv-year-bar { display: block; width: 100%; max-width: 40px; border-radius: 4px 4px 0 0; background: rgb(var(--text-muted-rgb) / 0.35); }
@@ -100,7 +100,7 @@
 .rv-year-bar[data-tone="bad"] { background: var(--negative); }
 .rv-ref { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--text-muted); pointer-events: none; }
 .rv-ref > span { position: absolute; right: 0; top: -18px; padding: 0 4px; font-size: var(--fs-2xs); color: var(--text-muted); background: var(--surface); }
-.rv-years-x { display: flex; gap: 6px; margin-top: 4px; }
+.rv-years-x { display: flex; gap: var(--space-2); margin-top: 4px; }
 .rv-years-x > span { flex: 1; min-width: 0; text-align: center; font-size: var(--fs-2xs); color: var(--text-muted); }
 
 /* ---- Date line ------------------------------------------------------- */
@@ -120,7 +120,7 @@
 .rv-rank-val { font-weight: 700; color: var(--text); text-align: right; font-variant-numeric: tabular-nums; }
 .rv-rank-dots { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
 .rv-rank-dots > i { width: 12px; height: 12px; border-radius: 50%; background: rgb(var(--text-muted-rgb) / 0.25); font-style: normal; }
-.rv-rank-dots > i[data-me="true"] { width: auto; min-width: 20px; height: 20px; margin-top: -4px; padding: 0 5px; border-radius: 999px; display: grid; place-items: center; background: var(--primary); color: var(--on-fill); font-size: var(--fs-2xs); font-weight: 600; }
+.rv-rank-dots > i[data-me="true"] { width: auto; min-width: 20px; height: 20px; margin-top: -4px; padding: 0 var(--space-1); border-radius: 999px; display: grid; place-items: center; background: var(--primary); color: var(--on-fill); font-size: var(--fs-2xs); font-weight: 600; }
 .rv-rank-bar { position: relative; height: 10px; margin-top: 8px; border-radius: 999px; background: var(--surface-2); }
 .rv-rank-bar > span { position: absolute; top: -4px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 0 2px var(--surface); }
 
@@ -156,7 +156,7 @@
 
 /* ---- Rating ladder --------------------------------------------------- */
 .rv-ladder { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px; }
-.rv-ladder > span { padding: 6px 0; border-radius: 4px; text-align: center; font-size: var(--fs-2xs); font-weight: 600; color: var(--text-muted); background: var(--surface-2); }
+.rv-ladder > span { padding: var(--space-2) 0; border-radius: 4px; text-align: center; font-size: var(--fs-2xs); font-weight: 600; color: var(--text-muted); background: var(--surface-2); }
 .rv-ladder > span[data-on="true"] { color: var(--on-fill); font-weight: 700; }
 .rv-ladder > span[data-on="true"][data-tone="good"] { background: var(--positive); }
 .rv-ladder > span[data-on="true"][data-tone="fair"] { background: var(--watch); }
@@ -285,7 +285,7 @@
 .sp-row b { display: block; font-size: var(--fs-md); line-height: 1.3; color: var(--text); }
 .sp-row b + span { display: block; margin-top: 2px; font-size: var(--fs-sm); line-height: 1.45; color: var(--text); }
 .sp-also { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-6); }
-.sp-also > li { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 var(--space-3); border-radius: 999px; border: 1px solid var(--border); font-size: var(--fs-xs); font-weight: 600; color: var(--text); }
+.sp-also > li { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 32px; padding: 0 var(--space-3); border-radius: 999px; border: 1px solid var(--border); font-size: var(--fs-xs); font-weight: 600; color: var(--text); }
 .sp-also > li > span { color: var(--gold-ink); display: inline-flex; }
 
 .sp-foot { display: grid; gap: var(--space-4); padding: var(--space-4); border-top: 1px solid var(--border); }

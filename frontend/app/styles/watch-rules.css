@@ -6,7 +6,7 @@
 .wr-suggest { font-weight: 400; }
 .wr-list { display: grid; margin: 0; padding: 0; list-style: none; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); }
 .wr-row {
-  display: flex; align-items: center; gap: var(--space-3); min-height: 48px; padding: 8px 14px;
+  display: flex; align-items: center; gap: var(--space-3); min-height: 48px; padding: var(--space-2) var(--space-4);
   border-top: 1px solid var(--cell-rule);
 }
 .wr-row:first-child { border-top: 0; }
@@ -16,11 +16,11 @@
 .wr-note { font-size: var(--fs-xs); color: var(--text-muted); }
 .wr-paused { font-size: var(--fs-xs); color: var(--watch); }
 .wr-value {
-  flex: none; min-height: 36px; padding: 4px 8px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  flex: none; min-height: 36px; padding: 4px var(--space-2); border: 1px solid var(--border); border-radius: var(--radius-sm);
   background: var(--surface); color: var(--text); font-size: var(--fs-sm); font-variant-numeric: tabular-nums;
 }
 .wr-keep {
-  flex: none; min-height: 36px; padding: 2px 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface);
+  flex: none; min-height: 36px; padding: 2px var(--space-3); border: 1px solid var(--border); border-radius: 999px; background: var(--surface);
   font: inherit; font-size: var(--fs-xs); font-weight: 600; color: var(--text); cursor: pointer;
 }
 .wr-keep[aria-pressed="true"] { border-color: var(--primary); background: var(--primary); color: var(--on-fill); }
@@ -28,7 +28,7 @@
 /* The price alert row: the last row of the list, a taka box on the right. */
 .wr-alert { border-top: 1px solid var(--border); }
 .wr-price {
-  flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 8px;
+  flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 var(--space-2);
   border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text-muted);
   font-size: var(--fs-sm);
 }
@@ -41,14 +41,14 @@
 .wr-alert-note { margin: var(--space-2) 0 0; font-size: var(--fs-sm); line-height: 1.45; color: var(--text-muted); }
 .wr-count { display: grid; gap: 4px; margin: var(--space-3) 0 0; font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }
 .wr-count p { margin: 0; }
-.wr-count--over { padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-md); background: transparent; }
+.wr-count--over { padding: var(--space-2) var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-md); background: transparent; }
 .wr-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .wr-foot-gap { flex: 1 1 auto; }
 .wr-stop { color: var(--negative); }
 
 /* Updates' one line to the watchlist, where each share's Watch sheet lives. */
 .wrp-link {
-  display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-8); padding: 12px 14px; min-height: 56px;
+  display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-8); padding: var(--space-3) var(--space-4); min-height: 56px;
   border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); color: var(--text);
 }
 .wrp-link:hover { background: var(--surface-2); }

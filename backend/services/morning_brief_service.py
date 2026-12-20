@@ -24,6 +24,7 @@ from datetime import date, datetime, timedelta, timezone
 from typing import Optional
 
 from backend.services import morning_brief as mb
+from backend.services.email_templates import brand_img
 from backend.services.db_service import _ttl_cache, get_db
 
 log = logging.getLogger("morning_brief")
@@ -204,7 +205,7 @@ def _email_html(items: list[dict], lang: str, user_id: str) -> tuple[str, str]:
     body = (
         '<div style="background:#F1F4F8;padding:24px 16px;font-family:Inter,Arial,sans-serif">'
         '<div style="max-width:560px;margin:0 auto;background:#FFFFFF;border:1px solid #D5DDE8;border-radius:12px;padding:24px">'
-        f'<div style="font-size:13px;color:#1E5BB0;font-weight:600">TopStockBD Premium</div>'
+        f'<div style="font-size:13px;color:#1E5BB0;font-weight:600">{brand_img(20)}TopStockBD Premium</div>'
         f'<h1 style="font-size:22px;color:#16202D;margin:6px 0 4px">{head}</h1>'
         f'<p style="font-size:14px;color:#435064;margin:0 0 12px">{lead}</p>'
         f'<table role="presentation" width="100%" style="border-collapse:collapse">{rows}</table>'

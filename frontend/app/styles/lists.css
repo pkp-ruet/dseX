@@ -9,7 +9,7 @@
 /* Hover background bleeds 10px past the text inside a padded card. */
 .stock-row--bleed {
   margin-inline: -10px;
-  padding-inline: 10px;
+  padding-inline: var(--space-2);
   border-radius: var(--radius-md);
 }
 /* Rank / serial chip in the leading slot. */
@@ -55,7 +55,7 @@
   align-items: center;
   flex-shrink: 0;
   white-space: nowrap;
-  padding: 2px 8px;
+  padding: 2px var(--space-2);
   border-radius: 999px;
   font-size: var(--fs-2xs);
   font-weight: 600;

@@ -17,7 +17,7 @@
    4:5 of the card ends around the six parts, the part people stop for. */
 
 .cv { display: grid; gap: var(--space-4); padding: var(--space-4); }
-@media (min-width: 640px) { .cv { padding: var(--space-6) var(--space-8); } }
+@container cover (min-width: 592px) { .cv { padding: var(--space-6) var(--space-8); } }
 
 .cv-brand {
   display: flex;
@@ -31,8 +31,7 @@
   font-weight: 400;
   color: var(--text-muted);
 }
-.cv-mark { font-size: var(--fs-sm); font-weight: 700; letter-spacing: -0.01em; color: var(--text); }
-.cv-mark-bd { color: var(--primary); }
+.cv-mark { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--fs-sm); }
 
 .cv-id { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-3); align-items: center; }
 .cv-logo {
@@ -71,7 +70,7 @@
 .cv-code { font-weight: 600; letter-spacing: 0.02em; }
 .cv-sector { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; color: var(--text); text-decoration: none; }
 .cv-sector:hover { color: var(--primary-ink); text-decoration: underline; }
-@media (min-width: 640px) {
+@container cover (min-width: 592px) {
   .cv-id { grid-template-columns: 60px minmax(0, 1fr); gap: var(--space-4); }
   .cv-logo { width: 60px; height: 60px; font-size: var(--fs-lg); }
   .cv-name { font-size: var(--fs-2xl); }
@@ -81,7 +80,7 @@
 .cv-body { display: grid; gap: var(--space-4); grid-template-areas: "price" "verdict"; }
 .cv-pricebox { grid-area: price; min-width: 0; }
 .cv-verdict { grid-area: verdict; }
-@media (min-width: 768px) {
+@container cover (min-width: 720px) {
   .cv-body {
     grid-template-columns: minmax(0, 1fr) minmax(320px, 400px);
     grid-template-areas: "price verdict";
@@ -109,12 +108,12 @@
 /* Four key numbers under the year bar, desktop only (2026-12-07: the left
    column was blank beside the taller verdict). */
 .cv-facts { display: none; }
-@media (min-width: 768px) {
+@container cover (min-width: 720px) {
   .cv-facts {
     display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--space-4);
     max-width: 28rem; margin: var(--space-6) 0 0;
   }
-  .cv-facts div { padding: 10px 0; border-top: 1px solid var(--border); min-width: 0; }
+  .cv-facts div { padding: var(--space-2) 0; border-top: 1px solid var(--border); min-width: 0; }
   .cv-facts dt { font-size: var(--fs-2xs); color: var(--text-muted); }
   .cv-facts dd { margin: 2px 0 0; font-size: var(--fs-md); font-weight: 600; color: var(--text); }
   .cv-facts dd span { font-size: var(--fs-2xs); font-weight: 400; color: var(--text-muted); }
@@ -149,7 +148,7 @@
   min-width: 0;
   border-top: 1px solid var(--border);
 }
-@media (min-width: 768px) { .cv-verdict { border-top: 0; padding-left: var(--space-6); border-left: 1px solid var(--border); } }
+@container cover (min-width: 720px) { .cv-verdict { border-top: 0; padding-left: var(--space-6); border-left: 1px solid var(--border); } }
 .cv-v-k { margin: 0; padding-top: var(--space-3); font-size: var(--fs-xs); font-weight: 400; color: var(--text-muted); }
 .cv-v-k a { color: inherit; text-decoration: none; }
 .cv-v-k a:hover { color: var(--primary-ink); text-decoration: underline; }
@@ -170,7 +169,7 @@
   --t: var(--primary);
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   font-size: var(--fs-md);
   font-weight: 600;
   line-height: 1.3;
@@ -180,7 +179,7 @@
 .cv-v-word[data-tone="good"] { --t: var(--positive); color: var(--positive); }
 .cv-v-word[data-tone="fair"] { --t: var(--watch); color: var(--watch); }
 .cv-v-word[data-tone="bad"] { --t: var(--negative); color: var(--negative); }
-.cv-v-line { padding-left: 17px; font-size: var(--fs-sm); font-weight: 400; line-height: 1.4; color: var(--text-muted); overflow-wrap: anywhere; }
+.cv-v-line { padding-left: var(--space-4); font-size: var(--fs-sm); font-weight: 400; line-height: 1.4; color: var(--text-muted); overflow-wrap: anywhere; }
 /* 2026-11-30: a locked row says what we found (counted or a public fact)
    beside the question the lock answers. */
 .cv-v-hint {
@@ -196,9 +195,9 @@
   justify-self: start;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: var(--space-1);
   min-height: 32px;
-  padding: 0 12px;
+  padding: 0 var(--space-3);
   border-radius: 999px;
   background: var(--surface-2);
   color: var(--gold-ink);
@@ -234,7 +233,7 @@
 .cv-read > svg { flex: none; }
 
 /* "What do these numbers mean?" at the end of Numbers (2026-12-14). */
-.san-qs { margin: 0 0 var(--space-4); padding-left: 20px; font-size: var(--fs-base); color: var(--text); }
+.san-qs { margin: 0 0 var(--space-4); padding-left: var(--space-5); font-size: var(--fs-base); color: var(--text); }
 .san-qs li { padding: 3px 0; }
 
 /* The foot: the next date and the page's address. */
@@ -258,15 +257,15 @@
    buttons on the right. */
 .cv-acts { display: flex; align-items: center; gap: 4px; margin-top: var(--space-3); }
 .cv-acts .btn-quiet {
-  width: auto; min-width: 0; flex-direction: row; gap: 6px;
-  min-height: 40px; padding: 0 10px;
+  width: auto; min-width: 0; flex-direction: row; gap: var(--space-2);
+  min-height: 40px; padding: 0 var(--space-2);
   border-color: transparent; background: transparent; box-shadow: none;
   font-size: var(--fs-sm); font-weight: 400; color: var(--text-muted); white-space: nowrap;
 }
 .cv-acts .btn-quiet:hover { background: var(--surface-2); color: var(--text); }
 .cv-acts .btn-quiet svg { width: 16px; height: 16px; }
 .cv-acts > .btn-quiet:first-child {
-  margin-right: auto; padding: 0 16px;
+  margin-right: auto; padding: 0 var(--space-4);
   border-color: var(--primary); background: var(--surface); color: var(--primary-ink); font-weight: 600;
 }
 .cv-acts > .btn-quiet:first-child:hover { background: rgb(var(--primary-rgb) / 0.08); }
@@ -291,8 +290,8 @@
 .an-badge {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 3px 10px 3px 8px;
+  gap: var(--space-1);
+  padding: 3px var(--space-2) 3px var(--space-2);
   border-radius: 999px;
   background: var(--surface-2);
   color: var(--gold-ink);
@@ -304,9 +303,9 @@
 @media (min-width: 640px) { .an-lead { font-size: var(--fs-title); } }
 .an-gw { display: grid; gap: var(--space-6); margin-top: var(--space-6); }
 @media (min-width: 768px) { .an-gw { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: var(--space-8); } }
-.an-k { margin: 0 0 var(--space-3); font-size: var(--fs-sm); font-weight: 600; color: var(--text-muted); }
+.an-k { margin: 0 0 var(--space-3); font-size: var(--fs-sm); font-weight: 400; color: var(--text-muted); }
 .an-pts { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
-.an-pts li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; font-size: var(--fs-base); line-height: 1.45; color: var(--text); }
+.an-pts li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: var(--space-2); font-size: var(--fs-base); line-height: 1.45; color: var(--text); }
 .an-mk {
   --t: var(--text);
   width: 24px;
@@ -384,7 +383,7 @@
 .spa-mk--lock { --t: var(--gold-ink); background: transparent; }
 .spa-name { display: block; font-size: var(--fs-base); font-weight: 600; line-height: 1.35; color: var(--text); }
 .spa-cnt { padding-top: 2px; font-size: var(--fs-sm); color: var(--text-muted); white-space: nowrap; }
-.spa-ghosts { display: grid; gap: 6px; margin-top: var(--space-2); }
+.spa-ghosts { display: grid; gap: var(--space-2); margin-top: var(--space-2); }
 .spa-ghost { display: block; height: 9px; border-radius: 999px; background: rgb(var(--text-rgb) / 0.12); }
 .spa-ghost[data-bar="true"] { height: 16px; border-radius: var(--radius-sm); }
 /* 2026-11-30: the one free line, and "N things changed since you looked". */
@@ -498,7 +497,7 @@
    under a tab's free basics, grey bars where the hidden rows are and one
    locked card (lock tile, "Premium", what it opens, a button). */
 .room-lock { position: relative; margin: var(--space-3) 0 var(--space-6); }
-.room-lock-ghost { display: grid; gap: 10px; padding: var(--space-2) 0 var(--space-4); }
+.room-lock-ghost { display: grid; gap: var(--space-2); padding: var(--space-2) 0 var(--space-4); }
 .room-lock-ghost span { display: block; height: 12px; border-radius: 999px; background: rgb(var(--text-rgb) / 0.08); }
 .room-lock-card {
   display: grid;
