@@ -327,17 +327,10 @@ export default async function StockDetailPage({ params }: PageProps) {
       >
         {/* The cover (free): name, price, the year's range and our verdict in
             four plain words. Then the tabs (2026-12-07): Numbers ·
-            Analysis · Updates. From 1100px (2026-12-21 design upgrade) the
-            cover stays in view in a column on the right while the tabs
-            scroll on the left (`.stock-cols`, app/styles/stock.css). */}
-        <div className="stock-cols">
-          <div className="stock-cover-col">
-            <HeroSection detail={detail} />
-          </div>
-          <div className="stock-main-col">
-            <StockTabs panels={tabPanels} />
-          </div>
-        </div>
+            Analysis · Updates. One column at every width (2026-12-22): a side cover
+            left the numbers and charts too narrow. */}
+        <HeroSection detail={detail} />
+        <StockTabs panels={tabPanels} />
       </StockLockScope>
     </>
   );

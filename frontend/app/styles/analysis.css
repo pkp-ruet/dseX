@@ -17,7 +17,7 @@
    4:5 of the card ends around the six parts, the part people stop for. */
 
 .cv { display: grid; gap: var(--space-4); padding: var(--space-4); }
-@container cover (min-width: 592px) { .cv { padding: var(--space-6) var(--space-8); } }
+@media (min-width: 640px) { .cv { padding: var(--space-6) var(--space-8); } }
 
 .cv-brand {
   display: flex;
@@ -70,7 +70,7 @@
 .cv-code { font-weight: 600; letter-spacing: 0.02em; }
 .cv-sector { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; color: var(--text); text-decoration: none; }
 .cv-sector:hover { color: var(--primary-ink); text-decoration: underline; }
-@container cover (min-width: 592px) {
+@media (min-width: 640px) {
   .cv-id { grid-template-columns: 60px minmax(0, 1fr); gap: var(--space-4); }
   .cv-logo { width: 60px; height: 60px; font-size: var(--fs-lg); }
   .cv-name { font-size: var(--fs-2xl); }
@@ -80,7 +80,7 @@
 .cv-body { display: grid; gap: var(--space-4); grid-template-areas: "price" "verdict"; }
 .cv-pricebox { grid-area: price; min-width: 0; }
 .cv-verdict { grid-area: verdict; }
-@container cover (min-width: 720px) {
+@media (min-width: 768px) {
   .cv-body {
     grid-template-columns: minmax(0, 1fr) minmax(320px, 400px);
     grid-template-areas: "price verdict";
@@ -108,7 +108,7 @@
 /* Four key numbers under the year bar, desktop only (2026-12-07: the left
    column was blank beside the taller verdict). */
 .cv-facts { display: none; }
-@container cover (min-width: 720px) {
+@media (min-width: 768px) {
   .cv-facts {
     display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--space-4);
     max-width: 28rem; margin: var(--space-6) 0 0;
@@ -148,7 +148,7 @@
   min-width: 0;
   border-top: 1px solid var(--border);
 }
-@container cover (min-width: 720px) { .cv-verdict { border-top: 0; padding-left: var(--space-6); border-left: 1px solid var(--border); } }
+@media (min-width: 768px) { .cv-verdict { border-top: 0; padding-left: var(--space-6); border-left: 1px solid var(--border); } }
 .cv-v-k { margin: 0; padding-top: var(--space-3); font-size: var(--fs-xs); font-weight: 400; color: var(--text-muted); }
 .cv-v-k a { color: inherit; text-decoration: none; }
 .cv-v-k a:hover { color: var(--primary-ink); text-decoration: underline; }
@@ -269,6 +269,13 @@
   border-color: var(--primary); background: var(--surface); color: var(--primary-ink); font-weight: 600;
 }
 .cv-acts > .btn-quiet:first-child:hover { background: rgb(var(--primary-rgb) / 0.08); }
+/* From 768px the way into the analysis and the buttons share one row
+   (2026-12-22, user: the desktop page looked "noisy and crowded"). */
+@media (min-width: 768px) {
+  .cv-under { display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-3); }
+  .cv-under > .cv-read { flex: 1; min-width: 0; margin-top: 0; }
+  .cv-under > .cv-acts { flex: none; margin-top: 0; }
+}
 
 /* ===================================================================== analysis */
 

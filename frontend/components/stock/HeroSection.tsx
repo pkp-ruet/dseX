@@ -367,14 +367,16 @@ export default function HeroSection({ detail }: Props) {
       {/* The buttons sit under the card, so a screenshot of the card stops at
           its edge. First the way into the analysis (2026-12-14, user: a new
           reader "may not find it" under a tab). */}
-      <ReadAnalysisLink plain={report?.analysis?.plain} />
-      <CoverActions
-        code={code}
-        name={name}
-        ltp={ltp}
-        score={score}
-        peers={(detail.related_stocks ?? []).slice(0, 6).map((r) => ({ code: r.trading_code, name: r.company_name }))}
-      />
+      <div className="cv-under">
+        <ReadAnalysisLink plain={report?.analysis?.plain} />
+        <CoverActions
+          code={code}
+          name={name}
+          ltp={ltp}
+          score={score}
+          peers={(detail.related_stocks ?? []).slice(0, 6).map((r) => ({ code: r.trading_code, name: r.company_name }))}
+        />
+      </div>
 
       {/* "You own this share" (YourPosition) left the page 2026-12-07 (user
           decision); the reader's own money lives on their portfolio. */}

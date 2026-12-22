@@ -328,7 +328,6 @@
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2);
 }
 @media (min-width: 640px) { .snt-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); } }
-@media (min-width: 1100px) { .snt-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 .snt {
   display: flex; flex-direction: column; gap: 4px; min-width: 0;
   padding: var(--space-3); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md);
@@ -351,6 +350,17 @@
 .snt-pairs b { font-weight: 600; }
 .snt-pairs b[data-tone="good"] { color: var(--positive); }
 .snt-pairs b[data-tone="bad"] { color: var(--negative); }
+/* Desktop: ONE card, five a row, rows split by hairlines, no icons; the price
+   is already on the cover (2026-12-22, user: "noisy and crowded"). Each cell
+   carries the line above it; the first row's is pulled under the card's edge. */
+@media (min-width: 1100px) {
+  .snt-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; padding: 0 var(--space-2);
+    overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md);
+  }
+  .snt { margin-top: -1px; background: none; border: 0; border-top: 1px solid var(--border); border-radius: 0; }
+  .snt[data-k="price"], .snt-ic { display: none; }
+}
 
 /* 2 · over the years: chart cards, one a row on phones, two from 900px */
 .snk-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }

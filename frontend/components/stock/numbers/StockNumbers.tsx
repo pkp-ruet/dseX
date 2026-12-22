@@ -85,7 +85,7 @@ interface Tile {
 
 function TileCard({ t }: { t: Tile }) {
   return (
-    <li className="snt">
+    <li className="snt" data-k={t.key}>
       <div className="snt-top">
         <span className="snt-k">
           <T en={t.label.en} bn={t.label.bn} />
