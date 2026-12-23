@@ -69,7 +69,7 @@ class FreeWeekBody(BaseModel):
 @router.post("/trial")
 def start_free_week(body: FreeWeekBody, current_user: dict = Depends(get_current_user)):
     """Open all of Premium for 7 days, once per account (free_week.py). 409 when
-    the reader has had Premium or a free week before, 403 when another account
+    the reader has Premium, a recent paid plan or used it already, 403 when another account
     already used it on this device."""
     from backend.services import free_week, free_week_service
 

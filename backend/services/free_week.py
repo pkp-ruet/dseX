@@ -1,19 +1,18 @@
 """The free week — pure (2026-11-30, user: "lets add a free 7 day trial option",
 then "Yes, build it" on the rollout suggestion).
 
-Once per account, a reader who has never had Premium may open ALL of Premium
+Once per account, a reader without Premium may open ALL of Premium
 for `FREE_WEEK_DAYS`, started by a tap on any Premium button (never by
 itself). It is stored as ordinary Premium days — `premium_until` = start + 7
 days, `premium_source = "free_week"` — so every lock, push, the 9 AM brief and
 the Friday letter open with no feature code of their own. It simply ends:
 there is no card and nothing renews.
 
-Who may start it (`available`): signed in, not an admin, not Premium now, and
-never Premium before — no `premium_until` at all (a paid plan, an admin grant,
-a revoked payment and an earlier free week all leave one), no old free month
-(`trial_started_at`), no earlier free week. Readers who had the 7-day taste of
-"your shares" may (it opened only half of Premium); the taste itself starts no
-more (`taste.NEW_TASTES`).
+Who may start it (`available`): signed in, not an admin, not Premium now, no
+free week since `RESET_AT`, and no paid plan running at `RESET_AT` or bought
+since. Everything older was forgiven for everyone (2026-12-23, user: "reset
+this for everyone … leave only current paid premium members"): earlier free
+weeks, the old free month, and paid plans that had already ended.
 
 A plan bought during the week starts after it ends: `payments._grant` adds
 paid days on top of a `premium_until` still ahead, so no free day is lost.
@@ -33,6 +32,8 @@ FREE_WEEK_DAYS = 7
 # recap and ended notes and nobody can start a new one. Mirrored by
 # `FREE_WEEK_OFFERED` in frontend/lib/free-week.ts: change both.
 OFFERED = True
+# The reset: free weeks started and paid plans ended before this don't count.
+RESET_AT = datetime(2026, 12, 23, 12, 36, tzinfo=timezone.utc)
 SOURCE = "free_week"
 # The recap push goes out once this many days have passed (day 6).
 RECAP_AFTER_DAYS = 5
@@ -65,9 +66,22 @@ def eligible(user: Optional[dict], premium: bool, admin: bool = False) -> bool:
     """Would this reader qualify, were the free week offered?"""
     if user is None or premium or admin:
         return False
-    if user.get("premium_until") or user.get("trial_started_at") or user.get("free_week_started_at"):
+    started = _utc(user.get("free_week_started_at"))
+    if started and started >= RESET_AT:
         return False
-    return True
+    end = _utc(user.get("premium_until"))
+    return not (user.get("premium_source") == "paid" and end and end > RESET_AT)
+
+
+def start_filter(user_id: str, now: datetime) -> dict:
+    """`eligible` as a Mongo filter, so a second tap or a payment that lands
+    at the same moment can't be overwritten by a start."""
+    return {
+        "user_id": user_id,
+        "premium_until": {"$not": {"$gt": now}},
+        "free_week_started_at": {"$not": {"$gte": RESET_AT}},
+        "$nor": [{"premium_source": "paid", "premium_until": {"$gt": RESET_AT}}],
+    }
 
 
 def until(user: Optional[dict]) -> Optional[datetime]:

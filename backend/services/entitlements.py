@@ -5,7 +5,7 @@ Nagad or bank transfer (`payments.py` — the days start at once, an admin accep
 later), and admins can grant or revoke days by hand. A user is premium while
 `users.premium_until` is in the future (admins always are). Accounts that
 started the old free month keep its days until they run out
-(`premium_source="trial"`). Since 2026-11-30 a reader who has never had
+(`premium_source="trial"`). Since 2026-11-30 a reader without
 Premium may open it all for 7 days, once, by a tap (`free_week.py`,
 `premium_source="free_week"`): ordinary Premium days, so every rule here
 applies unchanged.

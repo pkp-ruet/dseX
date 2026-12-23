@@ -1,6 +1,6 @@
 /**
  * The free week (2026-11-30, user: "lets add a free 7 day trial option").
- * Once per account, a reader who has never had Premium opens all of it for 7
+ * Once per account, a reader without Premium opens all of it for 7
  * days with one tap on any Premium button. The backend decides who may
  * (`backend/services/free_week.py`, `user.free_week.available` on /me) and
  * stores it as ordinary Premium days, so every lock opens by itself. It simply

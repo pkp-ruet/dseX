@@ -24,8 +24,8 @@ import { trackEvent } from "@/lib/track";
 /**
  * The free week on the client (lib/free-week.ts). `useFreeWeek` says what a
  * Premium button should offer this reader — start it here (signed in and
- * never had Premium), sign up for it (a guest), or nothing (Premium, used it,
- * paid before) — and starts it. `PremiumGo` is THE Premium button: every
+ * no Premium), sign up for it (a guest), or nothing (Premium, used it since the reset,
+ * a recent paid plan) — and starts it. `PremiumGo` is THE Premium button: every
  * card, lock and sheet renders it in place of its own link to /premium, so an
  * eligible reader's tap opens Premium right where they are (the page unlocks
  * as the user updates) and everyone else goes to the plans as before.

@@ -183,8 +183,8 @@ const ALL_FAQS: { q: Bi; a: Bi; freeWeek?: boolean }[] = [
     freeWeek: true,
     q: { en: "Can I try it free first?", bn: "কেনার আগে কি বিনা খরচে দেখা যায়?" },
     a: {
-      en: "Yes. Every account that has never had Premium can open all of it free for 7 days, once. There is no card and nothing to cancel: it simply ends. If you buy a plan during those days, the plan starts after them.",
-      bn: "হ্যাঁ। যে অ্যাকাউন্টে আগে কখনো প্রিমিয়াম ছিল না, সেখানে একবার 7 দিন প্রিমিয়ামের সবকিছু বিনা খরচে ব্যবহার করা যায়। কোনো কার্ড লাগে না, বাতিলও করতে হয় না: মেয়াদ শেষে নিজেই বন্ধ হয়ে যায়। এর মধ্যে প্ল্যান কিনলে তা শুরু হবে ফ্রি দিনগুলো শেষ হওয়ার পর।",
+      en: "Yes. Readers on the free plan can open all of Premium free for 7 days, once. There is no card and nothing to cancel: it simply ends. If you buy a plan during those days, the plan starts after them.",
+      bn: "হ্যাঁ। ফ্রি প্ল্যানে থাকলে একবার 7 দিন প্রিমিয়ামের সবকিছু বিনা খরচে ব্যবহার করা যায়। কোনো কার্ড লাগে না, বাতিলও করতে হয় না: মেয়াদ শেষে নিজেই বন্ধ হয়ে যায়। এর মধ্যে প্ল্যান কিনলে তা শুরু হবে ফ্রি দিনগুলো শেষ হওয়ার পর।",
     },
   },
   {

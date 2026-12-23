@@ -13,9 +13,21 @@ def test_who_may_start_it():
     assert not free_week.eligible(None, premium=False)
     assert not free_week.eligible({}, premium=True)
     assert not free_week.eligible({}, premium=False, admin=True)
-    assert not free_week.eligible({"premium_until": NOW - timedelta(days=40)}, premium=False)  # paid before
-    assert not free_week.eligible({"trial_started_at": NOW}, premium=False)  # old free month
-    assert not free_week.eligible({"free_week_started_at": NOW}, premium=False)  # once per account
+
+
+def test_the_reset_forgives_the_past_but_not_current_payers():
+    before, after = free_week.RESET_AT - timedelta(days=1), free_week.RESET_AT + timedelta(days=1)
+    may = lambda **u: free_week.eligible(u, premium=False)  # noqa: E731
+    # Before the reset: a free week, the old free month and an ended plan are forgiven.
+    assert may(free_week_started_at=before - timedelta(days=7), premium_until=before, premium_source="free_week")
+    assert may(trial_started_at=before, premium_until=before, premium_source="trial")
+    assert may(premium_until=before, premium_source="paid")
+    # A plan running at the reset or bought since: never, also once it has ended.
+    assert not may(premium_until=after, premium_source="paid")
+    # A free week since the reset: once.
+    assert not may(free_week_started_at=after, premium_until=after, premium_source="free_week")
+    # A gift that ended is not a paid plan.
+    assert may(premium_until=after, premium_source="admin")
 
 
 def test_offered_now():
@@ -23,7 +35,7 @@ def test_offered_now():
     assert free_week.OFFERED
     assert free_week.available({"user_id": "a"}, premium=False)
     assert free_week.state({}, NOW)["available"]
-    assert not free_week.available({"free_week_started_at": NOW}, premium=False)
+    assert not free_week.available({"free_week_started_at": free_week.RESET_AT}, premium=False)
 
 
 def test_the_switch_stops_new_starts(monkeypatch):
@@ -40,7 +52,8 @@ def test_it_is_ordinary_premium_for_seven_days():
     assert entitlements.is_premium(u)
     assert all(v is None for v in entitlements.limits_for(u).values())
     assert free_week.on_free_week(u)
-    assert not free_week.eligible(u, premium=False)  # it leaves a premium_until
+    again = free_week.start_fields(free_week.RESET_AT + timedelta(days=1))
+    assert not free_week.eligible(again, premium=False)  # once
     ended = {**u, "premium_until": start - timedelta(days=1)}
     assert not entitlements.is_premium(ended)
     assert not free_week.on_free_week(ended)
