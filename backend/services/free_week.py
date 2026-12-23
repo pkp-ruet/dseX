@@ -28,11 +28,11 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
 FREE_WEEK_DAYS = 7
-# Offered to new readers? Off since 2026-12-12 (user: "stop offering 7 day
-# trial for now"). Weeks already started run to their end with their recap and
-# ended notes; nobody can start a new one. Mirrored by `FREE_WEEK_OFFERED` in
-# frontend/lib/free-week.ts. Turn both on to bring it back.
-OFFERED = False
+# Offered to new readers? On again since 2026-12-23 (user: "start the 7 day
+# trial again"). When off, weeks already started run to their end with their
+# recap and ended notes and nobody can start a new one. Mirrored by
+# `FREE_WEEK_OFFERED` in frontend/lib/free-week.ts: change both.
+OFFERED = True
 SOURCE = "free_week"
 # The recap push goes out once this many days have passed (day 6).
 RECAP_AFTER_DAYS = 5

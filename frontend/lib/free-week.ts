@@ -15,12 +15,12 @@ import { dayWords, dhakaDay } from "@/lib/renewal";
 export const FREE_WEEK_DAYS = 7;
 
 /**
- * Offered to new readers? Off since 2026-12-12 (user: "stop offering 7 day
- * trial for now"): no button, card, menu line or FAQ offers it. Weeks already
- * started run to their end. Mirrors `OFFERED` in backend/services/free_week.py;
- * turn both on to bring it back.
+ * Offered to new readers? On again since 2026-12-23 (user: "start the 7 day
+ * trial again"). When off, no button, card, menu line or FAQ offers it and
+ * weeks already started run to their end. Mirrors `OFFERED` in
+ * backend/services/free_week.py: change both.
  */
-export const FREE_WEEK_OFFERED = false;
+export const FREE_WEEK_OFFERED: boolean = true;
 
 type Bi = { en: string; bn: string };
 

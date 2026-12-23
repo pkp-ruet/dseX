@@ -18,9 +18,16 @@ def test_who_may_start_it():
     assert not free_week.eligible({"free_week_started_at": NOW}, premium=False)  # once per account
 
 
-def test_not_offered_now():
-    # Off since 2026-12-12: nobody may start one, even a reader who qualifies.
-    assert not free_week.OFFERED
+def test_offered_now():
+    # On again since 2026-12-23: a reader who qualifies may start, others may not.
+    assert free_week.OFFERED
+    assert free_week.available({"user_id": "a"}, premium=False)
+    assert free_week.state({}, NOW)["available"]
+    assert not free_week.available({"free_week_started_at": NOW}, premium=False)
+
+
+def test_the_switch_stops_new_starts(monkeypatch):
+    monkeypatch.setattr(free_week, "OFFERED", False)
     assert not free_week.available({"user_id": "a"}, premium=False)
     assert not free_week.state({}, NOW)["available"]
 
