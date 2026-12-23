@@ -41,12 +41,12 @@ export default function ExploreIntro({ lang, today }: { lang: Lang; today?: Home
       title: { en: "Our picks", bn: "আমাদের বাছাই" },
       line: bl
         ? {
-            en: `The Buy List (${bl.count} shares today), the company ranking, and companies like the ones you hold.`,
-            bn: `কেনার তালিকা (আজ ${bl.count}টি শেয়ার), কোম্পানির র‍্যাঙ্কিং ও আপনার শেয়ারের মতো কোম্পানি।`,
+            en: `The Buy List (${bl.count} shares today) and the company ranking.`,
+            bn: `কেনার তালিকা (আজ ${bl.count}টি শেয়ার) ও কোম্পানির র‍্যাঙ্কিং।`,
           }
         : {
-            en: "The Buy List, the company ranking, and companies like the ones you hold.",
-            bn: "কেনার তালিকা, কোম্পানির র‍্যাঙ্কিং ও আপনার শেয়ারের মতো কোম্পানি।",
+            en: "The Buy List and the company ranking.",
+            bn: "কেনার তালিকা ও কোম্পানির র‍্যাঙ্কিং।",
           },
     },
     {
@@ -77,8 +77,8 @@ export default function ExploreIntro({ lang, today }: { lang: Lang; today?: Home
       Icon: IconBook,
       title: { en: "Research and warnings", bn: "গবেষণা ও সতর্কতা" },
       line: {
-        en: "Six reports on the whole market, and which companies are in trouble before you buy.",
-        bn: "পুরো বাজার নিয়ে ছয়টি রিপোর্ট। কেনার আগে জেনে নিন কোন কোম্পানি সমস্যায় আছে।",
+        en: "Which companies are in trouble, and what the auditors found, before you buy.",
+        bn: "কেনার আগে জেনে নিন কোন কোম্পানি সমস্যায় আছে, আর নিরীক্ষক কী পেয়েছেন।",
       },
     },
   ];

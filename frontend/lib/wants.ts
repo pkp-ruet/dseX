@@ -25,8 +25,6 @@ export type WantMore = { kind: "report"; slug: ReportSlug } | { kind: "page"; ke
 export interface Want {
   id: string;
   name: Bi;
-  /** The want in the reader's own words, on its card (2026-12-06, the guided Explore page). */
-  ask: Bi;
   icon: WantIcon;
   /** Ready-list ids, in the order the chips show them; the first opens. */
   lists: string[];
@@ -36,7 +34,6 @@ export interface Want {
 export const WANTS: Want[] = [
   {
     id: "cash",
-    ask: { en: "I want cash every year", bn: "প্রতি বছর নগদ টাকা চাই" },
     name: { en: "Pays good cash", bn: "ভালো নগদ ডিভিডেন্ড দেয়" },
     icon: "cash",
     lists: ["high_dividend", "steady_dividends", "dividend_soon"],
@@ -44,7 +41,6 @@ export const WANTS: Want[] = [
   },
   {
     id: "cheap",
-    ask: { en: "I want a low price", bn: "কম দামে কিনতে চাই" },
     name: { en: "Cheap for what it earns", bn: "আয়ের তুলনায় দাম কম" },
     icon: "cheap",
     // Strong and cheap first: the only one of the three that checks the company too.
@@ -53,7 +49,6 @@ export const WANTS: Want[] = [
   },
   {
     id: "growing",
-    ask: { en: "I want growth", bn: "বাড়তে থাকা কোম্পানি চাই" },
     name: { en: "Profit is growing", bn: "মুনাফা বাড়ছে" },
     icon: "growing",
     lists: ["profit_growing"],
@@ -65,7 +60,6 @@ export const WANTS: Want[] = [
   },
   {
     id: "big",
-    ask: { en: "I want to sleep well", bn: "নিশ্চিন্তে থাকতে চাই" },
     name: { en: "Big and steady", bn: "বড় ও স্থিতিশীল" },
     icon: "big",
     lists: ["big_steady", "biggest", "most_traded", "no_loans"],
@@ -73,7 +67,6 @@ export const WANTS: Want[] = [
   },
   {
     id: "owners",
-    ask: { en: "I follow the owners", bn: "উদ্যোক্তারা কী করছেন, দেখি" },
     name: { en: "Owners believe in it", bn: "উদ্যোক্তারা আস্থা রাখছেন" },
     icon: "owners",
     lists: ["owners_hold", "owners_buying"],
@@ -81,7 +74,6 @@ export const WANTS: Want[] = [
   },
   {
     id: "range",
-    ask: { en: "I watch the price", bn: "দামের দিকে নজর রাখি" },
     name: { en: "Near its 52-week high or low", bn: "52 সপ্তাহের সর্বোচ্চ বা সর্বনিম্নের কাছে" },
     icon: "range",
     lists: ["near_low", "strong_near_low", "near_high"],
@@ -102,7 +94,7 @@ export function groupWants(listIds: string[]): Want[] {
   const placed = new Set(out.flatMap((w) => w.lists));
   const rest = listIds.filter((id) => !placed.has(id));
   if (rest.length) {
-    out.push({ id: "more", name: { en: "More lists", bn: "আরও তালিকা" }, ask: { en: "Something else", bn: "অন্য কিছু" }, icon: "more", lists: rest, more: [] });
+    out.push({ id: "more", name: { en: "More lists", bn: "আরও তালিকা" }, icon: "more", lists: rest, more: [] });
   }
   return out;
 }

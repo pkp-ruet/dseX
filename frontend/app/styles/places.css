@@ -110,10 +110,10 @@
   align-items: center;
   gap: var(--space-3);
   width: 100%;
-  min-height: 48px;
+  min-height: 52px;
   padding: 0 var(--space-4);
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  border-radius: 999px;
   background: var(--surface);
   color: var(--text);
   font: inherit;

@@ -5,7 +5,6 @@ import type {
   DividendReliability,
   EarningsQuality,
   OwnersReport,
-  ResearchSummary,
   ResultsSeason,
   RiskRegister,
 } from "@/lib/research-reports";
@@ -1039,10 +1038,6 @@ export async function getTodaysNews(revalidate = 900): Promise<DseTodayNewsItem[
 }
 
 // ---- Premium research reports (2026-11-05) ----
-
-export async function getResearchSummary(): Promise<ResearchSummary> {
-  return apiFetch("/api/research/summary", 3600);
-}
 
 /** `GET /api/buy-list` — the Buy List page in one bundle (2026-11-08). */
 export async function getBuyList(revalidate = 900): Promise<BuyList> {
