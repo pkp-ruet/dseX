@@ -3,7 +3,10 @@
 import type { ReactNode } from "react";
 import { takaGroup } from "@/lib/formatters";
 import Button from "@/components/ui/Button";
-import type { AnalysisLang, Grade } from "@/lib/portfolio-analysis";
+import type { AnalysisLang } from "@/lib/portfolio-analysis";
+import type { PortfolioHistory } from "@/lib/api";
+import SectionBoundary from "@/components/ui/SectionBoundary";
+import MoneyLine from "./MoneyLine";
 import Money from "@/components/ui/Money";
 
 interface Props {
@@ -14,14 +17,12 @@ interface Props {
   pnl: number | null;
   pnlPct: number | null;
   todayMove: { delta: number; pct: number } | null;
-  /** DSEX index change % today — kept so older callers compile. */
-  dsexPct: number | null;
   holdingsCount: number;
   privacy: boolean;
   onTogglePrivacy: () => void;
   lang?: AnalysisLang;
-  /** Kept so older callers compile; the grade lives in "Is everything okay?". */
-  grade?: { letter: Grade; title: string; line: string; onOpen: () => void };
+  /** Daily value history: the line on the card (none until it loads). */
+  history: PortfolioHistory | null;
   /** An extra portfolio's name ("Mother's BO account is worth"); none = the main one. */
   name?: string;
   /** A small control under the card (the "+ Another portfolio" link). */
@@ -51,7 +52,8 @@ function EyeIcon({ off }: { off: boolean }) {
  * two answers in a second card under it). Top line: which portfolio + the eye;
  * the value; what was put in across how many shares; then today and since you
  * bought side by side, each a taka figure in its colour with the % as a pill.
- * From 768px the two answers sit on the card's right.
+ * The line and its period buttons sit under them, from 768px on the card's
+ * right (2026-12-28; it was a card of its own further down).
  */
 export default function PortfolioHero({
   totalInvested,
@@ -63,6 +65,7 @@ export default function PortfolioHero({
   privacy,
   onTogglePrivacy,
   lang = "en",
+  history,
   name,
   foot,
 }: Props) {
@@ -131,7 +134,6 @@ export default function PortfolioHero({
               L("Live prices arrive when the market updates.", "বাজারের দাম এলে এখানে দেখা যাবে।")
             )}
           </p>
-        </div>
 
         <div className="pf-money-moves">
           {moves.map((m) => (
@@ -148,6 +150,10 @@ export default function PortfolioHero({
             </div>
           ))}
         </div>
+        </div>
+        <SectionBoundary where="portfolio:MoneyLine" fallback="hide">
+          <MoneyLine history={history} lang={lang} />
+        </SectionBoundary>
       </div>
       {foot ? <div className="pf-money-foot">{foot}</div> : null}
     </section>

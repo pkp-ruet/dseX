@@ -13,7 +13,6 @@ import Button from "@/components/ui/Button";
 
 const STR = {
   en: {
-    title: "Where your money sits",
     invested: "What you paid",
     market: "Worth today",
     basisLabel: "Count by",
@@ -24,7 +23,6 @@ const STR = {
     more: (n: number) => `${n} more ${n === 1 ? "share" : "shares"}`,
   },
   bn: {
-    title: "আপনার টাকা কোথায় আছে",
     invested: "কেনা দামে",
     market: "আজকের দামে",
     basisLabel: "হিসাব",
@@ -44,7 +42,7 @@ interface Props {
 type Basis = "invested" | "market";
 
 /**
- * "Where your money sits" — money per company as a ranked list (biggest
+ * "By share" in "Your money in numbers": money per company as a ranked list (biggest
  * first) with thin ink bars, not a donut: a list reads better on a phone and
  * needs no colour key. The total leads as one big number; a toggle switches
  * between what was paid and what it is worth today. No note under the list:
@@ -53,7 +51,7 @@ type Basis = "invested" | "market";
  * to 100%) and a "Show all" button.
  */
 export default function AllocationChart({ analysis, lang = "en" }: Props) {
-  const [basis, setBasis] = useState<Basis>("invested");
+  const [basis, setBasis] = useState<Basis>("market");
   const [all, setAll] = useState(false);
   const t = STR[lang];
   const bn = lang === "bn";
@@ -83,7 +81,7 @@ export default function AllocationChart({ analysis, lang = "en" }: Props) {
   const pct = (v: number) => (v / total) * 100;
 
   return (
-    <PfCard title={t.title} note={t.desc(basis)} lang={lang} dataCard="allocation">
+    <PfCard bare note={t.desc(basis)} lang={lang} dataCard="allocation">
       <div
         className={`flex flex-wrap items-end justify-between gap-3 ${bnText}`}
         lang={bn ? "bn" : undefined}
@@ -94,7 +92,7 @@ export default function AllocationChart({ analysis, lang = "en" }: Props) {
           label={basis === "invested" ? t.totalInvested : t.totalValue}
         />
         <div className="flex gap-1" role="group" aria-label={t.basisLabel}>
-          {(["invested", "market"] as Basis[]).map((b) => (
+          {(["market", "invested"] as Basis[]).map((b) => (
             <Button
               key={b}
               type="button"

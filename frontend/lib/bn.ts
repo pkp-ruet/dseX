@@ -23,6 +23,13 @@ export function bnDate(iso: string | null | undefined, withWeekday = false): str
   return withWeekday ? `${BN_WEEKDAYS[d.getUTCDay()]}, ${core}` : core;
 }
 
+/** "ডিসেম্বর 2026" from "2026-12"; without the year with `year = false`. */
+export function bnMonth(key: string, year = true): string {
+  const [y, m] = key.split("-");
+  const name = BN_MONTHS[Number(m) - 1] ?? "";
+  return year ? `${name} ${y}` : name;
+}
+
 /** DSE sector names in everyday Bengali. Unknown names fall back to English. */
 const SECTOR_BN: Record<string, string> = {
   Bank: "ব্যাংক",

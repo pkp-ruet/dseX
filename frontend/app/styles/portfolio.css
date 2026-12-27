@@ -58,15 +58,15 @@
 /* ---- Top bar: portfolio switcher · language ---- */
 .pf-topbar { display: flex; align-items: center; gap: var(--space-3); }
 
-/* ---- The money card (2026-11-25): ONE card — which portfolio + the eye,
-   the value, what was put in, then today and since you bought. On phones the
-   two answers sit under a hairline; from 768px on the card's right. ---- */
+/* ---- The money card: ONE card. Which portfolio + the eye, the value, what
+   was put in, today and since you bought; the line under them, from 900px on
+   the card's right. ---- */
 .pf-page-head { border-bottom: 0; padding-bottom: 4px; margin-bottom: var(--space-4); }
 .pf-money-card {
   display: grid; padding: 0; overflow: hidden;
   box-shadow: var(--shadow-soft);
 }
-@media (min-width: 768px) { .pf-money-card { grid-template-columns: minmax(0, 1fr) minmax(0, 22rem); } }
+@media (min-width: 900px) { .pf-money-card { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 .pf-money-main { min-width: 0; padding: var(--space-4) var(--space-4) var(--space-5); }
 @media (min-width: 640px) { .pf-money-main { padding: var(--space-6) var(--space-6) var(--space-6); } }
 .pf-money-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
@@ -79,19 +79,28 @@
 .pf-money-meta { margin: 10px 0 0; font-size: var(--fs-sm); line-height: 1.5; color: var(--text-muted); }
 .pf-money-strong { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
 
-.pf-money-moves {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-  border-top: 1px solid var(--cell-rule); background: var(--surface-2);
+.pf-money-moves { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-8); margin-top: var(--space-4); }
+.pf-money-move { display: grid; gap: 4px; min-width: 0; }
+
+/* The line on the card and its period buttons (`MoneyLine`, 2026-12-28) */
+.pf-line { min-width: 0; padding: 0 var(--space-4) var(--space-4); }
+@media (min-width: 640px) { .pf-line { padding: 0 var(--space-6) var(--space-6); } }
+@media (min-width: 900px) { .pf-line { padding: var(--space-6) var(--space-6) var(--space-6) 0; } }
+.pf-line-box { position: relative; height: 96px; touch-action: pan-y; cursor: crosshair; }
+.pf-line-box svg { display: block; width: 100%; height: 100%; }
+.pf-line-box polyline { fill: none; stroke: var(--primary); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.pf-line-dot {
+  position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 999px;
+  background: var(--primary); pointer-events: none;
 }
-@media (min-width: 768px) {
-  .pf-money-moves { grid-template-columns: 1fr; border-top: 0; border-left: 1px solid var(--cell-rule); }
+.pf-line-ends {
+  display: flex; justify-content: space-between; gap: var(--space-3); margin: var(--space-1) 0 0;
+  font-size: var(--fs-2xs); color: var(--text-muted); font-variant-numeric: tabular-nums;
 }
-.pf-money-move { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; padding: var(--space-4) var(--space-4) var(--space-4); }
-.pf-money-move + .pf-money-move { border-left: 1px solid var(--cell-rule); }
-@media (min-width: 768px) {
-  .pf-money-move { justify-content: center; padding: var(--space-4) var(--space-6); }
-  .pf-money-move + .pf-money-move { border-left: 0; border-top: 1px solid var(--cell-rule); }
-}
+.pf-line-per { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); max-width: 360px; margin-top: var(--space-3); }
+.pf-line-t { margin: var(--space-3) 0 0; font-size: var(--fs-sm); line-height: 1.5; color: var(--text-muted); }
+.pf-line-t b { font-weight: 600; font-variant-numeric: tabular-nums; }
+
 .pf-money-q { margin: 0; font-size: var(--fs-2xs); color: var(--text-muted); }
 .pf-money-a {
   display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-2); margin: 0;
@@ -276,100 +285,6 @@
 /* ---- Disclaimer ---- */
 .pf-disclaimer { margin: var(--space-6) 0 0; font-size: var(--fs-2xs); line-height: 1.6; color: var(--text-muted); text-align: center; }
 
-/* ---- The portfolio report (2026-10-30) ----
-   The stock report's shape for your money: THE answer card (`.ac` from
-   report-visuals.css) with four lights, the chapters as one sheet each
-   (`.rp-sheet.rc` + shared question rows), the plan's lists, and the money
-   tabs. A free reader gets the stock page's Premium card (`.sp`) instead. */
-
-/* The figures behind an answer: one line per share or sector. The name keeps
-   a real width and the value may wrap, or drop under the name when the row
-   is too narrow — never over it (2026-11-04: `flex: none` on the value let a
-   long one run over the name on phones). */
-.pfr-figs { display: grid; margin: 0; padding: 0; list-style: none; }
-.pfr-figs li {
-  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px var(--space-3);
-  padding: var(--space-2) 0; border-top: 1px solid var(--border); font-size: var(--fs-sm);
-}
-.pfr-figs li:first-child { border-top: 0; }
-.pfr-figs-k { flex: 1 1 9rem; min-width: 0; color: var(--text); text-decoration: none; overflow-wrap: break-word; }
-a.pfr-figs-k:hover { color: var(--primary-ink); text-decoration: underline; }
-a.pfr-figs-k:active { opacity: 0.7; }
-.pfr-figs b { flex: 0 1 auto; max-width: 100%; margin-left: auto; font-weight: 700; text-align: right; overflow-wrap: break-word; }
-/* Long values: the name on its own line, the value under it, read left to
-   right; side by side again from 640px, the value in its own column. */
-.pfr-figs--stack li { display: grid; gap: 2px; }
-.pfr-figs--stack .pfr-figs-k { font-weight: 600; }
-.pfr-figs--stack b { margin-left: 0; font-weight: 400; text-align: left; }
-@media (min-width: 640px) {
-  .pfr-figs--stack li { grid-template-columns: minmax(0, 12rem) minmax(0, 1fr); gap: var(--space-4); }
-}
-
-/* ---- A question row (`PfQuestion`): question + answer word, one sentence,
-   the picture, a short list of what it found, one watch line, and one clay
-   tap bar for why it matters and the figures. Inside an area's fold since
-   2026-11-11. */
-.pfq { padding: var(--space-6) 0; }
-.pfq + .pfq { border-top: 1px solid var(--border); }
-.pfq-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
-.pfq-head h3 { min-width: 0; font-size: var(--fs-md); font-weight: 600; line-height: 1.35; color: var(--text); }
-.pfq-head .rp-chip { max-width: 55%; }
-@media (max-width: 639px) {
-  .pfq-head { flex-direction: column; gap: var(--space-2); }
-  .pfq-head .rp-chip { max-width: 100%; }
-}
-.pfq-answer { margin-top: var(--space-3); max-width: 65ch; font-size: var(--fs-md); line-height: 1.55; color: var(--text); }
-.pfq-pic { margin-top: var(--space-4); }
-.pfq-points { display: grid; gap: var(--space-2); margin: var(--space-4) 0 0; padding: 0; list-style: none; }
-.pfq-points li {
-  position: relative; padding-left: var(--space-4); max-width: 65ch;
-  font-size: var(--fs-sm); line-height: 1.55; color: var(--text);
-}
-.pfq-points li::before {
-  content: ""; position: absolute; left: 0; top: 0.6em; width: 6px; height: 6px;
-  border-radius: 50%; background: var(--primary);
-}
-.pfq-watch {
-  display: flex; align-items: flex-start; gap: var(--space-2); margin-top: var(--space-4); max-width: 65ch;
-  padding: var(--space-3); border-radius: var(--radius); background: rgb(var(--watch-rgb) / 0.08);
-  font-size: var(--fs-sm); line-height: 1.5; color: var(--text);
-}
-.pfq-watch-icon { flex: none; display: inline-flex; margin-top: 1px; color: var(--watch); }
-
-/* The fold: a full-width clay tap bar that says what it holds, with a round
-   clay chevron (2026-11-04, user: the quiet text fold was easy to miss; the
-   stock page's `.rq-why` look). Open, it reads "Hide the details" and the
-   body sits under a clay rule. */
-.pfq-more { margin-top: var(--space-4); }
-.pfq-more > summary {
-  display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
-  min-height: 52px; padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4);
-  border: 1.5px solid rgb(var(--primary-rgb) / 0.45); border-radius: var(--radius-md);
-  background: rgb(var(--primary-rgb) / 0.08); cursor: pointer; list-style: none;
-  font-size: var(--fs-md); font-weight: 600; line-height: 1.25; color: var(--primary-ink);
-}
-.pfq-more > summary::-webkit-details-marker { display: none; }
-.pfq-more > summary:hover { background: rgb(var(--primary-rgb) / 0.13); }
-.pfq-more > summary:active { background: rgb(var(--primary-rgb) / 0.18); }
-.pfq-more > summary:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-.pfq-more-text { display: grid; gap: 2px; min-width: 0; }
-.pfq-more-opened { display: none; }
-.pfq-more[open] .pfq-more-closed, .pfq-more[open] .pfq-more-hint { display: none; }
-.pfq-more[open] .pfq-more-opened { display: block; }
-.pfq-more-hint { font-size: var(--fs-sm); font-weight: 400; line-height: 1.35; color: var(--text-muted); }
-.pfq-more-icon {
-  flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
-  background: var(--primary); color: var(--on-fill);
-}
-.pfq-more-icon svg { transition: transform var(--dur-1) var(--ease); }
-.pfq-more[open] .pfq-more-icon svg { transform: rotate(180deg); }
-@media (prefers-reduced-motion: reduce) { .pfq-more-icon svg { transition: none; } }
-.pfq-more-body {
-  display: grid; gap: var(--space-3); margin-top: var(--space-3);
-  padding-left: var(--space-4); border-left: 3px solid rgb(var(--primary-rgb) / 0.45);
-}
-.pfq-more-p { max-width: 65ch; font-size: var(--fs-sm); line-height: 1.6; color: var(--text); }
-
 /* ---- Sample portfolio pages (`/sample-portfolio/[slug]`, 2026-11-02) ----
    The full portfolio check, open, on a made-up portfolio: the story, one note
    on what the page is, the money and the shares as one card, then the
@@ -406,29 +321,6 @@ a.pfr-figs-k:active { opacity: 0.7; }
 .smp-cta-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
 .smp-other { text-align: center; font-size: var(--fs-sm); }
 
-/* The free card's "Not sure yet?" row (`PortfolioPromo` → `TryFirst`). */
-.pfx-try { padding: var(--space-4); border-top: 1px solid var(--border); background: var(--surface-2); }
-.pfx-try-k { font-size: var(--fs-sm); font-weight: 600; color: var(--text); }
-.pfx-try-acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
-.pfx-try-note { margin-top: var(--space-2); font-size: var(--fs-xs); color: var(--text-muted); }
-.pfx-taste {
-  margin-top: var(--space-4); padding: var(--space-4); border-radius: var(--radius-md);
-  border: 1px solid var(--border); background: var(--surface);
-}
-.pfx-taste .pfq { padding: var(--space-3) 0 0; }
-@media (min-width: 640px) {
-  .pfx-try { padding: var(--space-6) var(--space-8); }
-}
-
-/* ---- The portfolio check, rebuilt (2026-11-11) ----
-   Mockup https://claude.ai/artifact/QJjjrtfUu1ZSJ4rd7wvVeY. Three parts in
-   reading order: 1 the verdict (`PfVerdict`), 2 your plan (`PfPlan`: your way
-   back · three changes to an A · each of your shares), 3 why we say this
-   (`PfArea` ×4, the questions folded). The free card (`.pfo`) is the outline
-   of the same three parts. */
-
-/* A grade letter in a box (path ladder, sheets, the free card) */
-
 .pf-card-title { margin: 4px 0 0; font-size: var(--fs-lg); font-weight: 700; line-height: 1.3; color: var(--text); text-wrap: balance; }
 
 /* ===================================================================
@@ -444,8 +336,6 @@ a.pfr-figs-k:active { opacity: 0.7; }
 @media (min-width: 900px) { .pf-answer-grid--two { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* The two Premium cards side by side from 1024px */
-.pf-top2 { display: grid; gap: var(--space-6); }
-@media (min-width: 1024px) { .pf-top2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
 .pf-block + .pf-block.pl-free { margin-top: var(--space-4); }
 
 /* The one-time note */
@@ -467,26 +357,6 @@ a.pfr-figs-k:active { opacity: 0.7; }
 /* ---- Is everything okay? ---- */
 .pfh { display: grid; gap: var(--space-4); padding: var(--space-4) var(--space-4); }
 @media (min-width: 640px) { .pfh { padding: var(--space-6) var(--space-6); } }
-.pfh-line { margin: 2px 0 0; font-size: var(--fs-sm); line-height: 1.45; color: var(--text); }
-.pfh-checks { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--cell-rule); }
-.pfh-checks > li + li { border-top: 1px solid var(--cell-rule); }
-.pfh-check {
-  display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: start; gap: var(--space-2);
-  width: 100%; min-height: 48px; padding: var(--space-2) 4px; border: 0; background: transparent;
-  color: var(--text); font: inherit; font-size: var(--fs-sm); line-height: 1.4; text-align: left;
-  text-decoration: none; cursor: pointer;
-}
-.pfh-check:hover { background: var(--surface-2); }
-.pfh-check:active { background: var(--border); }
-.pfh-check-t { display: grid; gap: 2px; min-width: 0; padding-top: 1px; }
-.pfh-check-t > b { font-weight: 600; }
-.pfh-check[data-open] .pfh-check-t > b { font-weight: 700; }
-.pfh-check-d { font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }
-.pfh-see {
-  display: inline-flex; align-items: center; gap: 2px; padding-top: 2px; white-space: nowrap;
-  font-size: var(--fs-xs); font-weight: 600; color: var(--primary-ink);
-}
-.pfh-check:hover .pfh-see { text-decoration: underline; }
 .pfh-mark {
   display: grid; place-items: center; width: 22px; height: 22px; border-radius: 999px;
   background: var(--text-muted); color: var(--on-fill); font-size: var(--fs-2xs); font-weight: 600; line-height: 1;
@@ -495,53 +365,26 @@ a.pfr-figs-k:active { opacity: 0.7; }
 .pfh-mark[data-tone="fair"] { background: var(--watch); }
 .pfh-mark[data-tone="bad"] { background: var(--negative); }
 .pfh-mark[data-tone="lock"] { background: transparent; color: var(--gold-ink); }
-.pfh-prem { font-size: var(--fs-xs); font-weight: 600; color: var(--gold-ink); }
 
 /* ---- The guide (2026-11-30): five questions, be careful about, could be
    better, choosing your next share, the checklist. It describes and asks. ---- */
 .pfg { display: grid; gap: var(--space-4); padding: var(--space-4) var(--space-4); }
 @media (min-width: 640px) { .pfg { padding: var(--space-6) var(--space-6); } }
 .pfg-lead { margin: 4px 0 0; font-size: var(--fs-sm); line-height: 1.5; color: var(--text-muted); }
-.pfg-kv { display: grid; gap: var(--space-2); margin: 0; }
-.pfg-kv dt { font-size: var(--fs-xs); color: var(--text-muted); }
-.pfg-kv dd { margin: 2px 0 0; font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }
-.pfg-ask {
-  margin: 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius); background: var(--surface-2);
-  font-size: var(--fs-sm); line-height: 1.5; color: var(--text);
-}
-.pfg-ask b { font-weight: 600; }
-.pfg-ways-note { margin: 0; font-size: var(--fs-xs); color: var(--text-muted); }
 .pfg-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--space-3); }
 .pfg-code {
   display: inline-flex; align-items: center; gap: 2px; min-height: 40px; padding: 0 2px;
   border: 0; background: none; cursor: pointer; font: inherit; font-size: var(--fs-sm); font-weight: 600; color: var(--primary-ink);
 }
 .pfg-code:hover { text-decoration: underline; }
-.pfg-lesson { margin: 0; font-size: var(--fs-sm); }
-.pfg-lesson a { display: inline-flex; align-items: center; gap: 2px; min-height: 40px; color: var(--primary-ink); text-decoration: none; }
-.pfg-lesson a:hover { text-decoration: underline; }
 .pfg-bring { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
 .pfg-bring li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: var(--space-2); align-items: start; }
 .pfg-bring li > span:last-child { display: grid; gap: 2px; font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }
 .pfg-bring b { font-weight: 600; }
-.pfg-note { margin: 0; font-size: var(--fs-xs); color: var(--text-muted); }
 .pfg-check { display: grid; gap: var(--space-2); margin: 0; padding: 0 0 0 var(--space-6); }
 .pfg-check li { font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }
 
 /* ---- The free card where the guide sits ---- */
-.pfk { display: grid; gap: var(--space-3); padding: var(--space-4) var(--space-4); border-color: var(--gold); }
-@media (min-width: 640px) { .pfk { padding: var(--space-6) var(--space-6); } }
-.pfk-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
-.pfk-tag {
-  display: inline-flex; align-items: center; gap: 4px; padding: 2px var(--space-2); border-radius: 999px;
-  background: var(--surface-2); color: var(--gold-ink); font-size: var(--fs-xs); font-weight: 600;
-}
-.pfk-found { margin: 0; font-size: var(--fs-md); font-weight: 600; line-height: 1.45; color: var(--text); }
-.pfk-ticks { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
-.pfk-ticks li { display: flex; align-items: flex-start; gap: var(--space-2); font-size: var(--fs-sm); line-height: 1.45; color: var(--text); }
-.pfk-ticks svg { flex: none; margin-top: 3px; color: var(--positive); }
-.pfk-price { margin: 0; font-size: var(--fs-xs); line-height: 1.5; color: var(--text); text-align: center; }
-.pfk .pfx-try { margin-top: var(--space-2); padding-top: var(--space-3); border-top: 1px dashed var(--border); }
 /* "Details ›" as a clear clay pill (2026-11-23, user: "make the details
    button more strong visibility"). The whole row still opens the sheet. */
 .pf-st { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--fs-xs); font-weight: 600; line-height: 1.3; }
@@ -555,7 +398,6 @@ a.pfr-figs-k:active { opacity: 0.7; }
 .pf-hold-foot { display: flex; justify-content: flex-end; }
 
 /* ---- A share's sheet ---- */
-.pfs { display: grid; gap: var(--space-4); }
 .smp-row .pf-st { display: flex; margin-top: 4px; }
 .smp-why { display: block; margin-top: 2px; font-size: var(--fs-sm); line-height: 1.45; color: var(--text); }
 
@@ -635,7 +477,6 @@ a.pfr-figs-k:active { opacity: 0.7; }
 .my-read-foot p { margin: 0; max-width: 52ch; font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }
 
 /* The heading over a group of sections (why we say this · next share · records) */
-.pft-all-sec { display: flex; flex-direction: column; gap: var(--space-8); }
 .pft-why { display: grid; gap: 4px; }
 .pft-why-t { margin: 0; font-size: var(--fs-xl); font-weight: 700; line-height: 1.25; color: var(--text); }
 .pft-why-sub { margin: 0; font-size: var(--fs-sm); line-height: 1.5; color: var(--text-muted); }
@@ -647,39 +488,14 @@ a.pfr-figs-k:active { opacity: 0.7; }
    attention" ~170px down). Absolute boxes still take a #hash jump. */
 .pft, .pfn-card { position: relative; }
 .pft > span.dash-section:empty, .pfn-card > span.dash-section:empty { position: absolute; top: 0; left: 0; width: 0; height: 0; }
-.pft-title { margin: 0; font-size: var(--fs-lg); font-weight: 600; line-height: 1.3; color: var(--text); text-wrap: balance; }
 .pft-card { display: grid; gap: var(--space-5); padding: var(--space-4) var(--space-4); }
 @media (min-width: 640px) { .pft-card { padding: var(--space-6) var(--space-6); } }
-.pft-ans-t { margin: 0; font-size: var(--fs-md); font-weight: 600; line-height: 1.45; color: var(--text); }
 .pft-k { margin: 0 0 6px; font-size: var(--fs-xs); color: var(--text-muted); }
 
 /* The checks: a fine one is one paragraph; one that needs a look has room */
-.pft-checks { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--cell-rule); }
-.pft-check {
-  display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: var(--space-2); align-items: start;
-  padding: var(--space-3) 0; border-bottom: 1px solid var(--cell-rule);
-}
-.pft-check-body { display: grid; gap: var(--space-2); min-width: 0; }
-.pft-check-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-2); }
-.pft-check-t { margin: 0; font-size: var(--fs-md); font-weight: 600; line-height: 1.35; color: var(--text); }
-.pft-check-t--in { font-size: inherit; }
-.pft-check-a { margin: 0; font-size: var(--fs-base); line-height: 1.5; color: var(--text); }
-.pft-check .pfq-points, .pft-check .pfq-watch { margin: 0; }
 
-/* A list of figures with its own "Show all N" */
-.pft-figs { display: grid; gap: 4px; }
-.pft-figs .pfr-figs { margin: 0; }
-.pft-all {
-  display: inline-flex; align-items: center; gap: 4px; justify-self: start; min-height: 40px; padding: 0 2px;
-  border: 0; background: none; cursor: pointer; font: inherit; font-size: var(--fs-sm); font-weight: 600; color: var(--primary-ink);
-}
-.pft-all:hover { text-decoration: underline; }
-.pft-all-chev { display: inline-flex; transition: transform var(--dur-1) var(--ease); }
-.pft-all-chev[data-open] { transform: rotate(180deg); }
 .pft-tool { display: grid; gap: var(--space-2); padding-top: var(--space-4); border-top: 1px solid var(--cell-rule); }
-@media (prefers-reduced-motion: reduce) { .pft-all-chev { transition: none; } }
 /* A hidden Premium part takes no gap in the column (a free reader). */
-html:not([data-plan="premium"]) .pft-all-sec > .premium-locked[data-locked="true"],
 html:not([data-plan="premium"]) .pft > .premium-locked[data-locked="true"] { display: none; }
 
 /* The Portfolio · My shares switch (2026-12-06, the menu plan): on top of
@@ -869,42 +685,6 @@ a.pfr-name-t:hover { color: var(--primary-ink); text-decoration: underline; }
 .pfr-h-btn[data-on] { font-weight: 600; }
 
 /* The way into the check: a blue-edged card with one clear button (2026-12-06) */
-.pf-checkline {
-  display: grid; gap: var(--space-4); width: 100%; padding: var(--space-4);
-  border: 1px solid rgb(var(--primary-rgb) / 0.3); border-radius: var(--radius-lg);
-  background: rgb(var(--primary-rgb) / 0.07);
-  color: var(--text); font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent;
-}
-.pf-checkline:hover { background: rgb(var(--primary-rgb) / 0.11); }
-.pf-checkline:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-.pf-cl-top { display: flex; align-items: center; gap: var(--space-4); min-width: 0; }
-.pf-checkline-g {
-  flex: none; display: inline-flex; align-items: center; justify-content: center; width: 60px; height: 60px;
-  border: 4px solid var(--watch); border-radius: 999px; background: var(--surface);
-  font-size: var(--fs-base); font-weight: 600; color: var(--watch); font-variant-numeric: tabular-nums;
-}
-.pf-checkline[data-all] .pf-checkline-g { border-color: var(--positive); color: var(--positive); }
-.pf-checkline-t { display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; min-width: 0; }
-.pf-cl-eye { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--fs-xs); font-weight: 600; color: var(--primary-ink); }
-.pf-checkline-t b { font-size: var(--fs-lg); font-weight: 700; line-height: 1.25; }
-.pf-checkline-t > span:last-child { font-size: var(--fs-sm); color: var(--text-muted); }
-.pf-checkline-t > span:last-child:empty { display: none; }
-.pf-cl-bars { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; }
-.pf-cl-bars i { display: block; height: 6px; border-radius: 999px; background: var(--positive); }
-.pf-cl-bars i[data-tone="fair"] { background: var(--watch); }
-.pf-cl-bars i[data-tone="bad"] { background: var(--negative); }
-.pf-cl-go {
-  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 48px; padding: 0 var(--space-5);
-  border-radius: 999px; background: var(--primary); color: var(--on-fill);
-  font-size: var(--fs-base); font-weight: 600;
-}
-.pf-checkline:hover .pf-cl-go { background: var(--primary-ink); }
-@media (min-width: 640px) {
-  .pf-checkline { grid-template-columns: 1fr auto; align-items: center; column-gap: var(--space-5); padding: var(--space-5) var(--space-6); }
-  .pf-cl-top { grid-column: 1; }
-  .pf-cl-bars { grid-column: 1; grid-row: 2; }
-  .pf-cl-go { grid-column: 2; grid-row: 1 / span 2; }
-}
 .pf-numbers { display: grid; gap: var(--space-4); }
 
 /* The share list without a tap for details (2026-12-06): a year bar */
@@ -929,40 +709,134 @@ a.pfr-name-t:hover { color: var(--primary-ink); text-decoration: underline; }
 .pfv-upd-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-2) var(--space-4) 0; }
 #pf-each, #pf-updates { display: grid; gap: var(--space-4); }
 
-/* Buy · Sell: one action bar (2026-12-06; Add a share merged into Buy the same day) */
-.pf-acts {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-  border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); overflow: hidden;
+/* "I bought" · "I sold", beside the list's heading */
+.pf-acts { display: flex; gap: var(--space-2); }
+
+/* "3 of 5 checks look fine · Open Check": one line, one tap (2026-12-28) */
+.pf-checkrow {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4);
+  width: 100%; min-height: 64px; padding: var(--space-3) var(--space-4); color: var(--text); font: inherit; text-align: left; cursor: pointer;
 }
-.pf-act {
-  display: flex; flex-direction: column; align-items: center; gap: var(--space-2); min-height: 88px; padding: var(--space-4) var(--space-2);
-  border: 0; background: transparent; color: var(--text); font: inherit; text-align: center; cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
+@media (min-width: 640px) { .pf-checkrow { padding-inline: var(--space-6); } }
+.pf-checkrow:hover { background: var(--surface-2); }
+.pf-checkrow:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.pf-checkrow > span:first-child { display: grid; gap: 2px; font-size: var(--fs-sm); color: var(--text-muted); }
+.pf-checkrow b { font-size: var(--fs-base); font-weight: 600; color: var(--text); }
+.pf-checkrow-go { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-sm); font-weight: 600; color: var(--primary-ink); }
+
+/* "Your money in numbers": folded rows with a labelled pill (`MoneyRows`) */
+.pfm { overflow: hidden; }
+.pfm-item + .pfm-item { border-top: 1px solid var(--cell-rule); }
+.pfm-h { margin: 0; font: inherit; }
+.pfm-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px var(--space-3);
+  width: 100%; min-height: 72px; padding: var(--space-3) var(--space-4);
+  border: 0; background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer;
 }
-.pf-act + .pf-act { border-left: 1px solid var(--cell-rule); }
-.pf-act:hover { background: var(--surface-2); }
-.pf-act:active { background: color-mix(in srgb, var(--text) 6%, transparent); }
-.pf-act:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--primary); }
-.pf-act-ic {
-  display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 999px;
-  background: var(--surface-2); color: var(--text);
+.pfm-row:hover { background: rgb(var(--surface-2-rgb) / 0.55); }
+.pfm-row:focus-visible { outline: none; box-shadow: inset var(--ring); }
+.pfm-t { align-self: end; font-size: var(--fs-base); font-weight: 600; }
+.pfm-f { grid-column: 1; align-self: start; font-size: var(--fs-sm); line-height: 1.45; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.pfm-pill {
+  grid-area: 1 / 2 / 3 / 3; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1);
+  min-width: 104px; min-height: 40px; padding: 0 var(--space-3);
+  border: 1px solid rgb(var(--primary-rgb) / 0.35); border-radius: 999px; background: rgb(var(--primary-rgb) / 0.1);
+  color: var(--primary-ink); font-size: var(--fs-sm); font-weight: 600; white-space: nowrap;
 }
-.pf-act[data-kind="buy"] .pf-act-ic { background: var(--primary); color: var(--on-fill); }
-.pf-act[data-kind="sell"] .pf-act-ic { background: rgb(var(--negative-rgb) / 0.1); color: var(--negative); }
-.pf-act-t { font-size: var(--fs-base); font-weight: 600; line-height: 1.25; }
-.pf-act-d { display: none; font-size: var(--fs-xs); line-height: 1.35; color: var(--text-muted); }
+.pfm-row:hover .pfm-pill { border-color: var(--primary); }
+.pfm-pill[data-open] { background: var(--primary); border-color: var(--primary); color: var(--on-fill); }
+.pfm-pill[data-open] svg { transform: rotate(180deg); }
+.pfm-body { padding: var(--space-1) var(--space-4) var(--space-4); }
+.pfm-body[hidden] { display: none; }
 @media (min-width: 640px) {
-  .pf-act {
-    display: grid; grid-template-columns: 40px minmax(0, 1fr); grid-template-areas: "ic t" "ic d";
-    align-items: center; gap: 0 var(--space-3); min-height: 72px; padding: var(--space-4) var(--space-4); text-align: left;
-  }
-  .pf-act-ic { grid-area: ic; }
-  .pf-act-t { grid-area: t; align-self: end; }
-  .pf-act-d { grid-area: d; display: block; align-self: start; }
+  .pfm-row { grid-template-columns: minmax(0, 13rem) minmax(0, 1fr) auto; padding-inline: var(--space-6); }
+  .pfm-t, .pfm-f { grid-column: auto; align-self: center; }
+  .pfm-pill { grid-area: auto; }
+  .pfm-body { padding: var(--space-1) var(--space-6) var(--space-6); }
 }
 
+/* The five checks, once, nothing to open (`PfFiveChecks`) */
+.pfc-list { margin: 0; padding: 0; list-style: none; }
+.pfc-row {
+  position: relative; display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: var(--space-3); align-items: start;
+  padding: var(--space-4);
+}
+@media (min-width: 640px) { .pfc-row { padding-inline: var(--space-6); } }
+.pfc-row + .pfc-row { border-top: 1px solid var(--cell-rule); }
+.pfc-row > span.dash-section:empty { position: absolute; top: 0; left: 0; width: 0; height: 0; }
+.pfc-body { display: grid; gap: 2px; min-width: 0; }
+.pfc-body h3 { margin: 0; font-size: var(--fs-base); font-weight: 600; line-height: 1.4; color: var(--text); }
+.pfc-body p { margin: 0; max-width: 70ch; font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }
+.pfc-word { font-size: var(--fs-sm); font-weight: 600; line-height: 1.5; color: var(--text-muted); white-space: nowrap; }
+
+/* Your shares, one by one: a block a share on phones, a table from 900px */
+.pfs { overflow: hidden; }
+.pfs ul { margin: 0; padding: 0; list-style: none; }
+.pfs-row {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: var(--space-2) var(--space-2);
+  padding: var(--space-4); font-size: var(--fs-sm); line-height: 1.45; color: var(--text);
+}
+.pfs li + li { border-top: 1px solid var(--cell-rule); }
+.pfs-head { display: none; }
+.pfs-code { grid-column: 1 / 3; align-self: center; min-width: 0; font-size: var(--fs-base); font-weight: 600; overflow-wrap: anywhere; }
+.pfs-go {
+  grid-area: 1 / 3; justify-self: end; display: inline-flex; align-items: center; gap: 2px; min-height: 40px;
+  font-size: var(--fs-sm); font-weight: 600; color: var(--primary-ink); text-decoration: none; white-space: nowrap;
+}
+.pfs-go:hover { text-decoration: underline; }
+.pfs-cell { display: grid; gap: 2px; min-width: 0; }
+.pfs-cell > i { font-style: normal; font-size: var(--fs-2xs); color: var(--text-muted); }
+.pfs-cell > span { font-weight: 600; overflow-wrap: break-word; }
+.pfs-line { grid-column: 1 / -1; }
+.pfs-cell > [data-tone="good"], .pfc-word[data-tone="good"] { color: var(--positive); }
+.pfs-cell > [data-tone="fair"], .pfs-cell > [data-tone="bad"],
+.pfc-word[data-tone="fair"], .pfc-word[data-tone="bad"] { color: var(--watch); }
+.pfs-cell > [data-tone="neutral"] { color: var(--text-muted); }
+@media (min-width: 900px) {
+  .pfs-row { grid-template-columns: 8rem 9rem 6rem 7rem minmax(0, 1fr) auto; align-items: center; gap: var(--space-4); padding: var(--space-3) var(--space-6); }
+  .pfs-head { display: grid; min-height: 44px; background: var(--surface-2); font-size: var(--fs-xs); color: var(--text-muted); }
+  .pfs-head > :last-child { width: 5.5rem; }
+  .pfs-code, .pfs-go, .pfs-line { grid-area: auto; }
+  .pfs-go { width: 5.5rem; justify-content: flex-end; }
+  .pfs-cell > i { display: none; }
+}
+.pfs-lock { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-height: 48px; padding: var(--space-2) var(--space-4); }
+.pfs-blank { display: block; height: 10px; border-radius: 999px; background: var(--border); }
+.pfs-prem { flex: none; display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-xs); font-weight: 600; color: var(--gold-ink); }
+.pfs-foot { display: grid; justify-items: center; gap: var(--space-2); padding: var(--space-4); border-top: 1px solid var(--cell-rule); }
+@media (min-width: 640px) { .pfs-lock, .pfs-foot { padding-inline: var(--space-6); } }
+
+/* The two pages under the portfolio: dividend year, your month (2026-12-28) */
+.pf-hist-links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 var(--space-4); }
+.dvy-sum { margin: var(--space-1) 0 0; font-size: var(--fs-2xl); font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; color: var(--text); font-variant-numeric: tabular-nums; }
+.dvy-bars { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-1); height: 132px; margin-top: var(--space-5); }
+.dvy-bars > div { display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; gap: var(--space-1); min-height: 0; }
+.dvy-bars i { align-self: end; width: 100%; max-width: 32px; border-radius: 4px 4px 0 0; background: var(--positive); }
+.dvy-bars i[data-none] { background: var(--border); }
+.dvy-bars span { font-size: var(--fs-2xs); color: var(--text-muted); }
+.dvy-list { margin: 0; padding: 0; list-style: none; }
+.dvy-list > li { padding: var(--space-4); }
+@media (min-width: 640px) { .dvy-list > li { padding-inline: var(--space-6); } }
+.dvy-list > li + li { border-top: 1px solid var(--cell-rule); }
+.dvy-month { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
+.dvy-month h3 { margin: 0; font-size: var(--fs-base); font-weight: 600; color: var(--text); }
+.dvy-month b { font-weight: 600; }
+.dvy-list ul { display: grid; gap: var(--space-2); margin: var(--space-2) 0 0; padding: 0; list-style: none; }
+.dvy-list ul li { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); font-size: var(--fs-sm); line-height: 1.45; color: var(--text); }
+.dvy-list ul b { font-weight: 500; }
+.dvy-when { display: block; font-size: var(--fs-2xs); color: var(--text-muted); }
+.pmo { display: grid; gap: var(--space-6); }
+.pmo-top { display: grid; gap: var(--space-3); margin: 0; }
+@media (min-width: 640px) { .pmo-top { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.pmo-top dt { font-size: var(--fs-xs); color: var(--text-muted); }
+.pmo-top dd { margin: 2px 0 0; font-size: var(--fs-lg); font-weight: 600; font-variant-numeric: tabular-nums; }
+.pmo-rows { margin: var(--space-2) 0 0; padding: 0; list-style: none; }
+.pmo-rows li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 44px; padding: var(--space-2) 0; font-size: var(--fs-sm); color: var(--text); }
+.pmo-rows li + li { border-top: 1px solid var(--cell-rule); }
+.pmo-rows b { flex: none; font-weight: 600; }
+
 /* The list's heading: title + a count badge left, the sort control right (2026-12-06) */
-#pf-shares .pf-hold-bar { flex-wrap: nowrap; gap: var(--space-3); padding-top: var(--space-2); }
+#pf-shares .pf-hold-bar { gap: var(--space-2) var(--space-3); padding-top: var(--space-2); }
 #pf-shares .pfh-title { display: inline-flex; flex: none; align-items: center; gap: var(--space-2); font-size: var(--fs-xl); white-space: nowrap; }
 .pf-count {
   display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 28px; padding: 0 var(--space-2);
@@ -1018,24 +892,11 @@ a.pfr-name-t:hover { color: var(--primary-ink); text-decoration: underline; }
 
 /* ── The simpler check (2026-12-06): your check, needs your attention, the
    five checks, your next step. One fact said once. `PfGuide.tsx`. ── */
-.pft-sec { gap: var(--space-4); }
-.pft-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-2); }
-.pft-sec .pft-checks { margin-top: 2px; }
-.pfn-jump {
-  display: inline-flex; align-items: center; gap: 4px; min-height: 40px;
-  font-size: var(--fs-sm); font-weight: 600; color: var(--primary-ink); text-decoration: none;
-}
-.pfn-jump:hover { text-decoration: underline; }
-.pfn-list { display: flex; flex-direction: column; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
-.pfn-card { display: grid; gap: var(--space-2); padding: var(--space-4); border-left: 3px solid var(--border); }
-.pfn-card[data-tone="bad"] { border-left-color: var(--negative); }
-.pfn-card[data-tone="fair"] { border-left-color: var(--watch); }
-.pfn-head { display: flex; gap: var(--space-2); align-items: flex-start; }
-.pfn-num {
-  flex: none; display: grid; place-items: center; width: 24px; height: 24px; margin-top: 1px;
-  border-radius: 999px; background: var(--text); color: var(--surface);
-  font-size: var(--fs-2xs); font-weight: 600; font-variant-numeric: tabular-nums;
-}
+.pfn-list { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+@media (min-width: 768px) { .pfn-list { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); } }
+.pfn-card { display: grid; gap: var(--space-2); align-content: start; padding: var(--space-4); }
+.pfn-ask { margin: 0; padding-top: var(--space-2); border-top: 1px solid var(--cell-rule); font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }
+.pfn-ask b { font-weight: 600; }
 .pfn-t { margin: 0; font-size: var(--fs-md); font-weight: 600; line-height: 1.35; color: var(--text); }
 .pfn-p { margin: 0; font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }
 .pfn-sell {
@@ -1044,45 +905,20 @@ a.pfr-name-t:hover { color: var(--primary-ink); text-decoration: underline; }
 }
 .pfn-sell[data-tone="bad"] { background: rgb(var(--negative-rgb) / 0.08); }
 .pfn-sell b { font-weight: 600; }
-.pfn-ways { display: grid; gap: var(--space-2); margin: 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); background: var(--surface-2); list-style: none; }
-.pfn-ways li { display: grid; gap: 2px; font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }
-.pfn-ways b { font-weight: 600; }
-.pfn-ways span { color: var(--text-muted); }
 .pfn-small { display: grid; gap: var(--space-2); padding: var(--space-4) var(--space-4); }
 .pfn-lines { display: grid; gap: var(--space-2); margin: 0 0 6px; padding: 0; list-style: none; }
 .pfn-lines li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: var(--space-2); align-items: start; font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }
-.pfn-up { display: inline-flex; align-items: center; gap: 2px; font-weight: 600; color: var(--primary-ink); text-decoration: none; white-space: nowrap; }
-.pfn-up:hover { text-decoration: underline; }
 .pfn-checklist { display: grid; padding-top: var(--space-4); border-top: 1px solid var(--cell-rule); }
-.pfn-free-col { display: grid; gap: var(--space-6); align-content: start; }
-.pfn-locked { display: grid; gap: var(--space-3); padding: var(--space-4) var(--space-4); }
-.pfn-lock-list { display: grid; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--cell-rule); }
-.pfn-lock-list > li + li { border-top: 1px solid var(--cell-rule); }
-.pfn-lock-row { display: flex; align-items: center; gap: var(--space-2); min-height: 48px; color: var(--text); text-decoration: none; }
-.pfn-lock-row:hover .pfn-kind { text-decoration: underline; }
-.pfn-kind { flex: 1 1 auto; min-width: 0; font-weight: 600; }
-.pfn-kind[data-tone="bad"] { color: var(--negative); }
-.pfn-kind[data-tone="fair"] { color: var(--watch); }
 
 /* ── Your check without the letter (2026-12-06): "3 of 5 checks look fine"
    and the taka the problems touch (mockup U9RG8dJk29gwwQtLjx7HQh). ───── */
-.pfh-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
-.pfh-count { margin: 0; display: flex; align-items: baseline; gap: var(--space-2); flex-wrap: wrap; }
-.pfh-count > b { font-size: var(--fs-2xl); font-weight: 700; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-.pfh-count > span { font-size: var(--fs-base); font-weight: 600; }
-.pfh-money { display: grid; gap: var(--space-2); }
+.pfh-day { margin: 0; font-size: var(--fs-xs); color: var(--text-muted); }
+.pfh-count { margin: var(--space-1) 0 0; font-size: var(--fs-xl); font-weight: 700; line-height: 1.25; letter-spacing: -0.015em; color: var(--text); }
+.pfh-chg { display: grid; gap: var(--space-2); padding-top: var(--space-4); border-top: 1px solid var(--cell-rule); font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }
+.pfh-chg-t { margin: 0; font-weight: 500; }
+.pfh-chg ul { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.pfh-chg b { font-weight: 600; }
+.pfh-chg b[data-tone="good"] { color: var(--positive); }
+.pfh-chg b[data-tone="fair"] { color: var(--watch); }
 .pfh-money-t { margin: 0; font-size: var(--fs-sm); line-height: 1.45; }
 .pfh-money-t b { font-weight: 600; font-variant-numeric: tabular-nums; }
-.pfh-bar { display: flex; height: 12px; border-radius: 999px; overflow: hidden; background: var(--surface-2); }
-.pfh-bar-look { background: var(--watch); }
-.pfh-bar-ok { background: var(--positive); }
-.pfh-key { margin: 0; display: flex; flex-wrap: wrap; gap: 4px var(--space-4); font-size: var(--fs-xs); color: var(--text-muted); }
-.pfh-key > span { display: inline-flex; align-items: center; gap: var(--space-2); }
-.pfh-key i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--positive); }
-.pfh-key i[data-k="look"] { background: var(--watch); }
-.pfh-clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.pfh-free-w { display: inline-flex; align-items: center; gap: var(--space-2); flex: none; font-size: var(--fs-xs); font-weight: 600; color: var(--positive); }
-.pfh-free-w[data-tone="fair"], .pfh-free-w[data-tone="bad"] { color: var(--watch); }
-.pfh-free-w[data-tone="neutral"] { color: var(--text-muted); }
-.pfh-free-w svg { color: var(--gold-ink); }
-.pfh-free-note { margin: 0; font-size: var(--fs-xs); color: var(--text-muted); }

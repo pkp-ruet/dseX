@@ -145,14 +145,6 @@ export interface PfPlan {
   buyNone: Bi | null;
 }
 
-/** A row the free reader may open once a month (`PortfolioPromo`): the
- *  answer behind one finding, on their own shares. */
-export interface PfTaste {
-  finding: PfFinding["key"];
-  title: Bi;
-  row: PfRow;
-}
-
 /** One day of what the watcher flagged, in words without share names. */
 export interface PfMissedDay {
   day: string;
@@ -174,8 +166,6 @@ export interface PfPromo {
   soon: Bi | null;
   /** What the watcher flagged in the last 30 days, newest day first. */
   missed: { total: number; days: PfMissedDay[] };
-  /** The answers the free reader may open (one a month), most important first. */
-  tastes: PfTaste[];
 }
 
 /** A share's loss group in "Your way back": only the price fell, in
@@ -642,7 +632,7 @@ export function buildPortfolioReport(inp: ReportInput): PortfolioReport {
   // The chapters above (loss chapter and Sell row included) still feed the
   // free answer a month; the page shows the four areas (2026-11-11): the loss
   // chapter became "Your way back", the Sell row "Each of your shares".
-  const promo = buildPromo(inp, f, issue, chapters, findings, lights);
+  const promo = buildPromo(inp, f, lights);
   const areas = [companies, spread, prices, { ...watch, rows: watch.rows.filter((r) => r.key !== "sell") }];
 
   const path = buildPathView(inp, f);
@@ -2901,42 +2891,9 @@ const upperFirst = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 const LEVEL_TONE: Record<PortfolioWatchEvent["level"], Tone> = { good: "good", watch: "fair", bad: "bad" };
 const TONE_RANK: Record<Tone, number> = { bad: 0, fair: 1, neutral: 2, good: 3 };
 
-/** Which answer opens for each finding (the free answer, once a month). */
-function tasteRow(key: PfFinding["key"], f: Facts, issue: SpreadIssue, rowOf: (c: ChapterKey, r: string) => PfRow | null): PfRow | null {
-  switch (key) {
-    case "decide":
-      return f.sells.length ? rowOf("watch", "sell") : rowOf("watch", "warn");
-    case "warn":
-      return rowOf("watch", "warn");
-    case "loss":
-      return rowOf("loss", "why");
-    case "weak":
-    case "strong":
-    case "each":
-    case "daily":
-      return rowOf("companies", "strength");
-    case "spread":
-      return issue.kind === "stock" ? rowOf("spread", "one") : issue.kind === "few" ? rowOf("spread", "carry") : rowOf("spread", "sector");
-    case "week":
-      return rowOf("watch", "changed");
-    case "paid":
-      return rowOf("prices", "paid");
-    case "cash":
-      return rowOf("companies", "pay");
-    case "results":
-      return rowOf("watch", "coming");
-    default:
-      // "add", "grade", "moves" live in the plan, not in a question row.
-      return null;
-  }
-}
-
 function buildPromo(
   inp: ReportInput,
   f: Facts,
-  issue: SpreadIssue,
-  chapters: PfChapter[],
-  findings: PfFinding[],
   lights: PfLight[],
 ): PfPromo {
   // Money that needs a look: Sell marks, serious warnings, weak companies.
@@ -3017,16 +2974,5 @@ function buildPromo(
     });
   const total = [...byDay.values()].reduce((a, xs) => a + xs.length, 0);
 
-  // The answers a free reader may open, one a month, in the findings' order.
-  const rowOf = (c: ChapterKey, r: string) => chapters.find((ch) => ch.key === c)?.rows.find((x) => x.key === r) ?? null;
-  const seen = new Set<string>();
-  const tastes: PfTaste[] = [];
-  for (const fi of findings) {
-    const row = tasteRow(fi.key, f, issue, rowOf);
-    if (!row || seen.has(row.key) || (!row.headline && !row.points.length)) continue;
-    seen.add(row.key);
-    tastes.push({ finding: fi.key, title: fi.title, row });
-  }
-
-  return { atStake, areas, soon, missed: { total, days }, tastes };
+  return { atStake, areas, soon, missed: { total, days } };
 }

@@ -164,6 +164,10 @@ RULES: list[Rule] = [
     _rule("stock-read", "GET", r"^/api/user/(stock-read/|read-shares$)", 60, 20),
     # Portfolio builder: Premium builds as often as they want; this only stops scripts.
     _rule("portfolio-builder", "POST", r"^/api/user/portfolio-builder$", 30 * PER_HOUR, 10),
+    # The portfolio's own pages (2026-12-28): the check is kept once a visit, the
+    # month reads a month of closes for every share.
+    _rule("portfolio-check", "POST", r"^/api/user/portfolio/check$", 20, 10),
+    _rule("portfolio-month", "GET", r"^/api/user/portfolio/month$", 30, 15),
     _rule("refresh", "POST", r"^/api/scores/refresh$", 10, 5, by_ip=True),
 ]
 

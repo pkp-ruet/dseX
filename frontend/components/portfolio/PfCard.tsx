@@ -65,6 +65,7 @@ export default function PfCard({
   as: Tag = "section",
   className = "",
   dataCard,
+  bare = false,
   children,
 }: {
   title?: ReactNode;
@@ -78,8 +79,18 @@ export default function PfCard({
   as?: "section" | "div" | "article";
   className?: string;
   dataCard?: string;
+  /** Only the note and the body: inside a row of "Your money in numbers". */
+  bare?: boolean;
   children: ReactNode;
 }) {
+  if (bare) {
+    return (
+      <div data-card={dataCard}>
+        {note && <p className="pf-card-note mb-3">{note}</p>}
+        {children}
+      </div>
+    );
+  }
   return (
     <Tag
       className={`soft-card pf-card ${flush ? "pf-card--flush" : ""} ${className}`.replace(/\s+/g, " ").trim()}

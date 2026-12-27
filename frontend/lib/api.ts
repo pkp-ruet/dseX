@@ -2209,6 +2209,72 @@ export async function apiGetPortfolioHistory(pid?: string | null): Promise<Portf
   return apiAuthFetch<PortfolioHistory>(`/api/user/portfolio/history${pidQuery(pid)}`);
 }
 
+/** Cash likely to reach a portfolio over the next 12 months (`services/portfolio_year.py`). */
+export interface DividendYearItem {
+  code: string;
+  name: string;
+  /** The record date, declared or a year after the last one. */
+  date: string;
+  cash_ps: number;
+  qty: number;
+  amount: number;
+  announced: boolean;
+  cut: boolean;
+}
+
+export interface DividendYear {
+  today: string;
+  months: { month: string; amount: number; items: DividendYearItem[] }[];
+  total: number;
+  /** Shares that pay something in these 12 months. */
+  paying: number;
+  /** Held shares with no cash dividend to expect. */
+  silent: string[];
+  cut: string[];
+}
+
+export async function apiGetDividendYear(pid?: string | null): Promise<DividendYear> {
+  return apiAuthFetch<DividendYear>(`/api/user/portfolio/dividend-year${pidQuery(pid)}`);
+}
+
+/** One finished month of a portfolio (`services/portfolio_month.py`). */
+export interface PortfolioMonth {
+  month: string;
+  as_of: string;
+  value: number | null;
+  change: number | null;
+  dividends: number;
+  shares: { code: string; name: string; move: number; value: number }[];
+  /** Shares with no price to read that month. */
+  unpriced: string[];
+  events: { kind: "buy" | "sell" | "dividend" | "bonus"; code: string; name: string; date: string; qty: number; amount: number | null }[];
+  check: { fine: number; total: number } | null;
+}
+
+export async function apiGetPortfolioMonth(
+  pid?: string | null,
+  month?: string | null,
+): Promise<{ months: string[]; month: PortfolioMonth | null }> {
+  const q = pidQuery(pid);
+  return apiAuthFetch(`/api/user/portfolio/month${q}${month ? `${q ? "&" : "?"}month=${encodeURIComponent(month)}` : ""}`);
+}
+
+/** What the five checks said on an earlier day: {code: [company, price, dividend]}. */
+export interface EarlierCheck {
+  date: string;
+  fine: number;
+  total: number;
+  shares: Record<string, string[]>;
+}
+
+/** Keep today's check and get the one from about a week ago (null until there is one). */
+export async function apiKeepPortfolioCheck(
+  body: { fine: number; shares: Record<string, string[]> },
+  pid?: string | null,
+): Promise<{ earlier: EarlierCheck | null }> {
+  return apiAuthFetch(`/api/user/portfolio/check${pidQuery(pid)}`, { method: "POST", body: JSON.stringify(body) });
+}
+
 export interface PortfolioWatchEvent {
   id: string;
   kind: "record" | "results" | "grade" | "category" | "drop" | "low52" | "red_flag" | "answer" | "buylist" | "breakeven" | "price_view" | "sell" | "buy_now" | "rule" | "plan";

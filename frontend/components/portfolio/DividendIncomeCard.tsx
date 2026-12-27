@@ -2,7 +2,7 @@
 
 import Link from "@/components/ui/Link";
 import PfCard from "./PfCard";
-import Stat from "@/components/ui/Stat";
+import { IconChevronRight } from "@/components/ui/icons";
 import { takaGroup, formatDate } from "@/lib/formatters";
 import type { ScoreItem, DividendsUpcoming, DividendCalendarData } from "@/lib/api";
 import type { AnalysisLang, ComputedRow } from "@/lib/portfolio-analysis";
@@ -45,43 +45,31 @@ function describeDividend(u: UpcomingPayout, bn: boolean): string {
 }
 
 /**
- * Estimated yearly dividend income, plus the dividends about to land on held
- * stocks in taka: qty × cash per share from the corporate-action calendar
- * (`/api/dividend-calendar`), with the record date the user must still be a
- * shareholder on. Falls back to the headline % from `/api/dividends/upcoming`
- * for anything the calendar doesn't carry.
- *
- * 2026-10-26 clean look + Bengali: the yearly estimate leads as one big
- * number, then "coming up" as hairline rows (company name first, what and
- * when under it, the taka on the right). Every sentence flips with `lang`.
+ * The dividends about to land on held shares, in taka: quantity × cash per
+ * share from the corporate-action calendar (`/api/dividend-calendar`), with the
+ * record date the reader must still be a shareholder on. Falls back to the
+ * headline % from `/api/dividends/upcoming` for anything the calendar doesn't
+ * carry. The yearly figure is the row's own (the dividend year), said once.
  */
 export default function DividendIncomeCard({
   rows,
   priceMap,
   dividends,
   calendar,
+  yearHref,
   lang = "en",
 }: {
   rows: ComputedRow[];
   priceMap: Map<string, ScoreItem>;
   dividends: DividendsUpcoming | null;
   calendar: Pick<DividendCalendarData, "record_dates"> | null;
+  /** The dividend year page (month by month). */
+  yearHref: string;
   lang?: AnalysisLang;
 }) {
   const bn = lang === "bn";
   const L = (en: string, b: string) => (bn ? b : en);
   const bnText = bn ? "font-bn" : "";
-
-  let income = 0;
-  let payers = 0;
-  for (const r of rows) {
-    const y = priceMap.get(r.holding.trading_code)?.div_yield_pct;
-    const value = r.current_value ?? r.cost_basis;
-    if (y != null && y > 0 && value > 0) {
-      income += (y / 100) * value;
-      payers += 1;
-    }
-  }
 
   const qtyByCode = new Map(
     rows.map((r) => [r.holding.trading_code.toUpperCase(), r.holding.qty] as const),
@@ -137,42 +125,14 @@ export default function DividendIncomeCard({
   upcoming.sort((a, b) => (a.date ?? "9999").localeCompare(b.date ?? "9999"));
   const totalPayout = upcoming.reduce((acc, u) => acc + (u.payout ?? 0), 0);
 
-  if (income <= 0 && upcoming.length === 0) return null;
-
-  const n = rows.length;
-
   return (
     <PfCard
-      title={L("Dividend income", "ডিভিডেন্ড আয়")}
-
-      note={L("Cash your stocks pay you, on top of any price gains.", "দাম বাড়ার লাভের বাইরে শেয়ার থেকে যে নগদ আয় আসে।")}
+      bare
       lang={lang}
       dataCard="dividend-income"
     >
-      {income > 0 && (
-        <div className={bnText} lang={bn ? "bn" : undefined}>
-          <Stat
-            size="xl"
-            tone="positive"
-            value={
-              <span className="pv">
-                ≈ {takaGroup(income)}
-                <span className="ml-1 text-base font-semibold text-text-muted">{L("/ year", "/ বছর")}</span>
-              </span>
-            }
-            label={L("A rough yearly estimate", "বছরে আনুমানিক আয়")}
-          />
-          <p className="pf-fine">
-            {L(
-              `From ${payers} of your ${n} stock${n === 1 ? "" : "s"}, at today's dividend rates and prices. What you really get depends on what each company declares.`,
-              `আপনার ${n}টি শেয়ারের ${payers}টির বর্তমান ডিভিডেন্ড হার ও দাম ধরে হিসাব। প্রকৃত আয় নির্ভর করবে প্রতিটি কোম্পানির ঘোষণার ওপর।`,
-            )}
-          </p>
-        </div>
-      )}
-
       {upcoming.length > 0 && (
-        <div className={income > 0 ? "mt-4" : ""}>
+        <div>
           <div
             className={`grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 border-b border-cell-rule pb-2 ${bnText}`}
             lang={bn ? "bn" : undefined}
@@ -233,6 +193,15 @@ export default function DividendIncomeCard({
           )}
         </div>
       )}
+      {upcoming.length === 0 && (
+        <p className={`pf-card-note ${bnText}`} lang={bn ? "bn" : undefined}>
+          {L("None of your shares has a dividend date coming up yet.", "আপনার শেয়ারগুলোর কোনোটির ডিভিডেন্ডের তারিখ এখনো সামনে নেই।")}
+        </p>
+      )}
+      <Link href={yearHref} className={`pf-link ${bnText}`} lang={bn ? "bn" : undefined}>
+        {L("See your dividend year", "মাসভিত্তিক ডিভিডেন্ড দেখুন")}
+        <IconChevronRight size={16} />
+      </Link>
     </PfCard>
   );
 }

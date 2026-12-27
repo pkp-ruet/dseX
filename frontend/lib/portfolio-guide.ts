@@ -73,11 +73,6 @@ export interface GuideQuestion {
   better: GuideItem[];
 }
 
-export interface GuideWay {
-  title: Bi;
-  line: Bi;
-}
-
 /** One thing to be careful about, or one that could be better. */
 export interface GuideItem {
   key: string;
@@ -91,8 +86,6 @@ export interface GuideItem {
   why: Bi;
   /** A question for the reader. */
   ask: Bi;
-  /** How investors handle it (open); none picked for them. */
-  ways: GuideWay[];
   lesson: GuideLesson | null;
   /** The shares it is about (each opens its sheet). */
   codes: string[];
@@ -109,15 +102,29 @@ export interface GuideNext {
   look: { href: string; label: Bi };
 }
 
-/** "Thinking about this share" (each share's sheet). Never a verdict. */
-export interface GuideShare {
-  /** "Would you buy it today, at ৳X?" */
-  ask: Bi;
-  askLine: Bi;
-  keep: Bi[];
-  again: Bi[];
-  /** What would change the picture (dates ahead). */
-  change: Bi[];
+/** The words of a share's three answers, as the server keeps them
+ *  (`backend/services/portfolio_check_log.py`; "What changed" compares them). */
+export type CompanyKey = "excellent" | "good" | "average" | "weak" | "none";
+export type PriceKey = "low" | "fair" | "high" | "none";
+export type DividendKey = "safe" | "watch" | "risk" | "none";
+
+interface ViewCell<K> {
+  key: K;
+  word: Bi;
+  tone: Tone;
+}
+
+/** One row of "Your shares, one by one" (2026-12-28): our view of the company,
+ *  its price and its dividend side by side, and one sentence. Never an action. */
+export interface ShareView {
+  code: string;
+  name: string;
+  company: ViewCell<CompanyKey>;
+  price: ViewCell<PriceKey>;
+  dividend: ViewCell<DividendKey>;
+  line: Bi;
+  /** Named in a "be careful" note (these come first, and are counted). */
+  look: boolean;
 }
 
 export interface PortfolioGuide {
@@ -150,7 +157,8 @@ export interface PortfolioGuide {
   next: GuideNext;
   /** Each share's one observation (the list), never an action. */
   status: Record<string, PfStatus>;
-  shares: Record<string, GuideShare>;
+  /** Every share, the ones that need a look first, then the most money. */
+  views: ShareView[];
 }
 
 // ── Words ──────────────────────────────────────────────────────────────────
@@ -288,29 +296,6 @@ export function buildPortfolioGuide(inp: ReportInput, report: PortfolioReport): 
         "Do you know what the warning says? Would you buy this share today, knowing it?",
         "সতর্কতায় কী বলা আছে, তা কি আপনি জানেন? তা জেনেও কি আজ শেয়ারটি কিনবেন?",
       ),
-      ways: [
-        {
-          title: B("Read it in full first", "আগে পুরোটা পড়ুন"),
-          line: B(
-            "Open the share's page and read the warning in the auditor's or DSE's own words.",
-            "শেয়ারের পেজ খুলে নিরীক্ষক বা ডিএসইর নিজের ভাষায় সতর্কতাটি পড়ুন।",
-          ),
-        },
-        {
-          title: B("Judge it on the next results", "পরের ফল দেখে বিচার করা"),
-          line: B(
-            "Some investors hold on and decide after the next results, writing down first what they need to see.",
-            "কোনো কোনো বিনিয়োগকারী শেয়ার ধরে রাখেন এবং পরের আর্থিক ফল দেখে সিদ্ধান্ত নেন। কী দেখতে চান, তা তাঁরা আগেই লিখে রাখেন।",
-          ),
-        },
-        {
-          title: B("Keep away from it", "দূরে থাকা"),
-          line: B(
-            "Some investors don't keep a company with a serious warning at all, whatever its price.",
-            "কোনো কোনো বিনিয়োগকারী গুরুতর সতর্কতা থাকা কোম্পানি একেবারেই রাখেন না, দাম যা-ই হোক।",
-          ),
-        },
-      ],
       lesson: LESSONS.warnings,
     });
   }
@@ -337,29 +322,6 @@ export function buildPortfolioGuide(inp: ReportInput, report: PortfolioReport): 
         `If ${nameOf(top)} fell 30% tomorrow, your portfolio would fall about ${fall}%. Would you be comfortable with that?`,
         `কাল ${nameOf(top)}-এর দাম 30% কমলে আপনার পোর্টফোলিও প্রায় ${fall}% কমবে। তাতে কি আপনি স্বস্তিতে থাকবেন?`,
       ),
-      ways: [
-        {
-          title: B("Let it shrink over time", "সময়ের সঙ্গে ভাগ কমানো"),
-          line: B(
-            "Put new money into other shares. Its part falls without selling anything.",
-            "নতুন টাকা অন্য শেয়ারে রাখলে কিছু বিক্রি না করেই এর ভাগ কমে আসে।",
-          ),
-        },
-        {
-          title: B("Sell a part", "কিছু অংশ বিক্রি"),
-          line: B(
-            `Some keep each share under a quarter of their money. Here that would mean about ${takaGroup(over)} less in it.`,
-            `কেউ কেউ প্রতিটি শেয়ারে মোট টাকার এক-চতুর্থাংশের কম রাখেন। এখানে তা করতে হলে শেয়ারটিতে প্রায় ${takaGroup(over)} কমাতে হবে।`,
-          ),
-        },
-        {
-          title: B("Keep it, knowingly", "জেনেবুঝে রেখে দেওয়া"),
-          line: B(
-            "Some keep a big part in a company they know well, and decide in advance what would make them sell.",
-            "কেউ কেউ ভালোভাবে চেনেন এমন কোম্পানিতে বড় ভাগ রাখেন, তবে কোন পরিস্থিতিতে বিক্রি করবেন, তা আগেই ঠিক করে রাখেন।",
-          ),
-        },
-      ],
       lesson: LESSONS.size,
     });
   }
@@ -386,22 +348,6 @@ export function buildPortfolioGuide(inp: ReportInput, report: PortfolioReport): 
         "Do you hold each of them because it is a good company, or because the business felt safe?",
         "প্রতিটি শেয়ার কি ভালো কোম্পানি বলেই রেখেছেন, নাকি ব্যবসাটি নিরাপদ মনে হয়েছিল বলে?",
       ),
-      ways: [
-        {
-          title: B("Add other businesses over time", "ধীরে ধীরে অন্য ব্যবসা যোগ করা"),
-          line: B(
-            "Put new money into businesses you don't own yet. The part shrinks without selling.",
-            "যে ব্যবসা এখনো আপনার পোর্টফোলিওতে নেই, নতুন টাকা সেখানে রাখলে বিক্রি না করেই এই ভাগ কমে আসে।",
-          ),
-        },
-        {
-          title: B("Keep only the strongest of them", "শুধু সবচেয়ে শক্তিশালীগুলো রাখা"),
-          line: B(
-            "Some keep the one or two strongest companies in a business and let the rest go.",
-            "কেউ কেউ একই ব্যবসার সবচেয়ে শক্তিশালী এক-দুটি কোম্পানি রাখেন, বাকিগুলো ছেড়ে দেন।",
-          ),
-        },
-      ],
       lesson: LESSONS.business,
     });
   }
@@ -437,29 +383,6 @@ export function buildPortfolioGuide(inp: ReportInput, report: PortfolioReport): 
         "Why did you buy it? Is that reason still true today?",
         "কেন কিনেছিলেন? সেই কারণ কি আজও খাটে?",
       ),
-      ways: [
-        {
-          title: B("Write down why you hold it", "কেন রেখেছেন, তা লিখে রাখা"),
-          line: B(
-            "If the reason fits in one sentence and is still true, that is your answer. If it doesn't, that is an answer too.",
-            "কারণটি এক বাক্যে বলা গেলে এবং তা এখনো খাটলে, সেটিই উত্তর। না খাটলে, সেটিও একটি উত্তর।",
-          ),
-        },
-        {
-          title: B("Give it until the next yearly results", "পরের বার্ষিক ফল পর্যন্ত সময় দেওয়া"),
-          line: B(
-            "Some decide on the next yearly results, and note in advance what they need to see.",
-            "কেউ কেউ পরের বার্ষিক ফল দেখে সিদ্ধান্ত নেন; কী দেখতে চান, তা আগে থেকেই লিখে রাখেন।",
-          ),
-        },
-        {
-          title: B("Move the money over time", "ধীরে ধীরে বিনিয়োগ স্থানান্তর"),
-          line: B(
-            "Some move the money into stronger companies as they find ones they understand.",
-            "কেউ কেউ নিজের বোঝা শক্তিশালী কোম্পানি খুঁজে পেলে ধীরে ধীরে বিনিয়োগ সেখানে নিয়ে যান।",
-          ),
-        },
-      ],
       lesson: LESSONS.sell,
     });
   }
@@ -488,7 +411,6 @@ export function buildPortfolioGuide(inp: ReportInput, report: PortfolioReport): 
         `Would you buy it today at ${money(x.h.ltp as number)}? What you paid doesn't decide what happens next.`,
         `আজ ${money(x.h.ltp as number)} দামে কি শেয়ারটি কিনবেন? আপনি কত দামে কিনেছেন, তা দিয়ে সামনে কী হবে ঠিক হয় না।`,
       ),
-      ways: [],
       lesson: LESSONS.sell,
     });
   }
@@ -510,16 +432,6 @@ export function buildPortfolioGuide(inp: ReportInput, report: PortfolioReport): 
         "If you plan to add money soon, is now the time, or could you spread it over a few months?",
         "শিগগির নতুন টাকা বিনিয়োগের কথা ভাবলে, এখনই কি উপযুক্ত সময়, নাকি কয়েক মাসে ভাগ করে রাখবেন?",
       ),
-      ways: [
-        {
-          title: B("Buy in parts", "ভাগে ভাগে কেনা"),
-          line: B("Some spread new money over a few months, so no single price decides it.", "কেউ কেউ নতুন টাকা কয়েক মাসে ভাগ করে বিনিয়োগ করেন, যাতে কোনো একটি দামের ওপর সব নির্ভর না করে।"),
-        },
-        {
-          title: B("Leave what you hold alone", "যা আছে, রেখে দেওয়া"),
-          line: B("A good company at a high price can still be worth keeping. The price matters most when you buy.", "দাম বেশি হলেও ভালো কোম্পানি ধরে রাখার মতো হতে পারে। দামের গুরুত্ব সবচেয়ে বেশি কেনার সময়।"),
-        },
-      ],
       lesson: LESSONS.price,
     });
   }
@@ -539,7 +451,6 @@ export function buildPortfolioGuide(inp: ReportInput, report: PortfolioReport): 
       see: B(`${nameOf(atRisk[0])}: ${lowerFirst(s.line_en)}`, `${nameOf(atRisk[0])}: ${s.line_bn}`),
       why: B("A dividend paid out of shrinking profit is often the next thing to be cut.", "কমতে থাকা মুনাফা থেকে দেওয়া ডিভিডেন্ডই সাধারণত পরেরবার কাটছাঁট হয়।"),
       ask: B("Do you hold it mainly for its dividend? Would it still make sense without one?", "শেয়ারটি কি মূলত ডিভিডেন্ডের জন্য রেখেছেন? ডিভিডেন্ড না পেলেও কি তা রাখার যুক্তি থাকে?"),
-      ways: [],
       lesson: LESSONS.dividend,
     });
   }
@@ -557,7 +468,6 @@ export function buildPortfolioGuide(inp: ReportInput, report: PortfolioReport): 
       see: B(`You own ${f.n} share${f.n === 1 ? "" : "s"}, worth ${takaGroup(f.total)}.`, `আপনার শেয়ার ${f.n}টি, মোট মূল্য ${takaGroup(f.total)}।`),
       why: B("With so few shares, one company's bad news becomes your whole portfolio's bad news.", "শেয়ার এত কম হলে একটি কোম্পানির খারাপ খবরই পুরো পোর্টফোলিওর খারাপ খবর হয়ে দাঁড়ায়।"),
       ask: B("What happens to your money if one of these companies has a bad year?", "এগুলোর কোনো একটি কোম্পানির খারাপ বছর গেলে আপনার বিনিয়োগের কী হবে?"),
-      ways: [],
       lesson: LESSONS.howMany,
     });
   }
@@ -580,7 +490,6 @@ export function buildPortfolioGuide(inp: ReportInput, report: PortfolioReport): 
       see: B(`You own ${f.n} shares in ${businesses} business${businesses === 1 ? "" : "es"}.`, `আপনার ${f.n}টি শেয়ার ${businesses}টি ব্যবসায় ছড়ানো।`),
       why: B("Five or more good companies in different businesses make one bad year matter less.", "ভিন্ন ভিন্ন ব্যবসায় 5টি বা তার বেশি ভালো কোম্পানি থাকলে একটি খারাপ বছরের প্রভাব কমে আসে।"),
       ask: B("Which kind of business that you don't own would you like to understand?", "পোর্টফোলিওতে নেই এমন কোন ব্যবসা আপনি বুঝতে চান?"),
-      ways: [],
       lesson: LESSONS.howMany,
       codes: [],
     });
@@ -603,7 +512,6 @@ export function buildPortfolioGuide(inp: ReportInput, report: PortfolioReport): 
           : B("None of your shares pays a steady cash dividend.", "আপনার কোনো শেয়ার নিয়মিত নগদ ডিভিডেন্ড দেয় না।"),
       why: B("Steady cash dividends pay you while you wait, and they show the profit is real.", "নিয়মিত নগদ ডিভিডেন্ড অপেক্ষার সময়েও আয় দেয়, আর প্রমাণ করে মুনাফা শুধু হিসাবের খাতায় নয়।"),
       ask: B("When you choose your next share, will a steady dividend matter to you?", "পরের শেয়ার বাছাইয়ে নিয়মিত ডিভিডেন্ড কি আপনার কাছে গুরুত্বপূর্ণ?"),
-      ways: [],
       lesson: LESSONS.dividend,
       codes: [],
     });
@@ -629,19 +537,6 @@ export function buildPortfolioGuide(inp: ReportInput, report: PortfolioReport): 
         "দাম কমা মানেই কোম্পানি খারাপ হয়ে যাওয়া নয়। দাম প্রায়ই এমন কারণে ওঠে-নামে, যার সঙ্গে ব্যবসার কোনো সম্পর্ক নেই।",
       ),
       ask: B("Has anything changed in the business itself, or only in the price?", "ব্যবসায় কি কিছু বদলেছে, নাকি বদলেছে শুধু দাম?"),
-      ways: [
-        {
-          title: B("Wait, and keep reading the results", "অপেক্ষা করা, আর্থিক ফলে চোখ রাখা"),
-          line: B("Some judge a strong company by its results, not its price, and let time do the work.", "কেউ কেউ শক্তিশালী কোম্পানিকে দাম দিয়ে নয়, আর্থিক ফল দিয়ে বিচার করেন এবং ধৈর্য ধরে অপেক্ষা করেন।"),
-        },
-        {
-          title: B("Add in parts, if they still trust it", "আস্থা থাকলে ভাগে ভাগে যোগ করা"),
-          line: B(
-            "Some add a little at a time while the price is low, but never past a quarter of their money in one share.",
-            "কেউ কেউ দাম কম থাকতেই অল্প অল্প করে যোগ করেন, তবে একটি শেয়ারে কখনো মোট টাকার এক-চতুর্থাংশের বেশি রাখেন না।",
-          ),
-        },
-      ],
       lesson: LESSONS.falls,
       codes: hs.map((h) => h.code),
     });
@@ -659,7 +554,6 @@ export function buildPortfolioGuide(inp: ReportInput, report: PortfolioReport): 
       ),
       why: B("A share that small barely moves your result, but it still needs your attention.", "এত ছোট বিনিয়োগ পোর্টফোলিওর ফলাফলে প্রায় কোনো প্রভাব ফেলে না, তবু এগুলোর দিকেও নজর রাখতে হয়।"),
       ask: B("Would you rather follow fewer shares more closely?", "কম শেয়ার রেখে সেগুলোর দিকে আরও ভালোভাবে নজর রাখা কি ভালো নয়?"),
-      ways: [],
       lesson: LESSONS.size,
       codes: tiny.map((h) => h.code),
     });
@@ -677,7 +571,6 @@ export function buildPortfolioGuide(inp: ReportInput, report: PortfolioReport): 
       ),
       why: B("A company without recent accounts is hard for anyone to judge, including you.", "সাম্প্রতিক আর্থিক হিসাব না থাকলে কোম্পানিকে বিচার করা কারও পক্ষেই সহজ নয়, আপনার পক্ষেও নয়।"),
       ask: B("Do you know enough about it from your own reading?", "নিজের পড়াশোনা থেকে কি কোম্পানিটি সম্পর্কে যথেষ্ট জানেন?"),
-      ways: [],
       lesson: LESSONS.good,
       codes: ungraded.map((h) => h.code),
     });
@@ -695,6 +588,8 @@ export function buildPortfolioGuide(inp: ReportInput, report: PortfolioReport): 
     0,
   );
   const value = f.hs.reduce((a, h) => a + valueOf(h), 0);
+  const status = buildStatus(inp, f, profitOf, safetyOf);
+  const views = buildViews(inp, f, status, new Set(carefulOut.flatMap((a) => a.codes.map((c) => c.toUpperCase()))), profitOf, safetyOf);
   const fine = questions.length - look;
   const calm: Bi | null =
     carefulOut.length || betterOut.length
@@ -727,8 +622,8 @@ export function buildPortfolioGuide(inp: ReportInput, report: PortfolioReport): 
     attentionMoney,
     calm,
     next: buildNext(inp, f, payPct, payers.length),
-    status: buildStatus(inp, f, profitOf, safetyOf),
-    shares: buildShares(inp, f, profitOf, safetyOf, steadyPayer),
+    status,
+    views,
   };
 }
 
@@ -1008,66 +903,86 @@ function buildStatus(inp: ReportInput, f: Facts, profitOf: ProfitOf, safetyOf: S
   return out;
 }
 
-/** "Thinking about this share": reasons both ways, and the question. */
-function buildShares(
+const SHARE_PRICE: Record<PriceKey, { word: Bi; tone: Tone }> = {
+  low: { word: B("Low", "কম"), tone: "good" },
+  fair: { word: B("Fair", "ন্যায্য"), tone: "good" },
+  high: { word: B("High", "বেশি"), tone: "fair" },
+  none: { word: B("Can't say", "বলা যায় না"), tone: "neutral" },
+};
+const SHARE_DIVIDEND: Record<DividendKey, { word: Bi; tone: Tone }> = {
+  safe: { word: B("Steady", "স্থিতিশীল"), tone: "good" },
+  watch: { word: B("Less certain", "কম নিশ্চিত"), tone: "neutral" },
+  risk: { word: B("May be cut", "কমতে পারে"), tone: "fair" },
+  none: { word: B("Can't say", "বলা যায় না"), tone: "neutral" },
+};
+const STRONG_LINE: Record<PriceKey, Bi> = {
+  low: B("A strong business at a low price.", "শক্তিশালী কোম্পানি, দামও কম।"),
+  fair: B("A strong business at a fair price.", "শক্তিশালী কোম্পানি, দামও ন্যায্য।"),
+  high: B("A strong business at a high price.", "শক্তিশালী কোম্পানি, তবে দাম বেশি।"),
+  none: B("A strong business. We can't judge its price yet.", "শক্তিশালী কোম্পানি। দাম এখনো বিচার করা যাচ্ছে না।"),
+};
+const MIXED_LINE: Record<PriceKey, Bi> = {
+  low: B("Good in some ways and not in others, at a low price.", "কোম্পানির কিছু দিক ভালো, কিছু দিক নয়। দাম কম।"),
+  fair: B("Good in some ways and not in others, at a fair price.", "কোম্পানির কিছু দিক ভালো, কিছু দিক নয়। দাম ন্যায্য।"),
+  high: B("Good in some ways and not in others, at a high price.", "কোম্পানির কিছু দিক ভালো, কিছু দিক নয়। দামও বেশি।"),
+  none: B("Good in some ways and not in others.", "কোম্পানির কিছু দিক ভালো, কিছু দিক নয়।"),
+};
+
+/** "Your shares, one by one": the stock page's own words on every share. */
+function buildViews(
   inp: ReportInput,
   f: Facts,
+  status: Record<string, PfStatus>,
+  careful: Set<string>,
   profitOf: ProfitOf,
   safetyOf: SafetyOf,
-  steadyPayer: (h: HoldingInsight) => boolean,
-): Record<string, GuideShare> {
-  const out: Record<string, GuideShare> = {};
-  for (const h of f.hs) {
+): ShareView[] {
+  const rows = f.hs.map((h) => {
     const code = h.code.toUpperCase();
-    const keep: Bi[] = [];
-    const again: Bi[] = [];
-    const profit = profitOf(h);
-    const safety = safetyOf(h);
     const tier = tierWord(h.tierKey);
-    const y = inp.priceMap.get(code)?.div_yield_pct ?? null;
+    const company: CompanyKey = tier ? (h.tierKey as TierKey) : "none";
+    const eps = inp.priceMap.get(code)?.eps ?? null;
+    // The report's own rule: a loss-maker's price can't be judged.
+    const price: PriceKey =
+      eps == null || eps <= 0 || h.valuationNow === "unknown"
+        ? "none"
+        : h.valuationNow === "cheap" ? "low" : h.valuationNow === "expensive" ? "high" : "fair";
+    const dividend: DividendKey = safetyOf(h)?.level ?? "none";
+    const strong = company === "excellent" || company === "good";
+    const profit = profitOf(h);
+    const st = status[code];
+    const amber = inp.glance.get(code)?.warnings?.amber ?? 0;
 
-    if ((h.tierKey === "excellent" || h.tierKey === "good") && tier) keep.push(B(`We grade it “${tier.en}”.`, `আমাদের মূল্যায়নে কোম্পানিটি “${tier.bn}”।`));
-    if (steadyPayer(h)) keep.push(B("It has paid cash steadily.", "নিয়মিত নগদ ডিভিডেন্ড দিয়ে আসছে।"));
-    if (y != null && y >= 4) keep.push(B(`It pays about ${y.toFixed(1)}% a year in cash at today's price.`, `আজকের দামে বছরে প্রায় ${y.toFixed(1)}% নগদ ডিভিডেন্ড দেয়।`));
-    if (profit != null && profit >= 10) keep.push(B(`Its profit is up ${Math.round(profit)}% on last year.`, `মুনাফা গত বছরের তুলনায় ${Math.round(profit)}% বেশি।`));
-    if (h.valuationNow === "cheap") keep.push(B("Its price is low for what it earns.", "মুনাফার তুলনায় দাম কম।"));
+    let line: Bi;
+    if (st?.kind === "act" && st.why) line = st.why;
+    else if (company === "none") line = B("We can't grade it: its figures are missing or old.", "গ্রেড দেওয়া যায়নি, কারণ তথ্য নেই বা তা পুরোনো।");
+    else if (profit != null && profit <= -10)
+      line = B(`Its profit is down ${Math.round(-profit)}% on last year.`, `মুনাফা গত বছরের তুলনায় ${Math.round(-profit)}% কম।`);
+    else if (amber > 0 && !strong) line = B("We found a smaller thing worth a look on its page.", "শেয়ারের পেজে দেখার মতো একটি ছোট বিষয় পাওয়া গেছে।");
+    else line = (strong ? STRONG_LINE : MIXED_LINE)[price];
 
-    const serious = f.serious.find((s) => s.h.code === h.code);
-    if (serious) again.push(...serious.lines.slice(0, 2));
-    if (h.tierKey === "weak") {
-      const on = weakChecks(h);
-      again.push(on ? B(`We grade it mostly weak: weak on ${on.en}.`, `কোম্পানিটি বেশিরভাগ দিকে দুর্বল, বিশেষ করে ${on.bn}-এ।`) : B("We grade it mostly weak.", "কোম্পানিটি বেশিরভাগ দিকে দুর্বল।"));
-    }
-    if (h.tierKey === "unscored") again.push(B("We can't grade it: its figures are missing or old.", "গ্রেড দেওয়া যায়নি, কারণ তথ্য নেই বা তা পুরোনো।"));
-    else if (h.staleData) again.push(B("Its latest accounts are 2 or more years old.", "সর্বশেষ আর্থিক হিসাব 2 বছর বা তার বেশি পুরোনো।"));
-    if (profit != null && profit <= -10) again.push(B(`Its profit is down ${Math.round(-profit)}% on last year.`, `মুনাফা গত বছরের তুলনায় ${Math.round(-profit)}% কম।`));
-    if (safety?.level === "risk") again.push(B(`Its dividend may be at risk: ${lowerFirst(safety.line_en)}`, `ডিভিডেন্ড ঝুঁকিতে থাকতে পারে: ${safety.line_bn}`));
-    if (h.valuationNow === "expensive") again.push(B("Its price is high for what it earns.", "মুনাফার তুলনায় দাম বেশি।"));
-    else if (h.rangePos != null && h.rangePos > 0.85) again.push(B("Its price is near the top of its year.", "দাম এ বছরের সর্বোচ্চের কাছাকাছি।"));
-    if (f.n > 1 && h.weightPct > ONE_SHARE_FAIR_PCT) again.push(B(`It holds ${pct(h.weightPct)} of your money.`, `এতে রয়েছে আপনার টাকার ${pct(h.weightPct)}।`));
-
-    const dates = nearDates(inp, h, 14);
-    const change: Bi[] = [];
-    if (dates.meeting) change.push(B(`Its results, due ${dates.meeting.en}.`, `আর্থিক ফল প্রকাশ, ${dates.meeting.bn}।`));
-    if (dates.record) change.push(B(`Its record date, ${dates.record.en}.`, `রেকর্ড ডেট, ${dates.record.bn}।`));
-    if (!change.length) change.push(B("Its next results.", "পরের আর্থিক ফল।"));
-
-    const down = h.pnlPct != null && h.pnlPct < 0;
-    out[code] = {
-      ask: h.ltp != null ? B(`Would you buy it today, at ${money(h.ltp)}?`, `আজ ${money(h.ltp)} দামে কি শেয়ারটি কিনবেন?`) : B("Would you buy it today?", "আজ কি শেয়ারটি কিনবেন?"),
-      askLine: down
-        ? B(
-            "If not, ask yourself why you still hold it. What you paid doesn't decide what happens next.",
-            "উত্তর না হলে নিজেকে প্রশ্ন করুন, কেন এখনো রেখেছেন। আপনি কত দামে কিনেছেন, তা দিয়ে সামনে কী হবে ঠিক হয় না।",
-          )
-        : B(
-            "If not, ask yourself what you are waiting for. The rise so far doesn't decide what happens next.",
-            "উত্তর না হলে নিজেকে প্রশ্ন করুন, কীসের অপেক্ষায় আছেন। এ পর্যন্ত দাম যতটা বেড়েছে, তা দিয়ে সামনে কী হবে ঠিক হয় না।",
-          ),
-      keep: keep.slice(0, 3),
-      again: again.slice(0, 3),
-      change,
+    const view: ShareView = {
+      code,
+      name: nameOf(h),
+      company: {
+        key: company,
+        word: tier ?? B("Not graded", "গ্রেড নেই"),
+        tone: strong ? "good" : company === "none" ? "neutral" : "fair",
+      },
+      price: { key: price, ...SHARE_PRICE[price] },
+      dividend: { key: dividend, ...SHARE_DIVIDEND[dividend] },
+      line,
+      look: careful.has(code),
     };
-  }
-  return out;
+    return { view, act: st?.kind === "act", weight: h.weightPct };
+  });
+  const rank = (r: (typeof rows)[number]) => (r.view.look ? 0 : r.act ? 1 : 2);
+  return rows.sort((a, b) => rank(a) - rank(b) || b.weight - a.weight).map((r) => r.view);
+}
+
+/** The shares an attention card already names (their `#pf-s-CODE` anchor is on
+ *  the card; every other share's is on its table row). Here, not beside the
+ *  cards: the sample page calls it on the server. */
+export function attentionCodes(guide: PortfolioGuide, alertCodes: string[] = []): string[] {
+  return [...new Set([...guide.attention.flatMap((i) => i.codes), ...alertCodes].map((c) => c.toUpperCase()))];
 }

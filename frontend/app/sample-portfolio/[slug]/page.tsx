@@ -13,7 +13,8 @@ import {
 } from "@/lib/sample-portfolios";
 import { buildSampleReport } from "@/lib/sample-portfolio-report";
 import { OpenScope } from "@/components/premium/LockScope";
-import { PfAttention, PfGlance, PfNextSection, PfTopic, PfWhyHead } from "@/components/portfolio/guide/PfGuide";
+import { PfAttention, PfCheckCard, PfFiveChecks, PfNextSection, PfShareTable } from "@/components/portfolio/guide/PfGuide";
+import { attentionCodes } from "@/lib/portfolio-guide";
 import SampleHoldings from "@/components/sample-portfolio/SampleHoldings";
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "https://www.topstockbd.com";
@@ -168,7 +169,7 @@ export default async function SamplePortfolioPage({ params }: Props) {
           the shares, then the five checks and the next step. */}
       <OpenScope>
         <div className="smp-report">
-          <PfGlance guide={guide} />
+          <PfCheckCard guide={guide} />
         </div>
         <div className="smp-report">
           <PfAttention guide={guide} />
@@ -178,11 +179,11 @@ export default async function SamplePortfolioPage({ params }: Props) {
       <SampleHoldings rows={rows} analysis={analysis} status={guide.status} />
 
       <OpenScope>
-        <div className="smp-report pft-all-sec">
-          <PfWhyHead />
-          {guide.questions.map((q) => (
-            <PfTopic key={q.key} q={q} guide={guide} />
-          ))}
+        <div className="smp-report">
+          <PfFiveChecks guide={guide} />
+        </div>
+        <div className="smp-report">
+          <PfShareTable guide={guide} placed={attentionCodes(guide)} />
         </div>
         <div className="smp-report">
           <PfNextSection next={guide.next} />

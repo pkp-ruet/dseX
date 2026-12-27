@@ -253,8 +253,7 @@
 .spx-taste-note { margin-top: var(--space-2); font-size: var(--fs-sm); line-height: 1.5; color: var(--text-muted); }
 
 /* ===================================================================
-   THE Premium card on the stock page (`#ch-premium`, 2026-11-01) and the
-   portfolio page (`#pf-premium`, `PortfolioPromo`, 2026-11-02): a free
+   THE Premium card (`PremiumCard`, 2026-11-01): a free
    reader sees this where the report would be. Gold band on top (what
    Premium does), white body (what the report answers about this share),
    then the price and one button.

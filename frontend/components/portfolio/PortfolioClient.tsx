@@ -5,13 +5,16 @@ import Link from "@/components/ui/Link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import {
+  apiGetDividendYear,
+  apiKeepPortfolioCheck,
+  type DividendYear,
+  type EarlierCheck,
   getScores,
   getAllQuotes,
   getRange52w,
   getWatchlistNews,
   getDividendsUpcoming,
   getDividendCalendar,
-  getMarketIndex,
   getUpcomingResults,
   getWatchlistGlance,
   flattenTiers,
@@ -54,19 +57,14 @@ import Skeleton from "@/components/ui/Skeleton";
 import Sheet from "@/components/ui/Sheet";
 import PlanCard from "@/components/portfolio-builder/PlanCard";
 import StartChoices from "@/components/portfolio-builder/StartChoices";
-import AllocationChart from "./AllocationChart";
-import SectorBreakdownChart from "./SectorBreakdownChart";
+import MoneyRows from "./MoneyRows";
 import { OpenScope, PageLockScope } from "@/components/premium/LockScope";
 import { Locked } from "@/components/premium/AnswerLock";
 import { usePremiumOpen } from "@/components/premium/usePremiumOpen";
 import Chip from "@/components/ui/Chip";
 import PfCard from "./PfCard";
 import {
-  IconArrowRight,
-  IconArrowUp,
   IconChevronDown,
-  IconClipboardCheck,
-  IconCrown,
   IconChevronRight,
   IconClose,
   IconLock,
@@ -82,20 +80,17 @@ import { toast } from "@/lib/toast";
 import { trackEvent } from "@/lib/track";
 import { showLimitNotice } from "@/components/premium/LimitNotice";
 import MoneyMadeCard from "./MoneyMadeCard";
-import ValueHistoryCard from "./ValueHistoryCard";
 import CorrectionsCard from "./CorrectionsCard";
 import HistoryCard from "./HistoryCard";
 import WhatIfCard from "./WhatIfCard";
 import PortfolioSwitcher from "./PortfolioSwitcher";
 import PortfolioSettingsSheet from "./PortfolioSettingsSheet";
 import PfTabs, { isTabHash, viewOfHash, type PfView } from "./PfTabs";
-import DividendIncomeCard from "./DividendIncomeCard";
 import PortfolioHero from "./PortfolioHero";
 import AddHoldingModal from "./AddHoldingModal";
 import BuySellModal from "./BuySellModal";
 import PortfolioNews from "./PortfolioNews";
-import PortfolioPromo from "./report/PortfolioPromo";
-import { PfAttention, PfAttentionLocked, PfGlance, PfGlanceLocked, PfNextSection, PfTopic, PfWhyHead, type PfSellAlert } from "./guide/PfGuide";
+import { PfAttention, PfCheckCard, PfFiveChecks, PfNextSection, PfShareTable, PfShareTableLocked, type PfSellAlert } from "./guide/PfGuide";
 import { PfShareUpdates } from "./report/PfShareViews";
 import WatchButton from "@/components/watch-rules/WatchButton";
 import PfFirstNote from "./report/PfFirstNote";
@@ -103,7 +98,8 @@ import { WATCH_KINDS, visibleFeed } from "@/lib/feed";
 import { getCachedWatchlist, loadWatchlist, subscribeWatchlist } from "@/lib/watchlist";
 import { buildNextMove } from "@/lib/portfolio-next";
 import { buildPortfolioReport, type ReportInput } from "@/lib/portfolio-report";
-import { buildPortfolioGuide } from "@/lib/portfolio-guide";
+import { attentionCodes, buildPortfolioGuide } from "@/lib/portfolio-guide";
+import { checkChange, checkRecord } from "@/lib/portfolio-check-change";
 import { SAMPLE_PORTFOLIOS } from "@/lib/sample-portfolios";
 import { isoLocal, todayDhaka } from "@/lib/dividend-dates";
 import ErrorState from "@/components/ui/ErrorState";
@@ -322,7 +318,6 @@ export default function PortfolioClient() {
     return readCache<PortfolioHolding[]>(cacheKeys.portfolio(userId)) === null;
   });
   const [error, setError] = useState<string | null>(null);
-  const [dsexPct, setDsexPct] = useState<number | null>(null);
   // The page follows the one navbar language switch (docs/voice.md).
   const { lang } = useLang();
   const [lastSeen, setLastSeen] = useState<{ value: number; ts: string } | null>(null);
@@ -336,11 +331,16 @@ export default function PortfolioClient() {
   const [settings, setSettings] = useState<PortfolioSettings>(DEFAULT_PORTFOLIO_SETTINGS);
   const [portfolios, setPortfolios] = useState<PortfolioListItem[]>([]);
   const [history, setHistory] = useState<PortfolioHistory | null>(null);
+  // The next 12 months of dividends, and the check from about a week ago.
+  const [divYear, setDivYear] = useState<DividendYear | null>(null);
+  const [earlier, setEarlier] = useState<{ pid: string; check: EarlierCheck | null } | null>(null);
   // "What to buy next" from the recommendation engine (null → no card).
   const [watchEvents, setWatchEvents] = useState<PortfolioWatchEvent[]>([]);
   // The report's per-share reads (warnings, dividend safety, fair value,
   // profit change, next date) and the results calendar.
   const [glance, setGlance] = useState<Map<string, GlanceRow>>(new Map());
+  // The codes a full glance came back for (a failed one never counts as read).
+  const [glanceFor, setGlanceFor] = useState("");
   const [results, setResults] = useState<UpcomingResult[]>([]);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const isMain = pid === MAIN_PORTFOLIO_ID;
@@ -398,6 +398,7 @@ export default function PortfolioClient() {
     setPid(next);
     setDataLoading(true);
     setHistory(null);
+    setDivYear(null);
     setLog([]);
     setSuggestions([]);
     try {
@@ -472,10 +473,9 @@ export default function PortfolioClient() {
       getScores(),
       getAllQuotes(),
       getDividendsUpcoming(),
-      getMarketIndex(),
       getDividendCalendar(),
     ])
-      .then(([p, s, c, d, m, cal]) => {
+      .then(([p, s, c, d, cal]) => {
         if (cancelled) return;
         if (p.status === "fulfilled") {
           applyResponse(p.value);
@@ -483,9 +483,6 @@ export default function PortfolioClient() {
           // The saved portfolio was deleted elsewhere — fall back to the main one.
           selectPortfolio(MAIN_PORTFOLIO_ID);
           return;
-        }
-        if (m.status === "fulfilled") {
-          setDsexPct(m.value.dsex_change_pct ?? null);
         }
         if (s.status === "fulfilled") {
           setPriceMap(flattenScores(s.value));
@@ -557,6 +554,9 @@ export default function PortfolioClient() {
     apiGetPortfolioHistory(pid)
       .then((h) => !cancelled && setHistory(h))
       .catch(() => {});
+    apiGetDividendYear(pid)
+      .then((y) => !cancelled && setDivYear(y))
+      .catch(() => {});
     return () => {
       cancelled = true;
     };
@@ -578,8 +578,10 @@ export default function PortfolioClient() {
     // The glance takes 100 codes a request.
     const chunks: string[][] = [];
     for (let i = 0; i < codes.length; i += 100) chunks.push(codes.slice(i, i + 100));
-    Promise.all(chunks.map((c) => getWatchlistGlance(c).catch(() => [] as GlanceRow[]))).then((parts) => {
-      if (!cancelled) setGlance(new Map(parts.flat().map((g) => [g.code.toUpperCase(), g])));
+    Promise.all(chunks.map((c) => getWatchlistGlance(c).catch(() => null))).then((parts) => {
+      if (cancelled) return;
+      setGlance(new Map(parts.flatMap((p) => p ?? []).map((g) => [g.code.toUpperCase(), g])));
+      setGlanceFor(parts.every((p) => p != null) ? holdingCodesKey : "");
     });
     getRange52w(codes).then((items) => {
       if (cancelled) return;
@@ -1028,7 +1030,10 @@ export default function PortfolioClient() {
   // The analysis is Premium (2026-11-02): a free reader's chips skip its
   // chapters and point at the one Premium card instead.
   const reportOpen = usePremiumOpen();
-  const statementHref = isMain ? "/portfolio/statement" : `/portfolio/statement?pid=${encodeURIComponent(pid)}`;
+  const pidQs = isMain ? "" : `?pid=${encodeURIComponent(pid)}`;
+  const statementHref = `/portfolio/statement${pidQs}`;
+  const monthHref = `/portfolio/month${pidQs}`;
+  const yearHref = `/portfolio/dividends${pidQs}`;
 
   const existingCodes = useMemo(
     () => new Set(holdings.map((h) => h.trading_code)),
@@ -1072,6 +1077,39 @@ export default function PortfolioClient() {
   }, [holdings]);
   const settingUp =
     !readOnly && !dataLoading && !setupDone && startedRecently && holdings.length > 0 && holdings.length < SETUP_UNTIL;
+
+  // Keep today's check and read the one from about a week ago ("What
+  // changed"), once every part it is built from has loaded.
+  const checkBody = useMemo(
+    () => ({ fine: guide.fine, shares: checkRecord(guide.views) }),
+    [guide],
+  );
+  const checkKey = JSON.stringify(checkBody);
+  const checkReady =
+    !dataLoading && priceMap.size > 0 && holdingCodesKey !== "" && glanceFor === holdingCodesKey && guide.views.length > 0 && !settingUp;
+  const sentCheck = useRef("");
+  useEffect(() => {
+    const mark = `${pid}|${checkKey}`;
+    if (!isLoggedIn || !checkReady || sentCheck.current === mark) return;
+    // The other portfolio's shares can still be on screen for a moment after a switch.
+    const wait = setTimeout(() => {
+      sentCheck.current = mark;
+      apiKeepPortfolioCheck(checkBody, pid)
+        .then((r) => setEarlier({ pid, check: r.earlier }))
+        .catch(() => {});
+    }, 1500);
+    return () => clearTimeout(wait);
+  }, [isLoggedIn, checkReady, checkKey, checkBody, pid]);
+  const todayIso = isoLocal(todayDhaka());
+  const change = useMemo(
+    () =>
+      safelyThen(
+        () => (earlier?.pid === pid && checkReady ? checkChange(earlier.check, guide.views, guide.fine, guide.questions.length || 5, todayIso) : null),
+        () => null,
+        "portfolio:change",
+      ),
+    [earlier, pid, checkReady, guide, todayIso],
+  );
 
   function finishSetup() {
     setSetupDone(true);
@@ -1563,8 +1601,8 @@ export default function PortfolioClient() {
               <h2 className="pf-empty-title">{L("Start your portfolio", "আপনার পোর্টফোলিও শুরু করুন")}</h2>
               <p className="pf-empty-text">
                 {L(
-                  "After that, this page shows your profit and loss, dividends, news and what to do with each share, every day.",
-                  "এরপর প্রতিদিন এই পেজে দেখবেন আপনার লাভ-লোকসান, ডিভিডেন্ড, খবর আর প্রতিটি শেয়ারের করণীয়।",
+                  "After that, this page shows your profit and loss, dividends, news and how each company is doing, every day.",
+                  "এরপর প্রতিদিন এই পেজে দেখবেন আপনার লাভ-লোকসান, ডিভিডেন্ড, খবর আর প্রতিটি কোম্পানির অবস্থা।",
                 )}
               </p>
               <StartChoices onAdd={openAdd} from="portfolio" />
@@ -1580,8 +1618,8 @@ export default function PortfolioClient() {
             <h2 className="pf-empty-title">{L("Start tracking your portfolio", "আপনার পোর্টফোলিও শুরু করুন")}</h2>
             <p className="pf-empty-text">
               {L(
-                "Add the shares you own once. After that, this page shows your profit and loss, dividends, news and what to do with each share, every day.",
-                "শেয়ারগুলো একবার যোগ করুন। এরপর প্রতিদিন এই পেজে দেখবেন আপনার লাভ-লোকসান, ডিভিডেন্ড, খবর আর প্রতিটি শেয়ারের করণীয়।",
+                "Add the shares you own once. After that, this page shows your profit and loss, dividends, news and how each company is doing, every day.",
+                "শেয়ারগুলো একবার যোগ করুন। এরপর প্রতিদিন এই পেজে দেখবেন আপনার লাভ-লোকসান, ডিভিডেন্ড, খবর আর প্রতিটি কোম্পানির অবস্থা।",
               )}
             </p>
             <ol className="pf-steps">
@@ -1630,6 +1668,7 @@ export default function PortfolioClient() {
               lang={lang}
               readOnly={readOnly}
               statementHref={statementHref}
+                  monthHref={monthHref}
               onRemove={removeLogEntry}
             />
           </SectionBoundary>
@@ -1665,7 +1704,7 @@ export default function PortfolioClient() {
                   pnl={summary.pnl}
                   pnlPct={summary.pnl_pct}
                   todayMove={todayMove}
-                  dsexPct={dsexPct}
+                  history={history}
                   holdingsCount={holdings.length}
                   privacy={privacy}
                   onTogglePrivacy={togglePrivacy}
@@ -1695,30 +1734,22 @@ export default function PortfolioClient() {
 
             {/* Your shares: price, today, value, gain. Add a share · Buy · Sell over the table. */}
             <section id="pf-shares" className="dash-section pf-block flex flex-col gap-3" aria-labelledby="pf-shares-h">
-              {/* Buy · Sell: one action bar of its own (Add a share and Buy merged the same day) (2026-12-06,
-                  user: the chips row "looking noisy … a separate good stand out
-                  design for add/buy/sell buttons"). */}
-              {!readOnly && (
-                <div className="pf-acts" role="group" aria-label={L("Your shares: buy, sell", "আপনার শেয়ার: কেনা, বিক্রি")}>
-                  <button type="button" className={`pf-act ${bnCls}`} data-kind="buy" onClick={() => openAdd("buy")}>
-                    <span className="pf-act-ic" aria-hidden="true"><IconPlus size={20} /></span>
-                    <span className="pf-act-t">{L("Buy", "কিনেছি")}</span>
-                    <span className="pf-act-d">{L("A new share, or more of one you own", "নতুন শেয়ার, বা আগের শেয়ার আরও")}</span>
-                  </button>
-                  <button type="button" className={`pf-act ${bnCls}`} data-kind="sell" onClick={() => startTrade("sell")}>
-                    <span className="pf-act-ic" aria-hidden="true"><IconArrowUp size={20} /></span>
-                    <span className="pf-act-t">{L("Sell", "বিক্রি করেছি")}</span>
-                    <span className="pf-act-d">{L("Some or all of a share", "কিছু বা সব শেয়ার")}</span>
-                  </button>
-                </div>
-              )}
-
               {/* The list's heading with one quiet sort menu (the table headers sort too) */}
               <div className="pf-hold-bar">
                 <h2 id="pf-shares-h" className={`pfh-title ${bnCls}`} lang={bn ? "bn" : undefined}>
                   {L("Your shares", "আপনার শেয়ারগুলো")}
                   <span className="pf-count">{holdings.length}</span>
                 </h2>
+                {!readOnly && (
+                  <div className="pf-acts">
+                    <Button type="button" className={bnCls} onClick={() => openAdd("buy")}>
+                      {L("I bought", "কিনেছি")}
+                    </Button>
+                    <Button type="button" variant="quiet" className={bnCls} onClick={() => startTrade("sell")}>
+                      {L("I sold", "বিক্রি করেছি")}
+                    </Button>
+                  </div>
+                )}
                 {holdings.length > 1 && (
                   <label className={`pf-sortsel ${bnCls}`}>
                     <IconTune size={16} />
@@ -1817,83 +1848,28 @@ export default function PortfolioClient() {
               )}
             </section>
 
-            {/* The builder's plan (money to add), under the shares. */}
-            {!settingUp && isMain && !readOnly && (
-              <div className="pf-block">
-                <SectionBoundary where="portfolio:PlanCard">
-                  <PlanCard heldCodes={new Set(holdings.map((h) => h.trading_code.toUpperCase()))} />
-                </SectionBoundary>
-              </div>
-            )}
-
-            {/* The way into the check: how many checks look fine, the money behind the rest, one clear button. */}
-            {!settingUp && (
-              <button
-                type="button"
-                className={`pf-checkline pf-block ${reportOpen ? "" : "pf-checkline--free"} ${bnCls}`}
-                data-all={guide.look === 0 ? "" : undefined}
-                onClick={() => pickView("check")}
-              >
-                <span className="pf-cl-top">
-                  <span className="pf-checkline-g" aria-hidden="true">
-                    {guide.fine}/{guide.questions.length || 5}
-                  </span>
-                  <span className="pf-checkline-t">
-                    <span className="pf-cl-eye">
-                      <IconClipboardCheck size={16} />
-                      {L("Your portfolio check", "আপনার পোর্টফোলিও যাচাই")}
-                    </span>
-                    <b>
-                      {guide.look === 0
-                        ? L(`All ${guide.questions.length || 5} checks look fine`, `${guide.questions.length || 5}টি মানদণ্ডেই অবস্থা ভালো`)
-                        : L(
-                            `${guide.fine} of ${guide.questions.length || 5} checks look fine`,
-                            `${guide.questions.length || 5}টি মানদণ্ডের ${guide.fine}টিতে অবস্থা ভালো`,
-                          )}
-                    </b>
+            {/* The way into the check: one line, one tap. */}
+            {!settingUp && guide.questions.length > 0 && (
+              <button type="button" className={`soft-card pf-checkrow pf-block ${bnCls}`} onClick={() => pickView("check")}>
+                <span>
+                  <b>
+                    {guide.look === 0
+                      ? L(`All ${guide.questions.length} checks look fine`, `${guide.questions.length}টি মানদণ্ডেই অবস্থা ভালো`)
+                      : L(
+                          `${guide.fine} of ${guide.questions.length} checks look fine`,
+                          `${guide.questions.length}টি মানদণ্ডের ${guide.fine}টিতে অবস্থা ভালো`,
+                        )}
+                  </b>
+                  {guide.lookMoney > 0 && (
                     <span>
-                      {[
-                        guide.lookMoney > 0 ? L(`${takaGroup(guide.lookMoney)} needs a look`, `${takaGroup(guide.lookMoney)}-এ নজর দেওয়া দরকার`) : null,
-                        !reportOpen
-                          ? null
-                          : guide.attention.length > 0
-                            ? L(
-                                `${guide.attention.length} ${guide.attention.length === 1 ? "thing needs" : "things need"} your attention`,
-                                `${guide.attention.length}টি বিষয়ে মনোযোগ দরকার`,
-                              )
-                            : guide.better.length > 0
-                              ? L(
-                                  `${guide.better.length} ${guide.better.length === 1 ? "thing" : "things"} could be better`,
-                                  `${guide.better.length}টি বিষয় আরও ভালো হতে পারে`,
-                                )
-                              : guide.lookMoney > 0
-                                ? null
-                                : L("Nothing needs your attention", "আলাদা মনোযোগের মতো কিছু নেই"),
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
+                      <span className="pv">{takaGroup(guide.lookMoney)}</span>
+                      {L(" needs a look", "-এ নজর দেওয়া দরকার")}
                     </span>
-                  </span>
-                </span>
-                {guide.questions.length > 0 && (
-                  <span className="pf-cl-bars" aria-hidden="true">
-                    {guide.questions.map((q) => (
-                      <i key={q.key} data-tone={q.tone === "bad" ? "bad" : q.tone === "fair" ? "fair" : "good"} />
-                    ))}
-                  </span>
-                )}
-                <span className="pf-cl-go">
-                  {reportOpen ? (
-                    <>
-                      {L("Open your check", "যাচাই খুলুন")}
-                      <IconArrowRight size={20} />
-                    </>
-                  ) : (
-                    <>
-                      <IconCrown size={16} />
-                      {L("See why, with Premium", "কারণ দেখুন প্রিমিয়ামে")}
-                    </>
                   )}
+                </span>
+                <span className="pf-checkrow-go">
+                  {L("Open Check", "যাচাই খুলুন")}
+                  <IconChevronRight size={16} />
                 </span>
               </button>
             )}
@@ -1901,24 +1877,32 @@ export default function PortfolioClient() {
             {/* Your money in numbers: facts, free (they sat inside the analysis until now). */}
             <section className="pf-block pf-numbers" aria-labelledby="pf-numbers-t">
               <h2 id="pf-numbers-t" className={`pft-why-t ${bnCls}`}>{L("Your money in numbers", "সংখ্যায় আপনার টাকা")}</h2>
-              <SectionBoundary where="portfolio:ValueHistoryCard">
-                <ValueHistoryCard history={history} lang={lang} />
-              </SectionBoundary>
-              <SectionBoundary where="portfolio:AllocationChart">
-                <AllocationChart analysis={analysis} lang={lang} />
-              </SectionBoundary>
-              <SectionBoundary where="portfolio:SectorBreakdownChart">
-                <SectorBreakdownChart analysis={analysis} lang={lang} />
-              </SectionBoundary>
-              <span id="dividends" className="dash-section" aria-hidden="true" />
-              <SectionBoundary where="portfolio:DividendIncomeCard">
-                <DividendIncomeCard rows={rows} priceMap={priceMap} dividends={dividends} calendar={calendar} lang={lang} />
-              </SectionBoundary>
-              <span id="made" className="dash-section" aria-hidden="true" />
-              <SectionBoundary where="portfolio:MoneyMadeCard">
-                <MoneyMadeCard made={made} settings={settings} lang={lang} onEditSettings={() => setSettingsOpen(true)} />
+              <SectionBoundary where="portfolio:MoneyRows">
+                <MoneyRows
+                  analysis={analysis}
+                  rows={rows}
+                  priceMap={priceMap}
+                  dividends={dividends}
+                  calendar={calendar}
+                  year={divYear}
+                  yearHref={yearHref}
+                  made={made}
+                  settings={settings}
+                  lang={lang}
+                  onEditSettings={() => setSettingsOpen(true)}
+                  openAt={jump}
+                />
               </SectionBoundary>
             </section>
+
+            {/* The builder's plan (money to add), last. */}
+            {!settingUp && isMain && !readOnly && (
+              <div className="pf-block">
+                <SectionBoundary where="portfolio:PlanCard">
+                  <PlanCard heldCodes={new Set(holdings.map((h) => h.trading_code.toUpperCase()))} />
+                </SectionBoundary>
+              </div>
+            )}
           </div>
 
           {/* ── Check: our analysis ── */}
@@ -1936,62 +1920,45 @@ export default function PortfolioClient() {
               </>
             ) : (
               <>
-                {/* A free reader: the grade, the questions' names, what needs
-                    attention counted (the kinds, never the share) and the one
-                    Premium card. A Premium reader keeps the #pf-premium anchor
+                {/* 1 Your check: the count is free, what changed is Premium. */}
+                <SectionBoundary where="portfolio:PfCheckCard">
+                  <PfCheckCard guide={guide} today={todayIso} change={reportOpen ? change : null} />
+                </SectionBoundary>
+                {/* A free reader: one of their shares open, the rest behind the
+                    page's one Premium card. A Premium reader keeps the anchor
                     (the watcher's teaser push lands there). */}
                 {reportOpen ? (
                   <span id="pf-premium" className="dash-section block" aria-hidden="true" />
                 ) : (
-                  <div className="pl-free pf-top2">
-                    <div className="pfn-free-col">
-                      <SectionBoundary where="portfolio:PfGlanceLocked">
-                        <PfGlanceLocked guide={guide} />
-                      </SectionBoundary>
-                      <SectionBoundary where="portfolio:PfAttentionLocked">
-                        <PfAttentionLocked guide={guide} />
-                      </SectionBoundary>
-                    </div>
-                    <SectionBoundary where="portfolio:PortfolioPromo">
-                      <PortfolioPromo
-                        findings={report.findings}
-                        promo={report.promo}
-                        guide={{
-                          careful: guide.careful.length,
-                          better: guide.better.length,
-                          look: guide.look,
-                          n: holdings.length,
-                          checks: guide.questions.reduce((a, q) => a + q.rows.length, 0),
-                        }}
-                        sampleHref={`/sample-portfolio/${SAMPLE_PORTFOLIOS.diversified.slug}`}
-                      />
+                  <div className="pl-free pf-block">
+                    <SectionBoundary where="portfolio:PfShareTableLocked">
+                      <PfShareTableLocked guide={guide} sampleHref={`/sample-portfolio/${SAMPLE_PORTFOLIOS.diversified.slug}`} />
                     </SectionBoundary>
                   </div>
                 )}
-                {/* 1 Your check · 2 Needs your attention · 3 The five checks
-                    (2026-12-06, the simpler check: one fact, said once). */}
+                {/* 2 Needs your attention · 3 The five checks · 4 Your shares,
+                    one by one (2026-12-28: each once, nothing to expand). */}
                 <Locked>
                   <OpenScope>
-                    <SectionBoundary where="portfolio:PfGlance">
-                      <PfGlance guide={guide} />
-                    </SectionBoundary>
                     <div className="pf-block">
                       <SectionBoundary where="portfolio:PfAttention">
-                        <PfAttention guide={guide} alerts={sellAlerts} codes={holdings.map((h) => h.trading_code)} />
+                        <PfAttention guide={guide} alerts={sellAlerts} />
                       </SectionBoundary>
                     </div>
-                    <div className="pf-block pft-all-sec">
-                      <PfWhyHead />
-                      {guide.questions.map((q) => (
-                        <SectionBoundary key={q.key} where="portfolio:PfTopic">
-                          <PfTopic q={q} guide={guide} />
-                        </SectionBoundary>
-                      ))}
+                    <div className="pf-block">
+                      <SectionBoundary where="portfolio:PfFiveChecks">
+                        <PfFiveChecks guide={guide} />
+                      </SectionBoundary>
+                    </div>
+                    <div className="pf-block">
+                      <SectionBoundary where="portfolio:PfShareTable">
+                        <PfShareTable guide={guide} placed={attentionCodes(guide, sellAlerts.map((a) => a.code))} />
+                      </SectionBoundary>
                     </div>
                   </OpenScope>
                 </Locked>
 
-                {/* 4 Your next step (Premium), with the six questions to ask
+                {/* 5 Your next step (Premium), with the six questions to ask
                     before any buy and "Try a change yourself" behind a button. */}
                 <div className="pf-block">
                   <SectionBoundary where="portfolio:PfNextSection">
@@ -2034,6 +2001,7 @@ export default function PortfolioClient() {
                   lang={lang}
                   readOnly={readOnly}
                   statementHref={statementHref}
+                  monthHref={monthHref}
                   onRemove={removeLogEntry}
                 />
               </SectionBoundary>

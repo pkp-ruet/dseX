@@ -67,13 +67,15 @@ rate_limit.is_internal = lambda headers: True
 
 ENDPOINTS = [
     "/api/auth/me", "/api/user/watchlist", "/api/user/portfolio", "/api/user/portfolio/history",
+    "/api/user/portfolio/dividend-year", "/api/user/portfolio/month",
     "/api/user/portfolio/watch-events", "/api/user/portfolio/portfolios", "/api/user/for-you",
     "/api/user/portfolio/buy-next", "/api/notifications/me", "/api/user/alerts", "/api/user/home",
     "/api/user/premium/payments", "/api/user/custom-lists", "/api/user/notifications",
     "/api/user/notifications/unread", "/api/user/rank-alerts", "/api/user/dividend-reminders",
     "/api/user/watch-rules", "/api/user/portfolio-builder", "/api/user/survey", "/api/user/read-shares",
 ]
-PID_ENDPOINTS = ["/api/user/portfolio", "/api/user/portfolio/history", "/api/user/portfolio/buy-next"]
+PID_ENDPOINTS = ["/api/user/portfolio", "/api/user/portfolio/history", "/api/user/portfolio/buy-next",
+                 "/api/user/portfolio/dividend-year", "/api/user/portfolio/month"]
 
 state: dict = {"u": None, "ep": None}
 app.dependency_overrides[auth.get_current_user] = lambda: state["u"]

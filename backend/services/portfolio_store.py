@@ -295,3 +295,4 @@ def delete(user_id: str, pid: str) -> None:
     from backend.services.auth_service import get_db
 
     get_db()["portfolio_snapshots"].delete_many({"user_id": user_id, "pid": pid})
+    get_db()["portfolio_checks"].delete_many({"user_id": user_id, "pid": pid})

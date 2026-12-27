@@ -152,6 +152,7 @@ def startup():
     from backend.services.push_service import ensure_push_indexes
     from backend.services.price_alert_service import ensure_price_alert_indexes
     from backend.services.portfolio_daily import ensure_indexes as ensure_portfolio_daily_indexes
+    from backend.services.portfolio_pages_service import ensure_indexes as ensure_portfolio_pages_indexes
     from backend.services.payments import ensure_payment_indexes
     from backend.services.survey_service import ensure_indexes as ensure_survey_indexes
     from backend.services.money_funnel_service import ensure_indexes as ensure_funnel_indexes
@@ -166,6 +167,7 @@ def startup():
         ("push", ensure_push_indexes),
         ("price_alerts", ensure_price_alert_indexes),
         ("portfolio_daily", ensure_portfolio_daily_indexes),
+        ("portfolio_pages", ensure_portfolio_pages_indexes),
         ("payments", ensure_payment_indexes),
         ("survey", ensure_survey_indexes),
         ("funnel_events", ensure_funnel_indexes),

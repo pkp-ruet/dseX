@@ -24,6 +24,8 @@ def test_area_of_maps_paths_to_product_areas():
     assert ua.area_of("/stock/GP/analysis") == "stock"
     assert ua.area_of("/stocks") == "stocks"
     assert ua.area_of("/portfolio/statement") == "statement"
+    assert ua.area_of("/portfolio/dividends") == "dividend-year"
+    assert ua.area_of("/portfolio/month") == "portfolio-month"
     assert ua.area_of("/portfolio") == "portfolio"
     assert ua.area_of("/sector/bank") == "sectors"
     assert ua.area_of("/sectors") == "sectors"

@@ -92,6 +92,13 @@ class PortfolioNameBody(BaseModel):
     name: str
 
 
+class CheckBody(BaseModel):
+    """What the page's five checks say today (worked out in the browser):
+    ``shares`` = {code: [company, price, dividend]} in the check's own words."""
+    fine: int = Field(..., ge=0, le=5)
+    shares: dict[str, list[str]] = Field(..., max_length=200)
+
+
 # --------------------------------------------------------------------------- #
 # Helpers
 # --------------------------------------------------------------------------- #
@@ -227,6 +234,39 @@ def get_history(current_user: dict = Depends(get_current_user), pid: Optional[st
     p = _pid(pid)
     state = _load(current_user, p)
     return history(current_user["user_id"], p, state["holdings"])
+
+
+@router.get("/dividend-year")
+def get_dividend_year(current_user: dict = Depends(get_current_user), pid: Optional[str] = None):
+    """Cash likely to reach this portfolio over the next 12 months, by month and
+    share. The total is free; which months and shares is Premium (screen-only)."""
+    from backend.services.portfolio_pages_service import dividend_year
+
+    return dividend_year(_load(current_user, _pid(pid))["holdings"])
+
+
+@router.get("/month")
+def get_month(current_user: dict = Depends(get_current_user), pid: Optional[str] = None,
+              month: Optional[str] = None):
+    """One finished month on one page (`month` = YYYY-MM, the newest by default)."""
+    from backend.services.portfolio_pages_service import month_page
+
+    p = _pid(pid)
+    return month_page(current_user["user_id"], p, _load(current_user, p), month)
+
+
+@router.post("/check")
+def post_check(body: CheckBody, current_user: dict = Depends(get_current_user), pid: Optional[str] = None):
+    """Keep what the five checks say today; returns the check from about a week
+    ago (None until one is stored), so the page can say what changed."""
+    from backend.services.portfolio_pages_service import save_check
+
+    p = _pid(pid)
+    _load(current_user, p)  # 404 for a portfolio that isn't theirs
+    try:
+        return save_check(current_user["user_id"], p, body.fine, body.shares)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
 
 @router.get("/watch-events")

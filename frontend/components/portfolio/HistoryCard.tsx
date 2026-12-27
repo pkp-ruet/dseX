@@ -25,12 +25,15 @@ export default function HistoryCard({
   lang,
   readOnly = false,
   statementHref,
+  monthHref,
   onRemove,
 }: {
   log: PortfolioLogEntry[];
   lang: AnalysisLang;
   readOnly?: boolean;
   statementHref: string;
+  /** "Your month, on one page". */
+  monthHref: string;
   onRemove: (id: string) => Promise<void>;
 }) {
   const [all, setAll] = useState(false);
@@ -83,9 +86,14 @@ export default function HistoryCard({
         "প্রতিটি কেনা, বিক্রি, ডিভিডেন্ড ও বোনাস, নতুনগুলো আগে।",
       )}
       right={
-        <Link href={statementHref} className={`pf-link ${bnText}`} lang={bn ? "bn" : undefined}>
-          {L("Yearly statement", "বার্ষিক হিসাব")} <span aria-hidden="true">→</span>
-        </Link>
+        <div className="pf-hist-links">
+          <Link href={monthHref} className={`pf-link ${bnText}`} lang={bn ? "bn" : undefined}>
+            {L("Your month", "মাসের হিসাব")} <span aria-hidden="true">→</span>
+          </Link>
+          <Link href={statementHref} className={`pf-link ${bnText}`} lang={bn ? "bn" : undefined}>
+            {L("Your year", "বছরের হিসাব")} <span aria-hidden="true">→</span>
+          </Link>
+        </div>
       }
       lang={lang}
       dataCard="history"

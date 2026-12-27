@@ -32,11 +32,14 @@ export default function MoneyMadeCard({
   settings,
   lang,
   onEditSettings,
+  bare = false,
 }: {
   made: MoneyMade;
   settings: PortfolioSettings;
   lang: AnalysisLang;
   onEditSettings: () => void;
+  /** Inside "Your money in numbers": the row above already says the total. */
+  bare?: boolean;
 }) {
   if (!made.hasHistory) return null;
   const bn = lang === "bn";
@@ -77,15 +80,16 @@ export default function MoneyMadeCard({
       note={L("On paper, from sales and from dividends, added up.", "হিসাবের খাতার লাভ, বিক্রি থেকে আয় আর ডিভিডেন্ড, সব মিলিয়ে।")}
       lang={lang}
       dataCard="money-made"
+      bare={bare}
     >
-      <div className={bnText} lang={bn ? "bn" : undefined}>
+      {!bare && <div className={bnText} lang={bn ? "bn" : undefined}>
         <Stat
           size="xl"
           value={<span className="pv">{signed(made.total)}</span>}
           tone={tone(made.total)}
           label={L("In total, before fees and tax", "মোট, খরচ ও কর কাটার আগে")}
         />
-      </div>
+      </div>}
 
       <ul className={`pf-rows mt-4 border-t border-cell-rule ${bnText}`} lang={bn ? "bn" : undefined}>
         {parts.map((p) => (

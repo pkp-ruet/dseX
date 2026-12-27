@@ -9,14 +9,12 @@ import PfCard, { PfShowMore, SHORT_LIST, folds } from "./PfCard";
 
 const STR = {
   en: {
-    title: "Your money by sector",
     counts: (sectors: number, stocks: number) =>
       `${stocks} stock${stocks === 1 ? "" : "s"} in ${sectors} sector${sectors === 1 ? "" : "s"}, biggest first.`,
     heavy: "Over 40%",
     stockCount: (n: number) => `${n} stock${n === 1 ? "" : "s"}`,
   },
   bn: {
-    title: "সেক্টরভিত্তিক ভাগ",
     counts: (sectors: number, stocks: number) => `${sectors}টি সেক্টরে ${stocks}টি শেয়ার, বড়টা আগে।`,
     heavy: "40%-এর বেশি",
     stockCount: (n: number) => `${n}টি শেয়ার`,
@@ -50,7 +48,7 @@ export default function SectorBreakdownChart({ analysis, lang = "en" }: Props) {
 
   return (
     <PfCard
-      title={t.title}
+      bare
       note={t.counts(analysis.sectorSpread.length, totalStocks)}
       lang={lang}
       dataCard="sectors"
