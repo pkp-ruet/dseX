@@ -7,7 +7,6 @@ import Shortcuts from "@/components/home/daily/Shortcuts";
 import WeekOnDse from "@/components/home/daily/WeekOnDse";
 import BuyListFeature from "@/components/home/daily/BuyListFeature";
 import BuilderFeature from "@/components/home/daily/BuilderFeature";
-import ExploreIntro from "@/components/home/daily/ExploreIntro";
 import { shortcutLines } from "@/lib/home-today";
 import type { HomeToday, MarketIndexData, MarketStateData } from "@/lib/api";
 import type { ExampleShare, GuestMoney } from "@/lib/guest-home";
@@ -29,10 +28,13 @@ export interface GuestHomeData {
  * home's own blocks, in the same places and with the same classes (`hm-*`,
  * app/styles/home.css), so signing up only fills the page in.
  *
- *   1 the band: what TopStockBD is, the ask, the sample portfolio as an
- *     example in the money spot, search                      (GuestBand)
- *   2 Your shares: the sample portfolio at today's prices    (GuestShares)
- *   3 the market in one line                                 (MarketLine)
+ *   1 the band: what TopStockBD is, search and five free analyses, the ask,
+ *     the sample portfolio as an example in the money spot    (GuestBand)
+ *   2 the shortcuts, then the market in one line              (MarketLine)
+ *   3 the Buy List, the builder's small card
+ *   4 Your shares: the sample portfolio at today's prices     (GuestShares)
+ *   5 this week on the DSE
+ * (order of 2026-12-24, the homepage mockup, "Build all eight")
  *
  * The icon grid, the market stories, the slot and "Today on TopStockBD" left
  * the same day as on the signed-in home. The fuller home (later the same
@@ -55,9 +57,15 @@ export default function GuestHome({ d }: { d: GuestHomeData }) {
         <GuestBand money={d.money} when={d.when} />
       </div>
       <TBlock
-        en={<Shortcuts lang="en" lines={lines} crowns />}
-        bn={<Shortcuts lang="bn" lines={lines} crowns />}
+        en={<Shortcuts lang="en" lines={lines} crowns hasShares={false} />}
+        bn={<Shortcuts lang="bn" lines={lines} crowns hasShares={false} />}
       />
+      <div className="hm-mline">
+        <TBlock
+          en={<MarketLine index={d.marketIndex} mood={d.market?.mood ?? null} history={d.market?.history ?? null} lang="en" />}
+          bn={<MarketLine index={d.marketIndex} mood={d.market?.mood ?? null} history={d.market?.history ?? null} lang="bn" />}
+        />
+      </div>
       {today?.buy_list && (
         <TBlock
           en={<BuyListFeature lang="en" data={today.buy_list} premium={false} />}
@@ -67,20 +75,12 @@ export default function GuestHome({ d }: { d: GuestHomeData }) {
       {/* The portfolio builder after the Buy List (2026-12-20). */}
       <TBlock en={<BuilderFeature lang="en" />} bn={<BuilderFeature lang="bn" />} />
       <GuestShares rows={d.shares} />
-      <div className="hm-mline">
-        <TBlock
-          en={<MarketLine index={d.marketIndex} mood={d.market?.mood ?? null} history={d.market?.history ?? null} lang="en" />}
-          bn={<MarketLine index={d.marketIndex} mood={d.market?.mood ?? null} history={d.market?.history ?? null} lang="bn" />}
-        />
-      </div>
       {today?.days && (
         <TBlock
           en={<WeekOnDse lang="en" days={today.days} todayIso={d.todayIso} />}
           bn={<WeekOnDse lang="bn" days={today.days} todayIso={d.todayIso} />}
         />
       )}
-      {/* After the two daily market blocks (2026-12-08), next to "New here". */}
-      <TBlock en={<ExploreIntro lang="en" today={today} />} bn={<ExploreIntro lang="bn" today={today} />} />
     </GuestTaps>
   );
 }

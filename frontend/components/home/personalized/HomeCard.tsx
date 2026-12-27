@@ -16,10 +16,10 @@ import {
 } from "@/lib/push";
 import { toast } from "@/lib/toast";
 import { trackEvent } from "@/lib/track";
-import { IconBell, IconCrown, IconStar } from "@/components/ui/icons";
+import { IconBell, IconCrown } from "@/components/ui/icons";
 import { useAuth } from "@/context/AuthContext";
 
-type Tone = "plain" | "gold" | "clay";
+type Tone = "plain" | "gold";
 
 /** The free week's "Try these first" card, hidden per free week once dismissed. */
 const TIPS_KEY = "dsex.home.freeWeekTips";
@@ -28,11 +28,12 @@ const TIPS_KEY = "dsex.home.freeWeekTips";
  * The home's ONE card (2026-11-25, step 2 of the simplify review; replaced
  * the swipe slot of up to ~20 kinds of slide). At most one, and only when
  * there is something to do, first match wins:
- *   1 a brand-new account: add the shares you own, or watch a few;
- *   2 the first two days of the free week (free_week.py): "Try these first",
+ *   1 the first two days of the free week (free_week.py): "Try these first",
  *     the four parts of Premium readers use most;
- *   3 notifications off on this phone (a reader with shares): turn them on
+ *   2 notifications off on this phone (a reader with shares): turn them on
  *     (same gate and keys as the floating `PushOptInPrompt`).
+ * A new account's first step is `WatchAFew` (2026-12-24), right under the
+ * greeting.
  * The 7-day taste note ("Premium is open on your shares for 4 more days")
  * left 2026-11-26 (user decision); the taste itself still runs.
  * The free reader's portfolio-check card left 2026-11-26 (user decision): the
@@ -42,12 +43,10 @@ const TIPS_KEY = "dsex.home.freeWeekTips";
  */
 export default function HomeCard({
   lang,
-  brandNew,
   hasShares,
   holdings,
 }: {
   lang: Lang;
-  brandNew: boolean;
   /** Owns or watches at least one share. */
   hasShares: boolean;
   /** The main portfolio: null while unknown, [] once we know there is none. */
@@ -85,16 +84,14 @@ export default function HomeCard({
 
   // Which card, worked out before any return so its view is counted once.
   const showTips = !!fwStarted && !tipsHidden;
-  const kind: "start" | "tips" | "push" | null =
+  const kind: "tips" | "push" | null =
     !ready || holdings === null
       ? null
-      : brandNew
-        ? "start"
-        : showTips
-          ? "tips"
-          : pushMode && hasShares
-            ? "push"
-            : null;
+      : showTips
+        ? "tips"
+        : pushMode && hasShares
+          ? "push"
+          : null;
   useEffect(() => {
     if (kind === "push") trackEvent("push_slide_view", { mode: pushMode ?? "" });
     if (kind === "tips") trackEvent("free_week_tips_view", {});
@@ -119,33 +116,7 @@ export default function HomeCard({
     </p>
   );
 
-  // 1 · Brand-new: the first step.
-  if (brandNew) {
-    return frame(
-      "start",
-      "clay",
-      <>
-        {eyebrow(<IconStar size={16} />, bn ? "প্রথম ধাপ" : "Your first step")}
-        <h3 className="hm-sl-title">{bn ? "আপনার শেয়ার যোগ করুন, অথবা কয়েকটি নজরে রাখুন" : "Add your shares, or watch a few"}</h3>
-        <p className="hm-sl-body">
-          {bn
-            ? "প্রতিদিন লেনদেন শেষে সেগুলো পর্যালোচনা করা হয়। আর্থিক ফল, ডিভিডেন্ড বা সতর্কতা এলে এখানেই জানানো হবে।"
-            : "We check them after every close and tell you here when results, a dividend or a warning comes."}
-        </p>
-        <div className="hm-sl-acts">
-          <Button href="/portfolio">{bn ? "কেনা শেয়ার যোগ করুন" : "Add the shares I own"}</Button>
-          <Button href="/my" variant="quiet">
-            {bn ? "শেয়ারে নজর রাখুন" : "Watch a share"}
-          </Button>
-          <Button href={bn ? "/blog" : "/learn"} variant="link">
-            {bn ? "শেয়ারে নতুন? ছোট গাইড পড়ুন" : "New to shares? Read a short guide"}
-          </Button>
-        </div>
-      </>,
-    );
-  }
-
-  // 2 · The first two days of the free week: where to start.
+  // 1 · The first two days of the free week: where to start.
   if (showTips && fwStarted) {
     const hideTips = () => {
       try {
@@ -189,7 +160,7 @@ export default function HomeCard({
     );
   }
 
-  // 3 · Notifications off on this phone.
+  // 2 · Notifications off on this phone.
   if (pushMode && hasShares) {
     const hidePush = () => {
       snoozePushPrompt();

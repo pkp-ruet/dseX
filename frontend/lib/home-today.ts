@@ -26,13 +26,16 @@ export type Bi = { en: string; bn: string };
  *  share's page and lists, and on the portfolio). Each icon shows one short
  *  line under its name that changes daily (`shortcutLines`). */
 export const SHORTCUTS = ["today", "results", "calendar", "ranking", "foryou"] as const;
-export type ShortcutKey = (typeof SHORTCUTS)[number];
+/** Guests and accounts that own and watch nothing (2026-12-24): For you means
+ *  nothing before there are shares, so All companies stands in its place. */
+export const SHORTCUTS_NO_SHARES = ["today", "results", "calendar", "ranking", "companies"] as const;
+export type ShortcutKey = (typeof SHORTCUTS)[number] | (typeof SHORTCUTS_NO_SHARES)[number];
 
 /** Premium pages whose shortcut wears no crown: the calendar's next 7 days
  *  are free, and that is what its number counts. */
 export const NO_CROWN: ReadonlySet<ShortcutKey> = new Set(["calendar"]);
 
-export type LineTone = "plain" | "up" | "down" | "muted";
+export type LineTone = "plain" | "muted";
 
 export interface ShortcutLine {
   /** What the icon says under its name: "DSEX +0.8%", "11 new". */
@@ -43,21 +46,20 @@ export interface ShortcutLine {
 }
 
 /** One line under each icon, only from what is known today. Market today
- *  takes the DSEX move (the last trading day's before the open); the others
- *  come from `/api/home/today`. For you has no count on the home (the
+ *  takes how many shares rose (2026-12-24: the market line right under the
+ *  shortcuts says the DSEX move); the others come from `/api/home/today`. For you has no count on the home (the
  *  recommendation engine stays off the home load), so it says what it is. */
 export function shortcutLines(
   d: HomeToday | null | undefined,
-  index?: { dsex_change_pct: number | null } | null,
+  index?: { up_count: number | null; down_count: number | null } | null,
 ): Partial<Record<ShortcutKey, ShortcutLine>> {
   const out: Partial<Record<ShortcutKey, ShortcutLine>> = {};
-  const pct = index?.dsex_change_pct;
-  if (pct != null && Number.isFinite(pct)) {
-    const v = `${pct > 0 ? "+" : pct < 0 ? "−" : ""}${Math.abs(pct).toFixed(1)}%`;
+  const rose = index?.up_count ?? 0;
+  if (rose + (index?.down_count ?? 0) > 0) {
     out.today = {
-      text: { en: `DSEX ${v}`, bn: `ডিএসইএক্স ${v}` },
-      say: { en: `DSEX ${v}`, bn: `ডিএসইএক্স ${v}` },
-      tone: pct > 0 ? "up" : pct < 0 ? "down" : "plain",
+      text: { en: `${rose} rose`, bn: `${rose}টি বেড়েছে` },
+      say: { en: `${rose} shares rose`, bn: `${rose}টি শেয়ারের দাম বেড়েছে` },
+      tone: "plain",
     };
   }
   const res = d?.results?.total ?? 0;
@@ -87,6 +89,11 @@ export function shortcutLines(
   out.foryou = {
     text: { en: "Like your shares", bn: "আপনার শেয়ারের মতো" },
     say: { en: "companies like your shares", bn: "আপনার শেয়ারের মতো কোম্পানি" },
+    tone: "muted",
+  };
+  out.companies = {
+    text: { en: "Free", bn: "ফ্রি" },
+    say: { en: "every DSE company, free", bn: "ডিএসইর সব কোম্পানি, বিনা খরচে" },
     tone: "muted",
   };
   return out;

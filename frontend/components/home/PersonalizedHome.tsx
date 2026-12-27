@@ -34,6 +34,7 @@ import { shortcutLines } from "@/lib/home-today";
 import PullToRefresh from "@/components/home/personalized/PullToRefresh";
 import HomeHeader from "@/components/home/personalized/HomeHeader";
 import YourShares from "@/components/home/personalized/YourShares";
+import WatchAFew from "@/components/home/personalized/WatchAFew";
 import HomeCard from "@/components/home/personalized/HomeCard";
 import MarketLine from "@/components/home/personalized/MarketLine";
 import PremiumPromoCard from "@/components/home/personalized/PremiumPromoCard";
@@ -190,6 +191,14 @@ export default function PersonalizedHome() {
   const hasPortfolio = (holdings?.length ?? 0) > 0;
   const isBrandNew = holdings !== null && !hasPortfolio && !hasWatchlist;
 
+  // A new account's "watch a few shares" card stays for the whole visit: the
+  // first tap must not take the other four away.
+  const [startedNew, setStartedNew] = useState(false);
+  useEffect(() => {
+    if (bundleSettled && isBrandNew) setStartedNew(true);
+  }, [bundleSettled, isBrandNew]);
+  const showStart = isBrandNew || (startedNew && !hasPortfolio);
+
   const isoToday = bstDateStr();
   // Short, so the date line has room for the market state and the price time.
   const dateStr = bn
@@ -227,6 +236,22 @@ export default function PersonalizedHome() {
     [todayFresh, marketIndex],
   );
 
+  const shares = !isBrandNew && (
+    <SectionBoundary where="home:YourShares">
+      <YourShares
+        lang={lang}
+        holdings={holdings}
+        watchlist={codes}
+        priceMap={priceMap}
+        exMoves={bundle?.ex_moves}
+        shown={shownFeed}
+        // The dates ahead on their shares are Premium (2026-12-06).
+        dates={isPremium || sharesOpen ? dates : []}
+        todayIso={isoToday}
+      />
+    </SectionBoundary>
+  );
+
   // One delegated listener: any link tapped inside a `[data-card]` wrapper
   // records which card it came from. No per-component wiring.
   function onTap(e: MouseEvent<HTMLDivElement>) {
@@ -259,51 +284,19 @@ export default function PersonalizedHome() {
           </SectionBoundary>
         </div>
 
-        {/* Order (2026-12-08, user: "Yes, reorder"): the reader's own shares
-            first, then the Buy List, then the two daily market blocks
-            together, then the nudge, the Explore intro and the Premium card.
-            A brand-new account has no shares block: its first step sits
-            right under the greeting. */}
-        {isBrandNew && (
-          <SectionBoundary where="home:HomeCard">
-            <HomeCard lang={lang} brandNew hasShares={false} holdings={holdings} />
+        {/* Order (2026-12-24, the homepage mockup, "Build all eight"): the
+            shortcuts and the market in one line, the reader's own shares, then
+            the Buy List and the rest. A new account starts with five shares to
+            watch, and its own shares appear right under them. */}
+        {showStart && (
+          <SectionBoundary where="home:WatchAFew">
+            <WatchAFew lang={lang} codes={codes} priceMap={priceMap} />
           </SectionBoundary>
         )}
+        {showStart && shares}
 
         <SectionBoundary where="home:Shortcuts">
-          <Shortcuts lang={lang} lines={shortcutText} crowns={!isPremium} />
-        </SectionBoundary>
-
-        {!isBrandNew && (
-          <SectionBoundary where="home:YourShares">
-            <YourShares
-              lang={lang}
-              holdings={holdings}
-              watchlist={codes}
-              priceMap={priceMap}
-              exMoves={bundle?.ex_moves}
-              shown={shownFeed}
-              // The dates ahead on their shares are Premium (2026-12-06).
-              dates={isPremium || sharesOpen ? dates : []}
-              todayIso={isoToday}
-            />
-          </SectionBoundary>
-        )}
-
-        {/* The Buy List, featured near the top (2026-12-06). */}
-        <SectionBoundary where="home:BuyListFeature">
-          <BuyListFeature lang={lang} data={todayFresh?.buy_list} premium={isPremium} />
-        </SectionBoundary>
-
-        {/* The portfolio builder (2026-12-20, user: "its hard to find. make a
-            promotion in homepage"): how to split money across strong shares,
-            right after the list of which ones. */}
-        <SectionBoundary where="home:BuilderFeature">
-          <BuilderFeature
-            lang={lang}
-            kept={(user?.builder?.count ?? 0) > 0}
-            firstFree={!user?.builder?.free_used}
-          />
+          <Shortcuts lang={lang} lines={shortcutText} crowns={!isPremium} hasShares={!isBrandNew} />
         </SectionBoundary>
 
         <div className="hm-mline">
@@ -317,6 +310,23 @@ export default function PersonalizedHome() {
           </SectionBoundary>
         </div>
 
+        {!showStart && shares}
+
+        {/* The Buy List, featured near the top (2026-12-06). */}
+        <SectionBoundary where="home:BuyListFeature">
+          <BuyListFeature lang={lang} data={todayFresh?.buy_list} premium={isPremium} />
+        </SectionBoundary>
+
+        {/* The portfolio builder (2026-12-20, user: "its hard to find. make a
+            promotion in homepage"), one small card since 2026-12-24. */}
+        <SectionBoundary where="home:BuilderFeature">
+          <BuilderFeature
+            lang={lang}
+            kept={(user?.builder?.count ?? 0) > 0}
+            firstFree={!user?.builder?.free_used}
+          />
+        </SectionBoundary>
+
         {todayFresh?.days && (
           <SectionBoundary key={todayFresh.as_of} where="home:WeekOnDse">
             <WeekOnDse lang={lang} days={todayFresh.days} todayIso={isoToday} held={held} watched={watched} />
@@ -327,7 +337,6 @@ export default function PersonalizedHome() {
           <SectionBoundary where="home:HomeCard">
             <HomeCard
               lang={lang}
-              brandNew={false}
               hasShares={hasPortfolio || hasWatchlist}
               holdings={holdings}
             />

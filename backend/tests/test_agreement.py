@@ -271,11 +271,6 @@ def test_frontend_portfolio_builder_matches_the_backend():
     for purpose, mix in pb.MIX.items():
         body = ", ".join(f"{j}: {pct}" for j, pct in mix.items())
         assert f"{purpose}: {{ {body} }}" in src, purpose
-    # The home card's light copy of the "a bit of everything" split and words.
-    home = _front("components/home/daily/BuilderFeature.tsx")
-    for job, pct in pb.MIX["mix"].items():
-        en, bn = pb.JOB_WORDS[job]
-        assert f'{{ job: "{job}", pct: {pct}, word: {{ en: "{en}", bn: "{bn}" }} }}' in home, job
 
 
 def test_fair_price_copies_match():

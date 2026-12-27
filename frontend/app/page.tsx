@@ -117,8 +117,8 @@ async function SignUpSection({ promise }: { promise: Promise<TrustStats | null> 
  * https://claude.ai/artifact/2rXAyT319sXtJXWBjE6rMG). The guest lands on the
  * signed-in home's own six blocks (`GuestHome`): the public ones show today's
  * data, the personal ones a labelled example built from today's market. Then,
- * for a first-time visitor and for search, `NewHere` (the four tabs with every
- * page and what is free, Free and Premium), the sign-up band with the form on
+ * for a first-time visitor and for search, `NewHere` (three choices, every page in
+ * a fold, Free and Premium), the sign-up band with the form on
  * the page, and three beginner guides.
  *
  * No pricing, no offer and no performance claim on this page. One language per

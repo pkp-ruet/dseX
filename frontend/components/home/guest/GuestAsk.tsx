@@ -57,9 +57,19 @@ export function GuestSearch() {
         openGlobalSearch();
       }}
     >
-      <IconSearch size={20} />
-      <span>
-        <T en="Look up any DSE share, no account needed" bn="যেকোনো ডিএসই শেয়ার খুঁজুন, অ্যাকাউন্ট ছাড়াই" />
+      <span className="hm-search-ic" aria-hidden>
+        <IconSearch size={20} />
+      </span>
+      <span className="hm-search-txt">
+        <span className="hm-search-t">
+          <T en="Search any DSE share" bn="যেকোনো ডিএসই শেয়ার খুঁজুন" />
+        </span>
+        <span className="hm-search-d">
+          <T en="No account needed" bn="অ্যাকাউন্ট লাগবে না" />
+        </span>
+      </span>
+      <span className="hm-search-go" aria-hidden>
+        <T en="Search" bn="খুঁজুন" />
       </span>
     </button>
   );

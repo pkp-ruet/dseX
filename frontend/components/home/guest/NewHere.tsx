@@ -1,6 +1,8 @@
 import Link from "@/components/ui/Link";
-import { T } from "@/components/i18n/T";
-import { IconCheck, IconChevronRight, IconCrown } from "@/components/ui/icons";
+import { T, TBlock } from "@/components/i18n/T";
+import HomeDoor from "@/components/home/daily/HomeDoor";
+import type { Lang } from "@/lib/lang";
+import { IconBriefcase, IconCap, IconCheck, IconChevronDown, IconChevronRight, IconCompass, IconCrown } from "@/components/ui/icons";
 import { PAGE_ICON } from "@/components/places/pageIcons";
 import { PLACES, type Bi } from "@/lib/places";
 import { freeN } from "@/lib/premium-line";
@@ -23,7 +25,6 @@ const FREE_PART: Record<string, Bi> = {
   lists: { en: "How many each list has, free", bn: "প্রতিটি তালিকার সংখ্যা ফ্রি" },
   research: { en: "Key numbers free", bn: "মূল সংখ্যাগুলো ফ্রি" },
   foryou: { en: "How many, free", bn: "সংখ্যা ফ্রি" },
-  ranking: { en: "How many in each group, free", bn: "প্রতিটি গ্রুপের সংখ্যা ফ্রি" },
 };
 const FREE_WORD: Record<string, Bi> = {
   rules: { en: `${RULES} free`, bn: `${RULES}টি ফ্রি` },
@@ -55,29 +56,72 @@ const PREMIUM_LIST: Bi[] = [
   { en: "Our research reports, our lists of shares, and companies picked from your shares", bn: "আমাদের গবেষণা রিপোর্ট, শেয়ারের তালিকা ও আপনার শেয়ার দেখে বাছাই করা কোম্পানি" },
 ];
 
+/** Why a visitor came, and the one page that answers it. */
+const CHOICES: { key: string; href: string; hrefBn?: string; Icon: typeof IconCap; title: Bi; line: Bi }[] = [
+  {
+    key: "buy",
+    href: "/lists",
+    Icon: IconCompass,
+    title: { en: "I want to buy a share", bn: "শেয়ার কিনতে চাই" },
+    line: { en: "Find strong companies, and what to check before you buy", bn: "শক্তিশালী কোম্পানি খুঁজুন, কেনার আগে কী দেখবেন জেনে নিন" },
+  },
+  {
+    key: "own",
+    href: "/portfolio",
+    Icon: IconBriefcase,
+    title: { en: "I already own shares", bn: "আমার শেয়ার আছে" },
+    line: { en: "Add them, and we tell you when something happens", bn: "শেয়ারগুলো যোগ করুন, কিছু ঘটলে আমরা জানাব" },
+  },
+  {
+    key: "new",
+    href: "/learn#getting-started",
+    hrefBn: "/blog#getting-started",
+    Icon: IconCap,
+    title: { en: "I am new to shares", bn: "শেয়ার বাজারে আমি নতুন" },
+    line: { en: "Open an account and buy your first share, step by step", bn: "অ্যাকাউন্ট খোলা থেকে প্রথম শেয়ার কেনা, ধাপে ধাপে" },
+  },
+];
+
+function Choices({ lang }: { lang: Lang }) {
+  const bn = lang === "bn";
+  return (
+    <ul className="hm-tcard hm-doors hm-doors--three">
+      {CHOICES.map((c) => (
+        <li key={c.key}>
+          <HomeDoor
+            href={bn && c.hrefBn ? c.hrefBn : c.href}
+            Icon={c.Icon}
+            title={bn ? c.title.bn : c.title.en}
+            line={bn ? c.line.bn : c.line.en}
+            card={`guest-choice-${c.key}`}
+          />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /**
  * The guest home's second half (2026-11-23): only for a visitor who isn't
- * signed in, and in the HTML for search. The four tabs with every page, its
- * one line and what is free (read from `lib/places.ts`, so a new page shows up
+ * signed in, and in the HTML for search. Three choices by what they came to do
+ * (2026-12-24, the homepage mockup, "Build all eight"), then, in a closed fold
+ * that search still reads, the four tabs with every page, its one line and what is free (read from `lib/places.ts`, so a new page shows up
  * here by itself), then what is free and what Premium adds — no price, no
  * link to the plans (the 31 Oct rule on pricing for guests still holds).
  */
 export default function NewHere() {
   return (
     <section className="hm-g-new" aria-labelledby="guest-new-h">
-      <p className="hm-g-eyebrow">
-        <T en="New here?" bn="নতুন এসেছেন?" />
-      </p>
       <h2 className="hm-g-h2" id="guest-new-h">
-        <T en="Everything on TopStockBD, by what you came to do" bn="প্রয়োজন অনুযায়ী সাজানো TopStockBD-এর সবকিছু" />
+        <T en="What brings you here?" bn="আপনি কী করতে চান?" />
       </h2>
-      <p className="hm-g-sub">
-        <T
-          en="Buy List, Explore, Portfolio and Watchlist are the tabs at the bottom of your phone. Pages marked Premium still show part of themselves for free."
-          bn="ফোনের নিচের ট্যাবগুলো হলো কেনার তালিকা, এক্সপ্লোর, পোর্টফোলিও ও ওয়াচলিস্ট। প্রিমিয়াম চিহ্নিত পেজেরও একটি অংশ বিনা খরচে দেখা যায়।"
-        />
-      </p>
+      <TBlock en={<Choices lang="en" />} bn={<Choices lang="bn" />} />
 
+      <details className="hm-tcard hm-g-all">
+        <summary>
+          <T en="See every page on TopStockBD" bn="TopStockBD-এর সব পেজ দেখুন" />
+          <IconChevronDown size={20} />
+        </summary>
       <div className="hm-g-places">
         {PLACES.map((pl) => {
           const PlaceIcon = PAGE_ICON[PLACE_ICON[pl.key]] ?? PAGE_ICON.today;
@@ -115,6 +159,7 @@ export default function NewHere() {
           );
         })}
       </div>
+      </details>
 
       <h2 className="hm-g-h2 hm-g-gap" id="guest-plans-h">
         <T en="Free and Premium" bn="ফ্রি ও প্রিমিয়াম" />

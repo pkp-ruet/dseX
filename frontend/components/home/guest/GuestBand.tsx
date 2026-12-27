@@ -4,6 +4,8 @@ import { IconChevronRight } from "@/components/ui/icons";
 import { GuestAsk, GuestSearch } from "@/components/home/guest/GuestAsk";
 import { EXAMPLE_TAG, type GuestMoney } from "@/lib/guest-home";
 import { takaGroup } from "@/lib/formatters";
+import { SHOWCASE } from "@/lib/premium-line";
+import Chip from "@/components/ui/Chip";
 
 function signedTaka(v: number): string {
   return `${v >= 0 ? "+" : "−"}৳${takaGroup(Math.abs(Math.round(v)))}`;
@@ -11,7 +13,9 @@ function signedTaka(v: number): string {
 
 /**
  * Block 1 for a guest: the signed-in band (same warm card, same place), with
- * the greeting turned into what TopStockBD is, the ask, and — where a reader
+ * the greeting turned into what TopStockBD is, search with the five shares
+ * whose full analysis is free (2026-12-24: looking up a share comes before
+ * signing up), the ask, and — where a reader
  * sees their portfolio button — the sample portfolio at today's prices,
  * tagged as an example. The h1 here is the page's h1 for search.
  */
@@ -35,6 +39,19 @@ export default function GuestBand({ money, when }: { money: GuestMoney | null; w
               bn="প্রতিদিন লেনদেন শেষে আমরা ডিএসইর প্রতিটি কোম্পানির হিসাব বিশ্লেষণ করি এবং সহজ বাংলা বা ইংরেজিতে জানাই কোনটি কতটা শক্তিশালী। আপনার শেয়ার যোগ করুন; সেগুলোতে কিছু ঘটলে আমরা জানিয়ে দেব।"
             />
           </p>
+          <div className="hm-g-find">
+            <GuestSearch />
+            <p className="hm-g-small">
+              <T en="Or read our full analysis of one of these, free" bn="অথবা এগুলোর যেকোনোটির পূর্ণ বিশ্লেষণ পড়ুন, বিনা খরচে" />
+            </p>
+            <ul className="hm-g-chips">
+              {SHOWCASE.map((code) => (
+                <li key={code} data-card="guest-showcase">
+                  <Chip href={`/stock/${code}#analysis`}>{code}</Chip>
+                </li>
+              ))}
+            </ul>
+          </div>
           <GuestAsk />
         </div>
 
@@ -69,8 +86,6 @@ export default function GuestBand({ money, when }: { money: GuestMoney | null; w
             </span>
           </Link>
         )}
-
-        <GuestSearch />
       </div>
     </div>
   );

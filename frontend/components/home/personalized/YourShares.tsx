@@ -25,12 +25,15 @@ interface Row {
   price: number | null;
   change: number | null;
   status: { text: Bi; tone: "info" | "good" | "watch" | "bad" } | null;
+  /** Sorts the rows with a status: dates soonest first, then news newest first. */
+  order: string;
 }
 
 /**
  * "Your shares" (2026-11-25, step 2 of the simplify review — the third of
- * the home's four blocks): the shares the reader owns (most money first),
- * then the ones they watch, five at most. Each row: the company, "You own
+ * the home's four blocks): shares with a date or news first (2026-12-24, so a
+ * small holding's results are never hidden under five big ones), then the ones
+ * the reader owns (most money first), then the ones they watch, five at most. Each row: the company, "You own
  * it" or "You watch it", today's price and move, and at most one plain status
  * — the next date on the share this week (Premium since 2026-12-06), else the newest open feed row from
  * the last three days (the same row Updates shows; a free reader's hidden ones
@@ -74,14 +77,18 @@ export default function YourShares({
       const q = qty.get(code) ?? 0;
       const price = s?.ltp ?? null;
       const date = dates.find((d) => d.code === code);
-      const news = shown.find(
+      const newsAt = shown.findIndex(
         (i) => i.code === code && i.kind !== "letter" && daysFrom(dhakaDay(i.at), todayIso) <= NEWS_DAYS,
       );
+      const news = newsAt >= 0 ? shown[newsAt] : undefined;
       let status: Row["status"] = null;
+      let order = "";
       if (date) {
+        order = `0 ${date.iso}`;
         const w = whenWord(todayIso, date.iso);
         status = { text: { en: `${w.en} · ${date.what.en}`, bn: `${w.bn} · ${date.what.bn}` }, tone: daysFrom(todayIso, date.iso) <= 1 ? "watch" : "info" };
       } else if (news) {
+        order = `1 ${String(newsAt).padStart(4, "0")}`;
         const k = FEED_KIND[news.kind] ?? { en: "Update", bn: "খবর" };
         const tone = news.level === "good" ? "good" : news.level === "bad" ? "bad" : news.level === "watch" ? "watch" : "info";
         status = { text: { en: `New: ${k.en}`, bn: `নতুন: ${k.bn}` }, tone };
@@ -95,10 +102,14 @@ export default function YourShares({
         price,
         change: exMoves?.[code] ?? s?.change_pct ?? null,
         status,
+        order,
       };
     };
     const owned = [...qty.keys()].map(make).sort((a, b) => (b.value ?? 0) - (a.value ?? 0) || a.code.localeCompare(b.code));
     const all = [...owned, ...watched.map(make)];
+    // Stable: inside each half the order above (money, then watched) holds.
+    const active = all.filter((r) => r.status).sort((a, b) => a.order.localeCompare(b.order));
+    const sorted = [...active, ...all.filter((r) => !r.status)];
     const day = { up: 0, flat: 0, down: 0 };
     for (const r of all) {
       if (r.change == null || isNaN(r.change)) continue;
@@ -106,7 +117,7 @@ export default function YourShares({
       else if (r.change < 0) day.down += 1;
       else day.flat += 1;
     }
-    return { rows: all.slice(0, ROWS), total: all.length, day };
+    return { rows: sorted.slice(0, ROWS), total: all.length, day };
   }, [holdings, watchlist, priceMap, exMoves, shown, dates, todayIso]);
 
   if (total === 0) return null;
