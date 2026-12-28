@@ -804,8 +804,12 @@ html[data-signed-in="1"] .home-landing { display: none; }
   font-size: var(--fs-sm); font-weight: 600;
 }
 .hm-search span.hm-search-go { overflow: visible; }
-@media (max-width: 379px) {
+/* On phones the whole bar is the button, so the words get the pill's room;
+   on the narrowest screens they wrap, never cut off. */
+@media (max-width: 639px) {
+  .hm-search { padding-right: var(--space-4); }
   .hm-search-go { display: none; }
+  .hm-search .hm-search-txt span { white-space: normal; }
 }
 
 @media (min-width: 640px) {
