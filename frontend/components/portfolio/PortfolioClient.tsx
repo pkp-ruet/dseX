@@ -90,7 +90,7 @@ import PortfolioHero from "./PortfolioHero";
 import AddHoldingModal from "./AddHoldingModal";
 import BuySellModal from "./BuySellModal";
 import PortfolioNews from "./PortfolioNews";
-import { PfAttention, PfCheckCard, PfFiveChecks, PfNextSection, PfShareTable, PfShareTableLocked, type PfSellAlert } from "./guide/PfGuide";
+import { PfAttention, PfCheckCard, PfCheckLocked, PfFiveChecks, PfNextSection, PfShareTable, type PfSellAlert } from "./guide/PfGuide";
 import { PfShareUpdates } from "./report/PfShareViews";
 import WatchButton from "@/components/watch-rules/WatchButton";
 import PfFirstNote from "./report/PfFirstNote";
@@ -1920,19 +1920,20 @@ export default function PortfolioClient() {
               </>
             ) : (
               <>
-                {/* 1 Your check: the count is free, what changed is Premium. */}
-                <SectionBoundary where="portfolio:PfCheckCard">
-                  <PfCheckCard guide={guide} today={todayIso} change={reportOpen ? change : null} />
-                </SectionBoundary>
-                {/* A free reader: one of their shares open, the rest behind the
-                    page's one Premium card. A Premium reader keeps the anchor
-                    (the watcher's teaser push lands there). */}
+                {/* 1 Your check. A free reader: the count, the five checks with
+                    one open, and the page's one Premium card in one. A Premium
+                    reader keeps the anchor (the watcher's teaser push). */}
                 {reportOpen ? (
-                  <span id="pf-premium" className="dash-section block" aria-hidden="true" />
+                  <>
+                    <span id="pf-premium" className="dash-section block" aria-hidden="true" />
+                    <SectionBoundary where="portfolio:PfCheckCard">
+                      <PfCheckCard guide={guide} today={todayIso} change={change} />
+                    </SectionBoundary>
+                  </>
                 ) : (
-                  <div className="pl-free pf-block">
-                    <SectionBoundary where="portfolio:PfShareTableLocked">
-                      <PfShareTableLocked guide={guide} sampleHref={`/sample-portfolio/${SAMPLE_PORTFOLIOS.diversified.slug}`} />
+                  <div className="pl-free">
+                    <SectionBoundary where="portfolio:PfCheckLocked">
+                      <PfCheckLocked guide={guide} today={todayIso} sampleHref={`/sample-portfolio/${SAMPLE_PORTFOLIOS.diversified.slug}`} />
                     </SectionBoundary>
                   </div>
                 )}
@@ -1958,17 +1959,21 @@ export default function PortfolioClient() {
                   </OpenScope>
                 </Locked>
 
-                {/* 5 Your next step (Premium), with the six questions to ask
-                    before any buy and "Try a change yourself" behind a button. */}
-                <div className="pf-block">
-                  <SectionBoundary where="portfolio:PfNextSection">
-                    <PfNextSection
-                      gated
-                      next={guide.next}
-                      tool={<WhatIfCard rows={rows} priceMap={priceMap} allCodes={allCodes} lang={lang} glance={glance} />}
-                    />
-                  </SectionBoundary>
-                </div>
+                {/* 5 Your next step (Premium, heading included), with the six
+                    questions to ask before any buy and "Try a change yourself"
+                    behind a button. */}
+                <Locked>
+                  <OpenScope>
+                    <div className="pf-block">
+                      <SectionBoundary where="portfolio:PfNextSection">
+                        <PfNextSection
+                          next={guide.next}
+                          tool={<WhatIfCard rows={rows} priceMap={priceMap} allCodes={allCodes} lang={lang} glance={glance} />}
+                        />
+                      </SectionBoundary>
+                    </div>
+                  </OpenScope>
+                </Locked>
               </>
             )}
           </div>

@@ -6,10 +6,8 @@ import Button from "@/components/ui/Button";
 import { tx } from "@/components/report/chip";
 import { IconCheck, IconChevronRight, IconCrown } from "@/components/ui/icons";
 import { T } from "@/components/i18n/T";
-import { Locked } from "@/components/premium/AnswerLock";
 import { PremiumGo } from "@/components/premium/FreeWeek";
 import { usePremiumHref } from "@/components/premium/PremiumCard";
-import { OpenScope } from "@/components/premium/LockScope";
 import { useLang } from "@/context/LangContext";
 import { formatDate, takaGroup } from "@/lib/formatters";
 import { usePremium } from "@/lib/premium";
@@ -18,7 +16,7 @@ import { trackEvent } from "@/lib/track";
 import { dayHead, dhakaDay } from "@/lib/feed";
 import type { NotificationItem } from "@/lib/api";
 import type { CheckChange } from "@/lib/portfolio-check-change";
-import type { GuideItem, GuideNext, GuideQuestionKey, PortfolioGuide, ShareView } from "@/lib/portfolio-guide";
+import type { GuideItem, GuideNext, GuideQuestion, GuideQuestionKey, PortfolioGuide, ShareView } from "@/lib/portfolio-guide";
 import type { Bi, Tone } from "@/lib/stock-report";
 
 function Mark({ tone }: { tone: Tone }) {
@@ -50,11 +48,38 @@ const CHECK_WORD: Record<Tone, Bi> = {
   bad: { en: "Take a look", bn: "দেখে নিন" },
 };
 
+/** The day, how many checks look fine and the taka behind the rest. */
+function CheckHead({ guide, today, id }: { guide: PortfolioGuide; today?: string; id: string }) {
+  const total = guide.questions.length || 5;
+  return (
+    <>
+      <p className="pfh-day">
+        <T en="Your check" bn="পোর্টফোলিও যাচাই" />
+        {today && <>, {formatDate(today)}</>}
+      </p>
+      <h2 id={id} className="pfh-count">
+        <T
+          en={guide.look === 0 ? `All ${total} checks look fine` : `${guide.fine} of ${total} checks look fine`}
+          bn={guide.look === 0 ? `${total}টি মানদণ্ডেই অবস্থা ভালো` : `${total}টি মানদণ্ডের ${guide.fine}টিতে অবস্থা ভালো`}
+        />
+      </h2>
+      {guide.lookMoney > 0 && guide.value > 0 && (
+        <p className="pfh-money-t">
+          <T
+            en={`${takaGroup(guide.lookMoney)} of your ${takaGroup(guide.value)} needs a look.`}
+            bn={`আপনার ${takaGroup(guide.value)}-এর মধ্যে ${takaGroup(guide.lookMoney)}-এ নজর দেওয়া দরকার।`}
+          />
+        </p>
+      )}
+    </>
+  );
+}
+
 /**
  * "Your check" (`#ch-answer` — the watcher's pushes open it): how many of the
- * five checks look fine and the taka behind the rest (both free: counts and
- * taka, never which share), then, for a Premium reader, what changed since
- * the check from about a week ago (2026-12-28).
+ * five checks look fine and the taka behind the rest, then what changed since
+ * the check from about a week ago (2026-12-28). A reader without Premium gets
+ * the same count on `PfCheckLocked`.
  */
 export function PfCheckCard({
   guide,
@@ -68,28 +93,10 @@ export function PfCheckCard({
   change?: CheckChange | null;
   id?: string;
 }) {
-  const total = guide.questions.length || 5;
   return (
     <section id={id} className="soft-card pfh dash-section" aria-labelledby={`${id}-t`}>
       <div>
-        <p className="pfh-day">
-          <T en="Your check" bn="পোর্টফোলিও যাচাই" />
-          {today && <>, {formatDate(today)}</>}
-        </p>
-        <h2 id={`${id}-t`} className="pfh-count">
-          <T
-            en={guide.look === 0 ? `All ${total} checks look fine` : `${guide.fine} of ${total} checks look fine`}
-            bn={guide.look === 0 ? `${total}টি মানদণ্ডেই অবস্থা ভালো` : `${total}টি মানদণ্ডের ${guide.fine}টিতে অবস্থা ভালো`}
-          />
-        </h2>
-        {guide.lookMoney > 0 && guide.value > 0 && (
-          <p className="pfh-money-t">
-            <T
-              en={`${takaGroup(guide.lookMoney)} of your ${takaGroup(guide.value)} needs a look.`}
-              bn={`আপনার ${takaGroup(guide.value)}-এর মধ্যে ${takaGroup(guide.lookMoney)}-এ নজর দেওয়া দরকার।`}
-            />
-          </p>
-        )}
+        <CheckHead guide={guide} today={today} id={`${id}-t`} />
       </div>
       {change && (
         <div className="pfh-chg">
@@ -370,26 +377,95 @@ export function PfShareTable({ guide, placed }: { guide: PortfolioGuide; placed?
   );
 }
 
-/** Locked rows drawn for a free reader; more shares than this are only counted. */
-const LOCK_ROWS = 5;
-/** Placeholder widths, so the rows don't read as one block. */
-const LOCK_W = [60, 48, 70, 40, 55];
+/** What each locked check tells a reader, never its answer. */
+const CHECK_SHOWS: Record<GuideQuestionKey, Bi> = {
+  companies: {
+    en: "How much of your money is in strong companies, and how much is in weak ones.",
+    bn: "আপনার কত টাকা শক্তিশালী কোম্পানিতে আছে, আর কত টাকা দুর্বল কোম্পানিতে।",
+  },
+  spread: {
+    en: "How much of your money depends on one share or one kind of business.",
+    bn: "আপনার কত টাকা একটি শেয়ার বা একই ধরনের ব্যবসার ওপর নির্ভর করছে।",
+  },
+  prices: {
+    en: "Which of your shares cost more than usual for what they earn.",
+    bn: "মুনাফার তুলনায় আপনার কোন শেয়ারগুলোর দাম স্বাভাবিকের চেয়ে বেশি।",
+  },
+  warnings: {
+    en: "Problems in the accounts, the audit or the loans of your companies.",
+    bn: "আপনার কোম্পানিগুলোর আর্থিক হিসাব, নিরীক্ষা বা ঋণে কোনো সমস্যা আছে কি না।",
+  },
+  cash: {
+    en: "How much of your money pays a dividend, and which dividends may be cut.",
+    bn: "আপনার কত টাকা থেকে ডিভিডেন্ড আসে, আর কোন ডিভিডেন্ড কমতে পারে।",
+  },
+};
+
+/** Parts drawn one by one in the spread bar; smaller shares join the last. */
+const BAR_PARTS = 8;
+
+/** The reader's shares as parts of one bar, biggest first. */
+function SpreadBar({ weights, lead }: { weights: number[]; lead: boolean }) {
+  if (weights.length < 2) return null;
+  const parts = weights.slice(0, BAR_PARTS);
+  const rest = weights.slice(BAR_PARTS).reduce((a, w) => a + w, 0);
+  if (rest > 0) parts.push(rest);
+  return (
+    <div className="pfl-spread">
+      <div className="pfl-bar" data-lead={lead} aria-hidden="true">
+        {parts.map((w, i) => (
+          <i key={i} style={{ flexGrow: Math.max(w, 0.5) }} />
+        ))}
+      </div>
+      <p className="pfh-day">
+        <T en={`Your ${weights.length} shares by money`} bn={`টাকার অঙ্কে আপনার ${weights.length}টি শেয়ার`} />
+      </p>
+    </div>
+  );
+}
+
+/** The spread check, open: the finding, the bar, why it matters, one question. */
+function OpenSpread({ q, weights }: { q: GuideQuestion; weights: number[] }) {
+  const item = q.careful[0] ?? (q.tone === "good" ? null : q.better[0]) ?? null;
+  return (
+    <li className="pfc-row">
+      <Mark tone={q.tone} />
+      <h3 className="pfl-q">{tx(q.title)}</h3>
+      <span className="pfc-word" data-tone={q.tone}>
+        {tx(CHECK_WORD[q.tone])}
+      </span>
+      <div className="pfl-open">
+        <p>{tx(item ? item.title : q.answer)}</p>
+        <SpreadBar weights={weights} lead={item?.key === "one"} />
+        <p>{tx(item ? item.why : q.principle)}</p>
+        {item && (
+          <p>
+            <b><T en="Ask yourself: " bn="নিজেকে প্রশ্ন করুন: " /></b>
+            {tx(item.ask)}
+          </p>
+        )}
+      </div>
+    </li>
+  );
+}
 
 /**
- * The same table for a reader without Premium (`#pf-premium`, the page's one
- * Premium card; the watcher's teaser push lands here): one of their own shares
- * open in full, the rest locked, one button.
+ * The Check tab for a reader without Premium (`#pf-premium`, the page's one
+ * Premium card; the watcher's teaser push lands here). The count, then the
+ * five checks as questions about the whole portfolio: the spread check open in
+ * full (it reads only the reader's own money, never our view of a company),
+ * the other four as fine / needs a look with what they show, then the rest of
+ * the full check in three lines and one button.
  */
-export function PfShareTableLocked({ guide, sampleHref }: { guide: PortfolioGuide; sampleHref: string }) {
+export function PfCheckLocked({ guide, today, sampleHref }: { guide: PortfolioGuide; today?: string; sampleHref: string }) {
   const { state } = usePremium();
   const { bn } = useLang();
-  const href = usePremiumHref("pf-shares");
+  const href = usePremiumHref("pf-check");
   const ref = useRef<HTMLElement>(null);
   const seen = useRef(false);
   const n = guide.views.length;
-  const looks = guide.views.filter((v) => v.look).length;
-  // The open one is a share that is fine: which shares need a look is Premium.
-  const open = guide.views.find((v) => !v.look) ?? guide.views[0];
+  const spread = guide.questions.find((q) => q.key === "spread");
+  const locked = guide.questions.filter((q) => q.key !== "spread");
 
   useEffect(() => {
     const el = ref.current;
@@ -398,7 +474,7 @@ export function PfShareTableLocked({ guide, sampleHref }: { guide: PortfolioGuid
       (entries) => {
         if (seen.current || !entries.some((e) => e.isIntersecting)) return;
         seen.current = true;
-        trackEvent("premium_lock_view", { area: "portfolio", lock: "pf-shares", state, job: "watch" });
+        trackEvent("premium_lock_view", { area: "portfolio", lock: "pf-check", state, job: "watch" });
         io.disconnect();
       },
       { threshold: 0.2 },
@@ -407,52 +483,77 @@ export function PfShareTableLocked({ guide, sampleHref }: { guide: PortfolioGuid
     return () => io.disconnect();
   }, [state]);
 
-  if (!open) return <span id="pf-premium" className="dash-section block" aria-hidden="true" />;
   const onTap = () => {
-    trackEvent("premium_lock_tap", { area: "portfolio", lock: "pf-shares", state, job: "watch" });
+    trackEvent("premium_lock_tap", { area: "portfolio", lock: "pf-check", state, job: "watch" });
     savePremiumContext({
       from: "portfolio",
-      label: bn ? "আপনার প্রতিটি শেয়ারের মূল্যায়ন" : "Our view of each of your shares",
+      label: bn ? "আপনার পোর্টফোলিওর পূর্ণ যাচাই" : "The full check of your portfolio",
       stakes: bn
-        ? ["কোন শেয়ারে নজর দেওয়া দরকার, আর কেন", "প্রতিটি শেয়ারের কোম্পানি, দাম ও ডিভিডেন্ড", "গত সপ্তাহের পর কী বদলেছে"]
-        : ["Which shares need a look, and why", "The company, price and dividend of every share", "What changed since last week"],
+        ? ["পাঁচটি মানদণ্ডের পূর্ণ উত্তর", "কোন শেয়ারে নজর দেওয়া দরকার, আর কেন", "গত সপ্তাহের পর কী বদলেছে"]
+        : ["The full answer to all five checks", "Which shares need a look, and why", "What changed since last week"],
     });
   };
-  const locked = Math.min(LOCK_ROWS, n - 1);
   return (
-    <section ref={ref} id="pf-premium" className="pft dash-section" aria-labelledby="pf-prem-t">
-      <div className="pft-why">
-        <h2 id="pf-prem-t" className="pft-why-t">
-          <T en="Your shares, one by one" bn="প্রতিটি শেয়ার আলাদাভাবে" />
-        </h2>
-        <p className="pft-why-sub">
-          {n > 1 ? (
-            <T
-              en={`One is open for you.${looks > 0 ? ` ${looks} of your ${n} need${looks === 1 ? "s" : ""} a look.` : ""}`}
-              bn={`একটি আপনার জন্য খোলা।${looks > 0 ? ` আপনার ${n}টির মধ্যে ${looks}টিতে নজর দেওয়া দরকার।` : ""}`}
-            />
-          ) : (
-            <T en="Your share is open for you." bn="শেয়ারটি আপনার জন্য খোলা।" />
-          )}
-        </p>
+    <section ref={ref} id="pf-premium" className="soft-card pfl dash-section" aria-labelledby="pf-prem-t">
+      {/* The watcher's pushes and old links open the check here. */}
+      <span id="ch-answer" className="dash-section" aria-hidden="true" />
+      <div className="pfl-top">
+        <CheckHead guide={guide} today={today} id="pf-prem-t" />
       </div>
-      <div className="soft-card pfs">
-        <SharesHead />
-        <ul>
-          <ShareLine v={open} anchor={false} />
-          {Array.from({ length: locked }, (_, i) => (
-            <li key={i} className="pfs-lock">
-              <span className="pfs-blank" style={{ width: `${LOCK_W[i % LOCK_W.length]}%` }} aria-hidden="true" />
-              <span className="pfs-prem">
-                <IconCrown size={12} />
-                <T en="Premium" bn="প্রিমিয়াম" />
-              </span>
-            </li>
-          ))}
+      <ul className="pfc-list">
+        {spread && <OpenSpread q={spread} weights={guide.weights} />}
+        {locked.map((q) => (
+          <li key={q.key} className="pfc-row">
+            <Mark tone={q.tone} />
+            <div className="pfc-body">
+              <h3>
+                {tx(q.title)}
+                <span className="sr-only"> {tx(CHECK_WORD[q.tone])}</span>
+              </h3>
+              <p>{tx(CHECK_SHOWS[q.key])}</p>
+            </div>
+            <span className="pfl-prem">
+              <IconCrown size={12} />
+              <T en="Premium" bn="প্রিমিয়াম" />
+            </span>
+          </li>
+        ))}
+      </ul>
+      <div className="pfl-foot">
+        <h3>
+          <T en="The full check also shows" bn="পূর্ণ যাচাইয়ে আরও থাকছে" />
+        </h3>
+        <ul className="pfl-also">
+          <li>
+            <b>
+              {n > 1 ? <T en={`All ${n} shares, one by one`} bn={`${n}টি শেয়ারের আলাদা মূল্যায়ন`} /> : <T en="A closer look at your share" bn="আপনার শেয়ারের মূল্যায়ন" />}
+            </b>
+            <span>
+              <T
+                en="The company, its price and its dividend, with one plain sentence on each share."
+                bn="কোম্পানি, দাম ও ডিভিডেন্ডের অবস্থা, সঙ্গে প্রতিটি শেয়ার নিয়ে এক বাক্যে মূল কথা।"
+              />
+            </span>
+          </li>
+          <li>
+            <b><T en="What changed since last week" bn="গত সপ্তাহের পর কী বদলেছে" /></b>
+            <span>
+              <T en="Which of your shares got stronger or weaker on our checks." bn="আমাদের মূল্যায়নে কোন শেয়ারের অবস্থা ভালো হয়েছে, কোনটির খারাপ।" />
+            </span>
+          </li>
+          <li>
+            <b><T en="What your next share could bring" bn="পরের শেয়ারে কী খুঁজবেন" /></b>
+            <span>
+              <T
+                en="The gaps in your portfolio, and a sensible amount for one new share."
+                bn="পোর্টফোলিওতে কীসের ঘাটতি আছে, আর নতুন একটি শেয়ারে কত টাকা রাখা যুক্তিসঙ্গত।"
+              />
+            </span>
+          </li>
         </ul>
-        <div className="pfs-foot">
-          <PremiumGo src="pf-shares" href={href} onClick={onTap} size="lg" block>
-            {n > 1 ? <T en={`See all ${n} shares`} bn={`${n}টি শেয়ারই দেখুন`} /> : <T en="Open your full check" bn="পূর্ণ যাচাই খুলুন" />}
+        <div className="pfl-go">
+          <PremiumGo src="pf-check" href={href} onClick={onTap} size="lg" block>
+            <T en="Open your full check" bn="পূর্ণ যাচাই খুলুন" />
           </PremiumGo>
           <Link href={sampleHref} className="pf-link" onClick={() => trackEvent("premium_sample_tap", { area: "portfolio", state })}>
             <T en="See a full check on a sample portfolio" bn="নমুনা পোর্টফোলিওর পূর্ণ যাচাই দেখুন" />
@@ -566,21 +667,14 @@ export function PfNextShare({ next, tool }: { next: GuideNext; tool?: ReactNode 
   );
 }
 
-/** "Your next step" as a section; our part is Premium on the portfolio page (`gated`). */
-export function PfNextSection({ next, tool, gated = false }: { next: GuideNext; tool?: ReactNode; gated?: boolean }) {
-  const card = <PfNextShare next={next} tool={tool} />;
+/** "Your next step" as a section (the portfolio page locks the whole of it, heading too). */
+export function PfNextSection({ next, tool }: { next: GuideNext; tool?: ReactNode }) {
   return (
     <section id="pf-next" className="pft dash-section" aria-labelledby="pf-next-t">
       <h2 id="pf-next-t" className="pft-why-t">
         <T en="Your next step" bn="আপনার পরের পদক্ষেপ" />
       </h2>
-      {gated ? (
-        <Locked>
-          <OpenScope>{card}</OpenScope>
-        </Locked>
-      ) : (
-        card
-      )}
+      <PfNextShare next={next} tool={tool} />
     </section>
   );
 }

@@ -159,6 +159,9 @@ export interface PortfolioGuide {
   status: Record<string, PfStatus>;
   /** Every share, the ones that need a look first, then the most money. */
   views: ShareView[];
+  /** Each share's part of the money in percent, biggest first (the free
+   *  card's spread bar). */
+  weights: number[];
 }
 
 // ── Words ──────────────────────────────────────────────────────────────────
@@ -624,6 +627,7 @@ export function buildPortfolioGuide(inp: ReportInput, report: PortfolioReport): 
     next: buildNext(inp, f, payPct, payers.length),
     status,
     views,
+    weights: f.hs.map((h) => h.weightPct).sort((a, b) => b - a),
   };
 }
 

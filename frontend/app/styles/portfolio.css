@@ -495,8 +495,6 @@
 /* The checks: a fine one is one paragraph; one that needs a look has room */
 
 .pft-tool { display: grid; gap: var(--space-2); padding-top: var(--space-4); border-top: 1px solid var(--cell-rule); }
-/* A hidden Premium part takes no gap in the column (a free reader). */
-html:not([data-plan="premium"]) .pft > .premium-locked[data-locked="true"] { display: none; }
 
 /* The Portfolio · My shares switch (2026-12-06, the menu plan): on top of
    both pages, where the back link sits elsewhere. A segmented pill, the page
@@ -800,11 +798,29 @@ a.pfr-name-t:hover { color: var(--primary-ink); text-decoration: underline; }
   .pfs-go { width: 5.5rem; justify-content: flex-end; }
   .pfs-cell > i { display: none; }
 }
-.pfs-lock { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-height: 48px; padding: var(--space-2) var(--space-4); }
-.pfs-blank { display: block; height: 10px; border-radius: 999px; background: var(--border); }
-.pfs-prem { flex: none; display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-xs); font-weight: 600; color: var(--gold-ink); }
-.pfs-foot { display: grid; justify-items: center; gap: var(--space-2); padding: var(--space-4); border-top: 1px solid var(--cell-rule); }
-@media (min-width: 640px) { .pfs-lock, .pfs-foot { padding-inline: var(--space-6); } }
+
+/* The Check tab for a free reader (2026-12-31): the count, the five checks
+   with the spread one open, what else the full check shows, one button. */
+.pfl { position: relative; overflow: hidden; }
+.pfl > span.dash-section:empty { position: absolute; top: 0; left: 0; width: 0; height: 0; }
+.pfl-top, .pfl-foot { padding: var(--space-4); }
+.pfl .pfc-list, .pfl-foot { border-top: 1px solid var(--cell-rule); }
+@media (min-width: 640px) { .pfl-top, .pfl-foot { padding: var(--space-6); } }
+.pfl-q { margin: 0; min-width: 0; font-size: var(--fs-base); font-weight: 600; line-height: 1.4; color: var(--text); }
+.pfl-open { grid-column: 2 / -1; display: grid; gap: var(--space-2); min-width: 0; font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }
+.pfl-open p { margin: 0; max-width: 70ch; }
+.pfl-open b { font-weight: 600; }
+.pfl-spread { display: grid; gap: var(--space-1); }
+.pfl-bar { display: flex; gap: 2px; height: 12px; border-radius: 999px; overflow: hidden; }
+.pfl-bar i { flex: 1 1 0; min-width: 2px; background: rgb(var(--primary-rgb) / 0.35); }
+.pfl-bar[data-lead="true"] i:first-child { background: var(--watch); }
+.pfl-prem { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-xs); font-weight: 600; line-height: 1.5; color: var(--gold-ink); white-space: nowrap; }
+.pfl-foot h3 { margin: 0 0 var(--space-3); font-size: var(--fs-base); font-weight: 600; line-height: 1.4; color: var(--text); }
+.pfl-also { display: grid; gap: var(--space-3) var(--space-6); margin: 0; padding: 0; list-style: none; }
+.pfl-also li { display: grid; align-content: start; gap: 2px; font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }
+.pfl-also b { font-weight: 500; }
+@media (min-width: 768px) { .pfl-also { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.pfl-go { display: grid; justify-items: center; gap: var(--space-2); margin-top: var(--space-5); }
 
 /* The two pages under the portfolio: dividend year, your month (2026-12-28) */
 .pf-hist-links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 var(--space-4); }
