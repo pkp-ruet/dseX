@@ -26,7 +26,7 @@ other stocks in the market, read analysis, know things"):
 
 - **buy** (``GATE``) — today's Buy signal + the safety checks. The Buy List's
   first three questions and the portfolio's "What to buy next" read it.
-- **explore** (``EXPLORE_GATE``, ``explore=True``) — "Picked for you" and the
+- **explore** (``EXPLORE_GATE``, ``explore=True``) — the Buy List's pool and the
   empty watchlist's "Suggested to follow": a company we grade mostly strong or
   better that passes the safety checks, whatever its price today. Never a
   share the reader owns or follows (they know those), never a company on
@@ -56,7 +56,6 @@ _n = rl._n
 _r = rl._r
 
 N_PICKS = 15
-FEW_PASS = 10            # fewer passers than this -> a plain note, never a lower bar
 SECTOR_CAP = 3           # per sector in one list (8 of 38 Buys were insurers on 2026-10-27)
 FINANCIAL_CAP = 5        # banks + finance companies + insurers together (they move together)
 OWN_CAP = 5              # the reader's own stocks (owned + followed) in one list
@@ -974,52 +973,6 @@ def recommend(cands: list[dict], levels: dict[str, dict], prof: dict, facts: dic
             kind = "top"  # fifteen "New sector for you" rows would say nothing
         out.append(item(c, kind, ft["anchor"], ft["shared"], prof, facts, total, levels.get(c["code"]), explore))
     return out
-
-
-def mark_new(items: list[dict], prev: Optional[list[str]]) -> list[str]:
-    """Flag the picks that were not in the reader's previous list. Nothing is
-    new on a first-ever list (``prev`` None)."""
-    if prev is None:
-        return []
-    before = set(prev)
-    fresh = []
-    for it in items:
-        if it["code"] not in before:
-            it["new"] = True
-            fresh.append(it["code"])
-    return fresh
-
-
-def seen_update(state: Optional[dict], day: str, codes: list[str]) -> tuple[Optional[dict], Optional[list[str]]]:
-    """``users.for_you_seen`` bookkeeping -> (the doc to write or None, the
-    previous day's codes to diff against). A new day moves today's codes to
-    ``prev``; the same day only rewrites ``codes`` when they changed."""
-    state = state or {}
-    if state.get("day") == day:
-        prev = state.get("prev")
-        if list(state.get("codes") or []) == codes:
-            return None, prev
-        return {"day": day, "codes": codes, "prev": prev}, prev
-    prev = state.get("codes") if state.get("day") else None
-    return {"day": day, "codes": codes, "prev": prev}, prev
-
-
-def note(passed: int, explore: bool = False) -> Optional[dict]:
-    if explore:
-        if passed == 0:
-            return _pt("No company passes every check today, so there is nothing to show.",
-                       "আজ কোনো কোম্পানি সব মানদণ্ডে উত্তীর্ণ হয়নি, তাই দেখানোর মতো কিছু নেই।")
-        if passed < FEW_PASS:
-            return _pt(f"Only {passed} companies pass every check today. We don't lower the bar to fill the list.",
-                       f"আজ মাত্র {passed}টি কোম্পানি সব মানদণ্ডে উত্তীর্ণ। তালিকা ভরাতে আমরা মান কমাই না।")
-        return None
-    if passed == 0:
-        return _pt("No stock passes every check today, so we pick nothing. When good companies get cheaper, picks appear here.",
-                   "আজ কোনো শেয়ার সব মানদণ্ডে উত্তীর্ণ হয়নি, তাই কিছু বাছাই করা হয়নি। ভালো কোম্পানির দাম কমলে এখানে বাছাই দেখা যাবে।")
-    if passed < FEW_PASS:
-        return _pt(f"Only {passed} stocks pass every check today. We don't lower the bar to fill the list.",
-                   f"আজ মাত্র {passed}টি শেয়ার সব মানদণ্ডে উত্তীর্ণ। তালিকা ভরাতে আমরা মান কমাই না।")
-    return None
 
 
 # ---------------------------------------------------------------------------

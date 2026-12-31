@@ -606,7 +606,6 @@ details[open] > .pm-fold-summary .pm-fold-chev { transform: rotate(180deg); }
 .pq-q span { font-size: var(--fs-sm); line-height: 1.4; color: var(--text); }
 @media (max-width: 420px) { .pq-row { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); } }
 
-/* Picked for you: app/styles/picks.css (2026-11-05). */
 
 /* ===================================================================
    One way to show Premium (2026-11-25, components/premium/PremiumSheet.tsx;

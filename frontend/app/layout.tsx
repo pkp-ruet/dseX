@@ -28,7 +28,6 @@ import "./styles/screener.css";
 import "./styles/list-view.css";
 import "./styles/compare.css";
 import "./styles/portfolio-builder.css";
-import "./styles/picks.css";
 import "./styles/buy-list.css";
 import "./styles/home.css";
 import "./styles/notifications.css";

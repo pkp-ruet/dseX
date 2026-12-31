@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "@/components/ui/Link";
-import { apiGetForYou, type ForYouPick } from "@/lib/api";
+import { apiGetStarterShares, type StarterShare } from "@/lib/api";
 import { addToWatchlist, getCachedWatchlist, subscribeWatchlist } from "@/lib/watchlist";
 import { taka } from "@/lib/formatters";
 import Button from "@/components/ui/Button";
@@ -32,26 +32,22 @@ const ICON_CHECK = (
 
 /**
  * Empty-watchlist on-ramp. Instead of a "blind" bulk add (one tap dumping five
- * unseen tickers into the list), we surface the free starter list from
- * "Based on your shares" (2026-11-18: strong, well-known companies that pass
+ * unseen tickers into the list), we surface the free starter list
+ * (strong, well-known companies that pass
  * every safety check, one a sector) by name with one plain reason, each added
  * one at a time — so the user knows exactly what they're following and why.
  * The page/card above this always has a search box for adding any other stock.
  */
 export default function EmptyStateActions({ compact = false, onAdded }: Props = {}) {
-  const [picks, setPicks] = useState<ForYouPick[] | null>(null);
+  const [picks, setPicks] = useState<StarterShare[] | null>(null);
   const [watched, setWatched] = useState<string[]>([]);
   const { lang } = useLang();
   const L = (en: string, bn: string) => (lang === "bn" ? bn : en);
 
   useEffect(() => {
     let cancelled = false;
-    apiGetForYou()
-      .then((r) => {
-        // The free starter list: strong, well-known companies (never the
-        // reader's personal picks, which are Premium on /for-you).
-        if (!cancelled) setPicks(r.starter ?? (r.mode === "generic" ? r.items : []));
-      })
+    apiGetStarterShares()
+      .then((items) => !cancelled && setPicks(items))
       .catch(() => !cancelled && setPicks([]));
     setWatched(getCachedWatchlist());
     const off = subscribeWatchlist(() => setWatched(getCachedWatchlist()));

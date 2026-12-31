@@ -79,7 +79,7 @@ AREAS: list[tuple[str, str, str]] = [
     ("stocks", "All stocks", r"^/stocks(/|$)"),
     ("buylist", "Buy List", r"^/buy-list"),
     ("builder", "Portfolio builder", r"^/portfolio-builder"),
-    ("discover", "Based on your shares", r"^/(for-you|discover|picked-for-you)"),
+    ("discover", "For you (retired 2027-01-01)", r"^/(for-you|discover|picked-for-you)"),
     ("signals", "Buy signals (old page)", r"^/(buy-sell-signals|top-picks|daily-tips)"),
     ("samples", "Sample portfolios", r"^/sample-portfolio"),
     ("premium", "Premium page", r"^/(premium|refund-policy)"),

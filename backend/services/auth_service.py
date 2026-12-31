@@ -168,14 +168,16 @@ def sanitize_user(doc: dict) -> dict:
 # request (incl. the per-navigation /api/auth/ping). Leave out the big blobs:
 # `daily_picks` / `pick_feedback` are left on old docs by the retired picks
 # engine (2026-10-28), and `last_recommendation` by TopStock AI's quiz (removed
-# 2026-11-23); nothing reads them. `for_you_seen` stays in — it is two short
-# code lists and the engine reads it from the session doc.
+# 2026-11-23); nothing reads them. `for_you_seen` / `for_you_hidden` belonged to the For
+# you page (retired 2027-01-01).
 _SESSION_PROJECTION = {
     "_id": 0,
     "password_hash": 0,
     "daily_picks": 0,
     "pick_feedback": 0,
     "last_recommendation": 0,
+    "for_you_seen": 0,
+    "for_you_hidden": 0,
 }
 
 # What the browser gets back from /me and the login endpoints (mirrors the

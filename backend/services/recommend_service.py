@@ -11,29 +11,24 @@ the safety checks) and ``explore_pool()`` = the **explore** gate (mostly
 strong or better + the safety checks, any price). See ``recommend.py``.
 
 Callers:
-- ``for_user``   — "Based on your shares" (explore, rules in ``for_you.py``):
-                   the page ``/for-you`` (``/api/user/for-you``, up to 15,
-                   grouped by the reader's own shares) and the home row (home
-                   bundle, ``top=3``); never a Buy List member; its free
-                   ``starter`` list feeds the empty watchlist's "Suggested to
-                   follow".
+- ``buy_list_ties`` — which Buy List companies are tied to a share the reader
+                   owns or watches (rules in ``share_ties.py``), one line in
+                   the list's "See why" sheet (2027-01-01, from the retired
+                   For you page).
+- ``starter_for`` — a few strong, well-known companies for an empty watchlist.
 - ``for_portfolio`` — the portfolio's "What to buy next" (buy, ``/api/user/portfolio/buy-next``).
 - ``buy_list_service`` — the Buy List's questions 1–3 (buy).
-
-``users.for_you_seen = {day, codes, prev}`` remembers the reader's last list so
-a pick can say "New"; written only when the day or the list changes.
 """
 from __future__ import annotations
 
 import logging
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 from backend.services import custom_lists as cl
-from backend.services import for_you as fy
 from backend.services import recommend as rc
 from backend.services import research_lists as rl
+from backend.services import share_ties as st
 from backend.services.db_service import _ttl_cache, get_db
 
 logger = logging.getLogger(__name__)
@@ -64,7 +59,7 @@ def pool() -> dict:
 
 @_ttl_cache(900)
 def explore_pool() -> dict:
-    """The same shape for "Picked for you": every company that passes the
+    """The same shape for the explore gate: every company that passes the
     explore gate (mostly strong or better + the safety checks, any price)."""
     return _build_pool(explore=True)
 
@@ -215,29 +210,9 @@ def _profile(p: dict, holdings, watchlist) -> dict:
     return rc.build_profile(mine, p["facts"], p["levels"], pool_levels)
 
 
-def _today() -> str:
-    from utils.market_hours import bst_today_iso
-    return bst_today_iso()
-
-
-def _track(user: dict, items: list[dict]) -> int:
-    """Mark the picks that weren't in the reader's list yesterday; returns how many."""
-    uid = user.get("user_id")
-    if not uid:
-        return 0
-    codes = [i["code"] for i in items]
-    doc, prev = rc.seen_update(user.get("for_you_seen"), _today(), codes)
-    if doc is not None:
-        try:
-            _users().update_one({"user_id": uid}, {"$set": {"for_you_seen": doc}})
-        except Exception:  # noqa: BLE001 — "New" is a nicety; never fail the list on it
-            logger.warning("recommend: could not save for_you_seen for %s", uid, exc_info=True)
-    return len(rc.mark_new(items, prev))
-
-
 def _buy_list() -> list[dict]:
     """Today's Buy List items (cached 900s in its service). Empty when it
-    fails — "Based on your shares" then just leaves nothing out."""
+    fails: the sheet then has no tie line."""
     try:
         from backend.services import buy_list_service
         return buy_list_service.build().get("items") or []
@@ -246,98 +221,23 @@ def _buy_list() -> list[dict]:
         return []
 
 
-@_ttl_cache(900, max_entries=500)
-def _visits(uid: str) -> dict:
-    """{code: {days, last}} — the stock pages this reader opened in the last
-    30 days, from the page views the ping already stores (``user_events``,
-    indexed on user + time). Cached per reader; cleared after every scrape."""
-    since = datetime.now(timezone.utc) - timedelta(days=fy.READ_WINDOW_DAYS)
-    rows = get_db()["user_events"].find(
-        {"user_id": uid, "ts": {"$gte": since}, "path": {"$regex": "^/stock/"}},
-        {"_id": 0, "path": 1, "ts": 1},
-    )
-    return fy.visits_from_events(list(rows))
-
-
-def _reads(user: dict, exclude: set[str], known: set[str], now: datetime) -> list[dict]:
-    uid = user.get("user_id")
-    if not uid:
-        return []
-    try:
-        return fy.read_anchors(_visits(uid), exclude, known, now)
-    except Exception:  # noqa: BLE001 — reads only add ties; never fail the list on them
-        logger.warning("recommend: visits unavailable for %s", uid, exc_info=True)
-        return []
-
-
-def explore_list(p: dict, user: dict, holdings: list[dict], watchlist: list[str],
-                 n: int = fy.N_PICKS, now: Optional[datetime] = None) -> dict:
-    """The page's list before tracking: groups, items, the starter list.
-
-    Never a company on today's Buy List (2026-11-08, user: "2 separate
-    premium lists … may create confusion"), never one the reader owns,
-    follows, read about or hid with "Not for me"."""
-    now = now or datetime.now(timezone.utc)
-    facts, levels = p["facts"], p["levels"]
-    mine = _mine(holdings, watchlist, facts)
-    prof = rc.build_profile(mine, facts, levels)
-    reads = _reads(user, prof["codes"], set(facts), now)
-    hidden = fy.hidden_codes(user.get("for_you_hidden"), now)
-    bl = _buy_list()
-    on = {i["code"] for i in bl}
-    skip = on | prof["codes"] | {r["code"] for r in reads} | hidden
-    cands = [c for c in p["cands"] if c["code"] not in skip]
-    groups, items = fy.build(mine, reads, cands, facts, levels, prof, n)
-    personal = bool(fy.anchors(mine, reads, facts))
-    start = fy.starter([c for c in p["cands"] if c["code"] not in (on | prof["codes"] | hidden)], levels)
-    return {
-        "mode": "personal" if personal else "generic",
-        "based_on": {"held": len(prof["held"]), "watched": len(prof["watched"] - prof["held"]),
-                     "read": len(reads)},
-        "groups": groups,
-        # A reader with nothing to match gets the starter list as the list.
-        "items": items if personal else start,
-        "starter": start,
-        "hidden": len(hidden),
-        "buy_list": {"count": len(bl), "fits": [], "fits_total": 0},
-    }
-
-
-def for_user(user: dict, holdings: Optional[list[dict]] = None, watchlist: Optional[list[str]] = None,
-             n: int = fy.N_PICKS, track: bool = True, top: Optional[int] = None) -> dict:
-    """"Based on your shares" (``/for-you``). ``holdings`` / ``watchlist`` are
-    passed in by the home bundle (already loaded there); other callers leave
-    them None. ``top`` keeps only the first few items (the home row) —
-    ``counts`` and ``groups`` still describe the whole list."""
+def buy_list_ties(user: dict) -> dict[str, dict]:
+    """{Buy List code: its tie to a share this reader owns or watches}."""
+    codes = [i["code"] for i in _buy_list()]
+    if not codes:
+        return {}
     p = explore_pool()
-    if holdings is None:
-        holdings = _load_holdings(user)
-    if watchlist is None:
-        watchlist = _load_watchlist(user)
-    out = explore_list(p, user, holdings, watchlist, n)
-    new = _track(user, out["items"]) if track else 0
-    env = {
-        "as_of": p["as_of"],
-        **out,
-        "traits": [],
-        "funnel": p["funnel"],
-        "new": new,
-        "counts": fy.counts(out["items"]),
-        "note": rc.note(p["funnel"]["passed"], explore=True),
-    }
-    if top is not None:
-        env["items"] = env["items"][:top]
-    return env
+    mine = _mine(_load_holdings(user), _load_watchlist(user), p["facts"])
+    return st.ties(mine, codes, p["facts"], p["levels"])
 
 
-def hide(user: dict, code: str, undo: bool = False) -> list[str]:
-    """"Not for me": hide one company from this reader's list for 90 days
-    (``users.for_you_hidden``), or put it back. Returns the hidden codes."""
-    now = datetime.now(timezone.utc)
-    entries = (fy.unhide(user.get("for_you_hidden"), code) if undo
-               else fy.hide(user.get("for_you_hidden"), code, now))
-    _users().update_one({"user_id": user["user_id"]}, {"$set": {"for_you_hidden": entries}})
-    return sorted(fy.hidden_codes(entries, now))
+def starter_for(user: dict) -> list[dict]:
+    """The empty watchlist's suggestions, free for every reader: never a
+    company on today's Buy List (its names are Premium) or one they own."""
+    p = explore_pool()
+    skip = {i["code"] for i in _buy_list()}
+    skip |= {m["code"] for m in _mine(_load_holdings(user), _load_watchlist(user), p["facts"])}
+    return st.starter([c for c in p["cands"] if c["code"] not in skip], p["levels"])
 
 
 def _list_cands(p: dict) -> Optional[list[dict]]:

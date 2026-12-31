@@ -4,7 +4,7 @@
  * find shares: Lists").
  *
  * Every list of shares on the site — the Buy List, All companies, Results,
- * Based on your shares, the six research reports and the 16 ready lists on
+ * The six research reports and the 16 ready lists on
  * /lists — opens in the same view: one bar (Sector · Share price · Sort by,
  * plus the list's own chips or a search where it has them) over the same rows
  * (# · company + why · price today · the list's key figure). The view is

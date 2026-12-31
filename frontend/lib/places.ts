@@ -16,7 +16,7 @@
  *
  *   Buy List   "What should I buy now?"          the Buy List (+ sell alerts on your shares)
  *   Explore    "Which shares should I look at?"  Explore (/lists) · Company ranking ♛ · All companies ·
- *                                                Sectors · Results · For you · Research
+ *                                                Sectors · Results · Research
  *   Portfolio  "How is my money doing?"          Portfolio · Portfolio builder
  *   Watchlist  "What is happening on my shares?" Watchlist (/my) · Updates (2026-12-06: the
  *                                                Updates tab became Watchlist, Updates a view in it)
@@ -181,16 +181,6 @@ export const PLACES: Place[] = [
         line: { en: "Each company's latest profit", bn: "প্রতিটি কোম্পানির সর্বশেষ আর্থিক ফল" },
         ask: { en: "Who made more profit?", bn: "কোন কোম্পানির মুনাফা বাড়ল?" },
         icon: "results",
-        menu: false,
-      },
-      {
-        key: "foryou",
-        href: "/for-you",
-        name: { en: "For you", bn: "আপনার জন্য" },
-        line: { en: "Companies like the ones you hold", bn: "আপনার শেয়ারের মতো কোম্পানি" },
-        ask: { en: "What else should I look at?", bn: "আর কোন কোম্পানি দেখার মতো?" },
-        icon: "picks",
-        premium: true,
         menu: false,
       },
       {
@@ -365,7 +355,7 @@ export interface MenuGroup {
 }
 
 export const MENU_GROUPS: MenuGroup[] = [
-  { key: "companies", name: { en: "Companies", bn: "কোম্পানি" }, pages: ["ranking", "companies", "sectors", "results", "foryou", "research"] },
+  { key: "companies", name: { en: "Companies", bn: "কোম্পানি" }, pages: ["ranking", "companies", "sectors", "results", "research"] },
   { key: "market", name: { en: "Market", bn: "বাজার" }, pages: ["today", "calendar"] },
   { key: "tools", name: { en: "Tools", bn: "টুলস" }, pages: ["compare", "builder"] },
   { key: "learn", name: { en: "Learn", bn: "শিখুন" }, pages: ["guides", "about"] },

@@ -71,11 +71,6 @@ export const IconStar = (p: { size?: number }) => (
     <polygon points="12 2.5 15 8.8 21.8 9.7 16.9 14.4 18.1 21.2 12 18 5.9 21.2 7.1 14.4 2.2 9.7 9 8.8" />
   </I>
 );
-export const IconSparkle = (p: { size?: number }) => (
-  <I {...p}>
-    <path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2L12 3z" />
-  </I>
-);
 export const IconTrophy = (p: { size?: number }) => (
   <I {...p}>
     <path d="M8 4h8v5a4 4 0 0 1-8 0V4z" />

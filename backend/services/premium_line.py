@@ -10,9 +10,7 @@ compare cap read their numbers from it, and the frontend mirror
 `backend/tests/test_agreement.py`.
 
 Step 1 of the plan is behaviour-neutral: each area carries what a free reader
-sees **today**. The later steps change one area at a time (with its pages),
-and `TARGET` says where each is going, so the distance left is visible in one
-place. Pure: no imports from the rest of the backend.
+sees **today**. Pure: no imports from the rest of the backend.
 """
 from __future__ import annotations
 
@@ -74,16 +72,10 @@ AREAS: dict[str, dict] = {
     "screener_lists": _a("judgement", "count"),
     "saved_screens": _a("judgement", "locked"),
     "buy_list": _a("judgement", "count_one", 1),
-    "for_you": _a("judgement", "count"),
     "research": _a("judgement", "count"),
     "ranking": _a("judgement", "count"),  # 2026-12-06: the order is Premium, the group counts free
     # 2026-11-23: one plan per account, open in full; building again is Premium.
     "portfolio_builder": _a("judgement", "limit", 1),
-}
-
-# Where each area is going (the plan's table). Only the ones that move.
-TARGET: dict[str, dict] = {
-    "for_you": _a("judgement", "count_one", 1),
 }
 
 

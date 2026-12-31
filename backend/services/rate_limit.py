@@ -162,7 +162,6 @@ RULES: list[Rule] = [
     _rule("div-reminders", "POST", r"^/api/user/dividend-reminders", 30, 15),
     _rule("watch-rules", "PUT POST", r"^/api/user/watch-rules/", 30, 15),
     _rule("notifications-seen", "POST", r"^/api/user/notifications/seen$", 30, 15),
-    _rule("for-you-hide", "POST DELETE", r"^/api/user/for-you/hide/", 30, 15),
     # 2026-11-30: "since you last looked" (one per stock page) and "Shares you read".
     _rule("stock-read", "GET", r"^/api/user/(stock-read/|read-shares$)", 60, 20),
     # Portfolio builder: Premium builds as often as they want; this only stops scripts.

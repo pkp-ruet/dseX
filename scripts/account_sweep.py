@@ -68,7 +68,7 @@ rate_limit.is_internal = lambda headers: True
 ENDPOINTS = [
     "/api/auth/me", "/api/user/watchlist", "/api/user/portfolio", "/api/user/portfolio/history",
     "/api/user/portfolio/dividend-year", "/api/user/portfolio/month",
-    "/api/user/portfolio/watch-events", "/api/user/portfolio/portfolios", "/api/user/for-you",
+    "/api/user/portfolio/watch-events", "/api/user/portfolio/portfolios", "/api/user/buy-list-ties", "/api/user/starter-shares",
     "/api/user/portfolio/buy-next", "/api/notifications/me", "/api/user/alerts", "/api/user/home",
     "/api/user/premium/payments", "/api/user/custom-lists", "/api/user/notifications",
     "/api/user/notifications/unread", "/api/user/rank-alerts", "/api/user/dividend-reminders",

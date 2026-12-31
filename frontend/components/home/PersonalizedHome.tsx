@@ -307,7 +307,7 @@ export default function PersonalizedHome() {
         {showStart && shares}
 
         <SectionBoundary where="home:Shortcuts">
-          <Shortcuts lang={lang} lines={shortcutText} crowns={!isPremium} hasShares={!isBrandNew} />
+          <Shortcuts lang={lang} lines={shortcutText} crowns={!isPremium} />
         </SectionBoundary>
 
         <div className="hm-mline">

@@ -142,11 +142,11 @@ const nextConfig: NextConfig = {
       { source: "/top-picks", destination: "/buy-list", permanent: true },
       { source: "/daily-tips", destination: "/buy-list", permanent: true },
       { source: "/buy-sell-signals", destination: "/buy-list", permanent: true },
-      // "Picked for you" became "Discover" (2026-11-08): a list to explore,
-      // not to buy from. Old links, pushes and bookmarks land on the new page.
-      { source: "/picked-for-you", destination: "/for-you", permanent: true },
-      // Discover became "Based on your shares" (2026-11-18).
-      { source: "/discover", destination: "/for-you", permanent: true },
+      // For you (Picked for you, Discover before it) was retired 2027-01-01:
+      // its tie to the reader's shares is a line in the Buy List's sheet.
+      { source: "/for-you", destination: "/buy-list", permanent: true },
+      { source: "/picked-for-you", destination: "/buy-list", permanent: true },
+      { source: "/discover", destination: "/buy-list", permanent: true },
       // TopStock AI was removed (2026-11-23); it sat under Find.
       { source: "/assistant", destination: "/lists", permanent: true },
       // One market page (2026-11-05): DSE today, Market analysis and the

@@ -10,7 +10,7 @@ import { IconInfo } from "@/components/ui/icons";
 import { companyShort, money } from "@/lib/formatters";
 import { trackEvent } from "@/lib/track";
 import { type BuyLabelKey, type BuyList, type BuyListItem } from "@/lib/buy-list";
-import type { BiText } from "@/lib/api";
+import { apiGetBuyListTies, type BiText, type BuyListTie } from "@/lib/api";
 import { hashId } from "@/lib/safe";
 import { usePremium } from "@/lib/premium";
 import { saveWalk } from "@/lib/share-walk";
@@ -104,6 +104,19 @@ export default function BuyListSections({ data }: { data: BuyList }) {
 
   const { isPremium } = usePremium();
   const [open, setOpen] = useState<string | null>(null);
+  // Which of these are in the same business as a share of the reader's
+  // (2027-01-01, from the retired For you page). A failed read shows no line.
+  const [ties, setTies] = useState<Record<string, BuyListTie>>({});
+  useEffect(() => {
+    if (!isPremium) return;
+    let live = true;
+    apiGetBuyListTies()
+      .then((t) => live && setTies(t))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [isPremium]);
   const openShare = useCallback((code: string) => {
     setOpen(code);
     // The sheet's "Read our full analysis" can then walk on to the next share.
@@ -182,7 +195,7 @@ export default function BuyListSections({ data }: { data: BuyList }) {
           ) : null
         }
       >
-        {current && <BuyRowPanel item={current} />}
+        {current && <BuyRowPanel item={current} tie={ties[current.code]} />}
       </Sheet>
     </div>
   );

@@ -47,7 +47,6 @@ export const AREAS = {
   "screener_lists": { "layer": "judgement", "free": "count", "n": null, "per": null },
   "saved_screens": { "layer": "judgement", "free": "locked", "n": null, "per": null },
   "buy_list": { "layer": "judgement", "free": "count_one", "n": 1, "per": null },
-  "for_you": { "layer": "judgement", "free": "count", "n": null, "per": null },
   "research": { "layer": "judgement", "free": "count", "n": null, "per": null },
   "ranking": { "layer": "judgement", "free": "count", "n": null, "per": null },
   "portfolio_builder": { "layer": "judgement", "free": "limit", "n": 1, "per": null }

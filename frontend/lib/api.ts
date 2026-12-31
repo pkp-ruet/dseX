@@ -1904,11 +1904,8 @@ export async function apiSendTestPush(): Promise<PushSendResult> {
 }
 
 // ---------------------------------------------------------------------------
-// Recommendation engine — "Picked for you" + "What to buy next"
-// (backend services/recommend.py; one engine for every personal suggestion).
-// "Picked for you" runs in explore mode since 2026-11-08: strong companies to
-// read about (any price, never one the reader owns or follows, never one on
-// today's Buy List); "What to buy next" keeps the Buy check.
+// Recommendation engine — "What to buy next", the Buy List ties and the
+// empty watchlist's starter shares (backend services/recommend.py).
 // ---------------------------------------------------------------------------
 
 /** A plain {en, bn} pair — every sentence the engine writes comes in both. */
@@ -1988,92 +1985,30 @@ export interface ForYouFunnel {
   checks: { key: string; en: string; bn: string; left: number }[];
 }
 
-/** How a pick on "Based on your shares" is tied to the reader (backend services/for_you.py). */
-export type ForYouPickKind = "stronger" | "like" | "like_other" | "new_business" | "steady_payer" | "starter";
-/** The reader's share a group came from: owned, followed, read about, or a gap in their money. */
-export type ForYouRel = "own" | "follow" | "read" | "gap";
+/** Why a Buy List company is tied to a share the reader owns or watches
+ *  (backend services/share_ties.py): one line in the "See why" sheet. */
+export interface BuyListTie extends BiText {
+  kind: "stronger" | "like";
+  anchor: string;
+  rel: "own" | "watch";
+}
 
-/** One company on "Based on your shares" (2026-11-18). */
-export interface ForYouPick {
+export async function apiGetBuyListTies(): Promise<Record<string, BuyListTie>> {
+  return (await apiAuthFetch<{ ties: Record<string, BuyListTie> }>("/api/user/buy-list-ties")).ties ?? {};
+}
+
+/** A strong, well-known company suggested for an empty watchlist. */
+export interface StarterShare {
   code: string;
   name: string | null;
-  sector: string | null;
-  sector_bn?: string | null;
   price: number | null;
   change_pct: number | null;
-  score: number | null;
-  tier: string;
-  /** The company's group in the ranking's words ("Mostly strong"). */
-  group?: BiText;
-  /** Strong all round. */
-  strong: boolean;
-  kind: ForYouPickKind;
-  /** The reader's share it came from ("Stronger than ACI"), null for a gap or the starter list. */
-  anchor: string | null;
-  rel: ForYouRel | null;
-  /** The group it sits in (`ForYouGroup.key`). */
-  group_key: string | null;
-  tag_en: string;
-  tag_bn: string;
-  /** Why it fits the reader, in words about their own share. */
   why_en: string;
   why_bn: string;
-  /** What it has in common with their share (never a repeat of the sentence). */
-  chips: (BiText & { tone: "good" | "neutral" })[];
-  /** The small line over the chips ("In common with GP"), null when none. */
-  chips_label?: BiText | null;
-  conviction: number | null;
-  /** Not in the reader's list on the previous day. */
-  new: boolean;
 }
 
-/** One of the reader's shares (or a gap in their money) and what it led to. */
-export interface ForYouGroup {
-  key: string;
-  rel: ForYouRel;
-  anchor: string | null;
-  anchor_name: string | null;
-  /** Days the reader opened the share's page this month (read groups). */
-  days: number | null;
-  /** The reason a free reader sees: about their own share, never a pick's name. */
-  line: BiText;
-  n: number;
-  codes: string[];
-  /** Each pick's business, shown on a free reader's locked rows. */
-  sectors: BiText[];
-}
-
-export interface ForYou {
-  as_of: string | null;
-  /** personal = tied to the reader's shares; generic = no shares yet (the starter list). */
-  mode: "personal" | "generic";
-  based_on: { held: number; watched: number; read?: number };
-  traits?: unknown[];
-  funnel: ForYouFunnel;
-  groups?: ForYouGroup[];
-  items: ForYouPick[];
-  /** Strong, well-known companies to start with — free for every reader. */
-  starter?: ForYouPick[];
-  /** How many picks are new since the previous day. */
-  new: number;
-  /** The whole list counted — the home bundle carries only the top three items. */
-  counts?: { total: number; new: number; own: number; strong: number };
-  /** Set when few (or no) stocks pass every check — the bar is never lowered. */
-  note: BiText | null;
-  /** Companies hidden with "Not for me". */
-  hidden?: number;
-  buy_list?: { count: number; fits: { code: string; name: string | null }[]; fits_total: number };
-}
-
-export async function apiGetForYou(): Promise<ForYou> {
-  return apiAuthFetch<ForYou>("/api/user/for-you");
-}
-
-/** "Not for me": hide a company from the reader's list for 90 days (`undo` puts it back). */
-export async function apiHideForYou(code: string, undo = false): Promise<{ hidden: string[] }> {
-  return apiAuthFetch<{ hidden: string[] }>(`/api/user/for-you/hide/${encodeURIComponent(code)}`, {
-    method: undo ? "DELETE" : "POST",
-  });
+export async function apiGetStarterShares(): Promise<StarterShare[]> {
+  return (await apiAuthFetch<{ items: StarterShare[] }>("/api/user/starter-shares")).items ?? [];
 }
 
 export type BuyNextKind = "swap" | "dividend" | "new_sector" | "spread" | "fit" | "add_more";

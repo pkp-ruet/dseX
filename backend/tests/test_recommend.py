@@ -312,33 +312,6 @@ def test_same_inputs_give_the_same_order_ties_by_score_then_code():
 
 
 # ---------------------------------------------------------------------------
-# "New today" + notes
-# ---------------------------------------------------------------------------
-
-def test_new_marks_only_against_the_previous_days_list():
-    doc, prev = rc.seen_update(None, "2026-10-28", ["A", "B"])
-    assert doc == {"day": "2026-10-28", "codes": ["A", "B"], "prev": None} and prev is None
-    assert rc.mark_new([{"code": "A", "new": False}], prev) == []
-
-    doc, prev = rc.seen_update(doc, "2026-10-29", ["A", "C"])
-    assert prev == ["A", "B"] and doc["prev"] == ["A", "B"]
-    items = [{"code": "A", "new": False}, {"code": "C", "new": False}]
-    assert rc.mark_new(items, prev) == ["C"] and items[1]["new"]
-
-    # Later the same day: nothing to write, still diffed against yesterday.
-    same, prev2 = rc.seen_update(doc, "2026-10-29", ["A", "C"])
-    assert same is None and prev2 == ["A", "B"]
-    moved, prev3 = rc.seen_update(doc, "2026-10-29", ["C", "D"])
-    assert moved["prev"] == ["A", "B"] and prev3 == ["A", "B"]
-
-
-def test_note_says_when_few_pass_and_never_lowers_the_bar():
-    assert rc.note(0)["en"].startswith("No stock passes")
-    assert "Only 6 stocks" in rc.note(6)["en"]
-    assert rc.note(rc.FEW_PASS) is None
-
-
-# ---------------------------------------------------------------------------
 # Portfolio — what to buy next
 # ---------------------------------------------------------------------------
 
@@ -462,9 +435,3 @@ def test_explore_reasons_tied_to_their_stocks_say_the_group_without_a_price():
     assert it["kind"] == "similar"
     assert it["why_en"] == "It is in the same business as GP, which you own. We grade it mostly strong."
     assert "দাম" not in it["why_bn"]
-
-
-def test_explore_note_speaks_of_companies_not_cheaper_prices():
-    assert "cheaper" not in rc.note(0, explore=True)["en"]
-    assert rc.note(4, explore=True)["en"].startswith("Only 4 companies")
-    assert rc.note(40, explore=True) is None

@@ -76,8 +76,8 @@ const SECTIONS: { key: string; h: string; hBn: string; body: { en: string; bn: s
     hBn: "আপনি যা যোগ করেন",
     body: [
       {
-        en: "The shares on your watchlist (with the day and price you added each one), your portfolios (shares, buys, sales, dividends and bonus shares, and the fee and tax rates you set), your price alerts and dividend reminders, your saved screener lists, the companies you hide from For you, and which free analyses you opened. We use them to show you your pages and to send the updates you asked for.",
-        bn: "ওয়াচলিস্টের শেয়ার (প্রতিটি যোগ করার তারিখ ও দামসহ), আপনার পোর্টফোলিও (শেয়ার, কেনা-বেচা, ডিভিডেন্ড ও বোনাস শেয়ার, এবং আপনার নির্ধারণ করা ফি ও করের হার), প্রাইস অ্যালার্ট ও ডিভিডেন্ডের রিমাইন্ডার, স্ক্রিনারে সেভ করা তালিকা, “আপনার জন্য” পেজ থেকে লুকানো কোম্পানি এবং কোন কোন ফ্রি বিশ্লেষণ আপনি খুলেছেন। এসব তথ্য দিয়ে আমরা আপনার পেজগুলো দেখাই এবং আপনার চাওয়া আপডেট পাঠাই।",
+        en: "The shares on your watchlist (with the day and price you added each one), your portfolios (shares, buys, sales, dividends and bonus shares, and the fee and tax rates you set), your price alerts and dividend reminders, your saved screener lists, and which free analyses you opened. We use them to show you your pages and to send the updates you asked for.",
+        bn: "ওয়াচলিস্টের শেয়ার (প্রতিটি যোগ করার তারিখ ও দামসহ), আপনার পোর্টফোলিও (শেয়ার, কেনা-বেচা, ডিভিডেন্ড ও বোনাস শেয়ার, এবং আপনার নির্ধারণ করা ফি ও করের হার), প্রাইস অ্যালার্ট ও ডিভিডেন্ডের রিমাইন্ডার, স্ক্রিনারে সেভ করা তালিকা এবং কোন কোন ফ্রি বিশ্লেষণ আপনি খুলেছেন। এসব তথ্য দিয়ে আমরা আপনার পেজগুলো দেখাই এবং আপনার চাওয়া আপডেট পাঠাই।",
       },
     ],
   },
@@ -98,8 +98,8 @@ const SECTIONS: { key: string; h: string; hBn: string; body: { en: string; bn: s
     hBn: "আপনি সাইটটি কীভাবে ব্যবহার করেন",
     body: [
       {
-        en: "When you are signed in, we note which pages you open, and keep that for 90 days. It tells us which features people use, and lets For you suggest companies like the shares you read about. We also count how often each stock page is opened, without keeping who opened it.",
-        bn: "সাইন ইন করা অবস্থায় আপনি কোন কোন পেজ খোলেন, তা আমরা লিখে রাখি এবং 90 দিন সংরক্ষণ করি। এ থেকে বোঝা যায় পাঠকেরা কোন সুবিধাগুলো ব্যবহার করেন, আর “আপনার জন্য” পেজ আপনার পড়া শেয়ারের মতো কোম্পানি দেখাতে পারে। প্রতিটি শেয়ারের পেজ কতবার খোলা হলো, তাও আমরা গুনি, তবে কে খুলেছেন তা রাখি না।",
+        en: "When you are signed in, we note which pages you open, and keep that for 90 days. It tells us which features people use, and lets us show the shares you opened lately. We also count how often each stock page is opened, without keeping who opened it.",
+        bn: "সাইন ইন করা অবস্থায় আপনি কোন কোন পেজ খোলেন, তা আমরা লিখে রাখি এবং 90 দিন সংরক্ষণ করি। এ থেকে বোঝা যায় পাঠকেরা কোন সুবিধাগুলো ব্যবহার করেন, আর আপনার সম্প্রতি দেখা শেয়ারগুলো দেখানো যায়। প্রতিটি শেয়ারের পেজ কতবার খোলা হলো, তাও আমরা গুনি, তবে কে খুলেছেন তা রাখি না।",
       },
       {
         en: "If you send us feedback, a review or a payment problem, we keep what you wrote. A review appears on our homepage only if we choose to show it, with the name on your account.",

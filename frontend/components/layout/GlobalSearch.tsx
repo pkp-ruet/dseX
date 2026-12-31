@@ -54,6 +54,7 @@ const PAGE_KEYS: Record<string, string[]> = {
     "ডিভিডেন্ড", "রেকর্ড ডেট", "ক্যালেন্ডার", "তারিখ", "এজিএম"],
   sectors: ["sector", "industry", "industries", "সেক্টর"],
   buylist: ["buy", "buy list", "buy signal", "signals", "what to buy", "best shares", "best stocks", "undervalued",
+    "for you", "recommend", "recommendation", "suggest", "picks", "ideas", "আপনার জন্য", "পরামর্শ",
     "কেনার তালিকা", "কী কিনব", "কোন শেয়ার কিনব", "সিগন্যাল"],
   builder: ["portfolio builder", "build portfolio", "build a portfolio", "invest", "invest money", "how to invest",
     "1 lakh", "lakh", "plan", "where to invest", "বিনিয়োগ", "টাকা", "পোর্টফোলিও বানান", "কোথায় বিনিয়োগ"],
@@ -71,8 +72,6 @@ const PAGE_KEYS: Record<string, string[]> = {
   shares: ["my shares", "watchlist", "watch", "follow", "watch rules", "rules", "watch this share", "alert", "alerts",
     "price alert", "target", "tell me when", "আমার শেয়ার", "ওয়াচলিস্ট", "নিয়ম", "নজর", "অ্যালার্ট", "প্রাইস অ্যালার্ট"],
   updates: ["notification", "notifications", "inbox", "bell", "updates", "নোটিফিকেশন", "আপডেট"],
-  foryou: ["for you", "based on", "picked", "picks", "similar", "like my shares", "discover", "explore",
-    "recommend", "recommendation", "suggest", "watch next", "ideas", "আপনার জন্য", "বাছাই", "মতো শেয়ার", "পরামর্শ"],
   guides: ["learn", "guide", "guides", "beginner", "how to", "tutorial", "blog", "শিখুন", "গাইড", "নতুন"],
   about: ["about", "how we score", "method", "grade", "methodology", "পদ্ধতি", "গ্রেড", "আমাদের সম্পর্কে"],
 };

@@ -20,7 +20,7 @@ import {
   type BuyListItem,
   type BuyListNext,
 } from "@/lib/buy-list";
-import type { BiText } from "@/lib/api";
+import type { BiText, BuyListTie } from "@/lib/api";
 
 const TIERS = new Set(["excellent", "good", "average", "weak"]);
 
@@ -83,8 +83,9 @@ function NextLine({ n }: { n: BuyListNext }) {
  *  price. need to tell more about the company"): three short blocks in a fixed
  *  order — the company (its four checks in words and its record), today's
  *  price (one sentence and the three checks), what's coming up — then our
- *  analysis (and for a "Wait" share an alert at the price that ends the wait). */
-export function BuyRowPanel({ item }: { item: BuyListItem }) {
+ *  analysis. `tie` = the reader's own share in the same business, in words
+ *  (2027-01-01), under the company (and for a "Wait" share an alert at the price that ends the wait). */
+export function BuyRowPanel({ item, tie }: { item: BuyListItem; tie?: BuyListTie }) {
   const wait = item.label?.key === "wait" ? item.label.wait_for : null;
   const checks = item.checks ?? {};
   const hasChecks = Object.keys(checks).length > 0;
@@ -135,6 +136,23 @@ export function BuyRowPanel({ item }: { item: BuyListItem }) {
           </p>
         )}
       </section>
+
+      {tie && (
+        <section className="blx-blk" aria-label="You and this company">
+          <div className="blx-blk-h">
+            <h4>
+              {tie.rel === "own" ? (
+                <T en="Beside a share you own" bn="আপনার শেয়ারের পাশে" />
+              ) : (
+                <T en="Beside a share you watch" bn="ওয়াচলিস্টের শেয়ারের পাশে" />
+              )}
+            </h4>
+          </div>
+          <p className="blx-blk-line">
+            <T en={tie.en} bn={tie.bn} />
+          </p>
+        </section>
+      )}
 
       {rulers.length > 0 && (
         <section className="blx-blk" aria-label="Today's price">

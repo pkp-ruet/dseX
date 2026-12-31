@@ -15,7 +15,6 @@ import {
   IconInfo,
   IconList,
   IconPie,
-  IconSparkle,
   IconStar,
   IconTrophy,
 } from "@/components/ui/icons";
@@ -37,7 +36,6 @@ export const PAGE_ICON: Record<string, ComponentType<{ size?: number }>> = {
   watchlist: IconStar,
   updates: IconBell,
   rules: IconEye,
-  foryou: IconSparkle,
   guides: IconCap,
   about: IconInfo,
 };

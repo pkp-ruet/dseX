@@ -60,8 +60,8 @@ export default function GuestHome({ d }: { d: GuestHomeData }) {
         <GuestBand money={d.money} analyses={d.analyses} when={d.when} />
       </div>
       <TBlock
-        en={<Shortcuts lang="en" lines={lines} crowns hasShares={false} />}
-        bn={<Shortcuts lang="bn" lines={lines} crowns hasShares={false} />}
+        en={<Shortcuts lang="en" lines={lines} crowns />}
+        bn={<Shortcuts lang="bn" lines={lines} crowns />}
       />
       <div className="hm-mline">
         <TBlock

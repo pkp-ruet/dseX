@@ -24,12 +24,10 @@ export type Bi = { en: string; bn: string };
  *  of trips, Results 2.3, Calendar 2.3, Market today 1.5, For you 1.5; Compare
  *  1.1, the builder 0.8 and Sectors 0.2 left — they live in the menu, on every
  *  share's page and lists, and on the portfolio). Each icon shows one short
- *  line under its name that changes daily (`shortcutLines`). */
-export const SHORTCUTS = ["today", "results", "calendar", "ranking", "foryou"] as const;
-/** Guests and accounts that own and watch nothing (2026-12-24): For you means
- *  nothing before there are shares, so All companies stands in its place. */
-export const SHORTCUTS_NO_SHARES = ["today", "results", "calendar", "ranking", "companies"] as const;
-export type ShortcutKey = (typeof SHORTCUTS)[number] | (typeof SHORTCUTS_NO_SHARES)[number];
+ *  line under its name that changes daily (`shortcutLines`).
+ *  2027-01-01: For you was retired; All companies has its place for everyone. */
+export const SHORTCUTS = ["today", "results", "calendar", "ranking", "companies"] as const;
+export type ShortcutKey = (typeof SHORTCUTS)[number];
 
 /** Premium pages whose shortcut wears no crown: the calendar's next 7 days
  *  are free, and that is what its number counts. */
@@ -47,8 +45,7 @@ export interface ShortcutLine {
 
 /** One line under each icon, only from what is known today. Market today
  *  takes how many shares rose (2026-12-24: the market line right under the
- *  shortcuts says the DSEX move); the others come from `/api/home/today`. For you has no count on the home (the
- *  recommendation engine stays off the home load), so it says what it is. */
+ *  shortcuts says the DSEX move); the others come from `/api/home/today`. */
 export function shortcutLines(
   d: HomeToday | null | undefined,
   index?: { up_count: number | null; down_count: number | null } | null,
@@ -86,11 +83,6 @@ export function shortcutLines(
       tone: "plain",
     };
   }
-  out.foryou = {
-    text: { en: "Like your shares", bn: "আপনার শেয়ারের মতো" },
-    say: { en: "companies like your shares", bn: "আপনার শেয়ারের মতো কোম্পানি" },
-    tone: "muted",
-  };
   out.companies = {
     text: { en: "Free", bn: "ফ্রি" },
     say: { en: "every DSE company, free", bn: "ডিএসইর সব কোম্পানি, বিনা খরচে" },

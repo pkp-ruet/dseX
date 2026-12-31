@@ -46,7 +46,7 @@ export const PROMISES: Bi[] = [
 
 export type FeatureKey =
   | "sell" | "analysis" | "portfolio" | "dividends" | "buylist" | "screener"
-  | "compare" | "alerts" | "news" | "foryou" | "research" | "portfolios" | "ranking";
+  | "compare" | "alerts" | "news" | "research" | "portfolios" | "ranking";
 
 /** One row of "What you get": the name and one short line. No "Free: …" tag
  *  since 2026-11-26 (the list says what Premium opens, nothing more). */
@@ -104,14 +104,6 @@ export const FEATURES: Feature[] = [
     line: {
       en: "16 ready lists, from good cash dividends to the 52-week low, with a daily alert on the ones you watch.",
       bn: "ভালো নগদ ডিভিডেন্ড থেকে 52 সপ্তাহের সর্বনিম্ন দাম পর্যন্ত 16টি তৈরি তালিকা। যে তালিকায় নজর রাখেন, তার প্রতিদিনের অ্যালার্ট পাবেন।",
-    },
-  },
-  {
-    key: "foryou",
-    name: { en: "Based on your shares", bn: "আপনার শেয়ার দেখে বাছাই" },
-    line: {
-      en: "Companies picked to match the shares you own and follow.",
-      bn: "আপনার কেনা ও ওয়াচলিস্টের শেয়ারের সঙ্গে মিলিয়ে বাছাই করা কোম্পানি।",
     },
   },
   {

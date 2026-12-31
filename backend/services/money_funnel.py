@@ -58,7 +58,7 @@ SOURCE_LABELS = {
     "ranking": "Company ranking",
     "compare": "Compare",
     "lists": "Lists",
-    "for-you": "For you",
+    "for-you": "For you (retired)",
     "research": "Research",
     "updates": "Updates",
     "watchlist": "Watchlist",

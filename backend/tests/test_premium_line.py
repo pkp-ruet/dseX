@@ -4,19 +4,12 @@ from backend.services import premium_line as pl
 
 
 def test_every_area_has_a_layer_a_shape_and_the_numbers_it_needs():
-    for table in (pl.AREAS, pl.TARGET):
-        for key, a in table.items():
-            assert a["layer"] in pl.LAYERS, key
-            assert a["free"] in pl.SHAPES, key
-            assert a["per"] in pl.PERIODS, key
-            needs_n = a["free"] in ("limit", "meter", "week", "count_one")
-            assert (isinstance(a["n"], int) and a["n"] >= 0) if needs_n else a["n"] is None, key
-
-
-def test_targets_are_known_areas_in_the_same_layer():
-    for key, a in pl.TARGET.items():
-        assert key in pl.AREAS, key
-        assert a["layer"] == pl.AREAS[key]["layer"], key
+    for key, a in pl.AREAS.items():
+        assert a["layer"] in pl.LAYERS, key
+        assert a["free"] in pl.SHAPES, key
+        assert a["per"] in pl.PERIODS, key
+        needs_n = a["free"] in ("limit", "meter", "week", "count_one")
+        assert (isinstance(a["n"], int) and a["n"] >= 0) if needs_n else a["n"] is None, key
 
 
 def test_every_layer_has_words_in_both_languages():
@@ -42,7 +35,6 @@ def test_free_n_reads_the_shape():
     assert pl.free_n("company_list") is None  # open: no cap
     assert pl.free_n("ranking") == 0  # 2026-12-06: the group counts only
     assert pl.free_n("brief") == 0  # locked
-    assert pl.free_n("for_you") == 0  # only a count
     assert pl.free_n("analysis") == 3
 
 

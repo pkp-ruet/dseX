@@ -24,7 +24,6 @@ const FREE_PART: Record<string, Bi> = {
   buylist: { en: "1 share a day free", bn: "দিনে 1টি শেয়ার ফ্রি" },
   lists: { en: "How many each list has, free", bn: "প্রতিটি তালিকার সংখ্যা ফ্রি" },
   research: { en: "Key numbers free", bn: "মূল সংখ্যাগুলো ফ্রি" },
-  foryou: { en: "How many, free", bn: "সংখ্যা ফ্রি" },
 };
 const FREE_WORD: Record<string, Bi> = {
   rules: { en: `${RULES} free`, bn: `${RULES}টি ফ্রি` },
@@ -53,7 +52,7 @@ const PREMIUM_LIST: Bi[] = [
   { en: "The full check of your portfolio", bn: "আপনার পোর্টফোলিওর পূর্ণ মূল্যায়ন" },
   { en: "Every update on your shares the same evening, and a 9 AM brief", bn: "আপনার শেয়ারের সব আপডেট সেদিন সন্ধ্যাতেই, সঙ্গে সকাল 9টার ব্রিফ" },
   { en: "The whole dividend calendar, with reminders", bn: "পুরো ডিভিডেন্ড ক্যালেন্ডার, রিমাইন্ডারসহ" },
-  { en: "Our research reports, our lists of shares, and companies picked from your shares", bn: "আমাদের গবেষণা রিপোর্ট, শেয়ারের তালিকা ও আপনার শেয়ার দেখে বাছাই করা কোম্পানি" },
+  { en: "Our research reports and our lists of shares", bn: "আমাদের গবেষণা রিপোর্ট ও শেয়ারের তালিকা" },
 ];
 
 /** Why a visitor came, and the one page that answers it. */
