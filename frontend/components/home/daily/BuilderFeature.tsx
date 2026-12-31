@@ -28,7 +28,7 @@ export function builderWords(kept: boolean, firstFree: boolean): { title: Bi; li
 /**
  * The portfolio builder's small card on the guest home (2026-12-20, user: "its
  * hard to find. make a promotion in homepage"; small since 2026-12-24). On the
- * signed-in home it is the first row of `ExploreIntro` since 2027-01-01. No
+ * signed-in home it is a shortcut, or a new account's first `ExploreIntro` row (2027-01-01). No
  * price, no crown, no fetch.
  */
 export default function BuilderFeature({ lang }: { lang: Lang }) {

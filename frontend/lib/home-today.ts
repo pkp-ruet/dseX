@@ -25,9 +25,13 @@ export type Bi = { en: string; bn: string };
  *  1.1, the builder 0.8 and Sectors 0.2 left — they live in the menu, on every
  *  share's page and lists, and on the portfolio). Each icon shows one short
  *  line under its name that changes daily (`shortcutLines`).
- *  2027-01-01: For you was retired; All companies has its place for everyone. */
-export const SHORTCUTS = ["today", "results", "calendar", "ranking", "companies"] as const;
-export type ShortcutKey = (typeof SHORTCUTS)[number];
+ *  2027-01-01: For you was retired and the Portfolio builder has its place
+ *  (readers went there from a link far down the home more often than to three
+ *  of the shortcuts). */
+export const SHORTCUTS = ["today", "results", "calendar", "ranking", "builder"] as const;
+/** Guests and new accounts: somewhere to browse before they have shares. */
+export const SHORTCUTS_NO_SHARES = ["today", "results", "calendar", "ranking", "companies"] as const;
+export type ShortcutKey = (typeof SHORTCUTS)[number] | (typeof SHORTCUTS_NO_SHARES)[number];
 
 /** Premium pages whose shortcut wears no crown: the calendar's next 7 days
  *  are free, and that is what its number counts. */
@@ -49,6 +53,8 @@ export interface ShortcutLine {
 export function shortcutLines(
   d: HomeToday | null | undefined,
   index?: { up_count: number | null; down_count: number | null } | null,
+  /** The reader has built a plan; their first one is still free. */
+  builder?: { kept: boolean; free: boolean },
 ): Partial<Record<ShortcutKey, ShortcutLine>> {
   const out: Partial<Record<ShortcutKey, ShortcutLine>> = {};
   const rose = index?.up_count ?? 0;
@@ -83,6 +89,12 @@ export function shortcutLines(
       tone: "plain",
     };
   }
+  const plan: Bi = builder?.kept
+    ? { en: "Open my plan", bn: "আমার প্ল্যান খুলুন" }
+    : builder?.free
+      ? { en: "First plan free", bn: "প্রথম প্ল্যান ফ্রি" }
+      : { en: "Plan your money", bn: "বিনিয়োগ সাজান" };
+  out.builder = { text: plan, say: plan, tone: "muted" };
   out.companies = {
     text: { en: "Free", bn: "ফ্রি" },
     say: { en: "every DSE company, free", bn: "ডিএসইর সব কোম্পানি, বিনা খরচে" },

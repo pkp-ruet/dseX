@@ -12,13 +12,15 @@ type Bi = { en: string; bn: string };
  * each row opens what it names; before, the rows looked like links and only a
  * big "Open Explore" button worked. The guest home has three choices instead
  * (`NewHere`). The portfolio builder is its first row since 2027-01-01, in
- * the place of "Our picks", which repeated the Buy List card. No crowns or price: the home keeps one Premium card.
+ * the place of "Our picks", which repeated the Buy List card;
+ * only for a new account, since other readers have it in the shortcuts. No crowns or price: the home keeps one Premium card.
  */
 export default function ExploreIntro({
   lang,
   today,
   builderKept,
   builderFree,
+  showBuilder,
 }: {
   lang: Lang;
   today?: HomeToday | null;
@@ -26,6 +28,8 @@ export default function ExploreIntro({
   builderKept: boolean;
   /** Their first plan is still free. */
   builderFree: boolean;
+  /** The shortcuts don't carry the builder (a new account). */
+  showBuilder: boolean;
 }) {
   const bn = lang === "bn";
   const pick = (b: Bi) => (bn ? b.bn : b.en);
@@ -34,12 +38,9 @@ export default function ExploreIntro({
   const universe = bl?.universe ?? today?.ranking?.total ?? null;
 
   const rows: { key: string; href: string; Icon: typeof IconList; title: Bi; line: Bi }[] = [
-    {
-      key: "builder",
-      href: BUILDER_HREF,
-      Icon: IconBlocks,
-      ...builderWords(builderKept, builderFree),
-    },
+    ...(showBuilder
+      ? [{ key: "builder", href: BUILDER_HREF, Icon: IconBlocks, ...builderWords(builderKept, builderFree) }]
+      : []),
     {
       key: "wants",
       href: "/lists#wants",
@@ -82,7 +83,7 @@ export default function ExploreIntro({
           {bn ? "পরের শেয়ারটি খুঁজুন" : "Find your next share"}
         </h2>
       </div>
-      <ul className="hm-tcard hm-doors hm-doors--two">
+      <ul className={`hm-tcard hm-doors ${rows.length === 3 ? "hm-doors--three" : "hm-doors--two"}`}>
         {rows.map((r) => (
           <li key={r.key}>
             <HomeDoor href={r.href} Icon={r.Icon} title={pick(r.title)} line={pick(r.line)} card={r.key === "builder" ? (builderKept ? "builder-open" : "builder-start") : `explore-${r.key}`} tone={r.key === "builder" ? "info" : "primary"} />

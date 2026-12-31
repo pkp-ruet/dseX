@@ -869,13 +869,13 @@ html[data-signed-in="1"] .home-landing { display: none; }
 
 /* The shortcuts: each in its own colour, like the bottom bar (`data-card`
    names the page): Market today blue, Results teal, Calendar green, Company
-   ranking bronze, All companies amber. A tinted tile, the icon in the colour, a
+   ranking bronze, the builder / All companies amber. A tinted tile, the icon in the colour, a
    deeper tint on hover. */
 .hm-sc-a { --sc: var(--primary); }
 .hm-sc-a[data-card="shortcut-results"] { --sc: var(--info); }
 .hm-sc-a[data-card="shortcut-calendar"] { --sc: var(--positive); }
 .hm-sc-a[data-card="shortcut-ranking"] { --sc: var(--warm); }
-.hm-sc-a[data-card="shortcut-companies"] { --sc: var(--watch); }
+.hm-sc-a:is([data-card="shortcut-builder"], [data-card="shortcut-companies"]) { --sc: var(--watch); }
 .hm-sc-ic {
   background: color-mix(in srgb, var(--sc) 13%, var(--surface));
   color: var(--sc);

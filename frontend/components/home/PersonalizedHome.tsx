@@ -239,9 +239,11 @@ export default function PersonalizedHome() {
   const watched = useMemo(() => codes.map((c) => c.toUpperCase()).filter((c) => !held.includes(c)), [codes, held]);
   // A day-old copy from the device would show yesterday's week as today's.
   const todayFresh = today && today.as_of === isoToday ? today : null;
+  const builderKept = (user?.builder?.count ?? 0) > 0;
+  const builderFree = !user?.builder?.free_used;
   const shortcutText = useMemo(
-    () => safely(() => shortcutLines(todayFresh, marketIndex), {}, "home:shortcuts"),
-    [todayFresh, marketIndex],
+    () => safely(() => shortcutLines(todayFresh, marketIndex, { kept: builderKept, free: builderFree && !isPremium }), {}, "home:shortcuts"),
+    [todayFresh, marketIndex, builderKept, builderFree, isPremium],
   );
 
   const shares = !isBrandNew && (
@@ -259,6 +261,20 @@ export default function PersonalizedHome() {
         todayIso={isoToday}
       />
     </SectionBoundary>
+  );
+
+  const marketLine = (
+    <div className="hm-mline">
+      <SectionBoundary where="home:MarketLine">
+        <MarketLine
+          index={marketIndex}
+          mood={marketState?.mood ?? null}
+          history={marketState?.history ?? null}
+          movers={todayFresh?.movers}
+          lang={lang}
+        />
+      </SectionBoundary>
+    </div>
   );
 
   // One delegated listener: any link tapped inside a `[data-card]` wrapper
@@ -295,34 +311,24 @@ export default function PersonalizedHome() {
           </SectionBoundary>
         </div>
 
-        {/* Order (2026-12-24, the homepage mockup, "Build all eight"): the
-            shortcuts and the market in one line, the reader's own shares, then
-            the Buy List and the rest. A new account starts with five shares to
+        {/* Order (2027-01-01, user: "Move and swap"): the market in one
+            line, the reader's own shares, the shortcuts under them, then the
+            Buy List and the rest: most readers come for their own shares. A new account starts with five shares to
             watch, and its own shares appear right under them. */}
         {showStart && (
           <SectionBoundary where="home:WatchAFew">
             <WatchAFew lang={lang} codes={codes} priceMap={priceMap} />
           </SectionBoundary>
         )}
-        {showStart && shares}
+        {!showStart && marketLine}
+
+        {shares}
 
         <SectionBoundary where="home:Shortcuts">
-          <Shortcuts lang={lang} lines={shortcutText} crowns={!isPremium} />
+          <Shortcuts lang={lang} lines={shortcutText} crowns={!isPremium} hasShares={!showStart} />
         </SectionBoundary>
 
-        <div className="hm-mline">
-          <SectionBoundary where="home:MarketLine">
-            <MarketLine
-              index={marketIndex}
-              mood={marketState?.mood ?? null}
-              history={marketState?.history ?? null}
-              movers={todayFresh?.movers}
-              lang={lang}
-            />
-          </SectionBoundary>
-        </div>
-
-        {!showStart && shares}
+        {showStart && marketLine}
 
         {/* The Buy List, featured near the top (2026-12-06). */}
         <SectionBoundary where="home:BuyListFeature">
@@ -359,8 +365,9 @@ export default function PersonalizedHome() {
           <ExploreIntro
             lang={lang}
             today={todayFresh}
-            builderKept={(user?.builder?.count ?? 0) > 0}
-            builderFree={!user?.builder?.free_used}
+            builderKept={builderKept}
+            builderFree={builderFree}
+            showBuilder={showStart}
           />
         </SectionBoundary>
 
