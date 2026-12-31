@@ -592,6 +592,31 @@ def adjust_price_rows(rows: list[dict], actions: list[dict]) -> list[dict]:
     return out
 
 
+MONTH_LINE_DAYS = 31
+
+
+@_ttl_cache(900, prices=True)
+def load_month_lines() -> dict[str, list[float]]:
+    """{code: official closes of the last month, oldest first, on today's
+    footing} for the small lines on the home's share rows. One aggregation for
+    every company (~400 codes x ~22 days); codes under two closes are left out."""
+    db = get_db()
+    latest = db.stock_prices.find_one({}, {"date": 1}, sort=[("date", -1)])
+    if not latest:
+        return {}
+    since = (datetime.fromisoformat(str(latest["date"])[:10]) - timedelta(days=MONTH_LINE_DAYS)).strftime("%Y-%m-%d")
+    acts = load_settled_actions()
+    out: dict[str, list[float]] = {}
+    for g in db.stock_prices.aggregate([
+        {"$match": {"date": {"$gte": since}, "ltp": {"$gt": 0}}},
+        {"$group": {"_id": "$trading_code", "rows": {"$push": {"date": "$date", "ltp": CLOSE_EXPR}}}},
+    ]).batch_size(100):
+        rows = sorted((r for r in g["rows"] if r.get("ltp")), key=lambda r: str(r["date"]))
+        if len(rows) >= 2:
+            out[g["_id"]] = [r["ltp"] for r in adjust_price_rows(rows, acts.get(g["_id"]) or [])]
+    return out
+
+
 @_ttl_cache(900)
 def load_corporate_actions(days: int = 400) -> dict[str, list[dict]]:
     """{code: [{record_date 'YYYY-MM-DD', cash_pct, stock_pct, cash_ps}]} for

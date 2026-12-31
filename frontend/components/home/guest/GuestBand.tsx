@@ -2,7 +2,8 @@ import Link from "@/components/ui/Link";
 import { T } from "@/components/i18n/T";
 import { IconChevronRight } from "@/components/ui/icons";
 import { GuestAsk, GuestSearch } from "@/components/home/guest/GuestAsk";
-import { EXAMPLE_TAG, type GuestMoney } from "@/lib/guest-home";
+import GuestAnalysis from "@/components/home/guest/GuestAnalysis";
+import { EXAMPLE_TAG, type GuestAnalysisRow, type GuestMoney } from "@/lib/guest-home";
 import { takaGroup } from "@/lib/formatters";
 import { SHOWCASE } from "@/lib/premium-line";
 import Chip from "@/components/ui/Chip";
@@ -19,7 +20,15 @@ function signedTaka(v: number): string {
  * sees their portfolio button — the sample portfolio at today's prices,
  * tagged as an example. The h1 here is the page's h1 for search.
  */
-export default function GuestBand({ money, when }: { money: GuestMoney | null; when: "today" | "last" }) {
+export default function GuestBand({
+  money,
+  analyses,
+  when,
+}: {
+  money: GuestMoney | null;
+  analyses: GuestAnalysisRow[];
+  when: "today" | "last";
+}) {
   return (
     <div className="hm-band hm-band--guest" data-card="guest-band">
       <div className="hm-g-band">
@@ -42,15 +51,23 @@ export default function GuestBand({ money, when }: { money: GuestMoney | null; w
           <div className="hm-g-find">
             <GuestSearch />
             <p className="hm-g-small">
-              <T en="Or read our full analysis of one of these, free" bn="অথবা এগুলোর যেকোনোটির পূর্ণ বিশ্লেষণ পড়ুন, বিনা খরচে" />
+              {analyses.length > 0 ? (
+                <T en="Or pick a share and see what we say about it" bn="অথবা একটি শেয়ার বেছে দেখুন, আমরা কী বলি" />
+              ) : (
+                <T en="Or read our full analysis of one of these, free" bn="অথবা এগুলোর যেকোনোটির পূর্ণ বিশ্লেষণ পড়ুন, বিনা খরচে" />
+              )}
             </p>
-            <ul className="hm-g-chips">
-              {SHOWCASE.map((code) => (
-                <li key={code} data-card="guest-showcase">
-                  <Chip href={`/stock/${code}#analysis`}>{code}</Chip>
-                </li>
-              ))}
-            </ul>
+            {analyses.length > 0 ? (
+              <GuestAnalysis rows={analyses} />
+            ) : (
+              <ul className="hm-g-chips">
+                {SHOWCASE.map((code) => (
+                  <li key={code} data-card="guest-showcase">
+                    <Chip href={`/stock/${code}#analysis`}>{code}</Chip>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
           <GuestAsk />
         </div>

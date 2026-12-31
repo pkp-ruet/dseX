@@ -1061,6 +1061,25 @@ export interface HomeTodayItem {
   label_bn?: string;
 }
 
+export interface HomeLatestResult {
+  code: string;
+  name: string;
+  level: "good" | "watch" | "bad" | "neutral";
+  post_date: string | null;
+  headline_en: string;
+  headline_bn: string;
+}
+
+/** A share in the home's risers and fallers; `warn` = the free company list's
+ *  public-fact warning. */
+export interface HomeMover {
+  code: string;
+  name: string;
+  change_pct: number;
+  warn_en: string | null;
+  warn_bn: string | null;
+}
+
 /** `GET /api/home/today` — the home's daily public part (2026-11-25): the same
  *  answer for every reader; the browser marks the reader's own shares. Each
  *  part is null when its source failed. */
@@ -1069,6 +1088,13 @@ export interface HomeToday {
   /** The next five trading days: dividend record dates inside the calendar's
    *  free week, and results meetings. */
   days: { date: string; items: HomeTodayItem[] }[] | null;
+  /** The nearest later record date that can still be bought for this week
+   *  (2027-01-01; this part and the next two are absent from an older backend). */
+  next_up?: (HomeTodayItem & { date: string }) | null;
+  /** The three newest reports, whatever their day. */
+  latest_results?: HomeLatestResult[] | null;
+  /** The shares that rose and fell most at the latest close. */
+  movers?: { date: string; up: HomeMover[]; down: HomeMover[] } | null;
   /** Reports posted in the last 7 days, by the /results levels. */
   results: {
     since: string;
@@ -2334,6 +2360,9 @@ export interface HomeBundle {
   /** The day's move on the reader's stocks whose record date fell since the
    *  previous close, with the dividend / bonus taken out (2026-11-04). */
   ex_moves?: Record<string, number>;
+  /** {code: a month of closes, oldest first} for the share rows' small lines
+   *  (2027-01-01; owned shares first, absent from an older backend). */
+  lines?: Record<string, number[]>;
   /** Results meetings on the reader's stocks in the next two weeks (2026-10-29). */
   results_soon?: UpcomingResult[];
   /** "New on your shares" (2026-11-25): the Updates feed's own newest rows

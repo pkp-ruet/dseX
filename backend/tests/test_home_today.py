@@ -107,3 +107,40 @@ def test_buy_list_card_counts_each_label():
     assert out["labels"] == {"now": 1, "parts": 1, "wait": 1}
     assert out["top"] == [{"code": "GP", "name": "Grameenphone"}]
     assert out["free_pick"] is None
+
+
+def test_next_up_is_a_later_record_date_still_buyable_this_week():
+    # Strip: Wed 25 Nov to Tue 1 Dec.
+    rec = [
+        {"trading_code": "ON", "record_date": "2026-11-30", "buy_by": "2026-11-25", "cash_per_share": 1.0},  # on the strip
+        {"trading_code": "LATE", "record_date": "2026-12-20", "buy_by": "2026-12-15", "cash_per_share": 1.0},
+        {"trading_code": "NONE", "record_date": "2026-12-03", "buy_by": "2026-11-30", "is_no_dividend": True},
+        {"trading_code": "YES", "company_name": "Yes PLC", "record_date": "2026-12-06", "buy_by": "2026-12-01",
+         "cash_per_share": 0.25},
+    ]
+    out = ht.next_up(WED, rec)
+    assert out["code"] == "YES" and out["date"] == "2026-12-06" and out["buy_by"] == "2026-12-01"
+    assert ht.next_up(WED, rec[:3]) is None
+    assert ht.next_up(WED, []) is None
+
+
+def test_latest_results_ignore_their_age_and_need_both_headlines():
+    rows = [{"code": c, "name": c, "post_date": "2026-06-01", "level": "bad", "headline_en": "a loss",
+             "headline_bn": "লোকসান"} for c in "ABCD"]
+    rows.insert(0, {"code": "X", "post_date": "2026-06-02", "headline_en": "only English"})
+    out = ht.latest_results(rows)
+    assert [r["code"] for r in out] == ["A", "B", "C"]
+
+
+def test_movers_use_the_latest_day_the_ex_move_and_the_public_warning():
+    items = [{"code": c, "name": c, "warn": w} for c, w in
+             [("UP", None), ("RISKY", "z_category"), ("OLD", None), ("EX", None), ("FLAT", None), ("DN", "loss")]]
+    day = {"date": "2026-11-25"}
+    prices = {"UP": {**day, "change_pct": 4.0}, "RISKY": {**day, "change_pct": 9.0},
+              "OLD": {"date": "2026-11-20", "change_pct": 10.0}, "EX": {**day, "change_pct": -9.0},
+              "FLAT": {**day, "change_pct": 0.0}, "DN": {**day, "change_pct": -3.0}}
+    out = ht.movers_part(items, prices, {"EX": 1.0}, {"z_category": ("Z category", "জেড ক্যাটাগরি")})
+    assert [m["code"] for m in out["up"]] == ["RISKY", "UP", "EX"]
+    assert out["up"][0]["warn_en"] == "Z category" and out["up"][1]["warn_en"] is None
+    assert [m["code"] for m in out["down"]] == ["DN"]
+    assert ht.movers_part(items, {}, None) is None

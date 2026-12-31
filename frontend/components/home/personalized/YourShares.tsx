@@ -10,6 +10,7 @@ import { daysFrom, whenWord, type Bi, type DateItem } from "@/lib/home-dates";
 import { shortName } from "@/lib/market-notices";
 import { IconBriefcase, IconChevronRight, IconStar } from "@/components/ui/icons";
 import { initialsOf } from "@/lib/initials";
+import MonthLine from "@/components/home/personalized/MonthLine";
 
 /** Shares shown before "Full watchlist". */
 const ROWS = 5;
@@ -39,6 +40,8 @@ interface Row {
  * the last three days (the same row Updates shows; a free reader's hidden ones
  * never name the share here either). No money since 2026-11-25: the row reads
  * like My shares' row (the money is on the portfolio and the band's button).
+ * The last month's small line stands where the initials were (2027-01-01);
+ * a share without one keeps its initials.
  * Every row opens the share's page; the foot opens My shares. Data already on
  * the page: no request of its own.
  */
@@ -50,6 +53,7 @@ export default function YourShares({
   exMoves,
   shown,
   dates,
+  lines,
   todayIso,
 }: {
   lang: Lang;
@@ -60,6 +64,8 @@ export default function YourShares({
   /** The feed rows a reader may see (`visibleFeed(...).shown`). */
   shown: NotificationItem[];
   dates: DateItem[];
+  /** A month of closes a code (bundle `lines`). */
+  lines?: Record<string, number[]>;
   todayIso: string;
 }) {
   const bn = lang === "bn";
@@ -150,6 +156,9 @@ export default function YourShares({
               <span className="text-positive">{bn ? `${day.up}টি বেড়েছে` : `${day.up} up`}</span>
               {day.flat > 0 && <span className="text-text-muted">{bn ? `${day.flat}টি একই` : `${day.flat} same`}</span>}
               <span className="text-negative">{bn ? `${day.down}টি কমেছে` : `${day.down} down`}</span>
+              {lines && Object.keys(lines).length > 0 && (
+                <span className="hm-sh-day-k">{bn ? "রেখায় গত 1 মাসের দাম" : "Lines show the last month"}</span>
+              )}
             </p>
             <span className="hm-sh-bar" aria-hidden>
               {day.up > 0 && <span className="hm-sh-bar-up" style={{ flexGrow: day.up }} />}
@@ -162,9 +171,13 @@ export default function YourShares({
           {rows.map((r) => (
             <li key={r.code}>
               <Link href={`/stock/${encodeURIComponent(r.code)}`} className="hm-srow2 hm-srow2--tile">
-                <span className={`hm-sh-tile hm-sh-tile--${tone(r.change)}`} aria-hidden>
-                  {r.initials}
-                </span>
+                {(lines?.[r.code]?.length ?? 0) > 1 ? (
+                  <MonthLine closes={lines![r.code]} change={r.change} />
+                ) : (
+                  <span className={`hm-sh-tile hm-sh-tile--${tone(r.change)}`} aria-hidden>
+                    {r.initials}
+                  </span>
+                )}
                 <span className="hm-srow2-txt">
                   <span className="hm-srow2-name">{r.name}</span>
                   <span className="hm-srow2-sub hm-sh-sub">

@@ -85,6 +85,16 @@ export default function BuyListFeature({
         </ul>
       )}
 
+      {/* The day's open share, never its name here (2027-01-01). */}
+      {!premium && data.free_pick && (
+        <p className="hm-blf-free">
+          <strong>{bn ? "আজ ফ্রি:" : "Free today:"}</strong>{" "}
+          {bn
+            ? "তালিকার একটি শেয়ার পুরোপুরি খোলা। প্রতিদিন আলাদা একটি শেয়ার খোলা থাকে।"
+            : "one share from the list, open in full. A different one opens every day."}
+        </p>
+      )}
+
       <Link href="/buy-list?src=home-feature" className="btn-primary btn-lg btn-block hm-blf-btn">
         {bn ? "আজকের কেনার তালিকা দেখুন" : "See today's Buy List"}
         <IconArrowRight size={20} />

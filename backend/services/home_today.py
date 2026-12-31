@@ -14,6 +14,13 @@ reader's own shares. Pure: `home_today_service` reads the data.
   ranking   the ranking's top three (highest score first, ties by code — the
             ranking page's and the rank history's order) and the companies
             in the top 50 that climbed most this week.
+  next_up   the nearest record date after the strip whose last day to buy falls
+            inside the strip's days (at most one), so a quiet week still says
+            what can be done in it (2027-01-01).
+  latest_results  the three newest reports, whatever their day, for a week
+            with little on it (2027-01-01).
+  movers    the three shares that rose and fell most at the latest close, each
+            with the free company list's own public-fact warning (2027-01-01).
   buy_list  the Buy List's count, joined this week, top three and today's
             free share (`buy_list_service.home_summary`).
 """
@@ -32,6 +39,8 @@ LEVELS = ("good", "watch", "bad", "neutral")
 TOP_N = 3
 CLIMB_WITHIN = 50
 CLIMBERS = 2
+MOVERS = 3
+LATEST_RESULTS = 3
 
 
 def trading_days(today: date, n: int = STRIP_DAYS) -> list[date]:
@@ -130,6 +139,55 @@ def week_strip(today: date, record_dates: Iterable[dict], meetings: Iterable[dic
     return out
 
 
+def next_up(today: date, record_dates: Iterable[dict]) -> Optional[dict]:
+    """The nearest record date past the strip that can still be bought for
+    inside it: a `dividend_item` with its `date`. None when there is none."""
+    days = trading_days(today)
+    first, last = days[0].isoformat(), days[-1].isoformat()
+    last_free = (today + timedelta(days=FREE_WEEK_DAYS)).isoformat()
+    best = None
+    for e in record_dates or ():
+        rd, buy = _iso(e.get("record_date")), _iso(e.get("buy_by"))
+        if not rd or not buy or not (first <= buy <= last):
+            continue
+        if rd <= last and rd <= last_free:
+            continue  # the strip shows it
+        it = dividend_item(e)
+        if it and (best is None or (buy, it["code"]) < (best["buy_by"], best["code"])):
+            best = {**it, "date": rd}
+    return best
+
+
+def latest_results(rows: Iterable[dict], n: int = LATEST_RESULTS) -> list[dict]:
+    """The newest reports (`all_results` order), headline only."""
+    return [{"code": r["code"], "name": r.get("name") or r["code"], "level": r.get("level") or "neutral",
+             "post_date": _iso(r.get("post_date")),
+             "headline_en": r.get("headline_en"), "headline_bn": r.get("headline_bn")}
+            for r in list(rows or ()) if r.get("headline_en") and r.get("headline_bn")][:n]
+
+
+def movers_part(items: Iterable[dict], prices: dict, ex_moves: Optional[dict] = None,
+                words: Optional[dict] = None, n: int = MOVERS) -> Optional[dict]:
+    """{date, up: [...], down: [...]} from the free company list's rows
+    ({code, name, warn}). Only shares that traded on the latest day; a move
+    across a record date has the dividend / bonus taken out (`ex_moves`)."""
+    day = max((_iso(p.get("date")) or "" for p in (prices or {}).values()), default="")
+    if not day:
+        return None
+    rows = []
+    for i in items or ():
+        p = prices.get(i["code"]) or {}
+        chg = _num((ex_moves or {}).get(i["code"], p.get("change_pct")))
+        if _iso(p.get("date")) != day or chg is None or chg <= -100:
+            continue
+        w = (words or {}).get(i.get("warn"))
+        rows.append({"code": i["code"], "name": i.get("name") or i["code"], "change_pct": round(chg, 2),
+                     "warn_en": w[0] if w else None, "warn_bn": w[1] if w else None})
+    up = sorted((r for r in rows if r["change_pct"] > 0), key=lambda r: (-r["change_pct"], r["code"]))[:n]
+    down = sorted((r for r in rows if r["change_pct"] < 0), key=lambda r: (r["change_pct"], r["code"]))[:n]
+    return {"date": day, "up": up, "down": down} if up or down else None
+
+
 def results_week(rows: Iterable[dict], today: date, days: int = RESULTS_DAYS) -> dict:
     """Reports posted in the last `days` days (today included), by level."""
     since = (today - timedelta(days=days - 1)).isoformat()
@@ -194,13 +252,16 @@ def buy_list_part(summary: Optional[dict]) -> Optional[dict]:
 
 
 def build(today: date, *, record_dates, meetings, names, label_of, results_rows,
-          score_rows, moves, buy_summary) -> dict:
+          score_rows, moves, buy_summary, movers=None) -> dict:
     """The whole answer. Each part may be None when its source failed."""
     week = week_strip(today, record_dates or [], meetings or [], names or {}, label_of) \
         if record_dates is not None or meetings is not None else None
     return {
         "as_of": today.isoformat(),
         "days": week,
+        "next_up": next_up(today, record_dates) if record_dates is not None else None,
+        "latest_results": latest_results(results_rows) if results_rows is not None else None,
+        "movers": movers,
         "results": results_week(results_rows, today) if results_rows is not None else None,
         "ranking": ranking_part(score_rows, moves) if score_rows is not None else None,
         "buy_list": buy_list_part(buy_summary),

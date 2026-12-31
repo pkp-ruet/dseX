@@ -2,49 +2,38 @@ import HomeDoor from "@/components/home/daily/HomeDoor";
 import type { Lang } from "@/context/LangContext";
 import { IconBlocks } from "@/components/ui/icons";
 
+type Bi = { en: string; bn: string };
+
 // Not from `lib/portfolio-builder.ts`: importing that file would pull the
 // whole portfolio check into the home.
-const BUILDER_PATH = "/portfolio-builder";
+export const BUILDER_HREF = "/portfolio-builder?src=home";
+
+/** The builder's name and line on the home: "Open my plan" once a reader has
+ *  built one (`/me` `builder.count`), else what it does. */
+export function builderWords(kept: boolean, firstFree: boolean): { title: Bi; line: Bi } {
+  if (kept) {
+    return {
+      title: { en: "Open my plan", bn: "আমার পরিকল্পনা খুলুন" },
+      line: { en: "We follow it after every close.", bn: "প্রতিদিন বাজার বন্ধের পর পরিকল্পনাটি যাচাই করা হয়।" },
+    };
+  }
+  return {
+    title: { en: "Have money to invest? Get a whole portfolio", bn: "বিনিয়োগের টাকা আছে? পুরো পোর্টফোলিও বানিয়ে নিন" },
+    line: firstFree
+      ? { en: "Answer three questions. Your first plan is free.", bn: "তিনটি প্রশ্নের উত্তর দিন। প্রথম প্ল্যান ফ্রি।" }
+      : { en: "Answer three questions.", bn: "তিনটি প্রশ্নের উত্তর দিন।" },
+  };
+}
 
 /**
- * The portfolio builder on the home (2026-12-20, user: "its hard to find.
- * make a promotion in homepage"), right after the Buy List card on both
- * homes. One small card since 2026-12-24 (the homepage mockup, "Build all
- * eight"): the big card, its plan bar and its three steps left, so the Buy
- * List keeps the home's only big button. A reader who has built a plan
- * (`/me` `builder.count`) gets "Open my plan". No price, no crown, no fetch.
+ * The portfolio builder's small card on the guest home (2026-12-20, user: "its
+ * hard to find. make a promotion in homepage"; small since 2026-12-24). On the
+ * signed-in home it is the first row of `ExploreIntro` since 2027-01-01. No
+ * price, no crown, no fetch.
  */
-export default function BuilderFeature({
-  lang,
-  kept = false,
-  firstFree = true,
-}: {
-  lang: Lang;
-  /** The reader has built a plan before. */
-  kept?: boolean;
-  /** Their first plan is still free (guests: always). */
-  firstFree?: boolean;
-}) {
+export default function BuilderFeature({ lang }: { lang: Lang }) {
   const bn = lang === "bn";
-  const title = kept
-    ? bn
-      ? "আমার পরিকল্পনা খুলুন"
-      : "Open my plan"
-    : bn
-      ? "বিনিয়োগের টাকা আছে? পুরো পোর্টফোলিও বানিয়ে নিন"
-      : "Have money to invest? Get a whole portfolio";
-  const line = kept
-    ? bn
-      ? "প্রতিদিন বাজার বন্ধের পর পরিকল্পনাটি যাচাই করা হয়।"
-      : "We follow it after every close."
-    : firstFree
-      ? bn
-        ? "তিনটি প্রশ্নের উত্তর দিন। প্রথম প্ল্যান ফ্রি।"
-        : "Answer three questions. Your first plan is free."
-      : bn
-        ? "তিনটি প্রশ্নের উত্তর দিন।"
-        : "Answer three questions.";
-
+  const w = builderWords(false, true);
   return (
     <section
       className={`hm-tcard hm-bld ${bn ? "font-bn" : ""}`}
@@ -52,11 +41,11 @@ export default function BuilderFeature({
       aria-label={bn ? "পোর্টফোলিও বিল্ডার" : "Portfolio builder"}
     >
       <HomeDoor
-        href={`${BUILDER_PATH}?src=home`}
+        href={BUILDER_HREF}
         Icon={IconBlocks}
-        title={title}
-        line={line}
-        card={kept ? "builder-open" : "builder-start"}
+        title={bn ? w.title.bn : w.title.en}
+        line={bn ? w.line.bn : w.line.en}
+        card="builder-start"
         tone="info"
       />
     </section>

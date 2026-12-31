@@ -4,9 +4,10 @@ import { useMemo, type ReactNode } from "react";
 import Link from "@/components/ui/Link";
 import type { Lang } from "@/context/LangContext";
 import type { PortfolioHolding, ScoreItem } from "@/lib/api";
-import { computedRows } from "@/lib/home-portfolio";
+import { computedRows, type CashComing, type MoveReason } from "@/lib/home-portfolio";
+import { dayShort } from "@/components/dividend-calendar/dates";
 import RenewAlert from "@/components/home/personalized/RenewAlert";
-import { bdGroup, takaGroup } from "@/lib/formatters";
+import { bdGroup, changePct, takaGroup } from "@/lib/formatters";
 import { bnDate } from "@/lib/bn";
 import { bstHour, formatBstDateLabel } from "@/lib/market-hours";
 import { t } from "@/lib/home-copy";
@@ -67,6 +68,8 @@ export default function HomeHeader({
   holdings,
   priceMap,
   todayMove,
+  reasons,
+  cash,
   when,
   lang,
 }: {
@@ -78,6 +81,10 @@ export default function HomeHeader({
   holdings: PortfolioHolding[] | null;
   priceMap: Map<string, ScoreItem>;
   todayMove: { delta: number; pct: number } | null;
+  /** The shares that added and took away the most (shown with the money). */
+  reasons: { up: MoveReason | null; down: MoveReason | null } | null;
+  /** Announced dividends on their own shares; null without Premium. */
+  cash: CashComing | null;
   /** "today" in market hours / after the close; "last" before the open. */
   when: "today" | "last";
   lang: Lang;
@@ -115,6 +122,20 @@ export default function HomeHeader({
     priceNote = bn
       ? `${bnDate(priceTime.date).replace(/\s\d{4}$/, "") || formatBstDateLabel(priceTime.date)}-এর দাম`
       : `prices from ${formatBstDateLabel(priceTime.date).replace(",", "")}`;
+  }
+
+  let cashNote = "";
+  if (cash) {
+    const d = dayShort(cash.first);
+    if (cash.shares === 1) {
+      cashNote = bn
+        ? `করের আগে। ${d.bn} রেকর্ড ডেটে ${cash.name} আপনার কাছে থাকলে পাবেন।`
+        : `Before tax, if you still own ${cash.name} on ${d.en}.`;
+    } else {
+      cashNote = bn
+        ? `করের আগে, ${cash.shares}টি শেয়ার থেকে। প্রথম রেকর্ড ডেট ${d.bn}।`
+        : `Before tax, from ${cash.shares} shares you own. The first record date is ${d.en}.`;
+    }
   }
 
   let card;
@@ -169,7 +190,18 @@ export default function HomeHeader({
             <span className="hm-money-val hm-money-mask" aria-hidden>
               ৳ ••••••
             </span>
-            <span className="hm-money-l2">{bn ? "দেখতে ট্যাপ করুন" : "Tap to see"}</span>
+            {/* The day's move in percent gives no amount away. */}
+            <span className="hm-money-l2 nums">
+              {todayMove && (
+                <>
+                  {bn && (when === "today" ? "আজ " : "গত কার্যদিবসে ")}
+                  <span className={todayMove.pct >= 0 ? "text-positive" : "text-negative"}>{changePct(todayMove.pct, 1)}</span>
+                  {!bn && (when === "today" ? " today" : " at the last close")}
+                  {" · "}
+                </>
+              )}
+              {bn ? "টাকার অঙ্ক দেখতে ট্যাপ করুন" : "Tap to see the money"}
+            </span>
           </span>
         </span>
       </button>
@@ -252,6 +284,49 @@ export default function HomeHeader({
             <IconChevronRight size={20} />
           </span>
         </Link>
+        {reasons && (
+          <p className="hm-money-why nums">
+            {reasons.up && (
+              <span>
+                {bn ? (
+                  <>
+                    সবচেয়ে বেশি বাড়িয়েছে {reasons.up.name}, <Move v={reasons.up.delta} />।
+                  </>
+                ) : (
+                  <>
+                    {reasons.up.name} added the most, <Move v={reasons.up.delta} />.
+                  </>
+                )}
+              </span>
+            )}{" "}
+            {reasons.down && (
+              <span>
+                {bn ? (
+                  <>
+                    সবচেয়ে বেশি কমিয়েছে {reasons.down.name}, <Move v={reasons.down.delta} />।
+                  </>
+                ) : (
+                  <>
+                    {reasons.down.name} took away the most, <Move v={reasons.down.delta} />.
+                  </>
+                )}
+              </span>
+            )}
+          </p>
+        )}
+        {cash && (
+          <Link href="/portfolio/dividends" className="hm-money-cash nums">
+            <span>
+              <span className="hm-money-cash-t">
+                {bn ? `নগদ ডিভিডেন্ড আসছে ${takaGroup(cash.total)}` : `${takaGroup(cash.total)} cash dividend coming`}
+              </span>
+              <span className="hm-money-l2">{cashNote}</span>
+            </span>
+            <span className="hm-money-chev" aria-hidden>
+              <IconChevronRight size={20} />
+            </span>
+          </Link>
+        )}
       </div>
     );
   }

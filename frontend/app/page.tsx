@@ -6,9 +6,12 @@ import {
   getMarketState,
   getMarketIndex,
   getHomeToday,
+  getCompanyDetail,
+  type CompanyDetail,
   type TrustStats,
 } from "@/lib/api";
-import { guestWhen, sampleMoney, sampleShares } from "@/lib/guest-home";
+import { SHOWCASE } from "@/lib/premium-line";
+import { guestAnalyses, guestWhen, sampleMoney, sampleShares } from "@/lib/guest-home";
 import { bstDateStr } from "@/lib/market-hours";
 import HomePersonalizationGate from "@/components/home/HomePersonalizationGate";
 import GuestHome, { type GuestHomeData } from "@/components/home/guest/GuestHome";
@@ -78,13 +81,15 @@ async function guestData(p: {
   market: ReturnType<typeof getMarketState>;
   index: ReturnType<typeof getMarketIndex>;
   today: ReturnType<typeof getHomeToday>;
+  showcase: Promise<(CompanyDetail | null)[]>;
 }): Promise<GuestHomeData> {
   const none = () => null;
-  const [scores, market, index, today] = await Promise.all([
+  const [scores, market, index, today, showcase] = await Promise.all([
     p.scores.catch(none),
     p.market.catch(none),
     p.index.catch(none),
     p.today.catch(none),
+    p.showcase,
   ]);
   const items = scores ? flattenTiers(scores) : [];
   const byCode = new Map(items.map((s) => [s.trading_code.toUpperCase(), s]));
@@ -93,6 +98,7 @@ async function guestData(p: {
   return {
     when: guestWhen(market, todayIso),
     money: sampleMoney(byCode),
+    analyses: guestAnalyses(showcase, byCode),
     marketIndex: index,
     market,
     shares: sampleShares(byCode),
@@ -136,6 +142,7 @@ export default function HomePage() {
     market: getMarketState(3600),
     index: getMarketIndex(),
     today: getHomeToday(3600),
+    showcase: Promise.all(SHOWCASE.map((c) => getCompanyDetail(c).catch(() => null))),
   });
   const trust = getTrust().catch(() => null);
 

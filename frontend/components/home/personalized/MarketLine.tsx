@@ -1,9 +1,10 @@
 import Link from "@/components/ui/Link";
-import type { MarketHistory, MarketIndexData, MarketMood } from "@/lib/api";
+import type { HomeToday, MarketHistory, MarketIndexData, MarketMood } from "@/lib/api";
 import type { Lang } from "@/context/LangContext";
 import { signed } from "@/lib/formatters";
 import { t } from "@/lib/home-copy";
 import { IconChevronRight } from "@/components/ui/icons";
+import Movers from "@/components/home/personalized/Movers";
 
 /** THE market page, both languages. */
 const MARKET_HREF = "/dse-today";
@@ -65,17 +66,20 @@ function Sparkline({ history, todayUp }: { history: MarketHistory | null | undef
 /**
  * The market in one line (2026-11-17, the bKash-style home; replaced the
  * market card): the mood, DSEX and its move, how many shares rose and fell,
- * a small trend line, and one tap to the market page.
+ * a small trend line, and one tap to the market page. Under it since
+ * 2027-01-01, the shares that rose and fell most (`Movers`).
  */
 export default function MarketLine({
   index,
   mood,
   history,
+  movers,
   lang,
 }: {
   index: MarketIndexData | null;
   mood?: MarketMood | null;
   history?: MarketHistory | null;
+  movers?: HomeToday["movers"];
   lang: Lang;
 }) {
   const bn = lang === "bn";
@@ -88,7 +92,7 @@ export default function MarketLine({
   const rose = index?.up_count;
   const fell = index?.down_count;
 
-  return (
+  const line = (
     <Link href={MARKET_HREF} className={`hm-mkt ${bn ? "font-bn" : ""}`} lang={bn ? "bn" : undefined} data-card="market">
       <span className={`hm-mkt-dot ${DOT[word.tone]}`} aria-hidden />
       <span className="hm-mkt-txt">
@@ -113,5 +117,12 @@ export default function MarketLine({
         <IconChevronRight size={20} />
       </span>
     </Link>
+  );
+  if (!movers) return line;
+  return (
+    <div className="hm-tcard hm-mcard">
+      {line}
+      <Movers data={movers} lang={lang} />
+    </div>
   );
 }

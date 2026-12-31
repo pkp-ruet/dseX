@@ -35,13 +35,16 @@ from backend.routers.portfolio import get_portfolio
 from backend.services import notifications_service, price_alert_service
 from backend.services.auth_service import get_user_watchlist, get_user_watchlist_meta
 from backend.services.corporate_actions_service import build_dividend_calendar
-from backend.services.db_service import load_ex_day_moves, load_market_index
+from backend.services.db_service import load_ex_day_moves, load_market_index, load_month_lines
 from backend.services.morning_brief_service import results_calendar
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/user", tags=["home"])
 
 T = TypeVar("T")
+
+# Month lines in one bundle (owned shares first): the home shows five rows.
+MAX_LINES = 80
 
 
 def _safe(label: str, fn: Callable[[], T], default: T) -> T:
@@ -87,6 +90,10 @@ def home_bundle(current_user: dict = Depends(get_current_user)):
     # with the dividend / bonus taken out (audit EL3): {code: change %}.
     ex_moves = _safe("ex_moves", lambda: {c: m["change_pct"] for c, m in load_ex_day_moves().items()
                                           if c in mine}, {})
+    # A month of closes behind the small line on each share row (2027-01-01).
+    line_codes = (sorted(held - {""}) + sorted(watched - held - {""}))[:MAX_LINES]
+    lines = _safe("lines", lambda: {c: v for c, v in ((c, load_month_lines().get(c)) for c in line_codes) if v}
+                  if line_codes else {}, {})
     # "New on your shares": the Updates feed's own newest rows.
     feed = _safe("feed", lambda: notifications_service.home_feed(user_id), None)
 
@@ -104,6 +111,7 @@ def home_bundle(current_user: dict = Depends(get_current_user)):
         "near_extremes": near,
         "dividend_cash": dividend_cash,
         "ex_moves": ex_moves,
+        "lines": lines,
         "results_soon": results_soon,
         "feed": feed,
     }

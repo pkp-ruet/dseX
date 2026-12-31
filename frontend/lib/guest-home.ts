@@ -1,4 +1,5 @@
-import type { MarketStateData, ScoreItem } from "@/lib/api";
+import type { CompanyDetail, MarketStateData, ScoreItem } from "@/lib/api";
+import { SHOWCASE } from "@/lib/premium-line";
 import { SAMPLE_PORTFOLIOS } from "@/lib/sample-portfolios";
 
 /**
@@ -52,6 +53,37 @@ export function sampleMoney(byCode: Map<string, ScoreItem>): GuestMoney | null {
     }
   }
   return { value, delta: known ? delta : null, shares: holdings.length };
+}
+
+// ------------------------------------------------- the analysis on the page
+
+/** One showcase share in the stock page's own plain words (2027-01-01). */
+export interface GuestAnalysisRow {
+  code: string;
+  name: string;
+  price: number | null;
+  line: Bi;
+  good: Bi[];
+  worry: Bi | null;
+}
+
+/** `details` in SHOWCASE order; a share whose page or words failed is left out. */
+export function guestAnalyses(details: (CompanyDetail | null)[], byCode: Map<string, ScoreItem>): GuestAnalysisRow[] {
+  return SHOWCASE.flatMap((code, i) => {
+    const plain = details[i]?.report?.analysis?.plain;
+    if (!plain?.line || !plain.good?.length) return [];
+    const s = byCode.get(code);
+    return [
+      {
+        code,
+        name: shortCompany(s?.company_name, code),
+        price: s?.ltp ?? null,
+        line: plain.line,
+        good: plain.good.slice(0, 2),
+        worry: plain.worries?.[0] ?? null,
+      },
+    ];
+  });
 }
 
 // --------------------------------------------------- 6 · today on the site

@@ -77,7 +77,17 @@ def _buy_summary() -> Optional[dict]:
     return home_summary()
 
 
-@_ttl_cache(900, max_entries=2)
+def _movers() -> Optional[dict]:
+    from backend.services.company_directory import WARN_WORDS
+    from backend.services.company_directory_service import directory
+    from backend.services.db_service import load_ex_day_moves, load_latest_prices
+
+    ex = {c: m["change_pct"] for c, m in load_ex_day_moves().items()}
+    return ht.movers_part(directory().get("items") or [], load_latest_prices(), ex, WARN_WORDS)
+
+
+# prices=True: the movers carry today's prices, so a price scrape clears it.
+@_ttl_cache(900, max_entries=2, prices=True)
 def home_today() -> dict:
     from backend.services.morning_brief import label
 
@@ -95,4 +105,5 @@ def home_today() -> dict:
         score_rows=_safe("ranking", _score_rows),
         moves=_safe("rank moves", _moves),
         buy_summary=_safe("buy list", _buy_summary),
+        movers=_safe("movers", _movers),
     )

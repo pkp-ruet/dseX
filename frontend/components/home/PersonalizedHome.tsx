@@ -24,6 +24,7 @@ import { cacheKeys, readCache, writeCache } from "@/lib/swr-cache";
 import { getStoredUser } from "@/lib/auth";
 import { consumeJustSignedUp } from "@/lib/welcome";
 import { portfolioTodayMove } from "@/lib/portfolio-analysis";
+import { cashComing, moveReasons } from "@/lib/home-portfolio";
 import { visibleFeed } from "@/lib/feed";
 import { buildDates } from "@/lib/home-dates";
 import { marketSession, isTradingDay, bstDateStr } from "@/lib/market-hours";
@@ -40,7 +41,6 @@ import MarketLine from "@/components/home/personalized/MarketLine";
 import PremiumPromoCard from "@/components/home/personalized/PremiumPromoCard";
 import Shortcuts from "@/components/home/daily/Shortcuts";
 import WeekOnDse from "@/components/home/daily/WeekOnDse";
-import BuilderFeature from "@/components/home/daily/BuilderFeature";
 import BuyListFeature from "@/components/home/daily/BuyListFeature";
 import ExploreIntro from "@/components/home/daily/ExploreIntro";
 
@@ -209,6 +209,14 @@ export default function PersonalizedHome() {
   const todayMove = hasPortfolio
     ? safely(() => portfolioTodayMove(holdings!, priceMap, bundle?.ex_moves), null, "home:today-move")
     : null;
+  const reasons = hasPortfolio
+    ? safely(() => moveReasons(holdings!, priceMap, bundle?.ex_moves), null, "home:move-reasons")
+    : null;
+  // Dates and cash ahead on their own shares are Premium.
+  const cash =
+    hasPortfolio && (isPremium || sharesOpen)
+      ? safely(() => cashComing(holdings!, bundle?.dividend_cash ?? [], isoToday), null, "home:cash-coming")
+      : null;
   // Before the open (or on a non-trading day) the prices are the previous close.
   const when = marketSession() === "pre" || !isTradingDay() ? "last" : "today";
 
@@ -247,6 +255,7 @@ export default function PersonalizedHome() {
         shown={shownFeed}
         // The dates ahead on their shares are Premium (2026-12-06).
         dates={isPremium || sharesOpen ? dates : []}
+        lines={bundle?.lines}
         todayIso={isoToday}
       />
     </SectionBoundary>
@@ -278,6 +287,8 @@ export default function PersonalizedHome() {
               holdings={holdings}
               priceMap={priceMap}
               todayMove={todayMove}
+              reasons={reasons}
+              cash={cash}
               when={when}
               lang={lang}
             />
@@ -305,6 +316,7 @@ export default function PersonalizedHome() {
               index={marketIndex}
               mood={marketState?.mood ?? null}
               history={marketState?.history ?? null}
+              movers={todayFresh?.movers}
               lang={lang}
             />
           </SectionBoundary>
@@ -317,19 +329,17 @@ export default function PersonalizedHome() {
           <BuyListFeature lang={lang} data={todayFresh?.buy_list} premium={isPremium} />
         </SectionBoundary>
 
-        {/* The portfolio builder (2026-12-20, user: "its hard to find. make a
-            promotion in homepage"), one small card since 2026-12-24. */}
-        <SectionBoundary where="home:BuilderFeature">
-          <BuilderFeature
-            lang={lang}
-            kept={(user?.builder?.count ?? 0) > 0}
-            firstFree={!user?.builder?.free_used}
-          />
-        </SectionBoundary>
-
         {todayFresh?.days && (
           <SectionBoundary key={todayFresh.as_of} where="home:WeekOnDse">
-            <WeekOnDse lang={lang} days={todayFresh.days} todayIso={isoToday} held={held} watched={watched} />
+            <WeekOnDse
+              lang={lang}
+              days={todayFresh.days}
+              nextUp={todayFresh.next_up}
+              latest={todayFresh.latest_results}
+              todayIso={isoToday}
+              held={held}
+              watched={watched}
+            />
           </SectionBoundary>
         )}
 
@@ -343,9 +353,15 @@ export default function PersonalizedHome() {
           </SectionBoundary>
         )}
 
-        {/* Introduces the Explore tab where readers already are (2026-12-06). */}
+        {/* Introduces the Explore tab where readers already are (2026-12-06),
+            the portfolio builder first (2027-01-01). */}
         <SectionBoundary where="home:ExploreIntro">
-          <ExploreIntro lang={lang} today={todayFresh} />
+          <ExploreIntro
+            lang={lang}
+            today={todayFresh}
+            builderKept={(user?.builder?.count ?? 0) > 0}
+            builderFree={!user?.builder?.free_used}
+          />
         </SectionBoundary>
 
         <SectionBoundary where="home:PremiumPromoCard">

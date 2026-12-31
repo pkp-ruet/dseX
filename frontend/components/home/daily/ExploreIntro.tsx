@@ -1,7 +1,8 @@
 import HomeDoor from "@/components/home/daily/HomeDoor";
 import type { Lang } from "@/context/LangContext";
 import type { HomeToday } from "@/lib/api";
-import { IconBook, IconClipboardCheck, IconList, IconTune } from "@/components/ui/icons";
+import { BUILDER_HREF, builderWords } from "@/components/home/daily/BuilderFeature";
+import { IconBlocks, IconBook, IconList, IconTune } from "@/components/ui/icons";
 
 type Bi = { en: string; bn: string };
 
@@ -10,9 +11,22 @@ type Bi = { en: string; bn: string };
  * signed-in home. Since 2026-12-24 (the homepage mockup, "Build all eight")
  * each row opens what it names; before, the rows looked like links and only a
  * big "Open Explore" button worked. The guest home has three choices instead
- * (`NewHere`). No crowns or price: the home keeps one Premium card.
+ * (`NewHere`). The portfolio builder is its first row since 2027-01-01, in
+ * the place of "Our picks", which repeated the Buy List card. No crowns or price: the home keeps one Premium card.
  */
-export default function ExploreIntro({ lang, today }: { lang: Lang; today?: HomeToday | null }) {
+export default function ExploreIntro({
+  lang,
+  today,
+  builderKept,
+  builderFree,
+}: {
+  lang: Lang;
+  today?: HomeToday | null;
+  /** The reader has built a plan before. */
+  builderKept: boolean;
+  /** Their first plan is still free. */
+  builderFree: boolean;
+}) {
   const bn = lang === "bn";
   const pick = (b: Bi) => (bn ? b.bn : b.en);
 
@@ -21,13 +35,10 @@ export default function ExploreIntro({ lang, today }: { lang: Lang; today?: Home
 
   const rows: { key: string; href: string; Icon: typeof IconList; title: Bi; line: Bi }[] = [
     {
-      key: "picks",
-      href: "/buy-list?src=home-explore",
-      Icon: IconClipboardCheck,
-      title: { en: "Our picks", bn: "আমাদের বাছাই" },
-      line: bl
-        ? { en: `The Buy List, ${bl.count} shares today`, bn: `কেনার তালিকা, আজ ${bl.count}টি শেয়ার` }
-        : { en: "The Buy List", bn: "কেনার তালিকা" },
+      key: "builder",
+      href: BUILDER_HREF,
+      Icon: IconBlocks,
+      ...builderWords(builderKept, builderFree),
     },
     {
       key: "wants",
@@ -74,7 +85,7 @@ export default function ExploreIntro({ lang, today }: { lang: Lang; today?: Home
       <ul className="hm-tcard hm-doors hm-doors--two">
         {rows.map((r) => (
           <li key={r.key}>
-            <HomeDoor href={r.href} Icon={r.Icon} title={pick(r.title)} line={pick(r.line)} card={`explore-${r.key}`} />
+            <HomeDoor href={r.href} Icon={r.Icon} title={pick(r.title)} line={pick(r.line)} card={r.key === "builder" ? (builderKept ? "builder-open" : "builder-start") : `explore-${r.key}`} tone={r.key === "builder" ? "info" : "primary"} />
           </li>
         ))}
       </ul>

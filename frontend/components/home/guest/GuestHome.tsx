@@ -9,11 +9,13 @@ import BuyListFeature from "@/components/home/daily/BuyListFeature";
 import BuilderFeature from "@/components/home/daily/BuilderFeature";
 import { shortcutLines } from "@/lib/home-today";
 import type { HomeToday, MarketIndexData, MarketStateData } from "@/lib/api";
-import type { ExampleShare, GuestMoney } from "@/lib/guest-home";
+import type { ExampleShare, GuestAnalysisRow, GuestMoney } from "@/lib/guest-home";
 
 export interface GuestHomeData {
   when: "today" | "last";
   money: GuestMoney | null;
+  /** The showcase shares' own analysis words; empty when none loaded. */
+  analyses: GuestAnalysisRow[];
   marketIndex: MarketIndexData | null;
   market: MarketStateData | null;
   shares: ExampleShare[];
@@ -28,7 +30,8 @@ export interface GuestHomeData {
  * home's own blocks, in the same places and with the same classes (`hm-*`,
  * app/styles/home.css), so signing up only fills the page in.
  *
- *   1 the band: what TopStockBD is, search and five free analyses, the ask,
+ *   1 the band: what TopStockBD is, search, a real analysis to read on the
+ *     page (GuestAnalysis, 2027-01-01), the ask,
  *     the sample portfolio as an example in the money spot    (GuestBand)
  *   2 the shortcuts, then the market in one line              (MarketLine)
  *   3 the Buy List, the builder's small card
@@ -54,7 +57,7 @@ export default function GuestHome({ d }: { d: GuestHomeData }) {
   return (
     <GuestTaps>
       <div className="hm-top">
-        <GuestBand money={d.money} when={d.when} />
+        <GuestBand money={d.money} analyses={d.analyses} when={d.when} />
       </div>
       <TBlock
         en={<Shortcuts lang="en" lines={lines} crowns hasShares={false} />}
@@ -62,8 +65,8 @@ export default function GuestHome({ d }: { d: GuestHomeData }) {
       />
       <div className="hm-mline">
         <TBlock
-          en={<MarketLine index={d.marketIndex} mood={d.market?.mood ?? null} history={d.market?.history ?? null} lang="en" />}
-          bn={<MarketLine index={d.marketIndex} mood={d.market?.mood ?? null} history={d.market?.history ?? null} lang="bn" />}
+          en={<MarketLine index={d.marketIndex} mood={d.market?.mood ?? null} history={d.market?.history ?? null} movers={today?.movers} lang="en" />}
+          bn={<MarketLine index={d.marketIndex} mood={d.market?.mood ?? null} history={d.market?.history ?? null} movers={today?.movers} lang="bn" />}
         />
       </div>
       {today?.buy_list && (
@@ -77,8 +80,8 @@ export default function GuestHome({ d }: { d: GuestHomeData }) {
       <GuestShares rows={d.shares} />
       {today?.days && (
         <TBlock
-          en={<WeekOnDse lang="en" days={today.days} todayIso={d.todayIso} />}
-          bn={<WeekOnDse lang="bn" days={today.days} todayIso={d.todayIso} />}
+          en={<WeekOnDse lang="en" days={today.days} nextUp={today.next_up} latest={today.latest_results} todayIso={d.todayIso} />}
+          bn={<WeekOnDse lang="bn" days={today.days} nextUp={today.next_up} latest={today.latest_results} todayIso={d.todayIso} />}
         />
       )}
     </GuestTaps>
