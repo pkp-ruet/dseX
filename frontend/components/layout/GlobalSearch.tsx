@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { getInsightScores } from "@/lib/api";
+import { getAllQuotes } from "@/lib/api";
+import { findShares } from "@/lib/find-share";
 import { T } from "@/components/i18n/T";
 import { useLang } from "@/context/LangContext";
 import { ALL_PAGES } from "@/lib/places";
@@ -12,9 +13,9 @@ import { readRecentStocks } from "@/lib/recent-stocks";
 import { changePct, changeTone } from "@/lib/formatters";
 
 interface Company {
-  trading_code: string;
-  company_name: string | null;
-  change_pct?: number | null;
+  code: string;
+  name: string | null;
+  chg: number | null;
 }
 
 /** Recently opened shares shown when the search opens empty (2026-12-06). */
@@ -191,7 +192,8 @@ export default function GlobalSearch() {
 
   // Lazy-fetch companies on first open — once per open. Without the guard a
   // failed or empty fetch flipped `loading` back and re-fired the effect in a
-  // loop, re-requesting the whole scores payload every second or two.
+  // loop, re-requesting the whole list every second or two. The quotes hold
+  // every listed code, mutual funds too (the scores leave funds out).
   const fetchTriedRef = useRef(false);
   useEffect(() => {
     if (!open) {
@@ -201,16 +203,8 @@ export default function GlobalSearch() {
     if (companies.length > 0 || loading || fetchTriedRef.current) return;
     fetchTriedRef.current = true;
     setLoading(true);
-    getInsightScores()
-      .then((items) => {
-        setCompanies(
-          items.map((c) => ({
-            trading_code: c.trading_code,
-            company_name: c.company_name,
-            change_pct: c.change_pct,
-          }))
-        );
-      })
+    getAllQuotes()
+      .then((items) => setCompanies(items.map(({ code, name, chg }) => ({ code, name, chg }))))
       .catch(() => {
         /* silent — search by code still works */
       })
@@ -244,39 +238,17 @@ export default function GlobalSearch() {
 
   const close = useCallback(() => setOpen(false), []);
 
-  const getSuggestions = useCallback(
-    (q: string): Company[] => {
-      if (q.length < 1) return [];
-      const lower = q.toLowerCase();
-      return companies
-        .filter(
-          (c) =>
-            c.trading_code.toLowerCase().includes(lower) ||
-            (c.company_name && c.company_name.toLowerCase().includes(lower))
-        )
-        .slice(0, 10);
-    },
-    [companies]
-  );
+  const getSuggestions = useCallback((q: string): Company[] => findShares(q, companies), [companies]);
 
-  const byCode = useMemo(() => new Map(companies.map((c) => [c.trading_code.toUpperCase(), c])), [companies]);
+  const byCode = useMemo(() => new Map(companies.map((c) => [c.code.toUpperCase(), c])), [companies]);
 
   /** One part of "GP vs ROBI" → the company it most likely means. */
   const bestMatch = useCallback(
     (part: string): Company | null => {
-      const p = part.trim().toLowerCase();
-      if (p.length < 1) return null;
-      const exact = byCode.get(p.toUpperCase());
-      if (exact) return exact;
-      if (p.length < 2) return null;
-      return (
-        companies.find((c) => c.trading_code.toLowerCase().startsWith(p)) ??
-        companies.find((c) => (c.company_name ?? "").toLowerCase().startsWith(p)) ??
-        getSuggestions(p)[0] ??
-        null
-      );
+      const p = part.trim();
+      return byCode.get(p.toUpperCase()) ?? (p.length < 2 ? null : (getSuggestions(p)[0] ?? null));
     },
-    [byCode, companies, getSuggestions],
+    [byCode, getSuggestions],
   );
 
   /** "GP vs ROBI": the whole comparison first, then the last part's other
@@ -287,24 +259,24 @@ export default function GlobalSearch() {
     const done: Company[] = [];
     for (const part of parts.slice(0, -1)) {
       const c = bestMatch(part);
-      if (c && !done.some((d) => d.trading_code === c.trading_code)) done.push(c);
+      if (c && !done.some((d) => d.code === c.code)) done.push(c);
     }
     const last = parts[parts.length - 1];
     const lastPick = bestMatch(last);
     const lastMatches = last.trim().length >= 1 ? getSuggestions(last.trim()) : [];
     const ends = [lastPick, ...lastMatches].filter(
       (c, i, all): c is Company =>
-        !!c && !done.some((d) => d.trading_code === c.trading_code) && all.findIndex((x) => x?.trading_code === c.trading_code) === i,
+        !!c && !done.some((d) => d.code === c.code) && all.findIndex((x) => x?.code === c.code) === i,
     );
     const out: Item[] = [];
     const seen = new Set<string>();
     const add = (list: Company[]) => {
       if (list.length < 2) return;
-      const codes = list.map((c) => c.trading_code.toUpperCase());
+      const codes = list.map((c) => c.code.toUpperCase());
       const key = codes.join(",");
       if (seen.has(key)) return;
       seen.add(key);
-      out.push({ kind: "compare", codes, names: list.map((c) => c.company_name) });
+      out.push({ kind: "compare", codes, names: list.map((c) => c.name) });
     };
     if (ends.length === 0) add(done);
     for (const c of ends.slice(0, 5)) add([...done, c]);
@@ -318,7 +290,7 @@ export default function GlobalSearch() {
     if (!query.trim()) {
       return recent.map<Item>((code) => {
         const c = byCode.get(code);
-        return { kind: "stock", code, name: c?.company_name ?? null, chg: c?.change_pct ?? null, recent: true };
+        return { kind: "stock", code, name: c?.name ?? null, chg: c?.chg ?? null, recent: true };
       });
     }
     if (compareItems) return compareItems;
@@ -330,7 +302,7 @@ export default function GlobalSearch() {
       sub: p.sub,
       subBn: p.subBn,
     }));
-    const stocks = getSuggestions(query).map<Item>((c) => ({ kind: "stock", code: c.trading_code, name: c.company_name }));
+    const stocks = getSuggestions(query).map<Item>((c) => ({ kind: "stock", code: c.code, name: c.name }));
     return [...pages, ...stocks];
   }, [query, getSuggestions, compareItems, recent, byCode]);
 
@@ -534,8 +506,8 @@ export default function GlobalSearch() {
               />
             ) : (
               <T
-                en="No share or page matches that. Try the trading code (for example GP) or the company's name in English."
-                bn="এ নামে কোনো শেয়ার বা পেজ পাওয়া যায়নি। ট্রেডিং কোড (যেমন GP) বা কোম্পানির ইংরেজি নাম লিখে দেখুন।"
+                en="No share or page matches that. Try the trading code (for example GP) or the company's name."
+                bn="এ নামে কোনো শেয়ার বা পেজ পাওয়া যায়নি। ট্রেডিং কোড (যেমন GP) বা কোম্পানির নাম লিখে দেখুন।"
               />
             )}
           </div>
@@ -589,7 +561,7 @@ export default function GlobalSearch() {
               }
               bn={
                 <>
-                  কোড (যেমন <strong>GP</strong> বা <strong>BATBC</strong>), কোম্পানির ইংরেজি নাম, অথবা{" "}
+                  কোড (যেমন <strong>GP</strong> বা <strong>BATBC</strong>), কোম্পানির নাম, অথবা{" "}
                   <strong>বাজার</strong> বা <strong>ডিভিডেন্ড</strong>-এর মতো পেজের নাম লিখুন।
                 </>
               }

@@ -20,6 +20,20 @@
 .pl-trail:hover { text-decoration: underline; }
 .pl-trail:focus-visible { outline: none; box-shadow: var(--ring); }
 
+/* The stock page's top line: back on the left, previous / next share on the
+   right (ShareWalk). One height with or without the arrows, so nothing moves. */
+.st-trail { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-height: 40px; }
+.sw { display: flex; align-items: center; gap: var(--space-1); min-width: 0; font-size: var(--fs-sm); }
+.sw-at { color: var(--text-muted); white-space: nowrap; }
+.sw-go {
+  display: inline-flex; align-items: center; gap: var(--space-1); min-width: 40px; min-height: 40px;
+  justify-content: center; border-radius: var(--radius-sm); color: var(--primary); font-weight: 600; text-decoration: none;
+}
+.sw-go:hover .sw-code { text-decoration: underline; }
+.sw-go:focus-visible { outline: none; box-shadow: var(--ring); }
+.sw-go[data-off] { color: var(--border); }
+@media (max-width: 639px) { .sw-code--prev, .sw-from { display: none; } }
+
 /* ---------- A place page ---------- */
 .pl-page { display: flex; flex-direction: column; gap: var(--space-4); }
 .pl-line {

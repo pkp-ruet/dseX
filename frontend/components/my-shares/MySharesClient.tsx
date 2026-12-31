@@ -41,6 +41,7 @@ import { toast } from "@/lib/toast";
 import { trackEvent } from "@/lib/track";
 import { stopWatching } from "@/components/watch-rules/store";
 import { IconChevronRight, IconClose, IconSearch, IconStar } from "@/components/ui/icons";
+import { saveWalk } from "@/lib/share-walk";
 import WatchSearch from "@/components/portfolio/WatchSearch";
 import ShareWatchlistButton from "@/components/watchlist/ShareWatchlistButton";
 import EmptyStateActions from "@/components/watchlist/EmptyStateActions";
@@ -427,7 +428,7 @@ export default function MySharesClient() {
               ) : (
                 <ul className="soft-card wl-list">
                   {shown.map((r) => (
-                    <Row key={r.code} r={r} bn={bn} onStop={stop} />
+                    <Row key={r.code} r={r} bn={bn} onStop={stop} onOpen={() => saveWalk("watchlist", shown.map((x) => x.code))} />
                   ))}
                 </ul>
               )}
@@ -459,10 +460,10 @@ export default function MySharesClient() {
 }
 
 /** THE row: name, code, today's price and move; a star to stop watching. */
-function Row({ r, bn, onStop }: { r: WatchRow; bn: boolean; onStop: (code: string) => void }) {
+function Row({ r, bn, onStop, onOpen }: { r: WatchRow; bn: boolean; onStop: (code: string) => void; onOpen: () => void }) {
   return (
     <li className="wl-item">
-      <Link href={`/stock/${r.code}`} className="wl-row" data-card="watchlist-row">
+      <Link href={`/stock/${r.code}`} className="wl-row" data-card="watchlist-row" onClick={onOpen}>
         <span className="wl-who" title={r.name}>
           <span className="wl-name">{r.code}</span>
           {r.owned && (

@@ -6,6 +6,7 @@ import { T } from "@/components/i18n/T";
 import { useLang } from "@/context/LangContext";
 import type { ScoreItem } from "@/lib/api";
 import { companyShort } from "@/lib/formatters";
+import { findShares } from "@/lib/find-share";
 import { IconSearch } from "@/components/ui/icons";
 import { openWatchRules } from "@/components/watch-rules/store";
 
@@ -28,16 +29,8 @@ export default function WatchSearch({
   const { bn } = useLang();
   const [q, setQ] = useState("");
   const matches = useMemo(() => {
-    const t = q.trim().toUpperCase();
-    if (t.length < 2) return [];
-    const starts: ScoreItem[] = [];
-    const rest: ScoreItem[] = [];
-    for (const s of priceMap.values()) {
-      const code = s.trading_code.toUpperCase();
-      if (code.startsWith(t)) starts.push(s);
-      else if (code.includes(t) || (t.length >= 3 && (s.company_name ?? "").toUpperCase().includes(t))) rest.push(s);
-    }
-    return [...starts, ...rest].slice(0, 6);
+    if (q.trim().length < 2) return [];
+    return findShares(q, [...priceMap.values()].map((s) => ({ code: s.trading_code, name: s.company_name ?? null, s })), 6).map((x) => x.s);
   }, [q, priceMap]);
 
   return (

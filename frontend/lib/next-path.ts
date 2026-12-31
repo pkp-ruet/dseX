@@ -5,7 +5,7 @@
  */
 export function safeNext(raw: string | null | undefined): string | null {
   if (!raw || !raw.startsWith("/") || raw.startsWith("//") || raw.startsWith("/\\")) return null;
-  if (/^\/(login|register)(\/|\?|#|$)/.test(raw)) return null;
+  if (/^\/(login|register|reset-password)(\/|\?|#|$)/.test(raw)) return null;
   return raw;
 }
 

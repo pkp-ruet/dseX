@@ -131,6 +131,9 @@ RULES: list[Rule] = [
     _rule("login", "POST", r"^/api/auth/login$", 20, 10, by_ip=True),
     _rule("register", "POST", r"^/api/auth/register$", 30 * PER_HOUR, 10, by_ip=True),
     _rule("google", "POST", r"^/api/auth/google$", 30, 15, by_ip=True),
+    # Forgotten password: asking for the link, and using it.
+    _rule("forgot", "POST", r"^/api/auth/forgot$", 20 * PER_HOUR, 5, by_ip=True),
+    _rule("reset", "POST", r"^/api/auth/reset$", 30 * PER_HOUR, 10, by_ip=True),
     # Adding / changing a password from the profile (signed in, per account).
     _rule("set-password", "POST", r"^/api/auth/password$", 10 * PER_HOUR, 5),
     # Expensive public compute.
@@ -164,6 +167,7 @@ RULES: list[Rule] = [
     _rule("stock-read", "GET", r"^/api/user/(stock-read/|read-shares$)", 60, 20),
     # Portfolio builder: Premium builds as often as they want; this only stops scripts.
     _rule("portfolio-builder", "POST", r"^/api/user/portfolio-builder$", 30 * PER_HOUR, 10),
+    _rule("holdings-bulk", "POST", r"^/api/user/portfolio/holdings/bulk$", 10, 5),
     # The portfolio's own pages (2026-12-28): the check is kept once a visit, the
     # month reads a month of closes for every share.
     _rule("portfolio-check", "POST", r"^/api/user/portfolio/check$", 20, 10),
@@ -179,6 +183,9 @@ IP_CEILING = RateLimiter(per_minute=1200, burst=400)
 
 # Wrong passwords per account, checked in the login route: 10 in 15 minutes.
 LOGIN_FAILURES = RateLimiter(per_minute=10 / 15, burst=10, max_keys=20_000)
+
+# Reset emails per address asked for: 3 an hour, so nobody can fill an inbox.
+RESET_EMAILS = RateLimiter(per_minute=3 * PER_HOUR, burst=3, max_keys=20_000)
 
 # One counted visit per address per stock per 6 hours (the "popular" list).
 STOCK_VISITS_SEEN = SeenRecently(ttl_seconds=6 * 3600)

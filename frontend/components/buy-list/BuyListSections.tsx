@@ -12,6 +12,8 @@ import { trackEvent } from "@/lib/track";
 import { type BuyLabelKey, type BuyList, type BuyListItem } from "@/lib/buy-list";
 import type { BiText } from "@/lib/api";
 import { hashId } from "@/lib/safe";
+import { usePremium } from "@/lib/premium";
+import { saveWalk } from "@/lib/share-walk";
 
 const SECTIONS: { key: BuyLabelKey; id: string; title: BiText; line: BiText }[] = [
   {
@@ -100,11 +102,14 @@ export default function BuyListSections({ data }: { data: BuyList }) {
   const list = useMemo(() => ordered(data.items), [data.items]);
   const place = useMemo(() => new Map(list.map((i, k) => [i.code, k + 1])), [list]);
 
+  const { isPremium } = usePremium();
   const [open, setOpen] = useState<string | null>(null);
   const openShare = useCallback((code: string) => {
     setOpen(code);
+    // The sheet's "Read our full analysis" can then walk on to the next share.
+    if (isPremium) saveWalk("buylist", list.map((i) => i.code));
     trackEvent("buy_list_open", { code });
-  }, []);
+  }, [isPremium, list]);
 
   useEffect(() => {
     const fromHash = () => {

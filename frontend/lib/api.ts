@@ -1599,6 +1599,21 @@ export async function apiLogin(payload: LoginPayload): Promise<AuthApiResponse> 
   });
 }
 
+/** Ask for a password reset link. The answer is the same whether or not the
+ *  email has an account. */
+export async function apiForgotPassword(email: string, lang: "en" | "bn"): Promise<{ ok: true }> {
+  return apiAuthFetch("/api/auth/forgot", { method: "POST", body: JSON.stringify({ email, lang }) });
+}
+
+/** Save a new password with the emailed link's token; signs the reader in.
+ *  A used or old link is a 400 `reset_invalid`. */
+export async function apiResetPassword(token: string, newPassword: string): Promise<AuthApiResponse> {
+  return apiAuthFetch<AuthApiResponse>("/api/auth/reset", {
+    method: "POST",
+    body: JSON.stringify({ token, new_password: newPassword }),
+  });
+}
+
 export async function apiGoogleSignIn(idToken: string): Promise<AuthApiResponse> {
   return apiAuthFetch<AuthApiResponse>("/api/auth/google", {
     method: "POST",
@@ -2165,6 +2180,17 @@ export async function apiAddHolding(
   return apiAuthFetch(`/api/user/portfolio/holdings${pidQuery(pid)}`, {
     method: "POST",
     body: JSON.stringify(data),
+  });
+}
+
+/** Many shares in one go: all of them are saved, or none. */
+export async function apiAddHoldings(
+  items: { trading_code: string; buy_price: number; qty: number }[],
+  pid?: string | null,
+): Promise<{ holdings: PortfolioHolding[]; log?: PortfolioLogEntry[] }> {
+  return apiAuthFetch(`/api/user/portfolio/holdings/bulk${pidQuery(pid)}`, {
+    method: "POST",
+    body: JSON.stringify({ items }),
   });
 }
 

@@ -938,3 +938,17 @@ a.pfr-name-t:hover { color: var(--primary-ink); text-decoration: underline; }
 .pfh-chg b[data-tone="fair"] { color: var(--watch); }
 .pfh-money-t { margin: 0; font-size: var(--fs-sm); line-height: 1.45; }
 .pfh-money-t b { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* ---------- Many shares at once (BulkAdd, 2027-01-01) ---------- */
+.ba-box { min-height: 132px; padding: var(--space-3); line-height: 1.6; resize: vertical; }
+.ba-list { list-style: none; margin: 0; padding: 0 var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-md); }
+.ba-row { display: flex; gap: var(--space-3); padding: var(--space-3) 0; font-size: var(--fs-sm); }
+.ba-row + .ba-row { border-top: 1px solid var(--cell-rule); }
+.ba-tick { margin-top: 1px; }
+.ba-row:not([data-ready]) .ba-tick { background: transparent; border: 1px solid var(--border); }
+.ba-main { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.ba-name { font-weight: 500; overflow-wrap: anywhere; }
+.ba-code { margin-left: var(--space-2); color: var(--text-muted); font-weight: 400; }
+.ba-sub { color: var(--text-muted); }
+.ba-need { color: var(--watch); }
+.ba-pick { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { apiAddHolding, type PortfolioHolding, type PortfolioLogEntry, type LivePrice } from "@/lib/api";
 import { companyShort, taka } from "@/lib/formatters";
 import Button from "@/components/ui/Button";
@@ -12,6 +12,9 @@ import { watchItAction } from "@/components/watch-rules/watchItAction";
 import { loadWatchRules } from "@/components/watch-rules/store";
 import { IconCheck, IconChevronDown } from "@/components/ui/icons";
 import { trackEvent } from "@/lib/track";
+import { findShares } from "@/lib/find-share";
+import { MAX_HOLDINGS } from "@/lib/premium";
+import BulkAdd from "./BulkAdd";
 
 interface Props {
   /** "buy" (2026-12-06, the portfolio's one Buy button: a new share or more of
@@ -69,6 +72,8 @@ export default function AddHoldingModal({ mode = "add", allCodes, priceMap, exis
   const [activeSuggestion, setActiveSuggestion] = useState(-1);
   const [saving, setSaving] = useState(false);
   const [added, setAdded] = useState<Added[]>([]);
+  // "Add them all at once" (2027-01-01): a list instead of the one-share form.
+  const [bulk, setBulk] = useState(false);
   const codeInputRef = useRef<HTMLInputElement>(null);
   const priceInputRef = useRef<HTMLInputElement>(null);
 
@@ -78,24 +83,14 @@ export default function AddHoldingModal({ mode = "add", allCodes, priceMap, exis
     return () => clearTimeout(t);
   }, []);
 
-  // Codes to search: every listed code, else (before they have loaded) the scored ones.
-  const pool = allCodes.length ? allCodes : [...priceMap.keys()];
+  // Shares to search: every listed code, else (before they have loaded) the scored ones.
+  const pool = useMemo(
+    () => (allCodes.length ? allCodes : [...priceMap.keys()]).map((c) => ({ code: c, name: priceMap.get(c)?.company_name ?? null })),
+    [allCodes, priceMap],
+  );
 
-  /** Codes starting with what was typed first, then codes containing it, then
-   *  company names containing it ("grameen" finds GP). */
-  function findCodes(q: string): string[] {
-    const upper = q.trim().toUpperCase();
-    if (!upper) return [];
-    const starts: string[] = [];
-    const inCode: string[] = [];
-    const inName: string[] = [];
-    for (const c of pool) {
-      if (c.startsWith(upper)) starts.push(c);
-      else if (c.includes(upper)) inCode.push(c);
-      else if (upper.length >= 3 && (priceMap.get(c)?.company_name ?? "").toUpperCase().includes(upper)) inName.push(c);
-    }
-    return [...starts, ...inCode, ...inName].slice(0, 8);
-  }
+  /** The site search's matching: codes, names, nicknames, Bengali spellings. */
+  const findCodes = (q: string): string[] => findShares(q, pool, 8).map((x) => x.code);
 
   function handleCodeInput(value: string) {
     const upper = value.toUpperCase();
@@ -200,7 +195,9 @@ export default function AddHoldingModal({ mode = "add", allCodes, priceMap, exis
       onClose={finish}
       dismissible={!saving}
       title={
-        buy
+        bulk
+          ? L("Add all your shares", "সব শেয়ার একসঙ্গে যোগ করুন")
+          : buy
           ? added.length
             ? L("Anything else you bought?", "আর কিছু কিনেছেন?")
             : L("Which share did you buy?", "কোন শেয়ার কিনেছেন?")
@@ -209,7 +206,9 @@ export default function AddHoldingModal({ mode = "add", allCodes, priceMap, exis
             : L("Add a share you own", "আপনার একটি শেয়ার যোগ করুন")
       }
       subtitle={
-        buy && !added.length
+        bulk
+          ? undefined
+          : buy && !added.length
           ? L("A new share, or more of one you own.", "নতুন শেয়ার, বা আগের কোনো শেয়ারের বাড়তি কেনা।")
           : added.length
           ? L(
@@ -219,6 +218,36 @@ export default function AddHoldingModal({ mode = "add", allCodes, priceMap, exis
           : L("Add them one after another here. No need to close this.", "এখানেই একটির পর একটি যোগ করুন, বন্ধ করার দরকার নেই।")
       }
     >
+      {!initialCode && !buy && (
+        <Button
+          type="button"
+          variant="quiet"
+          block
+          className="mb-4"
+          disabled={saving}
+          onClick={() => {
+            if (!bulk) trackEvent("pf_bulk_open");
+            setBulk(!bulk);
+          }}
+        >
+          {bulk ? L("Add one share at a time", "একটি একটি করে যোগ করুন") : L("Many shares? Add them all at once", "অনেক শেয়ার? একসঙ্গে যোগ করুন")}
+        </Button>
+      )}
+      {bulk ? (
+        <div className={bn ? "font-bn" : ""} lang={bn ? "bn" : undefined}>
+          <BulkAdd
+            pool={pool}
+            priceMap={priceMap}
+            existingCodes={existingCodes}
+            room={Math.max(0, MAX_HOLDINGS - existingCodes.size)}
+            pid={pid}
+            lang={bn ? "bn" : "en"}
+            onAdded={onAdded}
+            onDone={onClose}
+            onBusy={setSaving}
+          />
+        </div>
+      ) : (
       <form onSubmit={handleSubmit} className={`flex flex-col gap-4 ${bn ? "font-bn" : ""}`} lang={bn ? "bn" : undefined}>
         {/* What was added in this sitting */}
         {added.length > 0 && (
@@ -375,6 +404,7 @@ export default function AddHoldingModal({ mode = "add", allCodes, priceMap, exis
           </Button>
         )}
       </form>
+      )}
     </Sheet>
   );
 }

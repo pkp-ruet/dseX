@@ -53,6 +53,11 @@ class AddHoldingBody(BaseModel):
         return _positive(v, "qty")
 
 
+class AddHoldingsBody(BaseModel):
+    """Many shares in one go (2027-01-01)."""
+    items: list[AddHoldingBody] = Field(..., min_length=1, max_length=100)
+
+
 class UpdateHoldingBody(BaseModel):
     buy_price: Optional[Price] = None
     qty: Optional[Qty] = None
@@ -293,6 +298,31 @@ def add_holding(body: AddHoldingBody, current_user: dict = Depends(get_current_u
     # After any bonus / dividend that is due, so a new buy never joins its count.
     state = _state(current_user, p)
     holdings = [dict(h) for h in state["holdings"]]
+    holding = _add_to(holdings, body, current_user)
+    log = ledger.append(state["log"], ledger.buy_entry(body.trading_code, body.qty, body.buy_price))
+    saved = _save(current_user, p, holdings=holdings, log=log)
+    return {"holding": holding, "holdings": saved["holdings"], "log": saved["log"]}
+
+
+@router.post("/holdings/bulk", status_code=201)
+def add_holdings(body: AddHoldingsBody, current_user: dict = Depends(get_current_user),
+                 pid: Optional[str] = None):
+    """Every share of a pasted list, written in one save: all of them or none."""
+    p = _pid(pid)
+    _writable(current_user, p)
+    state = _state(current_user, p)
+    holdings = [dict(h) for h in state["holdings"]]
+    for item in body.items:
+        _add_to(holdings, item, current_user)
+    log = ledger.append(
+        state["log"], *(ledger.buy_entry(i.trading_code, i.qty, i.buy_price) for i in body.items)
+    )
+    saved = _save(current_user, p, holdings=holdings, log=log)
+    return {"holdings": saved["holdings"], "log": saved["log"]}
+
+
+def _add_to(holdings: list[dict], body: AddHoldingBody, current_user: dict) -> dict:
+    """Put one buy into ``holdings`` (changed in place); returns the holding."""
     code = body.trading_code
     existing = next((h for h in holdings if h["trading_code"] == code), None)
     if entitlements.holdings_add_blocked(
@@ -320,9 +350,7 @@ def add_holding(body: AddHoldingBody, current_user: dict = Depends(get_current_u
             "added_at": ledger._today_iso(),
         }
         holdings.append(holding)
-    log = ledger.append(state["log"], ledger.buy_entry(code, body.qty, body.buy_price))
-    saved = _save(current_user, p, holdings=holdings, log=log)
-    return {"holding": holding, "holdings": saved["holdings"], "log": saved["log"]}
+    return holding
 
 
 @router.put("/holdings/{holding_id}")

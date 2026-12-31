@@ -53,10 +53,11 @@ function isChunkError(error: unknown): boolean {
  * this build's files (2026-12-18: Chrome reused 30-day-old pages and page data
  * from its own cache; `worker.ts` now stops that, but copies already saved
  * live on). It shows as an error thrown while a module first runs (the top
- * frame is a webpack module factory, named by its number: "at 26251 (…)"), or
+ * frame is a webpack module factory, named by its number: "at 26251 (…)", in
+ * Safari "31825@https://…", missed until 2027-01-01), or
  * React getting `undefined` for a component (React error 130). The tab has the current
  * build, so `isStaleTab` can't see it; one reload fetches fresh pages. */
-const MODULE_FACTORY_FRAME = /\n\s*at \d+ \([^)\s]*\/_next\/static\/chunks\//;
+const MODULE_FACTORY_FRAME = /(?:^|\n)\s*(?:at \d+ \(|\d+@)[^)\s]*\/_next\/static\/chunks\//;
 
 function isOldCodeError(error: unknown): boolean {
   const e = error as { message?: unknown; stack?: unknown } | null;

@@ -10,6 +10,7 @@ import { daysFrom, whenWord, type Bi, type DateItem } from "@/lib/home-dates";
 import { shortName } from "@/lib/market-notices";
 import { IconBriefcase, IconChevronRight, IconStar } from "@/components/ui/icons";
 import { initialsOf } from "@/lib/initials";
+import { saveWalk } from "@/lib/share-walk";
 import MonthLine from "@/components/home/personalized/MonthLine";
 
 /** Shares shown before "Full watchlist". */
@@ -170,7 +171,11 @@ export default function YourShares({
         <ul className="hm-slist">
           {rows.map((r) => (
             <li key={r.code}>
-              <Link href={`/stock/${encodeURIComponent(r.code)}`} className="hm-srow2 hm-srow2--tile">
+              <Link
+                href={`/stock/${encodeURIComponent(r.code)}`}
+                className="hm-srow2 hm-srow2--tile"
+                onClick={() => saveWalk("home", rows.map((x) => x.code))}
+              >
                 {(lines?.[r.code]?.length ?? 0) > 1 ? (
                   <MonthLine closes={lines![r.code]} change={r.change} />
                 ) : (

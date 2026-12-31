@@ -9,6 +9,7 @@ import { useLang } from "@/context/LangContext";
 import { usePremium } from "@/lib/premium";
 import { useUrlParams, useUrlSync } from "@/lib/use-url-state";
 import { trackEvent } from "@/lib/track";
+import { saveWalk } from "@/lib/share-walk";
 import { sectorBn } from "@/lib/bn";
 import { CHECKS, CHECK_WORD, type CheckKey, type CheckWord } from "@/lib/rank-groups";
 import type { RankRow } from "./rank-types";
@@ -180,7 +181,10 @@ export default function RankList({ rows, members = [] }: { rows: RankRow[]; memb
   const toggle = (code: string) => {
     setOpen((cur) => {
       const next = cur === code ? null : code;
-      if (next) trackEvent("ranking_row_open", { code });
+      if (next) {
+        trackEvent("ranking_row_open", { code });
+        if (isPremium) saveWalk("ranking", shown.map((r) => r.code));
+      }
       return next;
     });
   };

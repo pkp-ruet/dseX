@@ -2,7 +2,7 @@ import logging
 from datetime import datetime, timezone
 from typing import Optional
 
-from fastapi import APIRouter, HTTPException, Depends, Body, Request
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Depends, Body, Request
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from pydantic import BaseModel, Field, field_validator
 
@@ -21,13 +21,14 @@ from backend.services.auth_service import (
     sanitize_user,
     public_user,
     set_user_password,
+    reset_password,
     google_confirm_fresh,
     PASSWORD_MIN,
     PASSWORD_MAX,
 )
 from backend.services.db_service import get_db
 from backend.services.entitlements import admin_session
-from backend.services.rate_limit import LOGIN_FAILURES, retry_after
+from backend.services.rate_limit import LOGIN_FAILURES, RESET_EMAILS, retry_after
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 _bearer = HTTPBearer(auto_error=False)
@@ -131,6 +132,16 @@ class SetPasswordRequest(BaseModel):
         if len(v) < PASSWORD_MIN:
             raise ValueError(f"Password must be at least {PASSWORD_MIN} characters")
         return v
+
+
+class ForgotPasswordRequest(BaseModel):
+    email: str = Field(..., min_length=3, max_length=254)
+    lang: str = Field("bn", max_length=2)
+
+
+class ResetPasswordRequest(BaseModel):
+    token: str = Field(..., max_length=2048)
+    new_password: str = Field(..., min_length=PASSWORD_MIN, max_length=PASSWORD_MAX)
 
 
 class PingBody(BaseModel):
@@ -323,6 +334,27 @@ def set_password(body: SetPasswordRequest, current_user: dict = Depends(get_curr
         # The change signed out every earlier sign-in, this device's too.
         out["access_token"] = create_access_token(uid, via=current_user.get("_session_via"))
     return out
+
+
+@router.post("/forgot")
+def forgot_password(body: ForgotPasswordRequest, background: BackgroundTasks):
+    """Email a reset link. The same answer for every address, account or not."""
+    from backend.services.password_reset import send_reset
+
+    email = normalize_email(body.email)
+    if not RESET_EMAILS.hit(email):
+        background.add_task(send_reset, email, body.lang)
+    return {"ok": True}
+
+
+@router.post("/reset")
+def reset_password_with_link(body: ResetPasswordRequest):
+    try:
+        user = reset_password(body.token, body.new_password)
+    except ValueError:
+        # 400, never 401: the browser reads a 401 as an ended session.
+        raise HTTPException(status_code=400, detail="reset_invalid")
+    return {"access_token": create_access_token(user["user_id"]), "token_type": "bearer", "user": public_user(user)}
 
 
 @router.get("/me")

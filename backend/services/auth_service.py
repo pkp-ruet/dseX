@@ -1,5 +1,7 @@
 from datetime import datetime, timezone, timedelta
 from typing import Optional
+import hashlib
+import hmac
 from zoneinfo import ZoneInfo
 import uuid
 
@@ -476,6 +478,66 @@ def set_user_password(
     _users().update_one({"user_id": user_id}, {"$set": update})
     user_cache.invalidate_user(user_id)
     return had
+
+
+# ---------------------------------------------------------------------------
+# Forgotten password (2027-01-01): a link by email
+# ---------------------------------------------------------------------------
+# The link's token carries a fingerprint of the password it replaces, so it
+# works once and dies with any other password change; nothing is stored. It has
+# a `purpose`, so `decode_access_claims` never takes it for a login. A
+# Google-only account gets no link: its password is added from the profile with
+# a Google confirm (see above), and the email says so.
+
+RESET_PURPOSE = "pwreset"
+RESET_LIFE = timedelta(minutes=30)
+
+
+def _reset_mark(password_hash: str) -> str:
+    return hmac.new(JWT_SECRET.encode(), password_hash.encode(), hashlib.sha256).hexdigest()[:32]
+
+
+def create_reset_token(user_id: str, password_hash: str, now: Optional[datetime] = None) -> str:
+    now = now or datetime.now(timezone.utc)
+    return jwt.encode(
+        {"sub": user_id, "purpose": RESET_PURPOSE, "mark": _reset_mark(password_hash),
+         "iat": now, "exp": now + RESET_LIFE},
+        JWT_SECRET, algorithm=JWT_ALGORITHM,
+    )
+
+
+def reset_password(token: str, new_password: str) -> dict:
+    """Save a new password from an emailed link and sign out every earlier
+    session. Returns the user; raises ValueError("reset_invalid") for a link
+    that is old, used or not ours."""
+    try:
+        claims = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM], leeway=60,
+                            options={"require": ["exp", "sub"]})
+    except JWTError:
+        raise ValueError("reset_invalid")
+    if claims.get("purpose") != RESET_PURPOSE:
+        raise ValueError("reset_invalid")
+    uid = claims["sub"]
+    raw = _users().find_one({"user_id": uid}, {"password_hash": 1, "is_active": 1})
+    old = (raw or {}).get("password_hash")
+    if not old or not raw.get("is_active") or not hmac.compare_digest(
+        str(claims.get("mark") or ""), _reset_mark(old)
+    ):
+        raise ValueError("reset_invalid")
+    now = datetime.now(timezone.utc)
+    # The old hash in the filter: two taps on one link can't both win.
+    res = _users().update_one(
+        {"user_id": uid, "password_hash": old},
+        {"$set": {"password_hash": hash_password(new_password), "password_set_at": now,
+                  "updated_at": now, "last_login_at": now, "tokens_valid_after": now}},
+    )
+    if not res.matched_count:
+        raise ValueError("reset_invalid")
+    user_cache.invalidate_user(uid)
+    user = get_user_by_id(uid)
+    if not user:
+        raise ValueError("reset_invalid")
+    return {**user, "has_password": True}
 
 
 # ---------------------------------------------------------------------------

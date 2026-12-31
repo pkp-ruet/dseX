@@ -4,6 +4,7 @@ import { ApiNotFoundError, getCompanyDetail, getInsightScores } from "@/lib/api"
 import { getTier, TIER_LABELS } from "@/lib/constants";
 import HeroSection from "@/components/stock/HeroSection";
 import PlaceTrail from "@/components/places/PlaceTrail";
+import ShareWalk from "@/components/stock/ShareWalk";
 import StockTabs, { type StockTabPanel } from "@/components/stock/StockTabs";
 import StockUpdates from "@/components/stock/summary/StockUpdates";
 import { readNews } from "@/components/stock/summary/shared";
@@ -315,7 +316,10 @@ export default async function StockDetailPage({ params }: PageProps) {
 
       <StockVisitTracker code={profile.trading_code} />
       {/* Back to the place the reader came from (2026-11-20, the app map). */}
-      <PlaceTrail />
+      <div className="st-trail">
+        <PlaceTrail />
+        <ShareWalk code={profile.trading_code} />
+      </div>
 
       {/* A signed-in free reader's first free analyses open by themselves
           (`auto`, 2026-11-08) — only when there is an analysis. */}

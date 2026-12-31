@@ -88,6 +88,7 @@ import PortfolioSettingsSheet from "./PortfolioSettingsSheet";
 import PfTabs, { isTabHash, viewOfHash, type PfView } from "./PfTabs";
 import PortfolioHero from "./PortfolioHero";
 import AddHoldingModal from "./AddHoldingModal";
+import { saveWalk } from "@/lib/share-walk";
 import BuySellModal from "./BuySellModal";
 import PortfolioNews from "./PortfolioNews";
 import { PfAttention, PfCheckCard, PfCheckLocked, PfFiveChecks, PfNextSection, PfShareTable, type PfSellAlert } from "./guide/PfGuide";
@@ -1299,7 +1300,12 @@ export default function PortfolioClient() {
         <div className="pfr">
           <span className="pfr-who">
             <span className="pfr-name">
-              <Link href={`/stock/${code}`} className="pfr-name-t" title={name}>
+              <Link
+                href={`/stock/${code}`}
+                className="pfr-name-t"
+                title={name}
+                onClick={() => saveWalk("portfolio", visibleRows.map((r) => r.holding.trading_code))}
+              >
                 {code}
               </Link>
             </span>

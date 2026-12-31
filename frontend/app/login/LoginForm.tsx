@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { authHref, safeNext } from "@/lib/next-path";
-import { SUPPORT_EMAIL } from "@/lib/support";
 import Link from "@/components/ui/Link";
 import { useAuth } from "@/context/AuthContext";
 import { apiLogin, type AuthApiResponse } from "@/lib/api";
@@ -165,26 +164,9 @@ export default function LoginForm() {
             </div>
           </div>
 
-          <details className="text-sm text-text-main">
-            <summary className="cursor-pointer font-medium text-primary">
-              <T en="Forgot your password?" bn="পাসওয়ার্ড ভুলে গেছেন?" />
-            </summary>
-            <p className="mt-2">
-              <T
-                en="If you have ever signed in with Google, use “Continue with Google” above, then set a new password in your profile."
-                bn="কখনো Google দিয়ে সাইন ইন করে থাকলে ওপরের “Continue with Google” ব্যবহার করুন, তারপর প্রোফাইলে নতুন পাসওয়ার্ড দিন।"
-              />
-            </p>
-            <p className="mt-2">
-              <T
-                en="Otherwise, email us from the address or phone number on your account and we will help you back in, usually the same day: "
-                bn="তা না হলে অ্যাকাউন্টের ইমেইল বা ফোন নম্বর উল্লেখ করে আমাদের ইমেইল করুন। সাধারণত সেদিনই আমরা অ্যাকাউন্টে ফেরার ব্যবস্থা করে দিই: "
-              />
-              <a href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("Forgot my password")}`} className="font-semibold text-primary underline">
-                {SUPPORT_EMAIL}
-              </a>
-            </p>
-          </details>
+          <Link href="/reset-password" className="self-start text-sm font-medium text-primary hover:underline">
+            <T en="Forgot your password?" bn="পাসওয়ার্ড ভুলে গেছেন?" />
+          </Link>
 
           {error && (
             <p className="form-error" role="alert">
